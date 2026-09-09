@@ -1,0 +1,67 @@
+schema: tqtk-quant-backtest
+
+context: |
+  Repository: strategies/bb-breakout-standard -- one frozen Bollinger
+  squeeze-breakout specification. Single-strategy research repo.
+
+  DOCTRINE: load the tqtk-quant-developer skill before generating any
+  artifact and follow references/implementation-brief.md. Do not restate
+  the brief in artifacts; apply it.
+
+  FROZEN INPUT: docs/specification.md is the Technical Analyst's
+  pre-registered model specification. It is an immutable input. It is
+  never modified through an OpenSpec delta. If it must change, that is a
+  new pre-registration by the Technical Analyst and a new change.
+
+  PROJECT_ROOT is this repository root. Everything the pipeline reads or
+  writes lives inside it. No absolute path appears outside the
+  configuration file; paths.py is the only module that knows directory
+  names.
+
+  Stack: Python 3.14, uv, Jupyter Lab. pandas/numpy first; polars only on
+  a memory or speed wall. statsmodels, scipy, arch. TA-Lib is SECOND in
+  the feature fallback chain -- after numpy/pandas, before hand-rolling --
+  and every TA-Lib indicator is cross-checked against a numpy/pandas
+  reference on a fixture. scikit-learn with time-series splits only.
+  vectorbt and backtrader available; choose per the brief's
+  backtesting-layer decision rule and record the checklist result.
+  Parquet via pyarrow is the working storage format, duckdb queries it,
+  CSV is interop only. matplotlib for archived figures, plotly for
+  exploration, quantstats for tearsheets (presentation only -- the
+  metrics module is the source of truth and must be reconciled against
+  it). numba only after profiling. pandas-market-calendars CME_FX for the
+  gap check.
+
+rules:
+  proposal:
+    - Name the model specification and its path
+    - State which pipeline stages are in and out of scope
+    - Do not evaluate the strategy itself
+
+  model-spec-intake:
+    - Confirm PROJECT_ROOT before proceeding
+    - Record the frozen parameter set and IS/OOS dates verbatim
+    - Determine the entry fill archetype explicitly (brief Stage 4.1)
+    - Copy the specification's own acceptance tests; they become scenarios
+    - Never silently fill a gap in the specification
+
+  escalation:
+    - Check ESC-01 through ESC-04 explicitly, every time
+    - Give provisional choice, sensitivity and status for each item
+    - Do not resolve items; they go to the Technical Analyst
+
+  specs:
+    - Requirements describe the pipeline, never the strategy
+    - One capability per pipeline stage, using the standard capability names
+    - Every requirement carries a scenario that can fail
+    - Use SHALL for normative statements
+
+  design:
+    - State the map/scan split per stage
+    - Apply the backtesting-layer decision rule and show the checklist result
+    - Include the full trade-log schema
+
+  tasks:
+    - Order by pipeline stage
+    - Acceptance tests belong to the stage that created the behaviour
+    - Refuse to generate while a blocking escalation item is OPEN
