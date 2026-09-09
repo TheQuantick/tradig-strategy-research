@@ -1,0 +1,117 @@
+name: tqtk-quant-backtest
+version: 1
+description: >
+  Backtest-pipeline implementation governed by a frozen, pre-registered model
+  specification. Planning and implementation are delegated to the
+  tqtk-quant-developer skill; OpenSpec owns the artifacts and their ordering.
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Why this pipeline work is being done and what it covers
+    template: proposal.md
+    instruction: |
+      Load the tqtk-quant-developer skill before writing anything.
+
+      Name the model specification this change implements and its path
+      (normally docs/specification.md). State which of the nine pipeline
+      stages are in scope and which are explicitly out of scope.
+
+      Do NOT restate the strategy. Do NOT evaluate whether the strategy is
+      a good idea. This proposal is about building the machine that tests
+      it, not about the hypothesis.
+    requires: []
+
+  - id: model-spec-intake
+    generates: model-spec-intake.md
+    description: Structured reading of the frozen model specification
+    template: model-spec-intake.md
+    instruction: |
+      Follow the skill's "Before anything else" section.
+
+      Extract, verbatim where possible: the frozen parameter set, the
+      in-sample and out-of-sample dates, the accept/reject criteria, the
+      state table, the warm-up length, the cost model inputs, and the
+      acceptance tests.
+
+      Determine and record the entry fill archetype per the brief's
+      Stage 4.1 (market-at-next-open, resting order at an indicator level,
+      or a computed reference price). This is a specification question --
+      do not infer it from an indicator's name. If the specification does
+      not settle it, that is an escalation item, not a decision.
+
+      Confirm PROJECT_ROOT before proceeding.
+    requires:
+      - proposal
+
+  - id: escalation
+    generates: escalation-register.md
+    description: Every point where the specification is silent or ambiguous
+    template: escalation-register.md
+    instruction: |
+      Produce the register per the brief's Stage 12. Check explicitly for
+      ESC-01 (which bar's indicator value sets a distance or level),
+      ESC-02 (the definition of Equity in the sizing rule), ESC-03
+      (constraint remedy), and ESC-04 (cross-timeframe concurrency), plus
+      any fill-archetype question left open by model-spec-intake.
+
+      For each item give the provisional choice, its sensitivity, and the
+      status. Do NOT resolve items yourself -- they go to the Technical
+      Analyst. Items with status OPEN and blocking=true must be answered
+      before tasks are generated.
+    requires:
+      - model-spec-intake
+
+  - id: specs
+    generates: specs/**/*.md
+    description: Pipeline capability requirements, one capability per stage
+    template: spec.md
+    instruction: |
+      Write one capability spec per pipeline stage that is in scope. Use
+      these capability names so they stay comparable across studies:
+      data-quality, feature-calculation, signal-generation,
+      execution-model, position-management, exit-resolution,
+      portfolio-aggregation, metrics-and-diagnostics, research-notebook.
+
+      Requirements are about the PIPELINE, never about the strategy. The
+      model specification is an immutable input and is never expressed as
+      an OpenSpec delta.
+
+      Draw scenarios from the brief's Stage 13 acceptance tests, so every
+      requirement lands with a check that can fail.
+    requires:
+      - model-spec-intake
+      - escalation
+
+  - id: design
+    generates: design.md
+    description: Module contracts, vectorisation policy, backtesting-layer choice
+    template: design.md
+    instruction: |
+      Cover the module boundaries and their schemas, the map/scan split
+      from the brief's Stage 10, and the trade-log schema from Stage 6.5.
+
+      Apply the brief's backtesting-layer decision rule explicitly and
+      record the outcome with the checklist result, not just the verdict.
+    requires:
+      - specs
+
+  - id: tasks
+    generates: tasks.md
+    description: Stage-ordered implementation checklist with tests
+    template: tasks.md
+    instruction: |
+      Order tasks by pipeline stage. Every stage carries its own
+      acceptance tests as checklist items in the same section -- tests are
+      written alongside each stage, never batched at the end.
+
+      Do not generate tasks while any escalation item is OPEN and
+      blocking. Say so and stop instead.
+    requires:
+      - design
+      - escalation
+
+apply:
+  requires:
+    - tasks
+  tracks: tasks.md
