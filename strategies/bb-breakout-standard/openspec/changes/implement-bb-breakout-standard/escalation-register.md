@@ -1,0 +1,93 @@
+<!-- Items are raised, not resolved by the developer. A blocking item stops task generation. -->
+
+Raised against `docs/bollinger-squeeze-breakout-fx-spec.md`
+(SHA-256 `b639a820…67fdf0`). Four items were put to the originator on **2026-09-09**
+during intake and answered; they appear under **Resolved** with the answer recorded. The
+remainder stand OPEN with a provisional choice made so the pipeline can be built —
+provisional choices are not decisions, and each one's sensitivity says what moves if the
+Technical Analyst answers differently.
+
+**No item is OPEN and blocking.** `tasks.md` may be generated.
+
+## Open
+
+| ID | Question | Provisional choice | Sensitivity | Blocking | Status |
+|---|---|---|---|---|---|
+| ESC-03 | Remedy when the **20:1 leverage cap** binds pre-trade: reduce the position to the cap, or skip the entry and log it? The 5% portfolio cap's remedy *is* stated ("skipped and logged, not queued"); the leverage cap's is not. | **Skip and log**, by analogy with the portfolio cap, flagged in the trade log with a distinct reason so leverage-skips and portfolio-skips are separable. | Different trade populations. Expected to be near-zero here: at `r_target` = 0.5% and a 2×ATR stop, notional is roughly `0.25 × Equity / (ATR/price)`, so 20:1 binds only where ATR is under ~1.25% of price for a single position — plausible on 1D but rare. Report the binding count; if it is zero, the choice is moot and should be reported as moot rather than as agreement. | no | OPEN |
+| ESC-05 | Tie-break when two sleeves on the **same instrument** produce entry fills at the same timestamp, now that cross-timeframe concurrency is suppressed (ESC-04). Which sleeve gets the position? | Order candidate entries by fill timestamp ascending; on exact ties, **coarser timeframe first** (1D → 4H → 1H → 15m → 5m), then instrument alphabetically. Gives a total order, so the merge is deterministic. | Determinism (Acceptance Test #2) requires *some* total order, so the existence of a rule is not optional — only its direction is. Coarser-first systematically hands contested entries to the lower-turnover, lower-cost sleeve. The opposite rule would bias toward 5m, where costs are largest. Ties are exact-timestamp collisions and should be rare above 5m; report the count. | no | OPEN |
+| ESC-07 | Empirical half-spread: the **mean** or the **median** of bar-level `(ask_close − bid_close)`? Section 6 says "the realized mean or median half-spread", offering both without choosing. | **Median.** | FX spread distributions are right-skewed — rollover, news and Sunday-open bars carry spreads many multiples of the mode. The mean is pulled up by exactly the bars the strategy rarely trades on; the median describes the typical fill better. Direction of the error: median gives the *lower* cost, so it is the less conservative choice, which is why it should be confirmed rather than assumed. Report both and the ratio per combination, so the sensitivity is visible without a re-run. | no | OPEN |
+| ESC-08 | The **numeric** slippage assumption. Section 6 fixes its form ("a fraction of a pip, order-of-magnitude bounded by the bar's own `high − low` around the fill") and confirms it is assumed rather than measured, but names no value. | **0.2 pip per side**, uniform across all 12 instruments, using the correct pip size per instrument (0.0001 majors and crosses, **0.01** for the five JPY-quoted pairs). Stated explicitly in the results as assumed, never buried. | The specification itself flags this as the term carrying the uncertainty when `C/σ(T)` lands near the first-order threshold on 5m/15m. At 5m the assumed slippage is plausibly comparable to the measured half-spread, so it can move a combination between the first-order and second-order cost regimes on its own. Deliver a sensitivity sweep over {0.0, 0.1, 0.2, 0.5} pip alongside the headline result so the Analyst can see the threshold crossing without a re-run. | no | OPEN |
+| ESC-09 | The common **equity sampling grid** for drawdown-based metrics across five timeframes. Not a specification question in form, but MDD, MAR and every drawdown-normalised ratio are incomparable across combinations without one. | **Daily** marking, on the `CME_FX` session grid, for every combination regardless of its signal timeframe. | Maximum drawdown can only see troughs present in the sampled series, so a coarser grid systematically understates it and inflates any drawdown-normalised ratio. Marking daily understates the true intraday drawdown of the 5m and 15m sleeves — but it understates it *identically* across all 60, which is what makes them comparable. A finer common grid (5m) would be more faithful and roughly 288× more equity points; it is affordable and is the alternative worth confirming. | no | OPEN |
+
+## Additional items
+
+No further gaps were found in `model-spec-intake.md` beyond those tabled above and under
+Resolved.
+
+Explicitly checked and **not** raised, because the specification settles them — recording
+this so a later reader can see they were examined rather than missed:
+
+- **Entry fill archetype (brief Stage 4.1).** Settled: **Case A**, market order at the
+  next bar's open, stated in Section 4's execution-semantics table. The entry predicate is
+  a *close* beyond the band (Eqs. 16–17), not a resting order at the band edge, so no
+  trigger level exists, the Case-B level-provenance question does not arise for entries,
+  and the entry can never occur intrabar on the signal bar. Nothing to escalate.
+- **Stop gap-fill convention.** Eq. (21), stated: the worse of level and open.
+- **5m intrabar precedence.** Section 3, stated: the stop is assumed to have triggered
+  first, and the trade is flagged.
+- **Portfolio-cap remedy.** Section 5, stated: skipped and logged, never queued.
+- **Exit precedence.** Section 3, stated: signal exit is checked first and takes
+  precedence over a coincident time stop.
+- **Absence of a take-profit.** There is none. The middle-band exit is a conditional exit
+  evaluated at bar close and filled at the next open — not a profit barrier, and it must
+  not be implemented as one.
+
+## Resolved
+
+Never deleted. Each item records the answer, who gave it, and when.
+
+| ID | Question | Resolution | Resolved by | Date |
+|---|---|---|---|---|
+| ESC-01 | Which bar's indicator value sets the distance and the position size? Eq. (20) and Eq. (23) both read `ATR_{t_e}` at "the entry bar", while the Section 12 pseudocode sets `entry_i = i + 1` — the fill bar. The fill bar's high/low/close have not happened when the order fills at that bar's open. | **The signal bar `t`** — the last fully closed bar before the fill. `ATR_t` sets the stop distance, and `FX_quote→USD` is read at bar `t` on the same basis. The pseudocode's `entry_i` remains the *fill* row index for P&L accounting; it is not the ATR read index. | Originator | 2026-09-09 |
+| ESC-02 | "Equity" in the sizing rule and in the 5% portfolio cap: constant-notional or fixed-fractional? Per combination or shared? | **One shared portfolio equity across all 60 sleeves, fixed-fractional** — marked to running mark-to-market and compounding. | Originator | 2026-09-09 |
+| ESC-04 | Cross-timeframe concurrency on the same instrument. Section 5 says "at most one open position per instrument", but the study runs 5 timeframes over the same 12 instruments and the state machine's mutual exclusion is per combination. | **Suppressed.** At most one open position per **instrument** across all five timeframes. A second sleeve's entry is skipped and logged while another timeframe holds that instrument. | Originator | 2026-09-09 |
+| ESC-06 | Multiple-comparison design. Section 9 offers two and requires one be chosen before OOS results are seen, without choosing. | **Bonferroni-style correction**, Eq. (28): every combination is scored against `α = 0.05 / 60 ≈ 0.00083`. No pre-designated confirmatory combination. | Originator | 2026-09-09 |
+
+### Consequences of the resolved items, recorded because they are architectural
+
+These are not new questions. They are what the four answers above commit the
+implementation to, written down here so the design is traceable to a decision rather than
+to a preference.
+
+**ESC-01 → no look-ahead in the sizing chain.** Every input to the stop level and the
+position size comes from a bar that has closed before the order is sent. Acceptance test
+7 (look-ahead injection) and the Section 10 look-ahead assertion both bite here.
+
+**ESC-02 + ESC-04 → the 60 combinations are coupled twice over, and Stage 8 is
+mandatory.** Neither coupling was present in the specification as written; both follow
+from the answers.
+
+- *Shared fixed-fractional equity* creates a feedback loop: a skipped trade changes
+  subsequent equity → changes subsequent position sizes → changes which later entries
+  breach the 5% cap. Pass 2 must therefore **recompute sizes as it walks** the merged
+  chronological stream, not reuse Pass 1's candidate sizes.
+- *Cross-timeframe suppression* means a sleeve's own gated state machine (Stage 7) no
+  longer determines what it trades — Pass 2 can veto an entry the sleeve considered legal.
+  Per-combination results are therefore **not** standalone and must never be presented as
+  if the sleeves had been run independently.
+- Together they force the tie-break rule that ESC-05 raises.
+
+**ESC-04 additionally weakens the Bonferroni family-size argument, and this must be
+stated in the notebook rather than left implicit.** Bonferroni at `m = 60` treats the
+combinations as 60 tests; suppression makes them share a single per-instrument position
+slot, so they are neither independent nor exchangeable. The correction remains valid as a
+conservative bound — Bonferroni does not require independence — but the effective number
+of independent tests is below 60, so the procedure is more conservative than the nominal
+family-wise rate suggests. Report it as pre-registered; do not adjust `m` after the fact.
+
+**ESC-06 → an accept/reject bar that interacts with the power statement.** At
+`α ≈ 0.00083` against `SE(SR) ≈ 0.52` on a 3.67-year OOS window, a pass is a high bar.
+That is a property of the pre-registration, to be reported plainly alongside the results —
+not a reason to revisit the choice after seeing them. The specification's own power
+statement already says the window can falsify an implausibly large claimed Sharpe but
+cannot confirm a modest one; Bonferroni sharpens that asymmetry.
