@@ -5,6 +5,8 @@ directly rather than the full 60-combination `features.run()`.
 
 from __future__ import annotations
 
+import zlib
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -57,6 +59,14 @@ def _bars(n: int, *, seed: int = 0, base_price: float = 1.10) -> pd.DataFrame:
             "close": close.astype("float64"),
         }
     )
+
+
+def _fixture_seed(instrument: str, timeframe: str, side: str) -> int:
+    """Deterministic, distinct seed per (instrument, timeframe, side) triple —
+    `zlib.crc32` rather than Python's `hash()`, which is randomised per
+    process for strings and would make failures non-reproducible.
+    """
+    return zlib.crc32(f"{instrument}:{timeframe}:{side}".encode("utf-8"))
 
 
 def _paths(tmp_path) -> Paths:
@@ -284,6 +294,49 @@ def test_compute_does_not_mutate_input():
 
 
 # ---------------------------------------------------------------------------
+# `_check_precomputed`: a precomputed series inconsistent with the window
+# arguments given alongside it must be rejected, not silently accepted.
+# ---------------------------------------------------------------------------
+
+
+def test_upper_band_rejects_a_precomputed_middle_from_a_different_window():
+    df = _bars(300)
+    wrong_window_middle = features.middle_band(df, window=10)
+    with pytest.raises(ValueError, match="first valid index"):
+        features.upper_band(df, window=20, ddof=0, multiplier=2.0, middle=wrong_window_middle)
+
+
+def test_bandwidth_rejects_a_precomputed_upper_from_a_different_window():
+    df = _bars(300)
+    wrong_window_upper = features.upper_band(df, window=10, ddof=0, multiplier=2.0)
+    with pytest.raises(ValueError, match="first valid index"):
+        features.bandwidth(df, window=20, ddof=0, multiplier=2.0, upper=wrong_window_upper)
+
+
+def test_squeeze_threshold_rejects_a_precomputed_bandwidth_from_a_different_band_window():
+    df = _bars(300)
+    wrong_band_window_bw = features.bandwidth(df, window=10, ddof=0, multiplier=2.0)
+    with pytest.raises(ValueError, match="first valid index"):
+        features.squeeze_threshold(
+            df,
+            band_window=20,
+            ddof=0,
+            multiplier=2.0,
+            bandwidth_window=100,
+            percentile=0.10,
+            interpolation="linear",
+            bandwidth_series=wrong_band_window_bw,
+        )
+
+
+def test_check_precomputed_rejects_a_series_misaligned_with_df():
+    df = _bars(300)
+    truncated = features.middle_band(df, window=20).iloc[:200]
+    with pytest.raises(ValueError, match="does not align with df"):
+        features.upper_band(df, window=20, ddof=0, multiplier=2.0, middle=truncated)
+
+
+# ---------------------------------------------------------------------------
 # Additional coverage: float32 upcast, warm-up NaN preservation, persistence
 # ---------------------------------------------------------------------------
 
@@ -340,15 +393,18 @@ def test_run_loads_interim_bid_and_writes_one_feature_table_per_combination(tmp_
     paths = _paths(tmp_path)
     paths.data_raw.mkdir(parents=True)
 
-    # Bid and ask get distinct seeds (and therefore distinct `close` series)
-    # deliberately: a fixture where bid == ask could not tell an accidental
-    # `dataio.load_interim(..., "ask")` in `run()` apart from the correct
-    # `"bid"` call, since the outputs would be identical either way.
+    # Every (instrument, timeframe, side) fixture gets its own seed, derived
+    # deterministically from the triple itself, so all eight fixtures are
+    # pairwise distinct. A shared seed across sides could only catch `run()`
+    # reading the wrong side (bid vs ask); a shared seed across instruments
+    # or timeframes could equally hide `run()` reading the wrong instrument
+    # or timeframe — both must be individually distinguishable for the
+    # content assertion below to mean anything.
     bid_fixtures: dict[tuple[str, str], pd.DataFrame] = {}
     for instrument in ("EURUSD", "GBPUSD"):
         for timeframe in ("1H", "4H"):
-            bid = _bars(150, seed=0)
-            ask = _bars(150, seed=999)
+            bid = _bars(150, seed=_fixture_seed(instrument, timeframe, "bid"))
+            ask = _bars(150, seed=_fixture_seed(instrument, timeframe, "ask"))
             bid_fixtures[(instrument, timeframe)] = bid
             dataio.write_interim(paths, bid, instrument, timeframe, "bid", config_hash="cfg-hash")
             dataio.write_interim(paths, ask, instrument, timeframe, "ask", config_hash="cfg-hash")
