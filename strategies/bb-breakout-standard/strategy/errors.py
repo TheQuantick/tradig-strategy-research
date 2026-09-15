@@ -1,0 +1,17 @@
+"""Exceptions raised instead of silently filling a gap or a defect.
+
+Per the quant-developer doctrine: if the specification does not state it, the
+pipeline does not decide it. It raises and stops.
+"""
+
+
+class SpecificationGapError(Exception):
+    """The model specification is silent on a decision the pipeline needs."""
+
+
+class DataQualityError(Exception):
+    """A Stage 1 data-quality gate failed; the run halts before any feature is computed."""
+
+
+class StateMachineError(Exception):
+    """An observed state transition is not listed in the specification's state table."""
