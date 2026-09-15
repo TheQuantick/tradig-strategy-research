@@ -38,11 +38,18 @@ def resolve(root: Path) -> Paths:
     data = root / "data"
     outputs = root / "outputs"
 
+    # Raw market data is shared across every strategy in the monorepo, so it
+    # lives once under `<repo_root>/data/raw/` instead of being duplicated per
+    # strategy. `root` is `<repo_root>/strategies/<name>`, so the repo root is
+    # two levels up.
+    repo_root = root.parent.parent
+    data_raw = repo_root / "data" / "raw"
+
     return Paths(
         root=root,
         config_dir=config_dir,
         frozen_params=config_dir / "frozen_params.yaml",
-        data_raw=data / "raw",
+        data_raw=data_raw,
         data_interim=data / "interim",
         notebooks=root / "notebooks",
         docs=root / "docs",
