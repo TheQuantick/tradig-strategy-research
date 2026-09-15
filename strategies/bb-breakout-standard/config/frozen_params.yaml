@@ -1,0 +1,206 @@
+# Frozen, pre-registered parameter set for the Bollinger squeeze-breakout
+# specification. Transcribed verbatim from `model-spec-intake.md`, which is
+# itself transcribed from the immutable input `docs/bollinger-squeeze-breakout-fx-spec.md`.
+#
+# This file is the single source of every strategy constant. `config.py` hashes
+# it (SHA-256) at run start; the hash travels into every Parquet file, metrics
+# table and figure caption. A value here that does not trace to the
+# specification, `model-spec-intake.md` or a numbered escalation register item
+# is a defect in this file, not a legitimate default.
+#
+# Provisional choices from OPEN, non-blocking escalation-register.md items are
+# marked inline; each is reported as provisional wherever it surfaces results,
+# per the register's sensitivity note.
+
+meta:
+  specification_path: "docs/bollinger-squeeze-breakout-fx-spec.md"
+  specification_sha256: "b639a8203ee06e84ded0a4ce1aff0c92ed3789c7c339ec73536c62619567fdf0"
+  specification_size_bytes: 58654
+  specification_size_lines: 391
+  # Pre-registration dates (Section 9). Confirmed and frozen; must not move
+  # after any result is seen.
+  is_start: "2015-01-01"
+  is_end: "2022-12-31"
+  oos_start: "2023-01-01"
+  oos_end: "2026-08-31"
+
+calendar: "CME_FX"
+
+universe:
+  # 12 instruments x 5 timeframes = 60 combinations.
+  instruments:
+    - EURUSD
+    - USDJPY
+    - GBPUSD
+    - USDCAD
+    - NZDUSD
+    - USDCHF
+    - AUDUSD
+    - EURGBP
+    - EURJPY
+    - GBPJPY
+    - AUDJPY
+    - NZDJPY
+  timeframes: ["5m", "15m", "1H", "4H", "1D"]
+  # ESC-05 (OPEN, provisional): coarsest-first tie-break ordering.
+  timeframe_coarseness_order: ["1D", "4H", "1H", "15m", "5m"]
+  account_currency: "USD"
+
+  # Pip size per instrument (Section 5): 0.01 for the five JPY-quoted pairs,
+  # 0.0001 for every other instrument. Getting this wrong mis-scales the cost
+  # model by 100x for the JPY-quoted pairs; it does not touch signal math.
+  pip_sizes:
+    EURUSD: 0.0001
+    GBPUSD: 0.0001
+    AUDUSD: 0.0001
+    NZDUSD: 0.0001
+    EURGBP: 0.0001
+    USDCAD: 0.0001
+    USDCHF: 0.0001
+    USDJPY: 0.01
+    EURJPY: 0.01
+    GBPJPY: 0.01
+    AUDJPY: 0.01
+    NZDJPY: 0.01
+
+  # FX_quote->USD(t), Eq. (24). Every conversion rate is already among the 12
+  # instruments; no external data source. `rule: identity` means factor = 1.
+  # `rule: inverse` means factor = 1 / conversion_instrument(t). `rule: direct`
+  # means factor = conversion_instrument(t) itself (already quoted in USD).
+  fx_conversion:
+    EURUSD: {quote_currency: USD, rule: identity, conversion_instrument: null}
+    GBPUSD: {quote_currency: USD, rule: identity, conversion_instrument: null}
+    AUDUSD: {quote_currency: USD, rule: identity, conversion_instrument: null}
+    NZDUSD: {quote_currency: USD, rule: identity, conversion_instrument: null}
+    USDJPY: {quote_currency: JPY, rule: inverse, conversion_instrument: USDJPY}
+    EURJPY: {quote_currency: JPY, rule: inverse, conversion_instrument: USDJPY}
+    GBPJPY: {quote_currency: JPY, rule: inverse, conversion_instrument: USDJPY}
+    AUDJPY: {quote_currency: JPY, rule: inverse, conversion_instrument: USDJPY}
+    NZDJPY: {quote_currency: JPY, rule: inverse, conversion_instrument: USDJPY}
+    EURGBP: {quote_currency: GBP, rule: direct, conversion_instrument: GBPUSD}
+    USDCAD: {quote_currency: CAD, rule: inverse, conversion_instrument: USDCAD}
+    USDCHF: {quote_currency: CHF, rule: inverse, conversion_instrument: USDCHF}
+
+  # Stage 1 gate: coverage at the traded instrument's signal-bar timestamp is
+  # required for these four conversion instruments.
+  conversion_instruments: [USDJPY, GBPUSD, USDCAD, USDCHF]
+
+indicators:
+  price_side_for_signals: "bid"
+  middle_band_window: 20              # Eq. (7): SMA(20), Close
+  stdev_ddof: 0                       # Eq. (8): population stdev, AR #2
+  band_multiplier: 2.0                # Eqs. (9), (10)
+  bandwidth_window: 100                # Eq. (12): 100 BandWidth values
+  bandwidth_window_inclusive_current_bar: true   # Eq. (12), AR #3
+  squeeze_percentile: 0.10             # Eq. (12): 10th percentile
+  percentile_interpolation: "linear"   # Eq. (12), AR #15
+  atr_window: 14                       # Eqs. (14), (15): Wilder's ATR
+  atr_alpha: 0.07142857142857142       # 1/14, ewm(alpha=1/14, adjust=False)
+
+execution:
+  entry_fill_archetype: "A_MARKET_NEXT_OPEN"   # Section 4, Case A
+  r_target: 0.005              # 0.5% of equity risked at the stop per trade, Section 5, AR #8
+  k_stop: 2.0                  # Eq. (23)
+  size_step: 1                 # whole base-currency units, no lot step, AR #14
+  rounding: "floor"            # Section 5, AR #14
+  leverage_cap: 20.0           # 20:1 notional-to-equity, Section 5, AR #10
+  # ESC-03 (OPEN, provisional): remedy when the leverage cap binds pre-trade.
+  leverage_breach_remedy: "skip_and_log"
+  time_stop_bars: 100          # Eq. (22), AR #5
+  warmup_bars: 119             # Section 4: 20 for the first band + 99 more for the 100-value BandWidth window
+  min_flat_bars_between_exit_and_reentry: 1   # Section 3, AR #6
+  reversal_forbidden: true                    # Section 3, AR #6
+  take_profit_level: null                     # There is none; asserted null for the whole run
+
+portfolio:
+  aggregate_risk_cap: 0.05     # 5% of equity across all open positions, Section 5, AR #9
+  # Explicitly declined for this phase (Ambiguity Register #9); not a gap.
+  per_currency_subcap: null
+  # ESC-04 (resolved by originator, 2026-09-09): at most one open position per
+  # instrument across all five timeframes.
+  cross_timeframe_suppression: true
+  # ESC-05 (OPEN, provisional): total order for the Stage 8 chronological
+  # merge and for same-timestamp ties on one instrument.
+  merge_order: ["fill_timestamp_ascending", "timeframe_coarsest_first", "instrument_alphabetical"]
+  # Skip-log reasons, closed enum (design.md trade-log schema).
+  skip_reasons: ["AGGREGATE_RISK_CAP", "LEVERAGE_CAP", "CROSS_TIMEFRAME_SUPPRESSION", "LAST_ROW"]
+
+costs:
+  commission_per_million_notional: 35.0   # $35 / $1,000,000 per side, Section 6, AR #11
+  # ESC-07 (OPEN, provisional): median of bar-level (ask_close - bid_close);
+  # mean reported alongside per the register's sensitivity note.
+  half_spread_statistic: "median"
+  # ESC-08 (OPEN, provisional): assumed slippage, stated explicitly as assumed.
+  slippage_assumed_pips: 0.2
+  slippage_sweep_pips: [0.0, 0.1, 0.2, 0.5]
+  # C/sigma(T) regime boundaries (Section 6): first-order > ~0.2, second-order < ~0.05.
+  cost_to_vol_first_order_threshold: 0.2
+  cost_to_vol_second_order_threshold: 0.05
+
+data_quality:
+  # Engineering thresholds for the Stage 1 gate. The specification and
+  # design.md name the *existence* of a thin-liquidity gap class and a
+  # conversion-fallback threshold (specs/data-quality/spec.md) but not their
+  # numeric values, so these are declared here rather than invented inline,
+  # hashed like every other constant, and reported wherever they gate a
+  # result. None of these touch strategy/signal math.
+  #
+  # A missing run inside an otherwise active session shorter than this is
+  # thin-liquidity (expected, counted); longer is a genuine outage (halts
+  # the run). 30 minutes is generous relative to the near-100% coverage
+  # observed in the raw Dukascopy export for the 12-instrument universe,
+  # while still absorbing the odd single omitted bar on a fine timeframe.
+  thin_liquidity_max_gap_minutes: 30
+  # CME_FX's own calendar models a ~1-hour daily settlement break between
+  # consecutive weekday sessions; Dukascopy's spot-FX export is verified
+  # (empirically, against the raw files) to trade continuously through it.
+  # Adjacent per-day sessions separated by a gap no larger than this are
+  # merged into one continuous block before gap classification, so that
+  # calendar artifact is never reported as a defect. A weekend or holiday
+  # gap is tens of hours and is never at risk of being merged by this.
+  intraday_session_merge_gap_hours: 3
+  # Above this fraction of a traded instrument's candidate signal bars
+  # needing a nearest-prior conversion-rate fallback (rather than an
+  # exact-timestamp match), the combination fails the gate.
+  conversion_fallback_max_fraction: 0.01
+  # Returns beyond this many standard deviations are listed individually
+  # with timestamps (Section 1.4). The specification names the value
+  # ("ten standard deviations") explicitly; this restates it rather than
+  # invents it.
+  extreme_return_sigma_threshold: 10.0
+  # Coarse order-of-magnitude sanity bands per instrument (Section 1.4:
+  # "price-level plausibility, which catches decimal and pip-size errors").
+  # Generous enough to admit the full 2014-2026 historical range of each
+  # pair without flagging a real move; tight enough to catch a 100x/10x
+  # decimal error such as the USDJPY example named by the specification.
+  price_level_bounds:
+    EURUSD: [0.90, 1.70]
+    USDJPY: [75.0, 170.0]
+    GBPUSD: [1.05, 2.05]
+    USDCAD: [1.00, 1.60]
+    NZDUSD: [0.45, 0.95]
+    USDCHF: [0.70, 1.10]
+    AUDUSD: [0.55, 1.10]
+    EURGBP: [0.60, 0.98]
+    EURJPY: [90.0, 200.0]
+    GBPJPY: [120.0, 240.0]
+    AUDJPY: [55.0, 130.0]
+    NZDJPY: [50.0, 120.0]
+
+metrics:
+  # ESC-09 (OPEN, provisional): common equity sampling grid across all 60
+  # combinations, required for comparable drawdown-based metrics.
+  equity_sampling: "daily"
+  calendar_year_basis_days: 365.25          # calendar year, not a 252-day equities convention
+  sharpe_annualisation_bars_per_year: 252   # daily common grid, sqrt(252)
+  risk_free_rate: 0.0                       # shared with the quantstats reconciliation
+  monte_carlo_draws: 1000                   # conditioned random-entry benchmark
+  # Base seed for `numpy.random.default_rng(base_seed + stable_combination_index)`.
+  # The specification requires a seeded generator instance for determinism but
+  # names no value; any fixed value satisfies that requirement identically, so
+  # this is an engineering choice, not a specification gap.
+  base_seed: 20260909
+  bonferroni_family_size: 60                # ESC-06 (resolved): instrument x timeframe axis
+  alpha_family: 0.05
+  min_oos_trades: 30                        # fewer is INSUFFICIENT DATA, never scored
+  fixed_horizons_bars: [5, 20, 100]          # Section 10 fixed-horizon signal test

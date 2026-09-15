@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw market data shared across strategies (large binary Parquet, not versioned)
+data/raw/
