@@ -71,7 +71,9 @@ IMPLEMENTATION_TIERS: dict[str, str] = {
 # ---------------------------------------------------------------------------
 
 
-def _check_precomputed(series: pd.Series, df: pd.DataFrame, *, name: str, expected_first_valid: int) -> None:
+def _check_precomputed(
+    series: pd.Series, df: pd.DataFrame, *, name: str, expected_first_valid: int
+) -> None:
     """Cheap consistency check for a caller-supplied precomputed series (the
     memoization path `compute()` uses to avoid recomputing shared indicators).
 
@@ -408,9 +410,21 @@ def compute(df: pd.DataFrame, config: FrozenParams) -> pd.DataFrame:
 
     middle = middle_band(df, window=band_window)
     stddev = population_stdev(df, window=band_window, ddof=ddof)
-    upper = upper_band(df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, stddev=stddev)
-    lower = lower_band(df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, stddev=stddev)
-    bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, upper=upper, lower=lower)
+    upper = upper_band(
+        df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, stddev=stddev
+    )
+    lower = lower_band(
+        df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, stddev=stddev
+    )
+    bw = bandwidth(
+        df,
+        window=band_window,
+        ddof=ddof,
+        multiplier=multiplier,
+        middle=middle,
+        upper=upper,
+        lower=lower,
+    )
     threshold = squeeze_threshold(
         df,
         band_window=band_window,

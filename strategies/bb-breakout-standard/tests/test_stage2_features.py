@@ -195,8 +195,9 @@ def test_percentile_interpolation_is_linear_between_observations():
 def test_squeeze_threshold_actually_uses_the_configured_interpolation():
     # Unlike the fixture above (which only checks pandas/numpy semantics),
     # this drives the production function itself, so it would catch a
-    # regression where `interpolation`/`percentile` stop being threaded
-    # through from config.
+    # regression where `interpolation` stops being threaded through from
+    # config. See test_squeeze_threshold_actually_uses_the_configured_
+    # percentile below for the equivalent check on `percentile`.
     df = _bars(300)
     linear = features.squeeze_threshold(
         df,
@@ -223,6 +224,35 @@ def test_squeeze_threshold_actually_uses_the_configured_interpolation():
     # the case, so a real difference here proves `interpolation` reached the
     # underlying `Series.rolling(...).quantile(...)` call.
     assert not np.allclose(linear.loc[valid], lower.loc[valid])
+
+
+def test_squeeze_threshold_actually_uses_the_configured_percentile():
+    # Companion to the interpolation test above: drives squeeze_threshold
+    # with two different `percentile` values on the same fixture, so a
+    # regression where `percentile` stops being threaded through from config
+    # (e.g. a hardcoded 0.10) would fail this rather than go unnoticed.
+    df = _bars(300)
+    low_percentile = features.squeeze_threshold(
+        df,
+        band_window=20,
+        ddof=0,
+        multiplier=2.0,
+        bandwidth_window=100,
+        percentile=0.10,
+        interpolation="linear",
+    )
+    high_percentile = features.squeeze_threshold(
+        df,
+        band_window=20,
+        ddof=0,
+        multiplier=2.0,
+        bandwidth_window=100,
+        percentile=0.50,
+        interpolation="linear",
+    )
+    valid = low_percentile.notna() & high_percentile.notna()
+    assert valid.any()
+    assert not np.allclose(low_percentile.loc[valid], high_percentile.loc[valid])
 
 
 # ---------------------------------------------------------------------------
