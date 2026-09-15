@@ -7,31 +7,31 @@ carried through so no test is silently dropped.
 
 ## 0. Preconditions
 
-- [ ] PROJECT_ROOT confirmed: `/home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-standard`
-- [ ] No escalation item is OPEN and blocking — ESC-01, ESC-02, ESC-04 and ESC-06 are resolved; ESC-03, ESC-05, ESC-07, ESC-08 and ESC-09 are OPEN, non-blocking, each with a provisional choice recorded
-- [ ] `config/frozen_params.yaml` written from `model-spec-intake.md` and committed
-- [ ] `config.py` computes the SHA-256 of the frozen params at run start; `paths.py` resolves every path from the root
-- [ ] `pyproject.toml` + `uv.lock` committed; run header records resolved library versions
-- [ ] `data/raw/` populated by hand from Dukascopy: 12 instruments × 5 timeframes × bid+ask, spanning 2015-01-01 → 2026-08-31 **plus at least 119 bars of pre-2015 warm-up per combination**. Acquisition is manual and out of scope for this change; the pipeline validates what it finds and does not fetch.
-- [ ] `errors.py` defines `SpecificationGapError`, `DataQualityError`, `StateMachineError`
-- [ ] `data/raw/` and `outputs/` git-ignored
+- [x] PROJECT_ROOT confirmed: `/home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-standard`
+- [x] No escalation item is OPEN and blocking — ESC-01, ESC-02, ESC-04 and ESC-06 are resolved; ESC-03, ESC-05, ESC-07, ESC-08 and ESC-09 are OPEN, non-blocking, each with a provisional choice recorded
+- [x] `config/frozen_params.yaml` written from `model-spec-intake.md` and committed
+- [x] `config.py` computes the SHA-256 of the frozen params at run start; `paths.py` resolves every path from the root
+- [x] `pyproject.toml` + `uv.lock` committed; run header records resolved library versions
+- [x] `data/raw/` populated by hand from Dukascopy: 12 instruments × 5 timeframes × bid+ask, spanning 2015-01-01 → 2026-08-31 **plus at least 119 bars of pre-2015 warm-up per combination**. Acquisition is manual and out of scope for this change; the pipeline validates what it finds and does not fetch.
+- [x] `errors.py` defines `SpecificationGapError`, `DataQualityError`, `StateMachineError`
+- [x] `data/raw/` and `outputs/` git-ignored
 
 ## 1. Data quality
 
-- [ ] `dataio.py`: loader → UTC-aware timestamps, ascending sort, `RangeIndex` reset, float64, Parquet writer to `data/interim/` partitioned instrument/timeframe/side, config hash in file metadata
-- [ ] `quality.py` structural checks: monotonic non-duplicate index, timeframe-grid alignment, OHLC coherence, finite and strictly positive values, bid/ask timestamp-set identity, `ask >= bid`
-- [ ] Gap classification against `pandas-market-calendars` `CME_FX`: scheduled, holiday, thin-liquidity, genuine outage. Never forward-fill; drop and record
-- [ ] Warm-up provenance: assert ≥119 bars before 2015-01-01 per combination; publish the first tradeable index as the first bar on or after the IS start
-- [ ] Conversion-instrument coverage: exact-timestamp match counts and nearest-prior fallback counts for USDJPY, GBPUSD, USDCAD, USDCHF against every traded instrument's signal bars; fail above the declared fallback threshold
-- [ ] Intrabar proxy coverage: assert each instrument's 5m series has no defect-class gap over any holding window it must resolve
-- [ ] Distributional sanity: annualised vol band, kurtosis, >10σ returns listed individually with timestamps, price-level plausibility (catches the USDJPY decimal error), spread distribution median/p90/p99 per instrument and timeframe
-- [ ] `QualityReport` to `outputs/quality/` as JSON + CSV, one row per (instrument, timeframe, side) with PASS/FAIL
-- [ ] Gate wiring: `DataQualityError` halts the run before any feature is computed
-- [ ] **Test:** a synthetic mid-session outage halts the pipeline; a weekend gap does not
-- [ ] **Test:** no forward-filled bar is ever inserted — post-quality bar count equals observed bar count
-- [ ] **Test:** a DST-duplicated timestamp is reported and fails the check rather than being deduplicated
-- [ ] **Test:** a negative spread is reported by count and timestamp, not clipped
-- [ ] **Test:** a 1D series starting exactly on 2015-01-01 fails the warm-up pre-history check
+- [x] `dataio.py`: loader → UTC-aware timestamps, ascending sort, `RangeIndex` reset, float64, Parquet writer to `data/interim/` partitioned instrument/timeframe/side, config hash in file metadata
+- [x] `quality.py` structural checks: monotonic non-duplicate index, timeframe-grid alignment, OHLC coherence, finite and strictly positive values, bid/ask timestamp-set identity, `ask >= bid`
+- [x] Gap classification against `pandas-market-calendars` `CME_FX`: scheduled, holiday, thin-liquidity, genuine outage. Never forward-fill; drop and record
+- [x] Warm-up provenance: assert ≥119 bars before 2015-01-01 per combination; publish the first tradeable index as the first bar on or after the IS start
+- [x] Conversion-instrument coverage: exact-timestamp match counts and nearest-prior fallback counts for USDJPY, GBPUSD, USDCAD, USDCHF against every traded instrument's signal bars; fail above the declared fallback threshold
+- [x] Intrabar proxy coverage: assert each instrument's 5m series has no defect-class gap over any holding window it must resolve
+- [x] Distributional sanity: annualised vol band, kurtosis, >10σ returns listed individually with timestamps, price-level plausibility (catches the USDJPY decimal error), spread distribution median/p90/p99 per instrument and timeframe
+- [x] `QualityReport` to `outputs/quality/` as JSON + CSV, one row per (instrument, timeframe, side) with PASS/FAIL
+- [x] Gate wiring: `DataQualityError` halts the run before any feature is computed
+- [x] **Test:** a synthetic mid-session outage halts the pipeline; a weekend gap does not
+- [x] **Test:** no forward-filled bar is ever inserted — post-quality bar count equals observed bar count
+- [x] **Test:** a DST-duplicated timestamp is reported and fails the check rather than being deduplicated
+- [x] **Test:** a negative spread is reported by count and timestamp, not clipped
+- [x] **Test:** a 1D series starting exactly on 2015-01-01 fails the warm-up pre-history check
 
 ## 2. Feature calculation
 
