@@ -15,3 +15,8 @@ class DataQualityError(Exception):
 
 class StateMachineError(Exception):
     """An observed state transition is not listed in the specification's state table."""
+
+
+class FeatureIntegrityError(Exception):
+    """A Stage 2 computed indicator fails its own internal consistency check;
+    the run halts before the defect can reach Stage 3."""

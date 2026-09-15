@@ -9,8 +9,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from strategy import features
+from strategy import dataio, features
 from strategy.config import FrozenParams
+from strategy.errors import FeatureIntegrityError
+from strategy.paths import Paths
 
 
 def _config(**indicator_overrides) -> FrozenParams:
@@ -54,6 +56,28 @@ def _bars(n: int, *, seed: int = 0, base_price: float = 1.10) -> pd.DataFrame:
             "low": low.astype("float64"),
             "close": close.astype("float64"),
         }
+    )
+
+
+def _paths(tmp_path) -> Paths:
+    return Paths(
+        root=tmp_path,
+        config_dir=tmp_path / "config",
+        frozen_params=tmp_path / "config" / "frozen_params.yaml",
+        data_raw=tmp_path / "data" / "raw",
+        data_interim=tmp_path / "data" / "interim",
+        notebooks=tmp_path / "notebooks",
+        docs=tmp_path / "docs",
+        specification=tmp_path / "docs" / "spec.md",
+        known_ohlc_defects=tmp_path / "docs" / "raw-data-ohlc-defects.csv",
+        known_negative_spread_exceptions=tmp_path / "docs" / "raw-data-negative-spread-exceptions.csv",
+        tests=tmp_path / "tests",
+        outputs=tmp_path / "outputs",
+        outputs_quality=tmp_path / "outputs" / "quality",
+        outputs_trades=tmp_path / "outputs" / "trades",
+        outputs_metrics=tmp_path / "outputs" / "metrics",
+        outputs_figures=tmp_path / "outputs" / "figures",
+        outputs_tearsheets=tmp_path / "outputs" / "tearsheets",
     )
 
 
@@ -158,6 +182,39 @@ def test_percentile_interpolation_is_linear_between_observations():
     assert expected not in values
 
 
+def test_squeeze_threshold_actually_uses_the_configured_interpolation():
+    # Unlike the fixture above (which only checks pandas/numpy semantics),
+    # this drives the production function itself, so it would catch a
+    # regression where `interpolation`/`percentile` stop being threaded
+    # through from config.
+    df = _bars(300)
+    linear = features.squeeze_threshold(
+        df,
+        band_window=20,
+        ddof=0,
+        multiplier=2.0,
+        bandwidth_window=100,
+        percentile=0.10,
+        interpolation="linear",
+    )
+    lower = features.squeeze_threshold(
+        df,
+        band_window=20,
+        ddof=0,
+        multiplier=2.0,
+        bandwidth_window=100,
+        percentile=0.10,
+        interpolation="lower",
+    )
+    valid = linear.notna() & lower.notna()
+    assert valid.any()
+    # "linear" and "lower" interpolation only agree when the percentile lands
+    # exactly on an observation; with continuous BandWidth data that is never
+    # the case, so a real difference here proves `interpolation` reached the
+    # underlying `Series.rolling(...).quantile(...)` call.
+    assert not np.allclose(linear.loc[valid], lower.loc[valid])
+
+
 # ---------------------------------------------------------------------------
 # Task 34: Test (E14) — Tier 2 cross-check, vacuous here
 # ---------------------------------------------------------------------------
@@ -259,27 +316,7 @@ def test_warmup_nans_are_not_filled_and_first_tradeable_index_published():
 
 
 def test_write_features_round_trip(tmp_path):
-    from strategy.paths import Paths
-
-    paths = Paths(
-        root=tmp_path,
-        config_dir=tmp_path / "config",
-        frozen_params=tmp_path / "config" / "frozen_params.yaml",
-        data_raw=tmp_path / "data" / "raw",
-        data_interim=tmp_path / "data" / "interim",
-        notebooks=tmp_path / "notebooks",
-        docs=tmp_path / "docs",
-        specification=tmp_path / "docs" / "spec.md",
-        known_ohlc_defects=tmp_path / "docs" / "raw-data-ohlc-defects.csv",
-        known_negative_spread_exceptions=tmp_path / "docs" / "raw-data-negative-spread-exceptions.csv",
-        tests=tmp_path / "tests",
-        outputs=tmp_path / "outputs",
-        outputs_quality=tmp_path / "outputs" / "quality",
-        outputs_trades=tmp_path / "outputs" / "trades",
-        outputs_metrics=tmp_path / "outputs" / "metrics",
-        outputs_figures=tmp_path / "outputs" / "figures",
-        outputs_tearsheets=tmp_path / "outputs" / "tearsheets",
-    )
+    paths = _paths(tmp_path)
 
     df = _bars(150)
     result = features.compute(df, _config())
@@ -292,3 +329,99 @@ def test_write_features_round_trip(tmp_path):
     table = pq.read_table(out_path)
     assert table.schema.metadata[b"config_hash"] == b"deadbeef"
     assert table.num_rows == len(df)
+
+
+# ---------------------------------------------------------------------------
+# Task 30-35 support: orchestration coverage and integrity-guard behaviour
+# ---------------------------------------------------------------------------
+
+
+def test_run_loads_interim_bid_and_writes_one_feature_table_per_combination(tmp_path):
+    paths = _paths(tmp_path)
+    paths.data_raw.mkdir(parents=True)
+
+    for instrument in ("EURUSD", "GBPUSD"):
+        for timeframe in ("1H", "4H"):
+            for side in ("bid", "ask"):
+                dataio.write_interim(
+                    paths, _bars(150), instrument, timeframe, side, config_hash="cfg-hash"
+                )
+
+    config = _config()
+    config = FrozenParams(
+        meta=config.meta,
+        calendar=config.calendar,
+        universe={"instruments": ["EURUSD", "GBPUSD"], "timeframes": ["1H", "4H"]},
+        indicators=config.indicators,
+        execution=config.execution,
+        portfolio=config.portfolio,
+        costs=config.costs,
+        data_quality=config.data_quality,
+        metrics=config.metrics,
+        config_hash="cfg-hash",
+    )
+
+    written = features.run(paths, config)
+
+    assert set(written) == {
+        ("EURUSD", "1H"),
+        ("EURUSD", "4H"),
+        ("GBPUSD", "1H"),
+        ("GBPUSD", "4H"),
+    }
+    for (instrument, timeframe), out_path in written.items():
+        assert out_path == paths.data_interim / instrument / timeframe / "features" / "features.parquet"
+        assert out_path.exists()
+
+        import pyarrow.parquet as pq
+
+        table = pq.read_table(out_path)
+        assert table.schema.metadata[b"config_hash"] == b"cfg-hash"
+        assert table.schema.metadata[b"instrument"] == instrument.encode("utf-8")
+        assert table.num_rows == 150
+
+
+def test_run_propagates_missing_interim_file_as_file_not_found_error(tmp_path):
+    paths = _paths(tmp_path)
+    paths.data_raw.mkdir(parents=True)
+    # No interim files written: `run()` must not swallow the missing-input
+    # signal from `dataio.load_interim`.
+    config = FrozenParams(
+        meta={},
+        calendar="CME_FX",
+        universe={"instruments": ["EURUSD"], "timeframes": ["1H"]},
+        indicators=_config().indicators,
+        execution={"warmup_bars": 119},
+        portfolio={},
+        costs={},
+        data_quality={},
+        metrics={},
+        config_hash="cfg-hash",
+    )
+    with pytest.raises(FileNotFoundError):
+        features.run(paths, config)
+
+
+def test_assert_bandwidth_identity_raises_feature_integrity_error_not_assertion_error():
+    # A bare `assert` is compiled out under `python -O`/PYTHONOPTIMIZE=1,
+    # which would silently disable this guard; it must raise an ordinary
+    # exception instead so the check cannot be optimised away.
+    broken = pd.DataFrame(
+        {
+            "middle": [1.0, 1.0],
+            "stddev": [0.1, 0.1],
+            "bandwidth": [0.5, 0.5],  # inconsistent with 4*stddev/middle == 0.4
+        }
+    )
+    with pytest.raises(FeatureIntegrityError, match="Eq. \\(11\\) identity"):
+        features._assert_bandwidth_identity(broken)
+
+
+def test_assert_warmup_indices_raises_feature_integrity_error_not_assertion_error():
+    df = _bars(300)
+    result = features.compute(df, _config())
+    corrupted = result.copy()
+    corrupted.loc[0, "tr"] = 0.0  # first valid index shifts from 1 to 0
+
+    with pytest.raises(FeatureIntegrityError, match="first non-NaN index"):
+        features._assert_warmup_indices(corrupted, band_window=20, bandwidth_window=100)

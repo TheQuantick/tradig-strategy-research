@@ -40,6 +40,32 @@ def test_load_raw_missing_file_raises(paths):
         dataio.load_raw(paths, "EURUSD", "1H", "bid")
 
 
+def test_load_interim_missing_file_raises(paths):
+    paths.data_interim.mkdir(parents=True)
+    with pytest.raises(FileNotFoundError):
+        dataio.load_interim(paths, "EURUSD", "1H", "bid")
+
+
+def test_load_interim_round_trips_what_write_interim_wrote(paths):
+    paths.data_raw.mkdir(parents=True)
+    ts = pd.date_range("2024-01-01", periods=5, freq="1h", tz="UTC")
+    df = pd.DataFrame(
+        {
+            "bar_start_ts": ts,
+            "open": [1.1, 1.2, 1.3, 1.4, 1.5],
+            "high": [1.1002, 1.2002, 1.3002, 1.4002, 1.5002],
+            "low": [1.0998, 1.1998, 1.2998, 1.3998, 1.4998],
+            "close": [1.1001, 1.2001, 1.3001, 1.4001, 1.5001],
+        }
+    )
+    dataio.write_interim(paths, df, "EURUSD", "1H", "bid", config_hash="deadbeef")
+
+    reloaded = dataio.load_interim(paths, "EURUSD", "1H", "bid")
+
+    assert list(reloaded.columns) == dataio.NORMALISED_COLUMNS
+    pd.testing.assert_frame_equal(reloaded, df)
+
+
 def test_write_interim_round_trip_and_metadata(paths):
     paths.data_raw.mkdir(parents=True)
     ts = pd.date_range("2024-01-01", periods=5, freq="1h", tz="UTC")

@@ -26,6 +26,7 @@ import pyarrow.parquet as pq
 
 from strategy import dataio
 from strategy.config import FrozenParams
+from strategy.errors import FeatureIntegrityError
 from strategy.paths import Paths
 
 # Tolerance for the Eq. (11) algebraic identity check. This is a floating-point
@@ -82,25 +83,73 @@ def population_stdev(df: pd.DataFrame, *, window: int, ddof: int) -> pd.Series:
     return close.rolling(window).std(ddof=ddof)
 
 
-def upper_band(df: pd.DataFrame, *, window: int, ddof: int, multiplier: float) -> pd.Series:
-    """Eq. (9): middle + multiplier * population stdev."""
-    return middle_band(df, window=window) + multiplier * population_stdev(
-        df, window=window, ddof=ddof
-    )
+def upper_band(
+    df: pd.DataFrame,
+    *,
+    window: int,
+    ddof: int,
+    multiplier: float,
+    middle: pd.Series | None = None,
+    stddev: pd.Series | None = None,
+) -> pd.Series:
+    """Eq. (9): middle + multiplier * population stdev.
+
+    `middle`/`stddev` may be passed in already computed (as `compute()` does)
+    to avoid recomputing them; omitted, each is computed from `df` as usual.
+    """
+    if middle is None:
+        middle = middle_band(df, window=window)
+    if stddev is None:
+        stddev = population_stdev(df, window=window, ddof=ddof)
+    return middle + multiplier * stddev
 
 
-def lower_band(df: pd.DataFrame, *, window: int, ddof: int, multiplier: float) -> pd.Series:
-    """Eq. (10): middle - multiplier * population stdev."""
-    return middle_band(df, window=window) - multiplier * population_stdev(
-        df, window=window, ddof=ddof
-    )
+def lower_band(
+    df: pd.DataFrame,
+    *,
+    window: int,
+    ddof: int,
+    multiplier: float,
+    middle: pd.Series | None = None,
+    stddev: pd.Series | None = None,
+) -> pd.Series:
+    """Eq. (10): middle - multiplier * population stdev.
+
+    `middle`/`stddev` may be passed in already computed (as `compute()` does)
+    to avoid recomputing them; omitted, each is computed from `df` as usual.
+    """
+    if middle is None:
+        middle = middle_band(df, window=window)
+    if stddev is None:
+        stddev = population_stdev(df, window=window, ddof=ddof)
+    return middle - multiplier * stddev
 
 
-def bandwidth(df: pd.DataFrame, *, window: int, ddof: int, multiplier: float) -> pd.Series:
-    """Eq. (11): (upper - lower) / middle."""
-    upper = upper_band(df, window=window, ddof=ddof, multiplier=multiplier)
-    lower = lower_band(df, window=window, ddof=ddof, multiplier=multiplier)
-    middle = middle_band(df, window=window)
+def bandwidth(
+    df: pd.DataFrame,
+    *,
+    window: int,
+    ddof: int,
+    multiplier: float,
+    middle: pd.Series | None = None,
+    upper: pd.Series | None = None,
+    lower: pd.Series | None = None,
+) -> pd.Series:
+    """Eq. (11): (upper - lower) / middle.
+
+    `middle`/`upper`/`lower` may be passed in already computed (as `compute()`
+    does) to avoid recomputing them. This deliberately still divides the
+    (possibly reused) `upper - lower` by `middle` rather than taking a
+    algebraic shortcut through `stddev` directly: `_assert_bandwidth_identity`
+    depends on this function using the *same* upper/lower construction as the
+    rest of the pipeline to be able to catch a mismatched-multiplier defect.
+    """
+    if middle is None:
+        middle = middle_band(df, window=window)
+    if upper is None:
+        upper = upper_band(df, window=window, ddof=ddof, multiplier=multiplier, middle=middle)
+    if lower is None:
+        lower = lower_band(df, window=window, ddof=ddof, multiplier=multiplier, middle=middle)
     return (upper - lower) / middle
 
 
@@ -113,12 +162,19 @@ def squeeze_threshold(
     bandwidth_window: int,
     percentile: float,
     interpolation: str,
+    bandwidth_series: pd.Series | None = None,
 ) -> pd.Series:
     """Eq. (12): rolling `percentile`-th percentile of BandWidth over
     `bandwidth_window` values inclusive of the current bar, linear
     interpolation pinned explicitly (a pandas default that has changed across
-    versions)."""
-    bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
+    versions).
+
+    `bandwidth_series` may be passed in already computed (as `compute()`
+    does) to avoid recomputing it; omitted, it is computed from `df` as usual.
+    """
+    bw = bandwidth_series
+    if bw is None:
+        bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
     return bw.rolling(bandwidth_window).quantile(percentile, interpolation=interpolation)
 
 
@@ -131,6 +187,8 @@ def squeeze(
     bandwidth_window: int,
     percentile: float,
     interpolation: str,
+    bandwidth_series: pd.Series | None = None,
+    threshold_series: pd.Series | None = None,
 ) -> pd.Series:
     """Eq. (13): Sq_t = 1[BW_t <= Q_t], unshifted. The Sq_{t-1} read used by
     the entry predicates (Eqs. 16-17) is Stage 3's responsibility, not this
@@ -140,17 +198,26 @@ def squeeze(
     comparison evaluates `NaN <= NaN` as `False`, not `NaN`, which would
     silently turn every warm-up row into a real (and wrong) "not squeezed"
     reading instead of leaving it unfilled.
+
+    `bandwidth_series`/`threshold_series` may be passed in already computed
+    (as `compute()` does) to avoid recomputing them; omitted, each is
+    computed from `df` as usual.
     """
-    bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
-    thr = squeeze_threshold(
-        df,
-        band_window=band_window,
-        ddof=ddof,
-        multiplier=multiplier,
-        bandwidth_window=bandwidth_window,
-        percentile=percentile,
-        interpolation=interpolation,
-    )
+    bw = bandwidth_series
+    if bw is None:
+        bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
+    thr = threshold_series
+    if thr is None:
+        thr = squeeze_threshold(
+            df,
+            band_window=band_window,
+            ddof=ddof,
+            multiplier=multiplier,
+            bandwidth_window=bandwidth_window,
+            percentile=percentile,
+            interpolation=interpolation,
+            bandwidth_series=bw,
+        )
     result = (bw <= thr).astype("boolean")
     result[bw.isna() | thr.isna()] = pd.NA
     return result
@@ -170,11 +237,17 @@ def true_range(df: pd.DataFrame) -> pd.Series:
     return candidates.max(axis=1, skipna=False)
 
 
-def wilder_atr(df: pd.DataFrame, *, alpha: float) -> pd.Series:
+def wilder_atr(
+    df: pd.DataFrame, *, alpha: float, true_range_series: pd.Series | None = None
+) -> pd.Series:
     """Eq. (15): Wilder's smoothing, exactly `ewm(alpha=1/14, adjust=False)` on
     True Range — not a 14-bar simple mean. `alpha` is read from config as
-    `1/atr_window` precomputed, so this module contains no bare `1/14`."""
-    tr = true_range(df)
+    `1/atr_window` precomputed, so this module contains no bare `1/14`.
+
+    `true_range_series` may be passed in already computed (as `compute()`
+    does) to avoid recomputing it; omitted, it is computed from `df` as usual.
+    """
+    tr = true_range_series if true_range_series is not None else true_range(df)
     return tr.ewm(alpha=alpha, adjust=False).mean()
 
 
@@ -184,21 +257,29 @@ def wilder_atr(df: pd.DataFrame, *, alpha: float) -> pd.Series:
 
 
 def _assert_bandwidth_identity(features: pd.DataFrame) -> None:
-    """Eq. (11)'s right-hand identity: BW_t == 4*s_t/BB0_t. A cheap assertion
-    that catches a broken band construction (e.g. a mismatched multiplier
-    between the upper and lower band) before it silently reaches Stage 3."""
+    """Eq. (11)'s right-hand identity: BW_t == 4*s_t/BB0_t. A cheap check that
+    catches a broken band construction (e.g. a mismatched multiplier between
+    the upper and lower band) before it silently reaches Stage 3.
+
+    Raises `FeatureIntegrityError` rather than using a bare `assert`: `assert`
+    is compiled out entirely under `python -O`/`PYTHONOPTIMIZE=1`, which would
+    silently disable this guard instead of skipping only the check's cost.
+    """
     identity = 4.0 * features["stddev"] / features["middle"]
     valid = features["bandwidth"].notna() & identity.notna()
-    assert np.allclose(
+    if not np.allclose(
         features.loc[valid, "bandwidth"],
         identity.loc[valid],
         rtol=_BANDWIDTH_IDENTITY_RTOL,
         atol=_BANDWIDTH_IDENTITY_ATOL,
-    ), "BandWidth fails the Eq. (11) identity BW_t == 4*s_t/BB0_t"
+    ):
+        raise FeatureIntegrityError("BandWidth fails the Eq. (11) identity BW_t == 4*s_t/BB0_t")
 
 
-def _assert_warmup_indices(features: pd.DataFrame, *, band_window: int, bandwidth_window: int) -> None:
-    """Assert the first non-NaN index of every indicator matches the warm-up
+def _assert_warmup_indices(
+    features: pd.DataFrame, *, band_window: int, bandwidth_window: int
+) -> None:
+    """Check the first non-NaN index of every indicator matches the warm-up
     arithmetic the specification implies: a `rolling(N)` indicator's first
     valid row is `N - 1` (0-indexed); a rolling indicator built on top of
     another rolling indicator's output compounds the two warm-ups. True Range
@@ -206,7 +287,11 @@ def _assert_warmup_indices(features: pd.DataFrame, *, band_window: int, bandwidt
     prior close, so both are first valid at row 1 regardless of the
     specification's nominal "14 bars" table entry, which describes how many
     TR observations feed the *classic* Wilder seed, not this pandas `ewm`
-    formulation the specification itself pins as equivalent (Eq. 15 note)."""
+    formulation the specification itself pins as equivalent (Eq. 15 note).
+
+    Raises `FeatureIntegrityError` rather than using a bare `assert`, for the
+    same reason as `_assert_bandwidth_identity` above.
+    """
     band_first_valid = band_window - 1
     threshold_first_valid = band_first_valid + bandwidth_window - 1
     tr_first_valid = 1
@@ -224,17 +309,27 @@ def _assert_warmup_indices(features: pd.DataFrame, *, band_window: int, bandwidt
     }
     for column, expected_index in expected.items():
         actual_index = features[column].first_valid_index()
-        assert actual_index == expected_index, (
-            f"{column} first non-NaN index is {actual_index}, "
-            f"expected {expected_index} from warm-up arithmetic"
-        )
+        if actual_index != expected_index:
+            raise FeatureIntegrityError(
+                f"{column} first non-NaN index is {actual_index}, "
+                f"expected {expected_index} from warm-up arithmetic"
+            )
 
 
 def compute(df: pd.DataFrame, config: FrozenParams) -> pd.DataFrame:
     """Add every Stage 2 indicator column to a copy of `df` (never mutating
     the input), asserting the Eq. (11) identity and every warm-up boundary
     before returning. `df` must be the bid series — signals are computed on
-    bid consistently across all 60 combinations (Section 7)."""
+    bid consistently across all 60 combinations (Section 7).
+
+    Each indicator function is called exactly once here and its result is
+    threaded into the functions built on top of it (`upper`/`lower` reuse
+    `middle`/`stddev`, `bandwidth` reuses `upper`/`lower`, and so on), rather
+    than letting every function recompute its dependencies from `df` — the
+    same functions remain independently callable (and are exercised that way
+    by the indicator-level tests) with their dependencies recomputed from
+    `df` when called standalone.
+    """
     ind = config.indicators
     band_window = int(ind["middle_band_window"])
     ddof = int(ind["stdev_ddof"])
@@ -244,32 +339,45 @@ def compute(df: pd.DataFrame, config: FrozenParams) -> pd.DataFrame:
     interpolation = str(ind["percentile_interpolation"])
     atr_alpha = float(ind["atr_alpha"])
 
+    middle = middle_band(df, window=band_window)
+    stddev = population_stdev(df, window=band_window, ddof=ddof)
+    upper = upper_band(df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, stddev=stddev)
+    lower = lower_band(df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, stddev=stddev)
+    bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier, middle=middle, upper=upper, lower=lower)
+    threshold = squeeze_threshold(
+        df,
+        band_window=band_window,
+        ddof=ddof,
+        multiplier=multiplier,
+        bandwidth_window=bandwidth_window,
+        percentile=percentile,
+        interpolation=interpolation,
+        bandwidth_series=bw,
+    )
+    sq = squeeze(
+        df,
+        band_window=band_window,
+        ddof=ddof,
+        multiplier=multiplier,
+        bandwidth_window=bandwidth_window,
+        percentile=percentile,
+        interpolation=interpolation,
+        bandwidth_series=bw,
+        threshold_series=threshold,
+    )
+    tr = true_range(df)
+    atr = wilder_atr(df, alpha=atr_alpha, true_range_series=tr)
+
     result = df.copy()
-    result["middle"] = middle_band(df, window=band_window)
-    result["stddev"] = population_stdev(df, window=band_window, ddof=ddof)
-    result["upper"] = upper_band(df, window=band_window, ddof=ddof, multiplier=multiplier)
-    result["lower"] = lower_band(df, window=band_window, ddof=ddof, multiplier=multiplier)
-    result["bandwidth"] = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
-    result["sq_threshold"] = squeeze_threshold(
-        df,
-        band_window=band_window,
-        ddof=ddof,
-        multiplier=multiplier,
-        bandwidth_window=bandwidth_window,
-        percentile=percentile,
-        interpolation=interpolation,
-    )
-    result["squeeze"] = squeeze(
-        df,
-        band_window=band_window,
-        ddof=ddof,
-        multiplier=multiplier,
-        bandwidth_window=bandwidth_window,
-        percentile=percentile,
-        interpolation=interpolation,
-    )
-    result["tr"] = true_range(df)
-    result["atr"] = wilder_atr(df, alpha=atr_alpha)
+    result["middle"] = middle
+    result["stddev"] = stddev
+    result["upper"] = upper
+    result["lower"] = lower
+    result["bandwidth"] = bw
+    result["sq_threshold"] = threshold
+    result["squeeze"] = sq
+    result["tr"] = tr
+    result["atr"] = atr
 
     _assert_bandwidth_identity(result)
     _assert_warmup_indices(result, band_window=band_window, bandwidth_window=bandwidth_window)
