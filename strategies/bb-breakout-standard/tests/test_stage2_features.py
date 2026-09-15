@@ -340,12 +340,18 @@ def test_run_loads_interim_bid_and_writes_one_feature_table_per_combination(tmp_
     paths = _paths(tmp_path)
     paths.data_raw.mkdir(parents=True)
 
+    # Bid and ask get distinct seeds (and therefore distinct `close` series)
+    # deliberately: a fixture where bid == ask could not tell an accidental
+    # `dataio.load_interim(..., "ask")` in `run()` apart from the correct
+    # `"bid"` call, since the outputs would be identical either way.
+    bid_fixtures: dict[tuple[str, str], pd.DataFrame] = {}
     for instrument in ("EURUSD", "GBPUSD"):
         for timeframe in ("1H", "4H"):
-            for side in ("bid", "ask"):
-                dataio.write_interim(
-                    paths, _bars(150), instrument, timeframe, side, config_hash="cfg-hash"
-                )
+            bid = _bars(150, seed=0)
+            ask = _bars(150, seed=999)
+            bid_fixtures[(instrument, timeframe)] = bid
+            dataio.write_interim(paths, bid, instrument, timeframe, "bid", config_hash="cfg-hash")
+            dataio.write_interim(paths, ask, instrument, timeframe, "ask", config_hash="cfg-hash")
 
     config = _config()
     config = FrozenParams(
@@ -379,6 +385,10 @@ def test_run_loads_interim_bid_and_writes_one_feature_table_per_combination(tmp_
         assert table.schema.metadata[b"config_hash"] == b"cfg-hash"
         assert table.schema.metadata[b"instrument"] == instrument.encode("utf-8")
         assert table.num_rows == 150
+
+        written_close = pd.read_parquet(out_path, columns=["close"])["close"].reset_index(drop=True)
+        bid_close = bid_fixtures[(instrument, timeframe)]["close"].reset_index(drop=True)
+        pd.testing.assert_series_equal(written_close, bid_close, check_names=False)
 
 
 def test_run_propagates_missing_interim_file_as_file_not_found_error(tmp_path):

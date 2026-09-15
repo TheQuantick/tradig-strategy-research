@@ -71,6 +71,30 @@ IMPLEMENTATION_TIERS: dict[str, str] = {
 # ---------------------------------------------------------------------------
 
 
+def _check_precomputed(series: pd.Series, df: pd.DataFrame, *, name: str, expected_first_valid: int) -> None:
+    """Cheap consistency check for a caller-supplied precomputed series (the
+    memoization path `compute()` uses to avoid recomputing shared indicators).
+
+    Does not recompute `series` — that would defeat the point of memoizing it
+    — but a rolling-window indicator's warm-up boundary is a fingerprint of
+    the window it was built with, so comparing `first_valid_index()` against
+    what the window arguments given *here* imply catches the common misuse of
+    passing in a series built with a different window, at O(1) extra cost.
+    """
+    if len(series) != len(df) or not series.index.equals(df.index):
+        raise ValueError(
+            f"precomputed {name!r} does not align with df "
+            f"({len(series)} rows vs df's {len(df)}, or a mismatched index)"
+        )
+    actual_first_valid = series.first_valid_index()
+    if actual_first_valid is not None and actual_first_valid != expected_first_valid:
+        raise ValueError(
+            f"precomputed {name!r} has first valid index {actual_first_valid}, "
+            f"expected {expected_first_valid} from the window arguments given here — "
+            "it looks like it was computed with different parameters"
+        )
+
+
 def middle_band(df: pd.DataFrame, *, window: int) -> pd.Series:
     """Eq. (7): SMA(window) of Close."""
     close = df["close"].astype("float64")
@@ -96,11 +120,17 @@ def upper_band(
 
     `middle`/`stddev` may be passed in already computed (as `compute()` does)
     to avoid recomputing them; omitted, each is computed from `df` as usual.
+    A passed-in series is checked for consistency with `window` (see
+    `_check_precomputed`) rather than trusted blindly.
     """
     if middle is None:
         middle = middle_band(df, window=window)
+    else:
+        _check_precomputed(middle, df, name="middle", expected_first_valid=window - 1)
     if stddev is None:
         stddev = population_stdev(df, window=window, ddof=ddof)
+    else:
+        _check_precomputed(stddev, df, name="stddev", expected_first_valid=window - 1)
     return middle + multiplier * stddev
 
 
@@ -117,11 +147,17 @@ def lower_band(
 
     `middle`/`stddev` may be passed in already computed (as `compute()` does)
     to avoid recomputing them; omitted, each is computed from `df` as usual.
+    A passed-in series is checked for consistency with `window` (see
+    `_check_precomputed`) rather than trusted blindly.
     """
     if middle is None:
         middle = middle_band(df, window=window)
+    else:
+        _check_precomputed(middle, df, name="middle", expected_first_valid=window - 1)
     if stddev is None:
         stddev = population_stdev(df, window=window, ddof=ddof)
+    else:
+        _check_precomputed(stddev, df, name="stddev", expected_first_valid=window - 1)
     return middle - multiplier * stddev
 
 
@@ -143,13 +179,21 @@ def bandwidth(
     algebraic shortcut through `stddev` directly: `_assert_bandwidth_identity`
     depends on this function using the *same* upper/lower construction as the
     rest of the pipeline to be able to catch a mismatched-multiplier defect.
+    A passed-in series is checked for consistency with `window` (see
+    `_check_precomputed`) rather than trusted blindly.
     """
     if middle is None:
         middle = middle_band(df, window=window)
+    else:
+        _check_precomputed(middle, df, name="middle", expected_first_valid=window - 1)
     if upper is None:
         upper = upper_band(df, window=window, ddof=ddof, multiplier=multiplier, middle=middle)
+    else:
+        _check_precomputed(upper, df, name="upper", expected_first_valid=window - 1)
     if lower is None:
         lower = lower_band(df, window=window, ddof=ddof, multiplier=multiplier, middle=middle)
+    else:
+        _check_precomputed(lower, df, name="lower", expected_first_valid=window - 1)
     return (upper - lower) / middle
 
 
@@ -171,10 +215,14 @@ def squeeze_threshold(
 
     `bandwidth_series` may be passed in already computed (as `compute()`
     does) to avoid recomputing it; omitted, it is computed from `df` as usual.
+    A passed-in series is checked for consistency with `band_window` (see
+    `_check_precomputed`) rather than trusted blindly.
     """
     bw = bandwidth_series
     if bw is None:
         bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
+    else:
+        _check_precomputed(bw, df, name="bandwidth_series", expected_first_valid=band_window - 1)
     return bw.rolling(bandwidth_window).quantile(percentile, interpolation=interpolation)
 
 
@@ -201,11 +249,15 @@ def squeeze(
 
     `bandwidth_series`/`threshold_series` may be passed in already computed
     (as `compute()` does) to avoid recomputing them; omitted, each is
-    computed from `df` as usual.
+    computed from `df` as usual. A passed-in series is checked for
+    consistency with `band_window`/`bandwidth_window` (see
+    `_check_precomputed`) rather than trusted blindly.
     """
     bw = bandwidth_series
     if bw is None:
         bw = bandwidth(df, window=band_window, ddof=ddof, multiplier=multiplier)
+    else:
+        _check_precomputed(bw, df, name="bandwidth_series", expected_first_valid=band_window - 1)
     thr = threshold_series
     if thr is None:
         thr = squeeze_threshold(
@@ -217,6 +269,13 @@ def squeeze(
             percentile=percentile,
             interpolation=interpolation,
             bandwidth_series=bw,
+        )
+    else:
+        _check_precomputed(
+            thr,
+            df,
+            name="threshold_series",
+            expected_first_valid=band_window - 1 + bandwidth_window - 1,
         )
     result = (bw <= thr).astype("boolean")
     result[bw.isna() | thr.isna()] = pd.NA
@@ -246,8 +305,16 @@ def wilder_atr(
 
     `true_range_series` may be passed in already computed (as `compute()`
     does) to avoid recomputing it; omitted, it is computed from `df` as usual.
+    Checked for alignment with `df` (see `_check_precomputed`) — True Range's
+    warm-up boundary is fixed at row 1 regardless of `alpha`, so unlike the
+    other indicators there is no window mismatch to fingerprint here, only a
+    misaligned/wrong-source series.
     """
-    tr = true_range_series if true_range_series is not None else true_range(df)
+    if true_range_series is None:
+        tr = true_range(df)
+    else:
+        _check_precomputed(true_range_series, df, name="true_range_series", expected_first_valid=1)
+        tr = true_range_series
     return tr.ewm(alpha=alpha, adjust=False).mean()
 
 
