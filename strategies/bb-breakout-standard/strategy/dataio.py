@@ -89,6 +89,18 @@ def load_raw(paths: Paths, instrument: str, timeframe: str, side: str) -> pd.Dat
     return out
 
 
+def load_interim(paths: Paths, instrument: str, timeframe: str, side: str) -> pd.DataFrame:
+    """Load one (instrument, timeframe, side) series already validated and
+    normalised by `quality.run()` from `data/interim/`. Unlike `load_raw`,
+    the file is already sorted, UTC-aware and float64, so no further
+    normalisation happens here.
+    """
+    path = paths.data_interim / instrument / timeframe / side / "bars.parquet"
+    if not path.exists():
+        raise FileNotFoundError(f"No interim file for {instrument} {timeframe} {side} at {path}")
+    return pd.read_parquet(path, columns=NORMALISED_COLUMNS)
+
+
 def write_interim(
     paths: Paths,
     df: pd.DataFrame,
