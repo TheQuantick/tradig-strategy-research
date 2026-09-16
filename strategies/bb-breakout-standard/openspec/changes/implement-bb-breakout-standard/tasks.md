@@ -35,19 +35,19 @@ carried through so no test is silently dropped.
 
 ## 2. Feature calculation
 
-- [ ] `features.py`: middle band `rolling(20).mean()`; **population** stdev `rolling(20).std(ddof=0)`; upper/lower at ±2.0σ; BandWidth `(upper-lower)/middle`
-- [ ] Squeeze threshold `rolling(100).quantile(0.10, interpolation="linear")`, window inclusive of the current bar; `squeeze = bandwidth <= threshold`
-- [ ] True Range per Eq. (14); Wilder ATR as `ewm(alpha=1/14, adjust=False).mean()` — not a 14-bar simple mean
-- [ ] All computed on the **bid** series; float64 throughout; no numeric literals outside config
-- [ ] Record the implementation tier per indicator (expected: all Tier 1 numpy/pandas). Any Tier 2 or Tier 3 entry is a finding for the notebook table
-- [ ] Warm-up NaNs preserved unfilled; assert first non-NaN index per indicator; publish first tradeable index 119
-- [ ] Persist feature tables to `data/interim/` with config hash in metadata
-- [ ] **Test (C4, part):** assert `BW_t == 4*s_t/BB0_t` to floating-point tolerance on a full real series, and that a deliberately mismatched band multiplier fails it
-- [ ] **Test:** population vs sample stdev fixture — a `ddof=1` variant fails the assertion (factor `sqrt(20/19)`)
-- [ ] **Test:** Wilder ATR fixture distinguishes it from a 14-bar simple mean of TR
-- [ ] **Test:** percentile interpolation fixture where the 10th percentile falls between observations
-- [ ] **Test (E14):** every Tier 2 indicator agrees with a Tier 1 reference on a fixture to a stated tolerance — skipped as vacuous only if the tier table records no Tier 2 indicator, and recorded as vacuous rather than as passing
-- [ ] **Test:** indicator functions do not mutate their input DataFrame
+- [x] `features.py`: middle band `rolling(20).mean()`; **population** stdev `rolling(20).std(ddof=0)`; upper/lower at ±2.0σ; BandWidth `(upper-lower)/middle`
+- [x] Squeeze threshold `rolling(100).quantile(0.10, interpolation="linear")`, window inclusive of the current bar; `squeeze = bandwidth <= threshold`
+- [x] True Range per Eq. (14); Wilder ATR as `ewm(alpha=1/14, adjust=False).mean()` — not a 14-bar simple mean
+- [x] All computed on the **bid** series; float64 throughout; no numeric literals outside config
+- [x] Record the implementation tier per indicator (expected: all Tier 1 numpy/pandas). Any Tier 2 or Tier 3 entry is a finding for the notebook table
+- [x] Warm-up NaNs preserved unfilled; assert first non-NaN index per indicator; publish first tradeable index 119
+- [x] Persist feature tables to `data/interim/` with config hash in metadata
+- [x] **Test (C4, part):** assert `BW_t == 4*s_t/BB0_t` to floating-point tolerance on a full real series, and that a deliberately mismatched band multiplier fails it
+- [x] **Test:** population vs sample stdev fixture — a `ddof=1` variant fails the assertion (factor `sqrt(20/19)`)
+- [x] **Test:** Wilder ATR fixture distinguishes it from a 14-bar simple mean of TR
+- [x] **Test:** percentile interpolation fixture where the 10th percentile falls between observations
+- [x] **Test (E14):** every Tier 2 indicator agrees with a Tier 1 reference on a fixture to a stated tolerance — skipped as vacuous only if the tier table records no Tier 2 indicator, and recorded as vacuous rather than as passing
+- [x] **Test:** indicator functions do not mutate their input DataFrame
 
 ## 3. Signal generation
 
