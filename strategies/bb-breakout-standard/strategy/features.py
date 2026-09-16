@@ -492,6 +492,16 @@ def write_features(
     return out_path
 
 
+def load_features(paths: Paths, instrument: str, timeframe: str) -> pd.DataFrame:
+    """Load one (instrument, timeframe) feature table already computed and
+    persisted by `run()`/`write_features` — the read side of that pair, used
+    by Stage 3 onward instead of recomputing indicators from bid bars."""
+    path = paths.data_interim / instrument / timeframe / "features" / "features.parquet"
+    if not path.exists():
+        raise FileNotFoundError(f"No feature table for {instrument} {timeframe} at {path}")
+    return pd.read_parquet(path, columns=FEATURE_COLUMNS)
+
+
 def run(paths: Paths, config: FrozenParams) -> dict[tuple[str, str], Path]:
     """Compute and persist the feature table for every (instrument, timeframe)
     in the universe, reading the Stage 1-validated bid series."""
