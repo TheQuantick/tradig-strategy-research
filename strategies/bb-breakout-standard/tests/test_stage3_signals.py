@@ -6,6 +6,8 @@ against feature-shaped DataFrames rather than the full 60-combination
 
 from __future__ import annotations
 
+import zlib
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,6 +16,13 @@ from strategy import features, signals
 from strategy.config import FrozenParams
 from strategy.errors import SignalIntegrityError
 from strategy.paths import Paths
+
+
+def _fixture_seed(instrument: str, timeframe: str) -> int:
+    """Deterministic, distinct seed per (instrument, timeframe) pair —
+    `zlib.crc32` rather than Python's `hash()`, which is randomised per
+    process for strings and would make failures non-reproducible."""
+    return zlib.crc32(f"{instrument}:{timeframe}".encode("utf-8"))
 
 
 def _feature_df(
@@ -100,6 +109,41 @@ def test_squeeze_prev_reads_the_prior_bar():
     assert pd.isna(result.iloc[0])
     assert result.iloc[1] == False  # noqa: E712 - explicit pandas boolean compare
     assert result.iloc[2] == True  # noqa: E712
+
+
+# ---------------------------------------------------------------------------
+# A misaligned `squeeze_prev_series` must be rejected, not silently
+# realigned by pandas index matching (mirrors features._check_precomputed's
+# guard for every threaded indicator series in Stage 2).
+# ---------------------------------------------------------------------------
+
+
+def test_long_entry_predicate_rejects_a_misaligned_squeeze_prev_series():
+    df = _feature_df(
+        close=[1.0999, 1.1001, 1.0500],
+        upper=[1.1000, 1.1000, 1.1000],
+        lower=[0.9000, 0.9000, 0.9000],
+        middle=[1.0500, 1.0500, 1.0500],
+        squeeze=[True, False, False],
+    )
+    wrong_length = pd.array([True, False], dtype="boolean")
+    with pytest.raises(ValueError, match="does not align with df"):
+        signals.long_entry_predicate(df, squeeze_prev_series=pd.Series(wrong_length))
+
+
+def test_short_entry_predicate_rejects_a_misaligned_squeeze_prev_series():
+    df = _feature_df(
+        close=[1.0999, 1.1001, 1.0500],
+        upper=[1.1000, 1.1000, 1.1000],
+        lower=[0.9000, 0.9000, 0.9000],
+        middle=[1.0500, 1.0500, 1.0500],
+        squeeze=[True, False, False],
+    )
+    wrong_index = pd.Series(
+        pd.array([True, False, True], dtype="boolean"), index=[10, 11, 12]
+    )
+    with pytest.raises(ValueError, match="does not align with df"):
+        signals.short_entry_predicate(df, squeeze_prev_series=wrong_index)
 
 
 # ---------------------------------------------------------------------------
@@ -338,6 +382,30 @@ def test_compute_returns_direction_aligned_with_event_idx():
     assert len(result.exit_pred_long) == len(df)
 
 
+def test_compute_returns_read_only_arrays():
+    # SignalSet is a frozen dataclass, but frozen=True only blocks attribute
+    # reassignment, not in-place mutation of the arrays it holds -- these
+    # must be independently marked non-writeable so a future consumer (e.g.
+    # Stage 7, which reads SignalSets across combinations processed in
+    # parallel per design.md) cannot silently corrupt a shared array.
+    df = _feature_df(
+        close=[1.0999, 1.1001, 1.0500, 0.8999, 0.8990],
+        upper=[1.1000, 1.1000, 1.1000, 1.1000, 1.1000],
+        lower=[0.9000, 0.9000, 0.9000, 0.9000, 0.9000],
+        middle=[1.0500, 1.0500, 1.0500, 1.0500, 1.0500],
+        squeeze=[True, False, True, True, False],
+    )
+    result = signals.compute(df)
+
+    assert result.event_idx.flags.writeable is False
+    assert result.direction.flags.writeable is False
+    assert result.exit_pred_long.flags.writeable is False
+    assert result.exit_pred_short.flags.writeable is False
+
+    with pytest.raises(ValueError, match="read-only"):
+        result.event_idx[0] = 999
+
+
 def test_compute_does_not_mutate_input():
     df = _feature_df(
         close=[1.0999, 1.1001, 1.0500],
@@ -372,9 +440,15 @@ def test_run_loads_features_and_computes_one_signal_set_per_combination(tmp_path
         config_hash="cfg-hash",
     )
 
-    rng = np.random.default_rng(0)
+    n = 300
+    # Each instrument gets its own seed, derived deterministically from the
+    # (instrument, timeframe) pair, so the two fixtures are pairwise
+    # distinct -- a shared/sequential seed could hide `run()` reading the
+    # wrong instrument's feature file, since both fixtures would look
+    # equally plausible regardless of which one `run()` actually loaded.
+    feature_tables: dict[tuple[str, str], pd.DataFrame] = {}
     for instrument in ("EURUSD", "GBPUSD"):
-        n = 300
+        rng = np.random.default_rng(_fixture_seed(instrument, "1H"))
         close = 1.10 + np.cumsum(rng.normal(0.0, 0.0005, n))
         high = close + rng.uniform(0.0001, 0.0003, n)
         low = close - rng.uniform(0.0001, 0.0003, n)
@@ -388,11 +462,30 @@ def test_run_loads_features_and_computes_one_signal_set_per_combination(tmp_path
             }
         )
         feature_table = features.compute(bid_df, config)
+        feature_tables[(instrument, "1H")] = feature_table
         features.write_features(paths, feature_table, instrument, "1H", config.config_hash)
 
     signal_sets = signals.run(paths, config)
 
     assert set(signal_sets) == {("EURUSD", "1H"), ("GBPUSD", "1H")}
-    for signal_set in signal_sets.values():
+
+    # The two combinations must actually differ -- otherwise the per-key
+    # comparison below couldn't discriminate a cross-load bug in the first
+    # place (both keys would trivially "match" a swapped assignment too).
+    eur, gbp = signal_sets[("EURUSD", "1H")], signal_sets[("GBPUSD", "1H")]
+    assert not np.array_equal(eur.exit_pred_long, gbp.exit_pred_long)
+
+    for key, signal_set in signal_sets.items():
         assert isinstance(signal_set, signals.SignalSet)
-        assert len(signal_set.exit_pred_long) == 300
+        assert len(signal_set.exit_pred_long) == n
+
+        # `run()`'s SignalSet for this key must match an independent
+        # `compute()` over *that same key's* own feature table -- not
+        # another combination's -- which is exactly what a cross-load
+        # regression in `run()` (e.g. a transposed loop variable) would
+        # break.
+        expected = signals.compute(feature_tables[key])
+        np.testing.assert_array_equal(signal_set.event_idx, expected.event_idx)
+        np.testing.assert_array_equal(signal_set.direction, expected.direction)
+        np.testing.assert_array_equal(signal_set.exit_pred_long, expected.exit_pred_long)
+        np.testing.assert_array_equal(signal_set.exit_pred_short, expected.exit_pred_short)

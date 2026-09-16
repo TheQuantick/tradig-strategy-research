@@ -47,6 +47,20 @@ def squeeze_prev(df: pd.DataFrame) -> pd.Series:
     return df["squeeze"].shift(1)
 
 
+def _check_aligned(series: pd.Series, df: pd.DataFrame, *, name: str) -> None:
+    """A precomputed series threaded in by a caller (as `compute()` does
+    with `squeeze_prev`) must align with `df` row-for-row. Without this
+    check, pandas' `&` silently realigns by index label on a mismatch —
+    producing False/NA for every non-matching row instead of raising — the
+    same misuse `features._check_precomputed` guards against for every
+    threaded indicator series in Stage 2."""
+    if len(series) != len(df) or not series.index.equals(df.index):
+        raise ValueError(
+            f"{name} does not align with df "
+            f"({len(series)} rows vs df's {len(df)}, or a mismatched index)"
+        )
+
+
 def long_entry_predicate(
     df: pd.DataFrame, *, squeeze_prev_series: pd.Series | None = None
 ) -> pd.Series:
@@ -54,13 +68,19 @@ def long_entry_predicate(
     S(t). Strict `>` on the breakout bar, non-strict `<=` on the prior bar;
     the asymmetry is deliberate and is what Acceptance Test #4 pins down.
 
-    Always plain `bool`, never `pd.NA`: unlike `features.squeeze` (which
-    preserves NA through warm-up as an indicator-identity concern), a signal
-    the pipeline cannot yet evaluate is correctly "not firing", not
+    Always concrete `True`/`False`, never `pd.NA`: unlike `features.squeeze`
+    (which preserves NA through warm-up as an indicator-identity concern), a
+    signal the pipeline cannot yet evaluate is correctly "not firing", not
     "unknown" — this is a gating decision, and warm-up rows must never fire
-    (Section 4: no position before row index 119).
+    (Section 4: no position before row index 119). The returned `Series`
+    stays pandas' nullable `"boolean"` dtype (not numpy `bool`); only the
+    values, never the dtype label, are guaranteed NA-free.
     """
-    sq_prev = squeeze_prev_series if squeeze_prev_series is not None else squeeze_prev(df)
+    if squeeze_prev_series is None:
+        sq_prev = squeeze_prev(df)
+    else:
+        _check_aligned(squeeze_prev_series, df, name="squeeze_prev_series")
+        sq_prev = squeeze_prev_series
     close = df["close"].astype("float64")
     upper = df["upper"].astype("float64")
     cross_up = (close > upper) & (close.shift(1) <= upper.shift(1))
@@ -72,7 +92,11 @@ def short_entry_predicate(
 ) -> pd.Series:
     """Eq. (17) with the `state_t = FLAT` conjunct removed — the short leg of
     S(t). Strict `<` on the breakout bar, non-strict `>=` on the prior bar."""
-    sq_prev = squeeze_prev_series if squeeze_prev_series is not None else squeeze_prev(df)
+    if squeeze_prev_series is None:
+        sq_prev = squeeze_prev(df)
+    else:
+        _check_aligned(squeeze_prev_series, df, name="squeeze_prev_series")
+        sq_prev = squeeze_prev_series
     close = df["close"].astype("float64")
     lower = df["lower"].astype("float64")
     cross_down = (close < lower) & (close.shift(1) >= lower.shift(1))
@@ -174,12 +198,25 @@ def compute(df: pd.DataFrame) -> SignalSet:
 
     idx = event_index(signal)
     dir_at_events = direction.iloc[idx].to_numpy(dtype=np.int8)
+    exit_pred_long = long_exit_predicate(df).to_numpy(dtype=bool)
+    exit_pred_short = short_exit_predicate(df).to_numpy(dtype=bool)
+
+    # `SignalSet` is a frozen dataclass, but `frozen=True` only blocks
+    # attribute *reassignment* — it does nothing to the writability of the
+    # arrays themselves. Stage 7 will read these across combinations
+    # processed in parallel (design.md), so an accidental in-place write to
+    # a shared array must raise immediately rather than silently corrupt a
+    # result and break the "byte-identical trade logs" determinism
+    # guarantee. Mirrors config.py's `_freeze()`, which closes the same gap
+    # for `FrozenParams`.
+    for array in (idx, dir_at_events, exit_pred_long, exit_pred_short):
+        array.setflags(write=False)
 
     return SignalSet(
         event_idx=idx,
         direction=dir_at_events,
-        exit_pred_long=long_exit_predicate(df).to_numpy(dtype=bool),
-        exit_pred_short=short_exit_predicate(df).to_numpy(dtype=bool),
+        exit_pred_long=exit_pred_long,
+        exit_pred_short=exit_pred_short,
     )
 
 
