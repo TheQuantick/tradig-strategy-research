@@ -51,18 +51,18 @@ carried through so no test is silently dropped.
 
 ## 3. Signal generation
 
-- [ ] `signals.py`: ungated `S(t)` per Eq. (3) — the entry predicate **without** the `state = FLAT` conjunct — and `D(t)` per Eq. (4); persisted before any gating
-- [ ] Squeeze term read as `Sq_{t-1}`, never `Sq_t`
-- [ ] Crossing semantics: current-bar band condition **and** prior-bar non-condition, so a sustained excursion fires once
-- [ ] Boundary operators exactly as written: strict `>`/`<` on the breakout bar, non-strict `<=`/`>=` on the prior bar and on the squeeze predicate
-- [ ] Middle-band exit predicates per Eqs. (18)/(19), same crossing semantics
-- [ ] Sparse event index via `flatnonzero`; per-combination fired-event count table emitted before gating
-- [ ] **Test (C4, part):** `C_t == BB+_t` exactly is **not** a breakout; `BW_t == Q_t` exactly **is** a squeeze — explicit exact-equality fixtures on both sides
-- [ ] **Test (C6a):** the 5-bar toy replay — closes at `[Upper-0.0002, Upper-0.0001, Upper+0.0001, Upper+0.0003, Middle-0.0001]` against constant Upper/Middle — fires the long entry exactly at bar 3 and the long exit crossing exactly at bar 5, bar for bar
-- [ ] **Test:** direction legs are mutually exclusive on every bar; a corrupted fixture with upper below lower raises rather than silently assigning a direction
-- [ ] **Test:** a sustained four-bar excursion beyond the band produces exactly one event
-- [ ] **Test:** `Sq_t = 1` with `Sq_{t-1} = 0` does not fire
-- [ ] **Test (E16, part):** a combination firing zero events reports zero here, not an exception three stages later
+- [x] `signals.py`: ungated `S(t)` per Eq. (3) — the entry predicate **without** the `state = FLAT` conjunct — and `D(t)` per Eq. (4); persisted before any gating
+- [x] Squeeze term read as `Sq_{t-1}`, never `Sq_t`
+- [x] Crossing semantics: current-bar band condition **and** prior-bar non-condition, so a sustained excursion fires once
+- [x] Boundary operators exactly as written: strict `>`/`<` on the breakout bar, non-strict `<=`/`>=` on the prior bar and on the squeeze predicate
+- [x] Middle-band exit predicates per Eqs. (18)/(19), same crossing semantics
+- [x] Sparse event index via `flatnonzero`; per-combination fired-event count table emitted before gating
+- [x] **Test (C4, part):** `C_t == BB+_t` exactly is **not** a breakout; `BW_t == Q_t` exactly **is** a squeeze — explicit exact-equality fixtures on both sides
+- [x] **Test (C6a):** the 5-bar toy replay — closes at `[Upper-0.0002, Upper-0.0001, Upper+0.0001, Upper+0.0003, Middle-0.0001]` against constant Upper/Middle — fires the long entry exactly at bar 3 and the long exit crossing exactly at bar 5, bar for bar
+- [x] **Test:** direction legs are mutually exclusive on every bar; a corrupted fixture with upper below lower raises rather than silently assigning a direction
+- [x] **Test:** a sustained four-bar excursion beyond the band produces exactly one event
+- [x] **Test:** `Sq_t = 1` with `Sq_{t-1} = 0` does not fire
+- [x] **Test (E16, part):** a combination firing zero events reports zero here, not an exception three stages later
 
 ## 4. Execution
 
