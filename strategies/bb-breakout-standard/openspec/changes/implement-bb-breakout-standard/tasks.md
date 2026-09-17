@@ -112,19 +112,19 @@ carried through so no test is silently dropped.
 
 ## 7. State machine
 
-- [ ] `engine.py`: explicit three-state machine (`FLAT`, `LONG`, `SHORT`) looping the **sparse event index** over numpy arrays, never `iterrows`/`itertuples`
-- [ ] At a permitted entry: open, resolve the exit via Stage 6, advance the cursor past the exit fill; count swallowed events
-- [ ] Every transition checked against the Section 3 state table; unlisted transitions raise `StateMachineError` rather than being logged and skipped
-- [ ] Reversal forbidden: on a coincident exit and opposite entry, only the exit executes; the entry is re-evaluated no earlier than the next bar
-- [ ] Minimum one flat bar enforced between an exit fill and the next legal entry
-- [ ] No position before row index 119
-- [ ] Returns **candidate** trades, explicitly not realised trades
-- [ ] **Test (C3):** every observed transition appears in the state table; a forced `LONG → SHORT` raises
-- [ ] **Test (C1):** minimum `signal_bar_idx` across all 60 combinations is ≥119
-- [ ] **Test (C6b):** the ≥120-bar synthetic warm-up chain (flat → contracting → breaking out) lands the first legal signal no earlier than bar 119 and activates the squeeze percentile logic as hand-verified
-- [ ] **Test:** consecutive trades in one combination always have entry `signal_bar_idx` strictly greater than the previous exit bar index
-- [ ] **Test:** events firing while a position is open are swallowed and counted, never traded
-- [ ] **Test (C2, part):** two runs in independent fresh processes hash to identical per-combination candidate logs
+- [x] `engine.py`: explicit three-state machine (`FLAT`, `LONG`, `SHORT`) looping the **sparse event index** over numpy arrays, never `iterrows`/`itertuples`
+- [x] At a permitted entry: open, resolve the exit via Stage 6, advance the cursor past the exit fill; count swallowed events
+- [x] Every transition checked against the Section 3 state table; unlisted transitions raise `StateMachineError` rather than being logged and skipped
+- [x] Reversal forbidden: on a coincident exit and opposite entry, only the exit executes; the entry is re-evaluated no earlier than the next bar
+- [x] Minimum one flat bar enforced between an exit fill and the next legal entry
+- [x] No position before row index 119
+- [x] Returns **candidate** trades, explicitly not realised trades
+- [x] **Test (C3):** every observed transition appears in the state table; a forced `LONG → SHORT` raises
+- [x] **Test (C1):** minimum `signal_bar_idx` across all 60 combinations is ≥119
+- [x] **Test (C6b):** the ≥120-bar synthetic warm-up chain (flat → contracting → breaking out) lands the first legal signal no earlier than bar 119 and activates the squeeze percentile logic as hand-verified
+- [x] **Test:** consecutive trades in one combination always have entry `signal_bar_idx` strictly greater than the previous exit bar index
+- [x] **Test:** events firing while a position is open are swallowed and counted, never traded
+- [x] **Test (C2, part):** two runs in independent fresh processes hash to identical per-combination candidate logs
 
 ## 8. Portfolio aggregation
 
