@@ -84,13 +84,13 @@ carried through so no test is silently dropped.
 
 ## 5. Position management
 
-- [ ] `positions.py`: frozen `Position` record capturing side, entry ts/idx, entry px, size, stop, `take_profit=None`, deadline, fx rate, `equity_at_entry`, config hash
-- [ ] Immutability guards raising on any post-entry change to `stop_level`, `size_units`, `take_profit_level` or `side`
-- [ ] Mark-to-market on the most recent closed bar for diagnostics only; never feeds back into an open position's size or stop
-- [ ] **Test (E11):** mutating `stop_level` mid-position raises
-- [ ] **Test:** mutating `size_units` mid-position raises — no pyramiding, no scaling out
-- [ ] **Test (E12):** absent mechanisms asserted absent — no take-profit, no trailing stop, no session filter, no news blackout, no forced Friday flattening; a position open across a Friday close stays open
-- [ ] **Test:** portfolio equity moving while a position is open leaves that position's size and stop unchanged, while the *next* entry's size does reflect the new equity
+- [x] `positions.py`: frozen `Position` record capturing side, entry ts/idx, entry px, size, stop, `take_profit=None`, deadline, fx rate, `equity_at_entry`, config hash
+- [x] Immutability guards raising on any post-entry change to `stop_level`, `size_units`, `take_profit_level` or `side`
+- [x] Mark-to-market on the most recent closed bar for diagnostics only; never feeds back into an open position's size or stop
+- [x] **Test (E11):** mutating `stop_level` mid-position raises
+- [x] **Test:** mutating `size_units` mid-position raises — no pyramiding, no scaling out
+- [x] **Test (E12):** absent mechanisms asserted absent — no take-profit, no trailing stop, no session filter, no news blackout, no forced Friday flattening; a position open across a Friday close stays open
+- [x] **Test:** portfolio equity moving while a position is open leaves that position's size and stop unchanged, while the *next* entry's size does reflect the new equity
 
 ## 6. Exit resolution
 

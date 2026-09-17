@@ -35,6 +35,7 @@ class EntryCandidate:
     side: int  # +1 long, -1 short
     signal_bar_idx: int  # row i
     signal_ts: pd.Timestamp
+    entry_bar_idx: int  # row i+1, the fill bar -- ESC-01's "entry_i" convention
     entry_ts: pd.Timestamp  # row i+1's timestamp
     entry_px: float  # ask[i+1] for longs, bid[i+1] for shorts
     entry_fill_archetype: str
@@ -332,6 +333,7 @@ def compute_candidates(
                 side=int(side_arr[j]),
                 signal_bar_idx=int(idx[j]),
                 signal_ts=pd.Timestamp(signal_ts[j]),
+                entry_bar_idx=int(fill_idx[j]),
                 entry_ts=pd.Timestamp(entry_ts[j]),
                 entry_px=float(entry_px[j]),
                 entry_fill_archetype=archetype,

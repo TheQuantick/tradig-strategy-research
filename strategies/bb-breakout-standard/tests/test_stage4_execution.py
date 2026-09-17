@@ -87,6 +87,12 @@ def test_entry_fills_at_open_of_next_row_not_signal_rows_own_close():
     assert c.entry_px == pytest.approx(1.1032)  # ask_open[3], not row 2's own price
     assert c.entry_ts == features["bar_start_ts"].iloc[3]
     assert c.signal_bar_idx == 2
+    assert c.entry_bar_idx == 3  # the fill row, the single source of truth
+    # Stage 5's Position record must read this field rather than re-deriving
+    # signal_bar_idx + 1 independently -- pinning it here means a future
+    # fill archetype with a different offset breaks this assertion instead
+    # of silently drifting from what Position carries forward.
+    assert c.entry_bar_idx == c.signal_bar_idx + 1
 
 
 def test_signal_on_final_row_is_dropped_and_counted():
