@@ -302,6 +302,34 @@ def test_earlier_stop_beats_a_later_middle_band_close():
     assert res.exit_ts == pd.Timestamp("2024-01-01T09:35:00Z")
 
 
+def test_stop_wins_an_exact_tie_against_a_close_based_exit_off_5m():
+    # Every coarser timeframe's bar boundary is also a 5m boundary, so a
+    # breach in the very first 5m sub-bar of a fill bar ties exactly with a
+    # close-based exit's own fill timestamp -- reachable off the 5m sleeves,
+    # not just the native-5m ambiguity case. The 4H time-stop deadline here
+    # fills at 08:00; the 5m proxy bar starting at 08:00 also breaches.
+    signal_ts = pd.date_range("2024-01-01T00:00:00Z", periods=5, freq="4h", tz="UTC").to_numpy()
+    position = _position(
+        side=1, stop_level=1.0980, entry_ts=pd.Timestamp(signal_ts[1]),
+        entry_bar_idx=1, time_stop_deadline_idx=1,  # fills at signal_ts[2] == 08:00
+    )
+    exit_pred = np.zeros(5, dtype=bool)
+    exit_open = exit_close = np.full(5, 1.10)
+
+    proxy_ts = _5m_ts(200)
+    proxy_open = np.full(200, 1.10)
+    proxy_low = np.full(200, 1.10)
+    breach_idx = int(pd.DatetimeIndex(proxy_ts).searchsorted(pd.Timestamp("2024-01-01T08:00:00Z")))
+    proxy_low[breach_idx] = 1.0970  # breaches right at 08:00, tying TIME's fill ts
+
+    res = exits.resolve_exit(
+        position, signal_ts, exit_pred, exit_open, exit_close,
+        proxy_ts, proxy_open, proxy_low, is_native_5m=False,
+    )
+    assert res.exit_reason == "STOP"
+    assert res.exit_ts == pd.Timestamp("2024-01-01T08:00:00Z")
+
+
 # ---------------------------------------------------------------------------
 # Task: a coincident conditional exit and time-stop deadline resolve to
 # CONDITIONAL
@@ -501,6 +529,12 @@ def test_trade_log_rejects_a_non_null_take_profit_level(paths):
 
 def test_trade_log_rejects_a_non_stop_row_with_an_exit_proxy_idx(paths):
     df = _trade_log_df(_trade_log_row(exit_reason="CONDITIONAL", exit_proxy_idx=7))
+    with pytest.raises(ValueError, match="exit_proxy_idx"):
+        exits.write_trade_log(paths, df, "EURUSD", "1H", _config())
+
+
+def test_trade_log_rejects_a_stop_row_missing_an_exit_proxy_idx(paths):
+    df = _trade_log_df(_trade_log_row(exit_reason="STOP", exit_proxy_idx=None))
     with pytest.raises(ValueError, match="exit_proxy_idx"):
         exits.write_trade_log(paths, df, "EURUSD", "1H", _config())
 

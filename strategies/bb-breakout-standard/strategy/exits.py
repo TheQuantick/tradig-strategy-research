@@ -31,10 +31,13 @@ happens to resolve.
 axes.** On an exact timestamp tie between the two close-based exits, the
 specification is explicit: `CONDITIONAL` beats `TIME` (Eqs. (18)/(19) are
 "checked first each bar"). The specification does not address an exact tie
-between `STOP` and a close-based exit -- structurally near-impossible off
-the 5m sleeves, and covered by the ambiguity convention on them -- so this
-module extends the same conservative reading Eq. (21) already embodies:
-`STOP` wins any exact tie. `_TIE_BREAK_RANK` encodes both in one sort key.
+between `STOP` and a close-based exit. On the 5m sleeves this is exactly
+the ambiguity convention above. Off them it is rarer but not impossible:
+every coarser timeframe's bar boundary is also a 5m boundary by
+construction, so a breach in the very first 5m sub-bar of a fill bar ties
+exactly. This module extends the same conservative reading Eq. (21) already
+embodies: `STOP` wins any exact tie. `_TIE_BREAK_RANK` encodes both in one
+sort key.
 """
 
 from __future__ import annotations
@@ -369,6 +372,8 @@ def _validate_trade_log(df: pd.DataFrame) -> None:
     stop_rows = df["exit_reason"] == "STOP"
     if (df.loc[~stop_rows, "exit_proxy_idx"].notna()).any():
         raise ValueError("exit_proxy_idx must be null for every non-STOP exit")
+    if df.loc[stop_rows, "exit_proxy_idx"].isna().any():
+        raise ValueError("exit_proxy_idx must be non-null for every STOP exit")
     if df["take_profit_level"].notna().any():
         raise ValueError("take_profit_level must be null on every trade-log row")
 
