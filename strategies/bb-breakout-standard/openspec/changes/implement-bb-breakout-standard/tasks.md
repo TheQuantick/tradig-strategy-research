@@ -94,21 +94,21 @@ carried through so no test is silently dropped.
 
 ## 6. Exit resolution
 
-- [ ] `exits.py` barrier set: middle-band conditional exit (signal-timeframe close cadence, fills at next open), protective stop (5m cadence, fills per Eq. 21), time stop (bar count, fills at next open)
-- [ ] 5m proxy required for every timeframe; for the 5m sleeves the proxy is the signal series itself
-- [ ] First-touch: `searchsorted` on the 5m index for the first proxy bar strictly after the entry fill, then one `flatnonzero` pass per trade over the holding window
-- [ ] Eq. (21) stop fill: `min(Stop, O_u)` long / `max(Stop, O_u)` short; `gap_fill_applied` set where the open was worse
-- [ ] Precedence: earliest timestamp at the finest available resolution wins; on exact equality the conditional exit takes precedence over the time stop
-- [ ] 5m intrabar ambiguity: stop assumed first when one bar contains both events; `intrabar_ambiguity_flag` set
-- [ ] Exit fill side: longs sell at bid, shorts buy at ask
-- [ ] Trade-log writer to `outputs/trades/` matching the `design.md` schema exactly, partitioned by instrument and timeframe; parallel skip log with `skip_reason`
-- [ ] `END_OF_DATA` trades written, reported separately, excluded from completed-round-trip statistics
-- [ ] **Test (E9):** gap-fill correctness — a synthetic 5m bar opening beyond the stop fills at the open, not the level, for both long and short
-- [ ] **Test:** a stop breach mid-4H-bar exits at that 5m bar, not at the next 4H close or open
-- [ ] **Test:** cadence precedence — a stop at 09:35 and a middle-band close at 12:00 in one holding period resolve to `STOP`
-- [ ] **Test:** a coincident conditional exit and time-stop deadline resolve to `CONDITIONAL`
-- [ ] **Test:** an ambiguous 5m bar (low breaches stop, close back through middle) books `STOP` with the flag set; no combination above 5m ever carries the flag
-- [ ] **Test (E15):** trade log matches its declared schema exactly, no nulls in required fields, `exit_reason` confined to the closed enum
+- [x] `exits.py` barrier set: middle-band conditional exit (signal-timeframe close cadence, fills at next open), protective stop (5m cadence, fills per Eq. 21), time stop (bar count, fills at next open)
+- [x] 5m proxy required for every timeframe; for the 5m sleeves the proxy is the signal series itself
+- [x] First-touch: `searchsorted` on the 5m index for the first proxy bar strictly after the entry fill, then one `flatnonzero` pass per trade over the holding window
+- [x] Eq. (21) stop fill: `min(Stop, O_u)` long / `max(Stop, O_u)` short; `gap_fill_applied` set where the open was worse
+- [x] Precedence: earliest timestamp at the finest available resolution wins; on exact equality the conditional exit takes precedence over the time stop
+- [x] 5m intrabar ambiguity: stop assumed first when one bar contains both events; `intrabar_ambiguity_flag` set
+- [x] Exit fill side: longs sell at bid, shorts buy at ask
+- [x] Trade-log writer to `outputs/trades/` matching the `design.md` schema exactly, partitioned by instrument and timeframe; parallel skip log with `skip_reason`
+- [x] `END_OF_DATA` trades written, reported separately, excluded from completed-round-trip statistics
+- [x] **Test (E9):** gap-fill correctness — a synthetic 5m bar opening beyond the stop fills at the open, not the level, for both long and short
+- [x] **Test:** a stop breach mid-4H-bar exits at that 5m bar, not at the next 4H close or open
+- [x] **Test:** cadence precedence — a stop at 09:35 and a middle-band close at 12:00 in one holding period resolve to `STOP`
+- [x] **Test:** a coincident conditional exit and time-stop deadline resolve to `CONDITIONAL`
+- [x] **Test:** an ambiguous 5m bar (low breaches stop, close back through middle) books `STOP` with the flag set; no combination above 5m ever carries the flag
+- [x] **Test (E15):** trade log matches its declared schema exactly, no nulls in required fields, `exit_reason` confined to the closed enum
 
 ## 7. State machine
 
