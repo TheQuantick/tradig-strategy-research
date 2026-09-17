@@ -97,7 +97,11 @@ class EngineResult:
     diagnostic needs. `events_fired` is `len(signal_set.event_idx)`;
     `swallowed_events` is every one of those events that fired while the
     machine was not `FLAT` (or, equivalently by the module docstring's
-    argument, while still inside the mandatory post-exit flat gap)."""
+    argument, while still inside the mandatory post-exit flat gap) *and*
+    still had a Stage 4 candidate -- an event Stage 4 already skipped
+    (`LAST_ROW`/`LEVERAGE_CAP`) is never counted here even if it happens to
+    fall inside that window, since Stage 4's own skip log already accounts
+    for it and double-counting it would corrupt this diagnostic."""
 
     trades: list[CandidateTrade]
     events_fired: int
@@ -212,8 +216,9 @@ def run_state_machine(
 
         next_i = i + 1
         while next_i < n_events and int(event_idx[next_i]) <= resolution.exit_bar_idx:
+            if int(event_idx[next_i]) in candidate_by_idx:
+                swallowed += 1
             next_i += 1
-        swallowed += next_i - (i + 1)
         i = next_i
 
     return EngineResult(trades=trades, events_fired=n_events, swallowed_events=swallowed)

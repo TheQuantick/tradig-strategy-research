@@ -216,6 +216,96 @@ def test_consecutive_trades_entry_strictly_after_previous_exit_bar_idx():
     assert second_signal_bar_idx > result.trades[0].exit.exit_bar_idx
 
 
+def test_swallowed_events_excludes_events_stage4_already_skipped():
+    """Same shape as `_two_trade_fixture`, except event B (idx=5) has no
+    Stage 4 candidate at all -- standing in for a `LEVERAGE_CAP`/`LAST_ROW`
+    skip that Stage 4 already logged. Even though B still falls inside A's
+    holding window, it must not be counted in `swallowed_events`: that
+    counter is reserved for events *this* stage state-gates out, not events
+    Stage 4 already removed (`EngineResult`'s docstring)."""
+    n = 20
+    exit_pred_long = np.zeros(n, dtype=bool)
+    exit_pred_long[7] = True  # close of bar 7 -> fills at bar 8's open
+    signal_set = SignalSet(
+        event_idx=np.array([2, 5, 12], dtype=np.int64),
+        direction=np.array([1, 1, -1], dtype=np.int8),
+        exit_pred_long=exit_pred_long,
+        exit_pred_short=np.zeros(n, dtype=bool),
+    )
+    candidates = [
+        _candidate(side=1, signal_bar_idx=2, entry_bar_idx=3),
+        # No candidate for signal_bar_idx=5: Stage 4 already skipped it.
+        _candidate(side=-1, signal_bar_idx=12, entry_bar_idx=13, stop_level=1.1200),
+    ]
+    signal_ts = _hourly_ts(n)
+    flat = np.full(n, 1.10)
+
+    result = engine.run_state_machine(
+        signal_set,
+        candidates,
+        _config(warmup_bars=0),
+        signal_ts=signal_ts,
+        bid_open=flat,
+        bid_close=flat,
+        ask_open=flat,
+        ask_close=flat,
+        proxy_ts=signal_ts,
+        proxy_bid_open=flat,
+        proxy_bid_low=flat,
+        proxy_ask_open=flat,
+        proxy_ask_high=flat,
+        is_native_5m=False,
+    )
+
+    assert result.events_fired == 3
+    assert result.swallowed_events == 0  # B (idx=5) is Stage 4's skip, not this stage's
+    assert len(result.trades) == 2
+
+
+def test_coincident_opposite_entry_on_exit_bar_is_swallowed_not_traded():
+    """Reversal forbidden, at the exact boundary the module docstring
+    stakes its "no separate branch" argument on: an opposite-direction
+    event landing exactly on the prior trade's own `exit_bar_idx`, not
+    merely somewhere inside its holding window."""
+    n = 20
+    exit_pred_long = np.zeros(n, dtype=bool)
+    exit_pred_long[7] = True  # A exits CONDITIONAL, fill bar 8
+    signal_set = SignalSet(
+        event_idx=np.array([2, 8], dtype=np.int64),
+        direction=np.array([1, -1], dtype=np.int8),
+        exit_pred_long=exit_pred_long,
+        exit_pred_short=np.zeros(n, dtype=bool),
+    )
+    candidates = [
+        _candidate(side=1, signal_bar_idx=2, entry_bar_idx=3),
+        _candidate(side=-1, signal_bar_idx=8, entry_bar_idx=9, stop_level=1.1200),
+    ]
+    signal_ts = _hourly_ts(n)
+    flat = np.full(n, 1.10)
+
+    result = engine.run_state_machine(
+        signal_set,
+        candidates,
+        _config(warmup_bars=0),
+        signal_ts=signal_ts,
+        bid_open=flat,
+        bid_close=flat,
+        ask_open=flat,
+        ask_close=flat,
+        proxy_ts=signal_ts,
+        proxy_bid_open=flat,
+        proxy_bid_low=flat,
+        proxy_ask_open=flat,
+        proxy_ask_high=flat,
+        is_native_5m=False,
+    )
+
+    assert result.events_fired == 2
+    assert result.swallowed_events == 1  # the coincident short at idx=8, never traded
+    assert len(result.trades) == 1
+    assert result.trades[0].exit.exit_bar_idx == 8
+
+
 # ---------------------------------------------------------------------------
 # Task 94 (C6b): the >=120-bar synthetic warm-up chain lands the first legal
 # signal no earlier than bar 119 and activates the real squeeze-percentile
