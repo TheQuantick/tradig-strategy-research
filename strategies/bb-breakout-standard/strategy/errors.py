@@ -26,3 +26,9 @@ class SignalIntegrityError(Exception):
     """A Stage 3 computed signal fails its own internal consistency check
     (e.g. the long and short entry legs both fire on one bar); the run halts
     before the defect can reach Stage 7."""
+
+
+class ExecutionIntegrityError(Exception):
+    """A Stage 4 computed entry candidate fails its own internal consistency
+    check (e.g. the sizing round trip does not close to within one
+    quantisation step); the run halts before the defect can reach Stage 7."""
