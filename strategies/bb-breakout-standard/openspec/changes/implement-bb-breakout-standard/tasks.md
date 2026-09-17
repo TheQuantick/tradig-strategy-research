@@ -66,21 +66,21 @@ carried through so no test is silently dropped.
 
 ## 4. Execution
 
-- [ ] `execution.py` fill archetype **A**: entry at `open[i+1]`; signal on the final row is dropped and counted, never filled at its own close
-- [ ] Price side: buys at ask, sells at bid, joined by timestamp; `entry_side_used` recorded. Signals stay on bid throughout
-- [ ] Sizing per Eq. (23): `floor(Equity * 0.005 / (2.0 * ATR_t * FX_quote_to_USD(t)))` to 1 whole base-currency unit, with **`ATR` and the FX rate both read at the signal bar `t`** (ESC-01)
-- [ ] FX conversion per Eq. (24) via `merge_asof` on `bar_start_ts`, direction backward; `fx_fallback_used` set and counted on every nearest-prior substitution
-- [ ] Stop level fixed at entry: `entry_px ∓ 2.0 * ATR_t`; time-stop deadline `signal_bar_idx + 100`
-- [ ] `take_profit_level` set to `None` and asserted `None` for the whole run
-- [ ] Leverage cap 20:1 enforced pre-trade; remedy is skip-and-log with a distinct reason (ESC-03 provisional)
-- [ ] Record `quantisation_drag` and `equity_at_entry` per candidate
-- [ ] **Test (E8):** sizing round trip — `stop_distance * size_units * fx_rate == Equity * 0.005` to within one unit, on every trade, for all 12 instruments including the six non-USD-quoted ones
-- [ ] **Test:** ATR read index is the signal bar — substituting `ATR[i+1]` produces a different stop and size
-- [ ] **Test:** FX conversion joins by timestamp, not row position — two series with gaps in different places still align correctly
-- [ ] **Test:** a signal on the final row produces no trade and is counted as dropped
-- [ ] **Test:** floor rounding means realised risk is always ≤ 0.5% of equity, never above
-- [ ] **Test (E12, part):** no position ever carries a non-null `take_profit_level`
-- [ ] **Test:** JPY-quoted pairs use pip size 0.01 wherever a pips figure is converted
+- [x] `execution.py` fill archetype **A**: entry at `open[i+1]`; signal on the final row is dropped and counted, never filled at its own close
+- [x] Price side: buys at ask, sells at bid, joined by timestamp; `entry_side_used` recorded. Signals stay on bid throughout
+- [x] Sizing per Eq. (23): `floor(Equity * 0.005 / (2.0 * ATR_t * FX_quote_to_USD(t)))` to 1 whole base-currency unit, with **`ATR` and the FX rate both read at the signal bar `t`** (ESC-01)
+- [x] FX conversion per Eq. (24) via `merge_asof` on `bar_start_ts`, direction backward; `fx_fallback_used` set and counted on every nearest-prior substitution
+- [x] Stop level fixed at entry: `entry_px ∓ 2.0 * ATR_t`; time-stop deadline `signal_bar_idx + 100`
+- [x] `take_profit_level` set to `None` and asserted `None` for the whole run
+- [x] Leverage cap 20:1 enforced pre-trade; remedy is skip-and-log with a distinct reason (ESC-03 provisional)
+- [x] Record `quantisation_drag` and `equity_at_entry` per candidate
+- [x] **Test (E8):** sizing round trip — `stop_distance * size_units * fx_rate == Equity * 0.005` to within one unit, on every trade, for all 12 instruments including the six non-USD-quoted ones
+- [x] **Test:** ATR read index is the signal bar — substituting `ATR[i+1]` produces a different stop and size
+- [x] **Test:** FX conversion joins by timestamp, not row position — two series with gaps in different places still align correctly
+- [x] **Test:** a signal on the final row produces no trade and is counted as dropped
+- [x] **Test:** floor rounding means realised risk is always ≤ 0.5% of equity, never above
+- [x] **Test (E12, part):** no position ever carries a non-null `take_profit_level`
+- [x] **Test:** JPY-quoted pairs use pip size 0.01 wherever a pips figure is converted
 
 ## 5. Position management
 
