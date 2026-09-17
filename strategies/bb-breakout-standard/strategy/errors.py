@@ -32,3 +32,10 @@ class ExecutionIntegrityError(Exception):
     """A Stage 4 computed entry candidate fails its own internal consistency
     check (e.g. the sizing round trip does not close to within one
     quantisation step); the run halts before the defect can reach Stage 7."""
+
+
+class PositionIntegrityError(Exception):
+    """A Stage 5 position record or mark-to-market call fails its own
+    internal consistency check (e.g. a non-null take-profit at construction,
+    or a non-finite mark-to-market input); the run halts before the defect
+    can reach the equity curve."""
