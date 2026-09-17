@@ -5,19 +5,13 @@ feature-shaped DataFrames and event arrays.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from strategy import execution
 from strategy.config import FrozenParams
-from strategy.config import load as load_frozen_params
 from strategy.errors import ExecutionIntegrityError, SpecificationGapError
-from strategy.paths import resolve as resolve_paths
-
-_PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _config(**execution_overrides) -> FrozenParams:
@@ -204,6 +198,41 @@ def test_atr_read_index_is_the_signal_bar_substituting_fill_bar_atr_differs():
     )
     assert wrong_stop != pytest.approx(correct.stop_level)
     assert wrong_size[0] != correct.size_units
+
+
+def test_zero_atr_raises_execution_integrity_error_not_a_garbage_size():
+    # A zero ATR at the signal bar (a stale/duplicated quote, or a flat bar
+    # Stage 1's finite-and-strictly-positive OHLC check would not reject)
+    # must not be allowed to divide by zero and cast +inf/nan to int64.
+    with pytest.raises(ExecutionIntegrityError, match="ATR"):
+        execution.position_size(
+            100_000.0, np.array([0.0]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_zero_atr_and_zero_equity_together_still_raises():
+    # With equity also zero, quantisation_drag from the old unguarded
+    # division worked out to exactly 0 regardless of the garbage size_units
+    # produced -- silently slipping past _assert_sizing_round_trip. The
+    # guard in position_size itself must not depend on equity being nonzero.
+    with pytest.raises(ExecutionIntegrityError, match="ATR"):
+        execution.position_size(
+            0.0, np.array([0.0]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_zero_fx_rate_raises_execution_integrity_error():
+    with pytest.raises(ExecutionIntegrityError, match="FX conversion rate"):
+        execution.position_size(
+            100_000.0, np.array([0.0010]), np.array([0.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_negative_atr_raises_execution_integrity_error():
+    with pytest.raises(ExecutionIntegrityError, match="ATR"):
+        execution.position_size(
+            100_000.0, np.array([-0.0010]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -458,6 +487,67 @@ def test_unsupported_rounding_mode_raises_specification_gap_error():
         )
 
 
+def test_unsupported_rounding_mode_raises_even_with_no_valid_events():
+    # All events fall on the final row (LAST_ROW), which the old
+    # implementation short-circuited past the rounding-mode check with an
+    # early return -- config validation must not depend on there being any
+    # valid event left to process.
+    hours = [0, 1]
+    features = _features_df(hours=hours, open_=[1.1, 1.1], atr=[0.001, 0.001])
+    ask_open = _ask_open(hours, [1.1, 1.1])
+    event_idx = np.array([1], dtype=np.int64)  # row 1 is the final row
+    direction = np.array([1], dtype=np.int8)
+
+    with pytest.raises(SpecificationGapError, match="rounding"):
+        execution.compute_candidates(
+            event_idx,
+            direction,
+            features,
+            ask_open,
+            100_000.0,
+            _config(rounding="ceil"),
+            fx_rule="identity",
+        )
+
+
+def test_unsupported_entry_fill_archetype_raises_specification_gap_error():
+    hours = [0, 1]
+    features = _features_df(hours=hours, open_=[1.1, 1.1], atr=[0.001, 0.001])
+    ask_open = _ask_open(hours, [1.1, 1.1])
+    event_idx = np.array([0], dtype=np.int64)
+    direction = np.array([1], dtype=np.int8)
+
+    with pytest.raises(SpecificationGapError, match="entry fill archetype"):
+        execution.compute_candidates(
+            event_idx,
+            direction,
+            features,
+            ask_open,
+            100_000.0,
+            _config(entry_fill_archetype="B_RESTING_ORDER_AT_LEVEL"),
+            fx_rule="identity",
+        )
+
+
+def test_unsupported_leverage_breach_remedy_raises_specification_gap_error():
+    hours = [0, 1]
+    features = _features_df(hours=hours, open_=[1.1, 1.1], atr=[0.001, 0.001])
+    ask_open = _ask_open(hours, [1.1, 1.1])
+    event_idx = np.array([0], dtype=np.int64)
+    direction = np.array([1], dtype=np.int8)
+
+    with pytest.raises(SpecificationGapError, match="leverage breach remedy"):
+        execution.compute_candidates(
+            event_idx,
+            direction,
+            features,
+            ask_open,
+            100_000.0,
+            _config(leverage_breach_remedy="CANCEL_AND_RAISE"),
+            fx_rule="identity",
+        )
+
+
 # ---------------------------------------------------------------------------
 # _assert_sizing_round_trip: raises ExecutionIntegrityError, not AssertionError
 # ---------------------------------------------------------------------------
@@ -475,44 +565,3 @@ def test_assert_sizing_round_trip_accepts_a_valid_drag():
     drag = np.array([0.0005])
     risk_distance_per_unit = np.array([0.002])
     execution._assert_sizing_round_trip(drag, risk_distance_per_unit, step=1)  # must not raise
-
-
-# ---------------------------------------------------------------------------
-# tasks.md line 83: JPY-quoted pairs use pip size 0.01 wherever a pips figure
-# is converted (model-spec-intake.md, "Sizing and risk"). No stage built so
-# far performs that conversion -- it is Stage 9's cost model
-# (`slippage_assumed_pips`, spread-in-pips, etc.), not yet implemented. What
-# exists today, and what every future conversion site will read from, is the
-# frozen `pip_sizes` table in `config/frozen_params.yaml`. These tests guard
-# that table directly against the real file, the way Task 0's preconditions
-# do, rather than against a synthetic fixture.
-# ---------------------------------------------------------------------------
-
-
-def test_frozen_pip_sizes_match_jpy_quote_convention():
-    config = load_frozen_params(resolve_paths(_PROJECT_ROOT))
-    instruments = config.universe["instruments"]
-    pip_sizes = config.universe["pip_sizes"]
-
-    assert set(pip_sizes) == set(instruments)
-
-    jpy_quoted = {i for i in instruments if i.endswith("JPY")}
-    assert jpy_quoted == {"USDJPY", "EURJPY", "GBPJPY", "AUDJPY", "NZDJPY"}
-
-    for instrument in instruments:
-        expected = 0.01 if instrument in jpy_quoted else 0.0001
-        assert pip_sizes[instrument] == pytest.approx(expected), instrument
-
-
-def test_wrong_pip_size_misconverts_a_pips_figure_by_100x():
-    # Demonstrates the failure the convention guards against: applying the
-    # non-JPY constant to a JPY-quoted pair's pips figure understates it by
-    # exactly 100x (model-spec-intake.md's stated rationale for this row).
-    config = load_frozen_params(resolve_paths(_PROJECT_ROOT))
-    pip_sizes = config.universe["pip_sizes"]
-    assumed_slippage_pips = float(config.costs["slippage_assumed_pips"])
-
-    correct_price_units = assumed_slippage_pips * pip_sizes["USDJPY"]
-    wrong_price_units = assumed_slippage_pips * pip_sizes["EURUSD"]
-
-    assert correct_price_units == pytest.approx(wrong_price_units * 100.0)

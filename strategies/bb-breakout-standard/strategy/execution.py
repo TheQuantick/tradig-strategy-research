@@ -116,7 +116,24 @@ def position_size(
     floored to `step` whole base-currency units. Returns
     `(size_units, quantisation_drag)`; `quantisation_drag` is the risk
     budget minus the realised risk-at-stop, always `>= 0` since flooring
-    never sizes above budget."""
+    never sizes above budget.
+
+    Raises `ExecutionIntegrityError` if `atr_signal_bar` or `fx_rate` is
+    non-positive anywhere: dividing by a zero risk distance produces a
+    non-finite `raw_units`, whose cast to `int64` is undefined rather than
+    a controlled failure, and `_assert_sizing_round_trip` cannot be relied
+    on to catch every such case downstream (it misses it when `equity` is
+    also zero, since `size_units * 0 == 0` regardless of `size_units`)."""
+    if np.any(atr_signal_bar <= 0.0):
+        raise ExecutionIntegrityError(
+            "position sizing requires a strictly positive ATR at the signal "
+            "bar; a non-positive value would divide by zero"
+        )
+    if np.any(fx_rate <= 0.0):
+        raise ExecutionIntegrityError(
+            "position sizing requires a strictly positive FX conversion "
+            "rate; a non-positive value would divide by zero"
+        )
     risk_budget = equity * r_target
     risk_distance_per_unit = k_stop * atr_signal_bar * fx_rate
     raw_units = risk_budget / risk_distance_per_unit
@@ -145,8 +162,11 @@ def notional_account_ccy(
     generalises correctly across all three `fx_quote_to_usd` rules: for an
     `identity` instrument (EURUSD) it is `size_units * entry_px`; for an
     `inverse` instrument sized in its own base currency (USDJPY, base=USD)
-    the `entry_px` and `1/entry_px` factors cancel, leaving `size_units`
-    itself as the USD notional, as expected."""
+    `entry_px` and `fx_rate` are each ~`1/the other` (a same-instrument
+    conversion), so the product is approximately `size_units` itself in USD
+    terms — approximately, not exactly, since `entry_px` is read at the
+    fill bar and `fx_rate` at the signal bar, and can differ in price
+    side too."""
     return size_units * entry_px * fx_rate
 
 
@@ -202,6 +222,30 @@ def compute_candidates(
     `signals.py` before it.
     """
     exec_cfg = config.execution
+
+    # Every config-driven behaviour selector is validated unconditionally,
+    # before the last-row filter below can short-circuit past it on a
+    # combination with no valid events. An unsupported value must halt the
+    # run rather than have the code silently keep doing what it always does
+    # while labelling the output with whatever the config says.
+    rounding = str(exec_cfg["rounding"])
+    if rounding != "floor":
+        raise SpecificationGapError(
+            f"unsupported rounding mode {rounding!r}; only 'floor' is implemented"
+        )
+    archetype = str(exec_cfg["entry_fill_archetype"])
+    if archetype != "A_MARKET_NEXT_OPEN":
+        raise SpecificationGapError(
+            f"unsupported entry fill archetype {archetype!r}; only "
+            "'A_MARKET_NEXT_OPEN' is implemented"
+        )
+    leverage_breach_remedy = str(exec_cfg["leverage_breach_remedy"])
+    if leverage_breach_remedy != "skip_and_log":
+        raise SpecificationGapError(
+            f"unsupported leverage breach remedy {leverage_breach_remedy!r}; only "
+            "'skip_and_log' is implemented"
+        )
+
     n = len(features)
     last_row = n - 1
 
@@ -224,12 +268,6 @@ def compute_candidates(
     if len(idx) == 0:
         return [], skips
 
-    rounding = str(exec_cfg["rounding"])
-    if rounding != "floor":
-        raise SpecificationGapError(
-            f"unsupported rounding mode {rounding!r}; only 'floor' is implemented"
-        )
-
     fill_idx = idx + 1
     ask_open_arr = ask_open.to_numpy(dtype="float64")
     bid_open_arr = features["open"].to_numpy(dtype="float64")
@@ -250,7 +288,6 @@ def compute_candidates(
     k_stop = float(exec_cfg["k_stop"])
     step = int(exec_cfg["size_step"])
     time_stop_bars = int(exec_cfg["time_stop_bars"])
-    archetype = str(exec_cfg["entry_fill_archetype"])
     leverage_cap = float(exec_cfg["leverage_cap"])
 
     size_units, drag = position_size(
