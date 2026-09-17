@@ -17,11 +17,13 @@ trade; `open_position` is the only producer, called once, at entry.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import pandas as pd
 
 from strategy.config import FrozenParams
+from strategy.errors import PositionIntegrityError
 from strategy.execution import EntryCandidate
 
 
@@ -55,9 +57,13 @@ def assert_take_profit_absent(position: Position) -> None:
     absent from the schema, but asserted `None` on every instance. Frozen
     immutability guards a value from *changing* after construction; this
     guards it from being wrong *at* construction, which frozen alone does
-    not catch."""
+    not catch. Raises `PositionIntegrityError` rather than a bare
+    `AssertionError` -- the latter is indistinguishable from a test failure
+    and is compiled out of an `assert` statement under
+    `python -O`/`PYTHONOPTIMIZE=1` (this is an explicit `raise`, not a bare
+    `assert`, but the type still matters for callers filtering on it)."""
     if position.take_profit_level is not None:
-        raise AssertionError(
+        raise PositionIntegrityError(
             f"take_profit_level must be None; got {position.take_profit_level!r}"
         )
 
@@ -69,7 +75,7 @@ def open_position(candidate: EntryCandidate, config: FrozenParams) -> Position:
     position = Position(
         side=candidate.side,
         entry_ts=candidate.entry_ts,
-        entry_bar_idx=candidate.signal_bar_idx + 1,
+        entry_bar_idx=candidate.entry_bar_idx,
         entry_px=candidate.entry_px,
         size_units=candidate.size_units,
         stop_level=candidate.stop_level,
@@ -92,5 +98,20 @@ def mark_to_market(position: Position, close_price: float, fx_rate: float) -> fl
     or stop, and returning anything position-shaped here would invite
     exactly that. The caller (Stage 8's running equity accumulator) adds
     this to realised equity; it never feeds back into `position` itself.
+
+    Raises `PositionIntegrityError` if `close_price` is not finite or
+    `fx_rate` is not finite and strictly positive: this feeds the equity
+    curve and drawdown diagnostics that Stage 9's accept/reject scoring
+    relies on, so a NaN or a negative rate must halt the run rather than
+    silently produce a NaN or sign-flipped P&L (mirrors `position_size`'s
+    guard in `execution.py`, and for the same reason).
     """
+    if not math.isfinite(close_price):
+        raise PositionIntegrityError(
+            f"mark_to_market requires a finite close_price; got {close_price!r}"
+        )
+    if not math.isfinite(fx_rate) or fx_rate <= 0.0:
+        raise PositionIntegrityError(
+            f"mark_to_market requires a finite, strictly positive fx_rate; got {fx_rate!r}"
+        )
     return position.side * (close_price - position.entry_px) * position.size_units * fx_rate

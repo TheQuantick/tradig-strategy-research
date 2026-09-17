@@ -12,6 +12,7 @@ import pytest
 
 from strategy import positions
 from strategy.config import FrozenParams
+from strategy.errors import PositionIntegrityError
 from strategy.execution import EntryCandidate
 
 
@@ -35,6 +36,7 @@ def _candidate(**overrides) -> EntryCandidate:
         side=1,
         signal_bar_idx=200,
         signal_ts=pd.Timestamp("2024-01-04T20:00:00Z"),
+        entry_bar_idx=201,
         entry_ts=pd.Timestamp("2024-01-05T00:00:00Z"),
         entry_px=1.1000,
         entry_fill_archetype="A_MARKET_NEXT_OPEN",
@@ -69,7 +71,7 @@ def test_open_position_captures_the_full_state_at_entry():
 
     assert position.side == candidate.side
     assert position.entry_ts == candidate.entry_ts
-    assert position.entry_bar_idx == candidate.signal_bar_idx + 1
+    assert position.entry_bar_idx == candidate.entry_bar_idx
     assert position.entry_px == candidate.entry_px
     assert position.size_units == candidate.size_units
     assert position.stop_level == candidate.stop_level
@@ -85,7 +87,7 @@ def test_open_position_rejects_a_candidate_with_a_non_null_take_profit():
     # by Stage 4's own tests, but Stage 5 must not trust that silently --
     # asserted here too, at the point Position is constructed.
     candidate = _candidate(take_profit_level=5.0)
-    with pytest.raises(AssertionError, match="take_profit_level"):
+    with pytest.raises(PositionIntegrityError, match="take_profit_level"):
         positions.open_position(candidate, _config())
 
 
@@ -144,6 +146,26 @@ def test_mark_to_market_never_changes_stop_or_size():
     # it is exactly the invariant the requirement names.
     assert position.stop_level == pytest.approx(1.0980)
     assert position.size_units == 1000
+
+
+def test_mark_to_market_rejects_a_non_finite_close_price():
+    position = _position()
+    with pytest.raises(PositionIntegrityError, match="close_price"):
+        positions.mark_to_market(position, close_price=float("nan"), fx_rate=1.0)
+
+
+def test_mark_to_market_rejects_a_non_positive_fx_rate():
+    position = _position()
+    with pytest.raises(PositionIntegrityError, match="fx_rate"):
+        positions.mark_to_market(position, close_price=1.1000, fx_rate=-1.0)
+    with pytest.raises(PositionIntegrityError, match="fx_rate"):
+        positions.mark_to_market(position, close_price=1.1000, fx_rate=0.0)
+
+
+def test_mark_to_market_rejects_a_non_finite_fx_rate():
+    position = _position()
+    with pytest.raises(PositionIntegrityError, match="fx_rate"):
+        positions.mark_to_market(position, close_price=1.1000, fx_rate=float("nan"))
 
 
 # ---------------------------------------------------------------------------
