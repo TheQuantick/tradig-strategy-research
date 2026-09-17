@@ -235,6 +235,22 @@ def test_negative_atr_raises_execution_integrity_error():
         )
 
 
+def test_nan_atr_raises_execution_integrity_error_not_a_garbage_size():
+    # NaN <= 0.0 is False, so a positivity-only check would silently miss
+    # this -- the guard must check finiteness too.
+    with pytest.raises(ExecutionIntegrityError, match="ATR"):
+        execution.position_size(
+            100_000.0, np.array([np.nan]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_nan_fx_rate_raises_execution_integrity_error_not_a_garbage_size():
+    with pytest.raises(ExecutionIntegrityError, match="FX conversion rate"):
+        execution.position_size(
+            100_000.0, np.array([0.0010]), np.array([np.nan]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
 # ---------------------------------------------------------------------------
 # Task 51: FX conversion per Eq. (24)
 # ---------------------------------------------------------------------------
@@ -286,6 +302,18 @@ def test_fx_conversion_joins_by_timestamp_not_row_position():
     np.testing.assert_array_equal(fallback, [False, False, False, True, False])
     # The positional-join value (104.0) must NOT be what row 3 gets.
     assert rate[3] != pytest.approx(104.0)
+
+
+def test_fx_conversion_with_no_prior_bar_raises_rather_than_nan():
+    # The query timestamp precedes every row of conversion_series, so
+    # merge_asof(direction="backward") has no prior bar to substitute and
+    # would otherwise return NaN -- silently, and mislabeled as a normal
+    # fallback (fallback_used=True) rather than a missing rate.
+    conv = pd.DataFrame({"bar_start_ts": _ts([2, 3, 4]), "close": [100.0, 101.0, 102.0]})
+    query_ts = pd.Series(_ts([0]))  # earlier than any conversion bar
+
+    with pytest.raises(ExecutionIntegrityError, match="no prior bar"):
+        execution.fx_quote_to_usd(query_ts, rule="direct", conversion_series=conv)
 
 
 # ---------------------------------------------------------------------------

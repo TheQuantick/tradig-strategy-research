@@ -83,6 +83,11 @@ def fx_quote_to_usd(
     Returns `(rate, fallback_used)`, both aligned to `query_ts`.
     `fallback_used[j]` is `True` wherever no exact-timestamp match existed
     and the nearest prior bar was substituted.
+
+    Raises `ExecutionIntegrityError` if any query timestamp precedes every
+    row of `conversion_series` — `merge_asof(direction="backward")` then has
+    no prior bar to substitute and returns `NaN`, which is not a fallback
+    and must not be reported as one.
     """
     n = len(query_ts)
     if rule == "identity":
@@ -98,6 +103,12 @@ def fx_quote_to_usd(
     merged = pd.merge_asof(left, right, on="bar_start_ts", direction="backward")
 
     raw_price = merged["close"].to_numpy(dtype="float64")
+    if np.any(np.isnan(raw_price)):
+        raise ExecutionIntegrityError(
+            "FX conversion lookup found no prior bar in conversion_series for "
+            "at least one query timestamp; there is no rate to substitute, "
+            "let alone report as a nearest-prior fallback"
+        )
     fallback_used = (merged["matched_ts"] != merged["bar_start_ts"]).to_numpy()
     rate = 1.0 / raw_price if rule == "inverse" else raw_price
     return rate, fallback_used
@@ -118,21 +129,26 @@ def position_size(
     budget minus the realised risk-at-stop, always `>= 0` since flooring
     never sizes above budget.
 
-    Raises `ExecutionIntegrityError` if `atr_signal_bar` or `fx_rate` is
-    non-positive anywhere: dividing by a zero risk distance produces a
-    non-finite `raw_units`, whose cast to `int64` is undefined rather than
-    a controlled failure, and `_assert_sizing_round_trip` cannot be relied
-    on to catch every such case downstream (it misses it when `equity` is
-    also zero, since `size_units * 0 == 0` regardless of `size_units`)."""
-    if np.any(atr_signal_bar <= 0.0):
+    Raises `ExecutionIntegrityError` if `atr_signal_bar` or `fx_rate` is not
+    finite and strictly positive everywhere: dividing by a zero or NaN risk
+    distance produces a non-finite `raw_units`, whose cast to `int64` is
+    undefined rather than a controlled failure, and `_assert_sizing_round_trip`
+    cannot be relied on to catch every such case downstream (a NaN drag
+    satisfies neither branch of that check, and a zero drag results whenever
+    `equity` is also zero, regardless of `size_units`). `<= 0.0` alone is not
+    enough here: `NaN <= 0.0` is `False`, so a NaN input would silently pass
+    a positivity-only check."""
+    if np.any(~np.isfinite(atr_signal_bar)) or np.any(atr_signal_bar <= 0.0):
         raise ExecutionIntegrityError(
-            "position sizing requires a strictly positive ATR at the signal "
-            "bar; a non-positive value would divide by zero"
+            "position sizing requires a finite, strictly positive ATR at "
+            "the signal bar; a non-positive or non-finite value would "
+            "divide by zero or propagate as NaN"
         )
-    if np.any(fx_rate <= 0.0):
+    if np.any(~np.isfinite(fx_rate)) or np.any(fx_rate <= 0.0):
         raise ExecutionIntegrityError(
-            "position sizing requires a strictly positive FX conversion "
-            "rate; a non-positive value would divide by zero"
+            "position sizing requires a finite, strictly positive FX "
+            "conversion rate; a non-positive or non-finite value would "
+            "divide by zero or propagate as NaN"
         )
     risk_budget = equity * r_target
     risk_distance_per_unit = k_stop * atr_signal_bar * fx_rate
