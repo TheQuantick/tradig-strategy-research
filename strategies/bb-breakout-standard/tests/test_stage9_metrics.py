@@ -592,6 +592,38 @@ def test_conditioned_random_entry_benchmark_excludes_bankrupt_paths_from_null_sh
     assert result.null_sharpes.size <= draws - bankrupt_count
 
 
+def test_conditioned_random_entry_benchmark_all_draws_bankrupt_degrades_cleanly():
+    """Regression (PR #9 review, I4): the fix for I1 filters out any draw
+    whose simulated equity ever goes non-positive -- but if *every* draw
+    does (zero gross variance, a large fixed cost relative to a tiny
+    `initial_equity`, so cost alone guarantees a monotone decline to
+    bankruptcy), `equity_paths` empties out entirely. Acceptance Test
+    #16's own doctrine: this must degrade to explicit `nan`/empty results,
+    never a crash or a division-by-zero NaN silently propagated."""
+    config = _metrics_config(monte_carlo_draws=500, base_seed=1)
+    n = 20
+    trades = pd.DataFrame(
+        {
+            "exit_ts": pd.date_range("2023-01-01", periods=n, freq="2D", tz="UTC"),
+            "gross_pnl_account_ccy": np.zeros(n),
+            "spread_cost": np.full(n, 1000.0),
+            "commission_cost": np.zeros(n),
+            "slippage_cost": np.zeros(n),
+        }
+    )
+    grid = pd.date_range("2023-01-01", periods=50, freq="1D", tz="UTC")
+
+    result = diagnostics.conditioned_random_entry_benchmark(
+        trades, 0.5, config, 0, 100.0, grid, realized_log_r2=0.3
+    )
+
+    assert result.null_sharpes.size == 0
+    assert math.isnan(result.percentile)
+    assert math.isnan(result.p_value)
+    assert result.null_log_r2.size == 0
+    assert math.isnan(result.log_r2_percentile)
+
+
 # ---------------------------------------------------------------------------
 # Test (E7): look-ahead injection -- shifting the price series forward by
 # one bar changes the ungated signal population materially.
