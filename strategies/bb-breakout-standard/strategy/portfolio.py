@@ -39,7 +39,13 @@ not exist until after this stage runs. `PortfolioResult.equity_curve` is
 therefore the shared *sizing-feedback* equity Stage 8 itself depends on, not
 a net-of-cost performance record; Stage 9 computes its own net equity curve
 from this same accepted-trade set once costs are known, and must never
-present this one as if it were that.
+present this one as if it were that. The same P&L also reuses the
+*entry-time* `fx_conversion_rate` for the whole holding period rather than
+reading a fresh rate at exit -- for a non-identity-FX instrument (a JPY
+cross, EURGBP) held for weeks (real 1D-sleeve trades on this data run past
+two months), that rate can have drifted meaningfully by the close. Both
+approximations are acceptable for the sizing-feedback loop this stage owns,
+and both are Stage 9's to do properly once it computes real net P&L.
 
 **Determinism (ESC-05, ESC-12).** Two sleeves' entries landing on the exact
 same fill timestamp resolve via `config.universe["timeframe_coarseness_
@@ -124,9 +130,10 @@ class PortfolioTrade:
     `candidate` is the Pass 1 `EntryCandidate` resized against the running
     portfolio equity at the instant it was accepted (Pass 2, ESC-02);
     `exit` is Pass 1's already-resolved, equity-independent exit, carried
-    forward unchanged. `gross_pnl_account_ccy` is price-return P&L only --
-    see the module docstring's ESC-11 note before using it for anything
-    beyond Stage 8's own equity bookkeeping."""
+    forward unchanged. `gross_pnl_account_ccy` is price-return P&L only,
+    priced at the entry-time FX rate for the whole holding period -- see
+    the module docstring's ESC-11 note before using it for anything beyond
+    Stage 8's own equity bookkeeping."""
 
     instrument: str
     timeframe: str
@@ -193,6 +200,10 @@ def _run_combination_pass1(
     is_native_5m = timeframe == "5m"
     if is_native_5m:
         proxy_bid, proxy_ask = bid, ask
+        # Seed the cache from data already loaded above, rather than
+        # leaving the next (non-5m) timeframe for this instrument to reload
+        # the identical Parquet files from disk a second time.
+        proxy_cache.setdefault(instrument, (bid, ask))
     else:
         if instrument not in proxy_cache:
             proxy_cache[instrument] = (

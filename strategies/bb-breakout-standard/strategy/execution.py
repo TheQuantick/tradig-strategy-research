@@ -10,6 +10,7 @@ here knows about position state.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -138,7 +139,29 @@ def position_size(
     satisfies neither branch of that check, and a zero drag results whenever
     `equity` is also zero, regardless of `size_units`). `<= 0.0` alone is not
     enough here: `NaN <= 0.0` is `False`, so a NaN input would silently pass
-    a positivity-only check."""
+    a positivity-only check.
+
+    Also raises `ExecutionIntegrityError` if `equity` itself is not finite
+    and strictly positive. This matters beyond Pass 1's own fixed equity:
+    Stage 8's Pass 2 (`portfolio.py`) calls this against a *running* equity
+    that P&L updates trade by trade, and a large enough single-trade loss
+    (Eq. (21)'s gap-fill convention already realises losses many multiples
+    of the nominal risk budget on real data) could in principle drive it
+    negative. Un-guarded, negative equity produces a sign-flipped
+    `size_units` -- `floor` of a negative `raw_units` -- and, worse, the
+    leverage check that would normally reject an oversized position
+    silently *fails* to catch it for exactly the instruments where it
+    would otherwise bind (both sides of `notional > leverage_cap * equity`
+    flip sign together). Rejecting the precondition here closes that hole
+    at its root rather than relying on some other check downstream to
+    catch the fallout by coincidence."""
+    if not math.isfinite(equity) or equity <= 0.0:
+        raise ExecutionIntegrityError(
+            "position sizing requires a finite, strictly positive equity; "
+            f"got {equity!r} -- a non-positive or non-finite equity would "
+            "size a position with the wrong sign or magnitude, and can "
+            "silently defeat the leverage-cap check downstream"
+        )
     if np.any(~np.isfinite(atr_signal_bar)) or np.any(atr_signal_bar <= 0.0):
         raise ExecutionIntegrityError(
             "position sizing requires a finite, strictly positive ATR at "

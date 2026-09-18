@@ -13,9 +13,11 @@ from __future__ import annotations
 import itertools
 
 import pandas as pd
+import pytest
 
 from strategy import portfolio
 from strategy.config import FrozenParams
+from strategy.errors import ExecutionIntegrityError
 from strategy.execution import EntryCandidate
 from strategy.exits import ExitResolution
 
@@ -292,3 +294,18 @@ def test_eight_of_ten_short_jpy_concentration_binds_no_additional_constraint():
     assert len(result.trades) == 10
     assert result.skips == []
     assert {t.instrument for t in result.trades} == set(instruments)
+
+
+# ---------------------------------------------------------------------------
+# Review finding (PR #8, I1): negative running equity must raise, not
+# silently size a sign-flipped position that can also defeat the
+# leverage-cap guard for exactly the instruments where it should bind.
+# ---------------------------------------------------------------------------
+
+
+def test_resize_candidate_raises_on_negative_equity():
+    config = _config()
+    cand = _entry_candidate(entry_ts=pd.Timestamp("2024-01-01T00:00:00Z"))
+
+    with pytest.raises(ExecutionIntegrityError, match="equity"):
+        portfolio._resize_candidate(cand, equity=-100_000.0, config=config)
