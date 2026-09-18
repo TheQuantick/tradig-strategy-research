@@ -871,7 +871,7 @@ def vectorbt_cross_check(
 # ---------------------------------------------------------------------------
 
 
-def _period_bounds(config: FrozenParams) -> dict[str, tuple[pd.Timestamp, pd.Timestamp]]:
+def period_bounds(config: FrozenParams) -> dict[str, tuple[pd.Timestamp, pd.Timestamp]]:
     """The frozen IS/OOS date range (Section 9), as inclusive `[start, end]`
     UTC timestamps spanning the whole of `is_end`/`oos_end`'s own calendar
     day."""
@@ -909,7 +909,7 @@ def build_costed_trade_log(
     re-derive them with a second, redundant interim-Parquet load per
     combination (PR #9 review, I2). Left `None` -- a standalone call, or a
     test -- it resolves them itself, over the whole frozen IS+OOS window
-    (`_period_bounds`, not a hand-rolled `+1 day`, so this always agrees
+    (`period_bounds`, not a hand-rolled `+1 day`, so this always agrees
     with every other window computed from the same source; PR #9 review,
     I3)."""
     trades = portfolio_result.trades
@@ -948,7 +948,7 @@ def build_costed_trade_log(
     df = pd.DataFrame(rows)
 
     if cost_inputs_by_combo is None:
-        window_start, window_end = _period_bounds(config)["IS"][0], _period_bounds(config)["OOS"][1]
+        window_start, window_end = period_bounds(config)["IS"][0], period_bounds(config)["OOS"][1]
         cost_inputs_by_combo = {
             (instrument, timeframe): resolve_cost_inputs(paths, config, instrument, timeframe, window_start, window_end)
             for instrument, timeframe in df[["instrument", "timeframe"]].drop_duplicates().itertuples(index=False)
@@ -967,7 +967,7 @@ def split_is_oos(trades_df: pd.DataFrame, config: FrozenParams) -> tuple[pd.Data
     them."""
     if trades_df.empty:
         return trades_df.copy(), trades_df.copy()
-    bounds = _period_bounds(config)
+    bounds = period_bounds(config)
     entry_ts = pd.DatetimeIndex(trades_df["entry_ts"])
     is_start, is_end = bounds["IS"]
     oos_start, oos_end = bounds["OOS"]
@@ -1055,8 +1055,12 @@ class MetricsResult:
     performance and diagnostics tables, the per-combination cost/regime/
     constraint-binding table, the per-combination OOS accept/reject table,
     the portfolio-wide diagnostics dict (concurrency, realised correlation,
-    the ESC-05/ESC-12 tie counts), and the single designated combination's
-    vectorbt cross-check."""
+    the ESC-05/ESC-12 tie counts), the single designated combination's
+    vectorbt cross-check, and every combination's own OOS `BenchmarkResult`
+    (kept as the full object, not just its reduced scalar columns in
+    `verdicts`, so a caller -- the notebook's Section 7 -- can plot the
+    actual null distribution behind any one combination's row without
+    recomputing it)."""
 
     trades: pd.DataFrame
     performance: pd.DataFrame
@@ -1065,6 +1069,30 @@ class MetricsResult:
     verdicts: pd.DataFrame
     portfolio_diagnostics: dict
     vectorbt_cross_check: dict
+    benchmark_results: dict[tuple[str, str], "diagnostics.BenchmarkResult"]
+
+
+def equity_curves_by_combination(
+    trades_df: pd.DataFrame, config: FrozenParams, period: str
+) -> dict[tuple[str, str], pd.Series]:
+    """Every (instrument, timeframe) combination's own equity curve for one
+    period (ESC-13's per-combination convention), keyed for the notebook's
+    Section 4/5 grid figures to consume directly -- `plots.
+    equity_curves_grid`/`underwater_plot_grid` take exactly this shape, so
+    neither the notebook nor `plots.py` needs its own loop over the 60
+    combinations to build it."""
+    is_trades, oos_trades = split_is_oos(trades_df, config)
+    period_trades = is_trades if period == "IS" else oos_trades
+    initial_equity = float(config.portfolio["initial_equity_account_ccy"])
+    grid = daily_calendar_grid(config, *period_bounds(config)[period])
+    result: dict[tuple[str, str], pd.Series] = {}
+    for instrument in config.universe["instruments"]:
+        for timeframe in config.universe["timeframes"]:
+            combo_trades = period_trades[
+                (period_trades["instrument"] == instrument) & (period_trades["timeframe"] == timeframe)
+            ]
+            result[(instrument, timeframe)] = equity_curve(combo_trades, "net_pnl_account_ccy", initial_equity, grid)
+    return result
 
 
 def _write_metrics_tables(paths: Paths, result: "MetricsResult") -> None:
@@ -1113,10 +1141,10 @@ def run(
     if portfolio_result is None:
         portfolio_result = portfolio_module.run_portfolio(paths, config)
 
-    period_bounds = _period_bounds(config)
+    bounds = period_bounds(config)
     initial_equity = float(config.portfolio["initial_equity_account_ccy"])
     year_basis_days = float(config.metrics["calendar_year_basis_days"])
-    years_oos = (period_bounds["OOS"][1] - period_bounds["OOS"][0]).days / year_basis_days
+    years_oos = (bounds["OOS"][1] - bounds["OOS"][0]).days / year_basis_days
 
     combinations = sorted(
         (instrument, timeframe)
@@ -1130,7 +1158,7 @@ def run(
     # for the same window (PR #9 review, I2).
     cost_contexts = {
         (instrument, timeframe): _resolve_combination_cost_context(
-            paths, config, instrument, timeframe, period_bounds["IS"][0], period_bounds["OOS"][1]
+            paths, config, instrument, timeframe, bounds["IS"][0], bounds["OOS"][1]
         )
         for instrument, timeframe in combinations
     }
@@ -1165,7 +1193,7 @@ def run(
         oos_trades_by_combo[(instrument, timeframe)] = combo_oos
 
         for period_label, period_trades in (("IS", combo_is), ("OOS", combo_oos)):
-            grid = daily_calendar_grid(config, *period_bounds[period_label])
+            grid = daily_calendar_grid(config, *bounds[period_label])
             perf = combination_performance(period_trades, config, initial_equity, grid)
             performance_rows.append({"instrument": instrument, "timeframe": timeframe, "period": period_label, **perf})
             diag = diagnostics.combination_diagnostics(period_trades)
@@ -1232,12 +1260,13 @@ def run(
     )
 
     verdict_rows: list[dict] = []
+    benchmark_results: dict[tuple[str, str], diagnostics.BenchmarkResult] = {}
     for combo_idx, (instrument, timeframe) in enumerate(combinations):
         oos_trades = oos_trades_by_combo[(instrument, timeframe)]
         net_sharpe = oos_sharpe_by_combo[(instrument, timeframe)]
         p_value = sharpe_p_value(net_sharpe, years_oos)
 
-        oos_grid = daily_calendar_grid(config, *period_bounds["OOS"])
+        oos_grid = daily_calendar_grid(config, *bounds["OOS"])
         net_equity_oos = equity_curve(oos_trades, "net_pnl_account_ccy", initial_equity, oos_grid)
         realized_log_r2 = log_equity_r2_and_k_ratio(net_equity_oos)["log_r2"]
         benchmark = diagnostics.conditioned_random_entry_benchmark(
@@ -1255,6 +1284,7 @@ def run(
             if net_sharpe is not None and n_obs > 1 else None
         )
         verdict = score_verdict(len(oos_trades), net_sharpe, p_value, benchmark.p_value, config)
+        benchmark_results[(instrument, timeframe)] = benchmark
 
         tearsheet_reconciliation = {"metrics_module_sharpe": None, "quantstats_sharpe": None, "difference": None, "within_tolerance": None}
         if write_tearsheets and write_outputs:
@@ -1311,6 +1341,7 @@ def run(
         verdicts=pd.DataFrame(verdict_rows),
         portfolio_diagnostics=portfolio_diagnostics,
         vectorbt_cross_check=cross_check,
+        benchmark_results=benchmark_results,
     )
     if write_outputs:
         _write_metrics_tables(paths, result)
