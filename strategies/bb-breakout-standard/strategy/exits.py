@@ -176,32 +176,51 @@ def _stop_fill(stop_level: float, open_at_trigger: float, side: int) -> tuple[fl
 
 def _first_touch_stop(
     position: Position,
+    signal_ts: np.ndarray,
     proxy_ts: np.ndarray,
     proxy_open: np.ndarray,
     proxy_extreme: np.ndarray,
+    proxy_index: pd.DatetimeIndex,
 ) -> tuple[int, pd.Timestamp, float, bool] | None:
     """First 5m proxy bar **strictly after** the entry fill whose range
     breaches the stop. `searchsorted(..., side="right")` locates the window
     start in `O(log n)`; the breach scan over that window is the one
     `flatnonzero` pass per trade design.md budgets for this stage.
 
+    `proxy_index` is `pandas.DatetimeIndex(proxy_ts)`, built once by the
+    caller and reused across every trade in a combination rather than
+    reconstructed here per call: on a native-5m proxy of ~900k rows,
+    rebuilding it per trade costs on the order of a hundred milliseconds by
+    itself, which dominates over every other cost in this function once
+    multiplied by a combination's trade count.
+
+    The scan's upper bound is the time stop's own fill timestamp
+    (`signal_ts[time_stop_deadline_idx + 1]`), inclusive: no position ever
+    survives past that instant, since `resolve_exit` would close it via
+    `TIME` there regardless of what a later stop breach might have shown --
+    and `STOP` still wins an exact tie against it (module docstring's
+    tie-break), so the bound must include, not stop short of, that
+    timestamp. Without this bound the scan runs to the end of the proxy
+    series -- hundreds of thousands of rows -- for every trade whose stop
+    is never breached, which is what made a full 60-combination run take
+    hours instead of design.md's budgeted minutes.
+
     Returns `(proxy_idx, exit_ts, exit_px, gap_fill_applied)` or `None` if
     the stop is never breached within the available proxy data.
-
-    Searches via `pandas.DatetimeIndex.searchsorted` rather than
-    `numpy.searchsorted` directly: a tz-aware array's `.to_numpy()` is
-    object-dtype (numpy's `datetime64` has no timezone), and comparing that
-    against a bare `numpy.datetime64` raises rather than truncating the
-    timezone silently -- exactly the failure mode to prefer over a silent
-    UTC/local mismatch.
     """
-    window_start = int(
-        pd.DatetimeIndex(proxy_ts).searchsorted(pd.Timestamp(position.entry_ts), side="right")
-    )
+    window_start = int(proxy_index.searchsorted(pd.Timestamp(position.entry_ts), side="right"))
     if window_start >= len(proxy_ts):
         return None
+
+    deadline_fill_idx = position.time_stop_deadline_idx + 1
+    if deadline_fill_idx < len(signal_ts):
+        deadline_ts = pd.Timestamp(signal_ts[deadline_fill_idx])
+        window_end = int(proxy_index.searchsorted(deadline_ts, side="right"))
+    else:
+        window_end = len(proxy_ts)
+
     breach = _stop_breach_mask(
-        proxy_extreme[window_start:], position.stop_level, position.side
+        proxy_extreme[window_start:window_end], position.stop_level, position.side
     )
     hits = np.flatnonzero(breach)
     if hits.size == 0:
@@ -222,10 +241,20 @@ def _first_touch_conditional(
     are evaluated at bar close regardless of when within the holding period
     that close falls.
 
+    The scan's upper bound is `time_stop_deadline_idx`, inclusive: a hit
+    there fills at the same bar as the time stop and the tie-break gives
+    `CONDITIONAL` the win (module docstring), so the bound must include it;
+    a hit any later fills later than the time stop already would have, so
+    `TIME` wins regardless and the predicate need not be read that far.
+    Without this bound the scan runs to the end of the signal series for
+    every trade whose predicate never fires before its time stop -- see
+    `_first_touch_stop`'s docstring for what that cost the 60-combination
+    run.
+
     Returns `(trigger_bar_idx, fill_bar_idx, exit_ts)` or `None` if the
     predicate never fires with a next bar left to fill it.
     """
-    last_searchable = len(signal_ts) - 2  # need j+1 to exist for the fill
+    last_searchable = min(len(signal_ts) - 2, position.time_stop_deadline_idx)
     if last_searchable < position.entry_bar_idx:
         return None
     window = exit_pred[position.entry_bar_idx : last_searchable + 1]
@@ -263,6 +292,8 @@ def resolve_exit(
     proxy_extreme: np.ndarray,
     *,
     is_native_5m: bool,
+    signal_ts_index: pd.DatetimeIndex | None = None,
+    proxy_ts_index: pd.DatetimeIndex | None = None,
 ) -> ExitResolution:
     """Stage 6's entry point: resolve one open `Position` to the barrier that
     fires first.
@@ -278,8 +309,25 @@ def resolve_exit(
     5m sleeves these are the signal timeframe's own arrays
     (`is_native_5m=True`), per design.md's "for the 5m sleeves the proxy is
     the signal series itself".
+
+    `signal_ts_index`/`proxy_ts_index` are the `pandas.DatetimeIndex` built
+    from `signal_ts`/`proxy_ts`, respectively. Both arrays are fixed for an
+    entire (instrument, timeframe) combination, so a caller resolving many
+    trades in that combination (Stage 7's state machine) should build each
+    index once and pass it through every call; left `None`, this function
+    builds them itself, which is correct but -- on a native-5m combination's
+    ~900k-row series -- costs on the order of a hundred milliseconds per
+    call, and that cost is what made a full 60-combination run take hours
+    instead of design.md's budgeted minutes.
     """
-    stop_hit = _first_touch_stop(position, proxy_ts, proxy_open, proxy_extreme)
+    if proxy_ts_index is None:
+        proxy_ts_index = pd.DatetimeIndex(proxy_ts)
+    if signal_ts_index is None:
+        signal_ts_index = proxy_ts_index if is_native_5m else pd.DatetimeIndex(signal_ts)
+
+    stop_hit = _first_touch_stop(
+        position, signal_ts, proxy_ts, proxy_open, proxy_extreme, proxy_ts_index
+    )
     cond_hit = _first_touch_conditional(position, signal_ts, exit_pred)
     time_hit = _time_stop_touch(position, signal_ts)
 
@@ -318,7 +366,7 @@ def resolve_exit(
         # timestamp -- the last signal bar starting at or before it. On the
         # native-5m sleeves this reduces to `p_idx` itself, since
         # `signal_ts is proxy_ts`.
-        signal_bar_idx = int(pd.DatetimeIndex(signal_ts).searchsorted(exit_ts, side="right")) - 1
+        signal_bar_idx = int(signal_ts_index.searchsorted(exit_ts, side="right")) - 1
         return ExitResolution(
             exit_ts=exit_ts,
             exit_px=exit_px,
