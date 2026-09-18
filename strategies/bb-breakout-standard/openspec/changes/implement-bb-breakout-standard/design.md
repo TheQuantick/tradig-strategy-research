@@ -157,6 +157,25 @@ chosen as the primary layer. Two implementations agreeing on the subset is evide
 the subset; it is not evidence about the parts only one of them implements, and the
 notebook must say so rather than let the cross-check imply broader agreement than it has.
 
+**Result on the real universe (`metrics.vectorbt_cross_check`, EURUSD/1H, close-based exits
+only).** A genuine, root-caused divergence: 1,272 vectorbt trades against 1,194 from the
+custom close-based-only replay (`metrics.close_based_only_replay`), about 7% higher. Cause:
+the cross-check delays only the *price* series (`price = open.shift(-1)`) to approximate
+Archetype A's signal-at-close/fill-at-next-open convention, since vectorbt's `Portfolio.
+from_signals` has no native notion of a delayed fill against an on-time signal. Signals
+themselves stay pinned to their original bars, so vectorbt's own internal bar bookkeeping
+frees an instrument's slot for re-entry as of the *signal* bar — one bar earlier than the
+custom engine's own swallow rule, which frees the slot only strictly after the *fill* bar
+(`engine.py`'s cursor resumes at `event_idx > exit_bar_idx`, and `exit_bar_idx` is the fill
+row, not the signal row). That one-bar timing gap lets vectorbt accept a handful of
+re-entries per thousand events that the exact state machine would still be swallowing. Not a
+defect in either implementation — it is the same limitation this section's own decision rule
+already named ("vectorbt … becomes awkward or inexact" once a fill archetype is not
+same-bar) — and it is exactly why the custom engine, not this one, is primary. Reported by
+`vectorbt_cross_check` with this explanation attached; never silently forced to match by
+further massaging the cross-check's own inputs, which would just be reimplementing the state
+machine a second time and defeating the point of an independent check.
+
 backtrader is not used. It would handle the event-driven exits but not the portfolio
 coupling or the shared-equity feedback loop any more directly than the custom engine, and
 it would add a second execution model to reconcile for no gain.
