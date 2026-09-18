@@ -386,14 +386,30 @@ def conditioned_random_entry_benchmark(
     daily_pnl = (onehot @ sim_pnl.T).T  # (draws, n_days)
     equity_paths = initial_equity + np.cumsum(daily_pnl, axis=1)
 
+    # Exclude any draw whose simulated equity ever touches zero or goes
+    # negative before deriving *any* statistic from it, not only the log-R^2
+    # one. Costs are never randomised, so a long enough run of adverse
+    # random signs can still drive a draw bankrupt, and a bankrupt path's
+    # daily "return" is still numerically finite -- a negative value
+    # divided by a negative prior value is a well-defined ratio -- even
+    # though it means nothing economically. Filtering here, once, before
+    # either statistic, is what keeps the Sharpe and log-R^2 null
+    # distributions built from the same restricted, economically valid set
+    # of paths; the previous version filtered only for log-R^2 and let
+    # `null_sharpes` absorb Sharpe values computed from bankrupt paths.
+    equity_paths = equity_paths[np.all(equity_paths > 0, axis=1)]
+
     bars_per_year = int(config.metrics["sharpe_annualisation_bars_per_year"])
     rf = float(config.metrics["risk_free_rate"])
-    daily_returns = np.diff(equity_paths, axis=1) / equity_paths[:, :-1]
-    std = daily_returns.std(axis=1, ddof=1)
-    mean_excess = daily_returns.mean(axis=1) - rf / bars_per_year
-    with np.errstate(divide="ignore", invalid="ignore"):
-        null_sharpes = np.where(std > 0, mean_excess / std * math.sqrt(bars_per_year), np.nan)
-    null_sharpes = null_sharpes[np.isfinite(null_sharpes)]
+    if equity_paths.shape[0] == 0:
+        null_sharpes = np.array([])
+    else:
+        daily_returns = np.diff(equity_paths, axis=1) / equity_paths[:, :-1]
+        std = daily_returns.std(axis=1, ddof=1)
+        mean_excess = daily_returns.mean(axis=1) - rf / bars_per_year
+        with np.errstate(divide="ignore", invalid="ignore"):
+            null_sharpes = np.where(std > 0, mean_excess / std * math.sqrt(bars_per_year), np.nan)
+        null_sharpes = null_sharpes[np.isfinite(null_sharpes)]
 
     null_log_r2 = _null_log_r2(equity_paths)
     log_r2_percentile = (

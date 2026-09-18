@@ -13,13 +13,14 @@ import dataclasses
 import math
 import subprocess
 import sys
+from unittest import mock
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from strategy import config as config_module
-from strategy import diagnostics, execution, features, metrics
+from strategy import diagnostics, execution, exits, features, metrics
 from strategy import paths as paths_module
 from strategy import portfolio as portfolio_module
 from strategy import signals
@@ -542,6 +543,55 @@ def test_conditioned_random_entry_benchmark_log_r2_is_nan_without_a_realized_val
     assert math.isnan(result.log_r2_percentile)
 
 
+def test_conditioned_random_entry_benchmark_excludes_bankrupt_paths_from_null_sharpes():
+    """Regression (PR #9 review, I1): `null_sharpes` used to be filtered
+    only by `np.isfinite`, which never excludes a bankrupt simulated path
+    -- a negative daily return divided by a negative prior equity is still
+    a well-defined finite ratio, even though it means nothing economically.
+    With `initial_equity` small relative to the per-trade P&L swings, most
+    of the 3,000 draws go non-positive at some point; the fixed function
+    must exclude every one of them, exactly as `_null_log_r2` already did
+    for the log-R^2 side."""
+    config = _metrics_config(monte_carlo_draws=3000, base_seed=99)
+    combination_index = 7
+    n = 50
+    rng = np.random.default_rng(3)
+    trades = pd.DataFrame(
+        {
+            "exit_ts": pd.date_range("2023-01-01", periods=n, freq="2D", tz="UTC"),
+            "gross_pnl_account_ccy": rng.normal(0.0, 5000.0, n),
+            "spread_cost": np.full(n, 30.0),
+            "commission_cost": np.zeros(n),
+            "slippage_cost": np.zeros(n),
+        }
+    )
+    grid = pd.date_range("2023-01-01", periods=110, freq="1D", tz="UTC")
+    initial_equity = 5000.0  # deliberately small relative to the trades' own P&L swings
+
+    # Independently recompute, from the same seed, exactly which draws go
+    # bankrupt -- the same computation `conditioned_random_entry_benchmark`
+    # performs internally, kept separate here so the test does not simply
+    # call the function and trust its own bookkeeping.
+    draws = int(config.metrics["monte_carlo_draws"])
+    ref_rng = np.random.default_rng(int(config.metrics["base_seed"]) + combination_index)
+    gross = trades["gross_pnl_account_ccy"].to_numpy()
+    total_cost = (trades["spread_cost"] + trades["commission_cost"] + trades["slippage_cost"]).to_numpy()
+    bucket_pos = np.clip(grid.searchsorted(pd.DatetimeIndex(trades["exit_ts"]), side="left"), 0, len(grid) - 1)
+    signs = ref_rng.choice(np.array([1.0, -1.0]), size=(draws, n))
+    sim_pnl = signs * gross[None, :] - total_cost[None, :]
+    daily_pnl = np.zeros((draws, len(grid)))
+    for i in range(n):
+        daily_pnl[:, bucket_pos[i]] += sim_pnl[:, i]
+    equity_paths = initial_equity + np.cumsum(daily_pnl, axis=1)
+    bankrupt_count = int(np.any(equity_paths <= 0, axis=1).sum())
+    assert bankrupt_count > draws // 2, "fixture must actually force most draws bankrupt to exercise the fix"
+
+    result = diagnostics.conditioned_random_entry_benchmark(
+        trades, 0.5, config, combination_index, initial_equity, grid
+    )
+    assert result.null_sharpes.size <= draws - bankrupt_count
+
+
 # ---------------------------------------------------------------------------
 # Test (E7): look-ahead injection -- shifting the price series forward by
 # one bar changes the ungated signal population materially.
@@ -732,6 +782,44 @@ def _one_valid_trade_log_row(config_hash: str) -> pd.DataFrame:
     return metrics.add_cost_columns(pd.DataFrame([row]), {("EURUSD", "1H"): _cost_inputs()})
 
 
+def test_build_costed_trade_log_fallback_window_matches_period_bounds():
+    """Regression (PR #9 review, I3): the fallback cost-input window (used
+    when no `cost_inputs_by_combo` is supplied) used to be hand-computed as
+    `oos_end + 1 day` -- one nanosecond later than `_period_bounds`'s own
+    inclusive OOS upper bound, used everywhere else in this module for the
+    identical semantic boundary. It now reuses `_period_bounds` directly,
+    so the two can never drift apart again."""
+    config = _real_config()
+    candidate = execution.EntryCandidate(
+        side=1, signal_bar_idx=200, signal_ts=pd.Timestamp("2024-01-01T00:00:00Z"),
+        entry_bar_idx=201, entry_ts=pd.Timestamp("2024-01-01T01:00:00Z"), entry_px=1.1000,
+        entry_fill_archetype="A_MARKET_NEXT_OPEN", entry_side_used="ASK",
+        atr_signal_bar=0.0010, size_units=1000, notional_account_ccy=1100.0,
+        fx_conversion_rate=1.0, fx_fallback_used=False, equity_at_entry=100_000.0,
+        stop_level=1.0980, take_profit_level=None, time_stop_deadline_idx=300,
+        quantisation_drag=0.0,
+    )
+    exit_resolution = exits.ExitResolution(
+        exit_ts=pd.Timestamp("2024-01-01T05:00:00Z"), exit_px=1.1050, exit_reason="CONDITIONAL",
+        exit_bar_idx=205, exit_proxy_idx=None, gap_fill_applied=False, intrabar_ambiguity_flag=False,
+    )
+    trade = portfolio_module.PortfolioTrade(
+        instrument="EURUSD", timeframe="1H", candidate=candidate, exit=exit_resolution,
+        gross_pnl_account_ccy=55.0,
+    )
+    fake_portfolio_result = mock.Mock(trades=[trade], skips=[])
+
+    with mock.patch.object(metrics, "resolve_cost_inputs", wraps=metrics.resolve_cost_inputs) as spy:
+        metrics.build_costed_trade_log(paths_module.resolve(PROJECT_ROOT), config, fake_portfolio_result)
+
+    assert spy.call_count == 1
+    _, _, _, _, start, end = spy.call_args.args
+    expected_start, expected_end = metrics._period_bounds(config)["IS"][0], metrics._period_bounds(config)["OOS"][1]
+    assert start == expected_start
+    assert end == expected_end
+    assert end.value % 1_000_000_000 == 999_999_999  # the -1ns convention, not a bare +1 day
+
+
 def test_write_final_logs_persists_trades_and_skips_and_skips_empty_ones(tmp_path):
     paths = paths_module.resolve(tmp_path)
     config = _metrics_config()
@@ -788,6 +876,34 @@ def test_run_orchestrator_end_to_end_on_a_reduced_real_universe():
         [metrics.REGIME_FIRST_ORDER, metrics.REGIME_SECOND_ORDER, metrics.REGIME_INTERMEDIATE]
     ).all()
     assert "custom_trade_count" in result.vectorbt_cross_check
+
+
+def test_run_orchestrator_resolves_cost_context_exactly_once_per_combination():
+    """Regression (PR #9 review, I2): `build_costed_trade_log` and the
+    per-combination loop each used to call `resolve_cost_inputs`
+    independently, reloading the same bid/ask interim Parquet a second
+    time for the same combination and window purely to populate
+    `cost_table`'s reporting columns. `run()` now resolves
+    `_resolve_combination_cost_context` exactly once per combination and
+    threads the result through both call sites."""
+    real = _real_config()
+    paths = paths_module.resolve(PROJECT_ROOT)
+    reduced_universe = dict(real.universe)
+    reduced_universe["instruments"] = ["EURUSD"]
+    reduced_universe["timeframes"] = ["1H", "4H"]
+    reduced_universe = config_module._freeze(reduced_universe)
+    reduced_metrics = dict(real.metrics)
+    reduced_metrics["monte_carlo_draws"] = 50
+    reduced_metrics = config_module._freeze(reduced_metrics)
+    config = dataclasses.replace(real, universe=reduced_universe, metrics=reduced_metrics)
+
+    with mock.patch.object(
+        metrics, "_resolve_combination_cost_context", wraps=metrics._resolve_combination_cost_context
+    ) as spy:
+        metrics.run(paths, config, write_outputs=False)
+
+    calls = sorted((c.args[2], c.args[3]) for c in spy.call_args_list)
+    assert calls == [("EURUSD", "1H"), ("EURUSD", "4H")]
 
 
 # ---------------------------------------------------------------------------

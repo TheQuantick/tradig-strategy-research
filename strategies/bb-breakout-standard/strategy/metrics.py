@@ -62,30 +62,39 @@ VERDICT_INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
 # ---------------------------------------------------------------------------
 
 
+def _spread_return_units_from_series(bid_close: pd.Series, ask_close: pd.Series) -> tuple[float, float]:
+    """The realised bar-level `(ask_close - bid_close)` spread, in return
+    units (divided by the bid close, the price level the signal series
+    itself uses). Returns `(median, mean)` -- ESC-07 picks the median as
+    the cost input but the specification says "report both ... alongside",
+    so both are always computed. Takes already-loaded, already-windowed
+    series rather than loading them itself, so a caller resolving several
+    figures for one combination (`_resolve_combination_cost_context`) reads
+    the underlying interim Parquet once, not once per figure."""
+    bid_arr = bid_close.to_numpy(dtype="float64")
+    ask_arr = ask_close.to_numpy(dtype="float64")
+    if bid_arr.size == 0:
+        return float("nan"), float("nan")
+    spread_return = (ask_arr - bid_arr) / bid_arr
+    return float(np.median(spread_return)), float(np.mean(spread_return))
+
+
 def empirical_spread_return_units(
     paths: Paths, instrument: str, timeframe: str, start: pd.Timestamp, end: pd.Timestamp
 ) -> tuple[float, float]:
-    """The realised bar-level `(ask_close - bid_close)` spread, in return
-    units (divided by the bid close, the price level the signal series
-    itself uses), over `[start, end]`. Returns `(median, mean)` -- ESC-07
-    picks the median as the cost input but the specification says "report
-    both ... alongside", so both are always computed.
-
-    Bid and ask are loaded from `data/interim/`, already validated by Stage 1
-    and row-aligned by construction (Stage 1's own bid/ask timestamp-set
-    identity check), so no timestamp join is needed here -- the same
-    positional-alignment convention `execution.compute_candidates` already
-    relies on for `ask_open`.
+    """`_spread_return_units_from_series`, loading bid/ask itself over
+    `[start, end]` -- the standalone entry point for a caller that has not
+    already loaded the combination's interim data. Bid and ask are loaded
+    from `data/interim/`, already validated by Stage 1 and row-aligned by
+    construction (Stage 1's own bid/ask timestamp-set identity check), so
+    no timestamp join is needed here -- the same positional-alignment
+    convention `execution.compute_candidates` already relies on for
+    `ask_open`.
     """
     bid = dataio.load_interim(paths, instrument, timeframe, "bid")
     ask = dataio.load_interim(paths, instrument, timeframe, "ask")
     mask = (bid["bar_start_ts"] >= start) & (bid["bar_start_ts"] <= end)
-    bid_close = bid.loc[mask, "close"].to_numpy(dtype="float64")
-    ask_close = ask.loc[mask, "close"].to_numpy(dtype="float64")
-    if bid_close.size == 0:
-        return float("nan"), float("nan")
-    spread_return = (ask_close - bid_close) / bid_close
-    return float(np.median(spread_return)), float(np.mean(spread_return))
+    return _spread_return_units_from_series(bid.loc[mask, "close"], ask.loc[mask, "close"])
 
 
 @dataclass(frozen=True)
@@ -103,11 +112,9 @@ class CostInputs:
     pip_size: float
 
 
-def resolve_cost_inputs(
-    paths: Paths, config: FrozenParams, instrument: str, timeframe: str,
-    start: pd.Timestamp, end: pd.Timestamp,
+def _cost_inputs_from_spread_stats(
+    median: float, mean: float, config: FrozenParams, instrument: str
 ) -> CostInputs:
-    median, mean = empirical_spread_return_units(paths, instrument, timeframe, start, end)
     statistic = str(config.costs["half_spread_statistic"])
     if statistic not in ("median", "mean"):
         raise ValueError(f"unsupported half_spread_statistic {statistic!r}; use 'median' or 'mean'")
@@ -120,6 +127,42 @@ def resolve_cost_inputs(
         slippage_pips=float(config.costs["slippage_assumed_pips"]),
         pip_size=float(config.universe["pip_sizes"][instrument]),
     )
+
+
+def resolve_cost_inputs(
+    paths: Paths, config: FrozenParams, instrument: str, timeframe: str,
+    start: pd.Timestamp, end: pd.Timestamp,
+) -> CostInputs:
+    median, mean = empirical_spread_return_units(paths, instrument, timeframe, start, end)
+    return _cost_inputs_from_spread_stats(median, mean, config, instrument)
+
+
+@dataclass(frozen=True)
+class _CombinationCostContext:
+    """Everything one (instrument, timeframe) combination's Stage 9 cost
+    figures need, resolved from a single bid/ask interim load: the full
+    (unmasked) bid close series for `sigma_bar`, and the windowed
+    `CostInputs` for every dollar-cost column. Previously
+    `build_costed_trade_log` and `run()`'s own per-combination loop each
+    called `resolve_cost_inputs` independently -- reloading the same
+    interim Parquet a second time purely to populate `cost_table`'s
+    reporting columns (PR #9 review, I2). `run()` now resolves this once
+    per combination and threads it through both."""
+
+    bid_close_full: pd.Series
+    cost_inputs: CostInputs
+
+
+def _resolve_combination_cost_context(
+    paths: Paths, config: FrozenParams, instrument: str, timeframe: str,
+    window_start: pd.Timestamp, window_end: pd.Timestamp,
+) -> _CombinationCostContext:
+    bid = dataio.load_interim(paths, instrument, timeframe, "bid")
+    ask = dataio.load_interim(paths, instrument, timeframe, "ask")
+    mask = (bid["bar_start_ts"] >= window_start) & (bid["bar_start_ts"] <= window_end)
+    median, mean = _spread_return_units_from_series(bid.loc[mask, "close"], ask.loc[mask, "close"])
+    cost_inputs = _cost_inputs_from_spread_stats(median, mean, config, instrument)
+    return _CombinationCostContext(bid_close_full=bid["close"], cost_inputs=cost_inputs)
 
 
 def one_way_cost(cost_inputs: CostInputs, entry_px: np.ndarray, *, slippage_pips: float | None = None) -> np.ndarray:
@@ -846,13 +889,29 @@ def _period_bounds(config: FrozenParams) -> dict[str, tuple[pd.Timestamp, pd.Tim
     }
 
 
-def build_costed_trade_log(paths: Paths, config: FrozenParams, portfolio_result) -> pd.DataFrame:
+def build_costed_trade_log(
+    paths: Paths,
+    config: FrozenParams,
+    portfolio_result,
+    *,
+    cost_inputs_by_combo: dict[tuple[str, str], CostInputs] | None = None,
+) -> pd.DataFrame:
     """Stage 8's accepted trades, reduced to the full trade-log schema plus
     the Eq. (25)-(27) cost columns `add_cost_columns` adds. Reconciles cost
     (Acceptance Test #5) and asserts the look-ahead invariant
     (`entry_ts > signal_ts`, Section 10) before returning -- a defect here
     must halt the run, not surface three tables later as an unexplained
-    metric."""
+    metric.
+
+    `cost_inputs_by_combo` lets a caller that has already resolved cost
+    inputs for every combination (`run()`, via `_resolve_combination_cost_
+    context`) pass them straight in rather than have this function
+    re-derive them with a second, redundant interim-Parquet load per
+    combination (PR #9 review, I2). Left `None` -- a standalone call, or a
+    test -- it resolves them itself, over the whole frozen IS+OOS window
+    (`_period_bounds`, not a hand-rolled `+1 day`, so this always agrees
+    with every other window computed from the same source; PR #9 review,
+    I3)."""
     trades = portfolio_result.trades
     if not trades:
         return pd.DataFrame(columns=exits.TRADE_LOG_COLUMNS)
@@ -888,13 +947,12 @@ def build_costed_trade_log(paths: Paths, config: FrozenParams, portfolio_result)
         )
     df = pd.DataFrame(rows)
 
-    meta = config.meta
-    window_start = pd.Timestamp(meta["is_start"], tz="UTC")
-    window_end = pd.Timestamp(meta["oos_end"], tz="UTC") + pd.Timedelta(days=1)
-    cost_inputs_by_combo = {
-        (instrument, timeframe): resolve_cost_inputs(paths, config, instrument, timeframe, window_start, window_end)
-        for instrument, timeframe in df[["instrument", "timeframe"]].drop_duplicates().itertuples(index=False)
-    }
+    if cost_inputs_by_combo is None:
+        window_start, window_end = _period_bounds(config)["IS"][0], _period_bounds(config)["OOS"][1]
+        cost_inputs_by_combo = {
+            (instrument, timeframe): resolve_cost_inputs(paths, config, instrument, timeframe, window_start, window_end)
+            for instrument, timeframe in df[["instrument", "timeframe"]].drop_duplicates().itertuples(index=False)
+        }
 
     df = add_cost_columns(df, cost_inputs_by_combo)
     assert_cost_reconciliation(df)
@@ -1055,11 +1113,6 @@ def run(
     if portfolio_result is None:
         portfolio_result = portfolio_module.run_portfolio(paths, config)
 
-    trades_df = build_costed_trade_log(paths, config, portfolio_result)
-    if write_outputs:
-        write_final_logs(paths, config, trades_df, portfolio_result.skips)
-
-    is_all, oos_all = split_is_oos(trades_df, config)
     period_bounds = _period_bounds(config)
     initial_equity = float(config.portfolio["initial_equity_account_ccy"])
     year_basis_days = float(config.metrics["calendar_year_basis_days"])
@@ -1070,6 +1123,26 @@ def run(
         for instrument in config.universe["instruments"]
         for timeframe in config.universe["timeframes"]
     )
+
+    # Resolved once per combination and threaded through both
+    # `build_costed_trade_log` and the per-combination loop below, rather
+    # than each independently reloading the same bid/ask interim Parquet
+    # for the same window (PR #9 review, I2).
+    cost_contexts = {
+        (instrument, timeframe): _resolve_combination_cost_context(
+            paths, config, instrument, timeframe, period_bounds["IS"][0], period_bounds["OOS"][1]
+        )
+        for instrument, timeframe in combinations
+    }
+    cost_inputs_by_combo = {combo: ctx.cost_inputs for combo, ctx in cost_contexts.items()}
+
+    trades_df = build_costed_trade_log(
+        paths, config, portfolio_result, cost_inputs_by_combo=cost_inputs_by_combo
+    )
+    if write_outputs:
+        write_final_logs(paths, config, trades_df, portfolio_result.skips)
+
+    is_all, oos_all = split_is_oos(trades_df, config)
     signal_sets = signals_module.run(paths, config)
 
     skips_df_all = pd.DataFrame(
@@ -1110,11 +1183,9 @@ def run(
             signal_set.event_idx, signal_set.direction, bid_open, config
         )
 
-        bid_close_full = dataio.load_interim(paths, instrument, timeframe, "bid")["close"]
-        sigma = sigma_bar(bid_close_full)
-        cost_inputs = resolve_cost_inputs(
-            paths, config, instrument, timeframe, period_bounds["IS"][0], period_bounds["OOS"][1]
-        )
+        ctx = cost_contexts[(instrument, timeframe)]
+        sigma = sigma_bar(ctx.bid_close_full)
+        cost_inputs = ctx.cost_inputs
         all_trades = pd.concat([combo_is, combo_oos], ignore_index=True)
         median_holding = float(np.median(all_trades["bars_held"])) if len(all_trades) else float("nan")
         median_entry_px = float(all_trades["entry_px"].median()) if len(all_trades) else float("nan")
