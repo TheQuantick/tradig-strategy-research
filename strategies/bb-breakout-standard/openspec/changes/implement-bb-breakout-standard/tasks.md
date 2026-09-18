@@ -128,19 +128,19 @@ carried through so no test is silently dropped.
 
 ## 8. Portfolio aggregation
 
-- [ ] `portfolio.py` Pass 1: Stages 2–7 per combination independently, parallel across combinations, producing candidates
-- [ ] Pass 2: merge all candidate entries and exits into one chronological stream under the total order — fill timestamp ascending, then coarsest timeframe first, then instrument alphabetically (ESC-05)
-- [ ] Pass 2 **recomputes sizes** against running shared portfolio equity; never reuses Pass 1 sizes (ESC-02)
-- [ ] 5% aggregate risk-at-stop cap: skip and log, never queue; set `portfolio_constraint_binding_flag`
-- [ ] Cross-timeframe suppression: at most one open position per **instrument** across all five timeframes (ESC-04); skip and log with its own reason
-- [ ] Leverage-cap skips recorded with a distinct reason so the three constraints stay separable
-- [ ] Shared portfolio equity curve emitted alongside the final trade log
-- [ ] **Test (E13):** a synthetic scenario forcing the 5% cap to bind produces exactly the expected skipped entries, each flagged, and no others
-- [ ] **Test:** a second timeframe cannot open an instrument another sleeve holds; the merged open set never contains an instrument twice, in either direction
-- [ ] **Test:** the slot frees on exit and the next candidate on that instrument can open
-- [ ] **Test:** a skipped trade changes subsequent sizes — Pass 2 sizes differ from Pass 1 candidates downstream of any skip
-- [ ] **Test:** simultaneous candidates on one instrument resolve to the same sleeve across two independent runs
-- [ ] **Test:** the eight-of-ten short-JPY scenario binds no additional constraint, confirming the cap is flat and the concentration is reported rather than prevented
+- [x] `portfolio.py` Pass 1: Stages 2–7 per combination independently, parallel across combinations, producing candidates
+- [x] Pass 2: merge all candidate entries and exits into one chronological stream under the total order — fill timestamp ascending, then coarsest timeframe first, then instrument alphabetically (ESC-05)
+- [x] Pass 2 **recomputes sizes** against running shared portfolio equity; never reuses Pass 1 sizes (ESC-02)
+- [x] 5% aggregate risk-at-stop cap: skip and log, never queue; set `portfolio_constraint_binding_flag`
+- [x] Cross-timeframe suppression: at most one open position per **instrument** across all five timeframes (ESC-04); skip and log with its own reason
+- [x] Leverage-cap skips recorded with a distinct reason so the three constraints stay separable
+- [x] Shared portfolio equity curve emitted alongside the final trade log
+- [x] **Test (E13):** a synthetic scenario forcing the 5% cap to bind produces exactly the expected skipped entries, each flagged, and no others
+- [x] **Test:** a second timeframe cannot open an instrument another sleeve holds; the merged open set never contains an instrument twice, in either direction
+- [x] **Test:** the slot frees on exit and the next candidate on that instrument can open
+- [x] **Test:** a skipped trade changes subsequent sizes — Pass 2 sizes differ from Pass 1 candidates downstream of any skip
+- [x] **Test:** simultaneous candidates on one instrument resolve to the same sleeve across two independent runs
+- [x] **Test:** the eight-of-ten short-JPY scenario binds no additional constraint, confirming the cap is flat and the concentration is reported rather than prevented
 
 ## 9. Metrics and diagnostics
 

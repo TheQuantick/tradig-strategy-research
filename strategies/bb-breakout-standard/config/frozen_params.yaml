@@ -113,6 +113,11 @@ execution:
   take_profit_level: null                     # There is none; asserted null for the whole run
 
 portfolio:
+  # ESC-10 (OPEN, provisional): specification names no starting capital.
+  # Every fixed-fractional relative metric is invariant to this value; it
+  # exists only so `$`-denominated trade-log/equity-curve figures are
+  # non-degenerate.
+  initial_equity_account_ccy: 100000.0
   aggregate_risk_cap: 0.05     # 5% of equity across all open positions, Section 5, AR #9
   # Explicitly declined for this phase (Ambiguity Register #9); not a gap.
   per_currency_subcap: null
