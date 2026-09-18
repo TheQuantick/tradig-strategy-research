@@ -217,13 +217,36 @@ def test_zero_atr_raises_execution_integrity_error_not_a_garbage_size():
 
 
 def test_zero_atr_and_zero_equity_together_still_raises():
-    # With equity also zero, quantisation_drag from the old unguarded
-    # division worked out to exactly 0 regardless of the garbage size_units
-    # produced -- silently slipping past _assert_sizing_round_trip. The
-    # guard in position_size itself must not depend on equity being nonzero.
-    with pytest.raises(ExecutionIntegrityError, match="ATR"):
+    # Both equity and ATR are invalid here; the equity guard (checked first)
+    # is what actually fires. Without it, quantisation_drag from the old
+    # unguarded division worked out to exactly 0 regardless of the garbage
+    # size_units produced -- silently slipping past _assert_sizing_round_trip.
+    with pytest.raises(ExecutionIntegrityError, match="equity"):
         execution.position_size(
             0.0, np.array([0.0]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_zero_equity_raises_execution_integrity_error():
+    with pytest.raises(ExecutionIntegrityError, match="equity"):
+        execution.position_size(
+            0.0, np.array([0.0010]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_negative_equity_raises_execution_integrity_error():
+    with pytest.raises(ExecutionIntegrityError, match="equity"):
+        execution.position_size(
+            -1_000.0, np.array([0.0010]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
+        )
+
+
+def test_nan_equity_raises_execution_integrity_error_not_a_garbage_size():
+    # NaN <= 0.0 is False, so a positivity-only check would silently miss
+    # this -- the guard must check finiteness too.
+    with pytest.raises(ExecutionIntegrityError, match="equity"):
+        execution.position_size(
+            float("nan"), np.array([0.0010]), np.array([1.0]), r_target=0.005, k_stop=2.0, step=1
         )
 
 

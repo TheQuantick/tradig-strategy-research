@@ -39,3 +39,10 @@ class PositionIntegrityError(Exception):
     internal consistency check (e.g. a non-null take-profit at construction,
     or a non-finite mark-to-market input); the run halts before the defect
     can reach the equity curve."""
+
+
+class PortfolioIntegrityError(Exception):
+    """A Stage 8 invariant the specification requires fails at runtime (e.g.
+    the running portfolio equity turns non-finite, or the merged walk would
+    let one instrument appear open under two sleeves at once); the run
+    halts rather than silently producing a corrupted equity path."""
