@@ -9,24 +9,29 @@ test run.
 "Restart Kernel and Run All reproduces the archived figures and the
 accept/reject table" (tasks.md's other named Stage 10 test) was verified
 directly: `jupyter nbconvert --to notebook --execute --inplace` completed
-with exit code 0 and zero error outputs on three separate full runs. The
+with exit code 0 and zero error outputs on four separate full runs. The
 first two ran an intermediate 58-cell draft (missing the OOS quantisation-
 drag figure and the intrabar-ambiguity/gap-fill table added later in the
 same change) and agreed on every headline number -- trade count (119,653),
 verdict distribution (0 PASS / 48 FAIL / 12 INSUFFICIENT_DATA), and the
-same two scorable combinations (NZDJPY/5m, NZDUSD/5m). The third run
-executed the final 61-cell notebook committed here (once, not twice) and
-reproduced the identical headline numbers -- those two added cells are
-additive display of already-computed values, so they could not have
-changed the pipeline's own determinism, but the exact 61-cell artifact on
-disk has itself only been executed successfully once, not twice
-independently (python-code-review, PR #10, I3 -- an earlier version of
-this docstring overstated this as "two independent full runs" of the
-committed notebook). Not wired into the routine suite for the same reason
-`quality.run()`'s own ~280-second real-universe check isn't: it would make
-every `pytest` invocation an order of magnitude slower for a property that
-does not change between commits that don't touch the pipeline or the raw
-data.
+same two scorable combinations (NZDJPY/5m, NZDUSD/5m). The third ran the
+61-cell notebook with the original (pre-fix) `plots.py` and reproduced the
+same headline numbers. The fourth ran the 61-cell notebook again after the
+I1/I2/I4 fixes below changed `fixed_horizon_errorbar`'s rendered error bars
+and `constraint_binding_bar`'s fallback path -- its output is what is
+actually embedded in the notebook committed here, and it too reproduced
+the identical headline numbers, confirming those fixes touched only
+rendering, never the pipeline itself. Only the fourth run's artifact is on
+disk, and it has itself been executed successfully exactly once, not
+twice independently (python-code-review, PR #10, I3/I7 -- earlier versions
+of this docstring first overstated this as "two independent full runs" of
+the committed notebook, then undercounted the total run history by one
+after the I1/I2/I4 fix required a fourth run this docstring hadn't yet
+been updated to mention). Not wired into the routine suite for the same
+reason `quality.run()`'s own ~280-second real-universe check isn't: it
+would make every `pytest` invocation an order of magnitude slower for a
+property that does not change between commits that don't touch the
+pipeline or the raw data.
 """
 
 from __future__ import annotations
