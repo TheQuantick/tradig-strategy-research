@@ -165,18 +165,18 @@ carried through so no test is silently dropped.
 
 ## 10. Notebook
 
-- [ ] `notebooks/research_report.ipynb`, Sections 0–9 plus the tearsheet appendix, per `specs/research-notebook/spec.md`
-- [ ] Section 0 provenance: config hash, frozen parameter set printed in full, resolved PROJECT_ROOT, data file inventory with checksums, run timestamp, library versions
-- [ ] Section 1 data quality **before** any performance output: coverage table plus gap timeline with defect-class gaps in a distinct colour
-- [ ] Section 2 indicator tier table plus an overlay chart (price, bands, entry/exit markers) over a few hundred bars for one representative combination
-- [ ] Section 3 cost model: measured spread distributions, the commission figure, the assumed slippage stated **as assumed**, and the `C/σ(T)` heatmap with regime boundaries marked
-- [ ] Sections 4 and 5: IS then OOS — per-combination metrics tables, log-axis equity curves, underwater plots, Sharpe heatmaps, IS/OOS boundary drawn at 2023-01-01 on every time-series chart
-- [ ] Section 6 diagnostics: stacked exit-reason composition, holding-period histograms, signals fired vs traded, fixed-horizon test with error bars, quantisation drag, intrabar-ambiguity and gap-fill incidence, constraint binding rates, concurrency distribution
-- [ ] Section 7 statistical evaluation: null distribution with the realised statistic marked, raw p-value, Bonferroni threshold, DSR, `SE(SR)`, and the pre-registered accept/reject table with an explicit PASS / FAIL / INSUFFICIENT DATA verdict per combination
-- [ ] Section 8 findings in plain prose — what was found, what could not be determined, which stated falsification conditions were met. No opinion on whether the strategy should be traded
-- [ ] Section 9 reproduces the escalation register with each open item's provisional choice and sensitivity
-- [ ] No strategy logic in any cell — imports, calls, renders only. First cell states the Restart Kernel and Run All requirement; `matplotlib` backend `Agg` when headless
-- [ ] Every figure comes from a `plots.py` function returning a `Figure` and is saved to `outputs/figures/` with the config hash in its caption; every table written to `outputs/metrics/`
-- [ ] Charting conventions: log equity axis, fixed per-instrument colours across all figures, explicit zero lines, units on every axis, no dual-axis charts
-- [ ] **Test:** notebook code cells contain no strategy-logic definitions
-- [ ] **Test:** Restart Kernel and Run All reproduces the archived figures and the accept/reject table
+- [x] `notebooks/research_report.ipynb`, Sections 0–9 plus the tearsheet appendix, per `specs/research-notebook/spec.md`
+- [x] Section 0 provenance: config hash, frozen parameter set printed in full, resolved PROJECT_ROOT, data file inventory with checksums, run timestamp, library versions
+- [x] Section 1 data quality **before** any performance output: coverage table plus gap timeline with defect-class gaps in a distinct colour
+- [x] Section 2 indicator tier table plus an overlay chart (price, bands, entry/exit markers) over a few hundred bars for one representative combination
+- [x] Section 3 cost model: measured spread distributions, the commission figure, the assumed slippage stated **as assumed**, and the `C/σ(T)` heatmap with regime boundaries marked
+- [x] Sections 4 and 5: IS then OOS — per-combination metrics tables, log-axis equity curves, underwater plots, Sharpe heatmaps, IS/OOS boundary drawn at 2023-01-01 on every time-series chart (drawn whenever the chart's own x-range actually spans it; a strictly-IS or strictly-OOS chart has nothing to mark)
+- [x] Section 6 diagnostics: stacked exit-reason composition, holding-period histograms, signals fired vs traded, fixed-horizon test with error bars, quantisation drag, intrabar-ambiguity and gap-fill incidence, constraint binding rates, concurrency distribution
+- [x] Section 7 statistical evaluation: null distribution with the realised statistic marked, raw p-value, Bonferroni threshold, DSR, `SE(SR)`, and the pre-registered accept/reject table with an explicit PASS / FAIL / INSUFFICIENT DATA verdict per combination
+- [x] Section 8 findings in plain prose — what was found, what could not be determined, which stated falsification conditions were met. No opinion on whether the strategy should be traded
+- [x] Section 9 reproduces the escalation register with each open item's provisional choice and sensitivity
+- [x] No strategy logic in any cell — imports, calls, renders only. First cell states the Restart Kernel and Run All requirement; `matplotlib` backend `Agg` when headless
+- [x] Every figure comes from a `plots.py` function returning a `Figure` and is saved to `outputs/figures/` with the config hash in its caption; every table written to `outputs/metrics/`
+- [x] Charting conventions: log equity axis, fixed per-instrument colours across all figures, explicit zero lines, units on every axis, no dual-axis charts
+- [x] **Test:** notebook code cells contain no strategy-logic definitions — `tests/test_stage10_notebook.py`, checked with `ast` (a recursive `def`/`class`/`lambda` scan, plus a stricter recursive scan into `for`/`with` bodies confirming every statement at every nesting depth is an import/call/assignment/expression/loop/scope, never an `if`/`while`/`try`)
+- [x] **Test:** Restart Kernel and Run All reproduces the archived figures and the accept/reject table — verified directly (not wired into the routine suite, for the same reason `quality.run()`'s own ~280s real-universe check isn't): `jupyter nbconvert --to notebook --execute --inplace` completed with exit code 0 and zero error outputs on four full runs — two of an intermediate 58-cell draft, one of the 61-cell notebook before the I1/I2/I4 plots.py fixes, and one after; only the last of these is the artifact committed here, and all four agreed on the identical trade count (119,653) and verdict distribution (0 PASS / 48 FAIL / 12 INSUFFICIENT_DATA); see `tests/test_stage10_notebook.py`'s own module docstring for the precise scope of what was and wasn't run twice

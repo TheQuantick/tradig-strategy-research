@@ -26,6 +26,7 @@ def paths(tmp_path):
         notebooks=tmp_path / "notebooks",
         docs=tmp_path / "docs",
         specification=tmp_path / "docs" / "spec.md",
+        escalation_register=tmp_path / "openspec" / "escalation-register.md",
         known_ohlc_defects=tmp_path / "docs" / "raw-data-ohlc-defects.csv",
         known_negative_spread_exceptions=tmp_path / "docs" / "raw-data-negative-spread-exceptions.csv",
         tests=tmp_path / "tests",

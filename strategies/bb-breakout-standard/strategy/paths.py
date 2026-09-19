@@ -21,6 +21,7 @@ class Paths:
     notebooks: Path
     docs: Path
     specification: Path
+    escalation_register: Path
     known_ohlc_defects: Path
     known_negative_spread_exceptions: Path
     tests: Path
@@ -54,6 +55,9 @@ def resolve(root: Path) -> Paths:
         notebooks=root / "notebooks",
         docs=root / "docs",
         specification=root / "docs" / "bollinger-squeeze-breakout-fx-spec.md",
+        escalation_register=(
+            root / "openspec" / "changes" / "implement-bb-breakout-standard" / "escalation-register.md"
+        ),
         known_ohlc_defects=root / "docs" / "raw-data-ohlc-defects.csv",
         known_negative_spread_exceptions=root / "docs" / "raw-data-negative-spread-exceptions.csv",
         tests=root / "tests",

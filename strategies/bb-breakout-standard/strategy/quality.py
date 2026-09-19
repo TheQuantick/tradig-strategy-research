@@ -197,6 +197,26 @@ def classify_gaps(
     }
 
 
+def flatten_outage_runs(gap_results: dict[tuple[str, str, str], dict]) -> pd.DataFrame:
+    """Every genuine-outage run `classify_gaps()` found, individually, one
+    row per run -- the per-series counts `run()` puts in `series_df`
+    collapse each run to a bar count, which is enough to pass/fail a row
+    but not enough to draw the Section 1 gap timeline the research-notebook
+    spec names ("defect-class gaps in a distinct colour"). Takes the
+    already-computed `gap_results` mapping rather than raw data, since
+    `classify_gaps()` already produced this list once per series and
+    recomputing it a second time would mean loading every raw file again."""
+    outage_rows = [
+        {
+            "instrument": instrument, "timeframe": timeframe, "side": side,
+            "start_ts": start_ts, "end_ts": end_ts, "length_bars": length,
+        }
+        for (instrument, timeframe, side), gap_result in gap_results.items()
+        for start_ts, end_ts, length in gap_result["genuine_outage_runs"]
+    ]
+    return pd.DataFrame(outage_rows, columns=["instrument", "timeframe", "side", "start_ts", "end_ts", "length_bars"])
+
+
 def load_known_ohlc_exceptions(paths: Paths) -> pd.DataFrame:
     """The accepted, individually-enumerated OHLC-coherence exceptions at
     `paths.known_ohlc_defects` (see `docs/raw-data-ohlc-defects.md`): specific
@@ -433,6 +453,7 @@ class QualityReport:
     series: pd.DataFrame
     conversion_coverage: pd.DataFrame
     proxy_coverage: pd.DataFrame
+    outage_runs: pd.DataFrame
     passed: bool
 
 
@@ -597,6 +618,7 @@ def run(paths: Paths, config: FrozenParams, *, raise_on_fail: bool = True) -> Qu
                 )
 
     series_df = pd.DataFrame(series_rows)
+    outage_runs_df = flatten_outage_runs(gap_results)
 
     conversion_rows = []
     fx_conversion = config.universe["fx_conversion"]
@@ -676,6 +698,7 @@ def run(paths: Paths, config: FrozenParams, *, raise_on_fail: bool = True) -> Qu
     series_df.to_csv(paths.outputs_quality / "series_quality.csv", index=False)
     conversion_df.to_csv(paths.outputs_quality / "conversion_coverage.csv", index=False)
     proxy_df.to_csv(paths.outputs_quality / "proxy_coverage.csv", index=False)
+    outage_runs_df.to_csv(paths.outputs_quality / "outage_runs.csv", index=False)
     (paths.outputs_quality / "quality_report.json").write_text(
         json.dumps(
             {
@@ -697,6 +720,7 @@ def run(paths: Paths, config: FrozenParams, *, raise_on_fail: bool = True) -> Qu
         series=series_df,
         conversion_coverage=conversion_df,
         proxy_coverage=proxy_df,
+        outage_runs=outage_runs_df,
         passed=overall_passed,
     )
 
