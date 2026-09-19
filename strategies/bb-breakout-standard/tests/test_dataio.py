@@ -22,6 +22,7 @@ def paths(tmp_path):
         notebooks=tmp_path / "notebooks",
         docs=tmp_path / "docs",
         specification=tmp_path / "docs" / "spec.md",
+        escalation_register=tmp_path / "openspec" / "escalation-register.md",
         known_ohlc_defects=tmp_path / "docs" / "raw-data-ohlc-defects.csv",
         known_negative_spread_exceptions=tmp_path / "docs" / "raw-data-negative-spread-exceptions.csv",
         tests=tmp_path / "tests",
@@ -90,3 +91,30 @@ def test_write_interim_round_trip_and_metadata(paths):
     pd.testing.assert_series_equal(
         reloaded["bar_start_ts"].reset_index(drop=True), df["bar_start_ts"], check_names=False
     )
+
+
+def test_data_file_inventory_lists_raw_files_with_correct_checksums(paths):
+    """Section 0's own "data file inventory with checksums" (research-
+    notebook spec): every raw file, with a SHA-256 of its actual content
+    -- not just its name or size, which a corrupted-but-same-size file
+    would not catch."""
+    import hashlib
+
+    paths.data_raw.mkdir(parents=True)
+    (paths.data_raw / "EURUSD_Hourly_Bid_x.parquet").write_bytes(b"fake-parquet-content-a")
+    (paths.data_raw / "USDJPY_Hourly_Bid_x.parquet").write_bytes(b"fake-parquet-content-b")
+    (paths.data_raw / "not_a_parquet.txt").write_bytes(b"ignored")
+
+    inventory = dataio.data_file_inventory(paths)
+
+    assert list(inventory["file"]) == ["EURUSD_Hourly_Bid_x.parquet", "USDJPY_Hourly_Bid_x.parquet"]
+    assert inventory.loc[0, "size_bytes"] == len(b"fake-parquet-content-a")
+    assert inventory.loc[0, "sha256"] == hashlib.sha256(b"fake-parquet-content-a").hexdigest()
+    assert inventory["sha256"].nunique() == 2  # different content, different checksum
+
+
+def test_data_file_inventory_on_an_empty_directory_is_an_empty_frame_not_an_error(paths):
+    paths.data_raw.mkdir(parents=True)
+    inventory = dataio.data_file_inventory(paths)
+    assert inventory.empty
+    assert list(inventory.columns) == ["file", "size_bytes", "sha256"]

@@ -14,6 +14,7 @@ a row silently.
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import pandas as pd
@@ -132,3 +133,16 @@ def write_interim(
     )
     pq.write_table(table, out_path)
     return out_path
+
+
+def data_file_inventory(paths: Paths) -> pd.DataFrame:
+    """Every raw file under `data/raw/`, with its size and a SHA-256 of its
+    full content -- Section 0's own "data file inventory with checksums"
+    (research-notebook spec). `data/raw/` is immutable input (this
+    module's own docstring), so a checksum computed once here is exactly
+    the fingerprint of what produced every downstream number."""
+    rows = [
+        {"file": p.name, "size_bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+        for p in sorted(paths.data_raw.glob("*.parquet"))
+    ]
+    return pd.DataFrame(rows, columns=["file", "size_bytes", "sha256"])

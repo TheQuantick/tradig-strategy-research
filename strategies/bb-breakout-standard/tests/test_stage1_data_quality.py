@@ -66,6 +66,38 @@ def test_mid_session_outage_is_a_genuine_outage_and_fails_the_row():
     assert quality.row_passed(struct, bidask, gap_result, warmup, dist) is False
 
 
+def test_flatten_outage_runs_produces_one_row_per_run_across_every_series():
+    """Section 0's own gap-timeline chart (research-notebook spec) needs
+    one row per individual outage run, not the per-series bar-count
+    `series_df` already carries -- `flatten_outage_runs` is what
+    `quality.run()` calls to get there without a second raw-data load."""
+    ts = pd.Timestamp
+    gap_results = {
+        ("EURUSD", "1H", "bid"): {
+            "genuine_outage_runs": [(ts("2020-03-16"), ts("2020-03-16T05:00", tz="UTC").tz_localize(None), 5)],
+        },
+        ("EURUSD", "1H", "ask"): {"genuine_outage_runs": []},
+        ("USDJPY", "1H", "bid"): {
+            "genuine_outage_runs": [
+                (ts("2020-03-16"), ts("2020-03-16T02:00"), 2),
+                (ts("2021-01-01"), ts("2021-01-01T01:00"), 1),
+            ],
+        },
+    }
+    result = quality.flatten_outage_runs(gap_results)
+    assert list(result.columns) == ["instrument", "timeframe", "side", "start_ts", "end_ts", "length_bars"]
+    assert len(result) == 3
+    assert set(result["instrument"]) == {"EURUSD", "USDJPY"}
+    assert result.loc[result["instrument"] == "USDJPY", "length_bars"].tolist() == [2, 1]
+
+
+def test_flatten_outage_runs_on_no_outages_is_an_empty_frame_with_the_right_columns():
+    gap_results = {("EURUSD", "1H", "bid"): {"genuine_outage_runs": []}}
+    result = quality.flatten_outage_runs(gap_results)
+    assert result.empty
+    assert list(result.columns) == ["instrument", "timeframe", "side", "start_ts", "end_ts", "length_bars"]
+
+
 def test_weekend_gap_is_not_a_genuine_outage_and_does_not_fail_the_row():
     # The union-based expected grid (see quality.py module docstring) is
     # built only from timestamps instruments actually trade at, so a weekend
@@ -119,6 +151,7 @@ def test_loader_never_inserts_a_bar_across_a_gap(tmp_path):
         notebooks=tmp_path / "notebooks",
         docs=tmp_path / "docs",
         specification=tmp_path / "docs" / "spec.md",
+        escalation_register=tmp_path / "openspec" / "escalation-register.md",
         known_ohlc_defects=tmp_path / "docs" / "raw-data-ohlc-defects.csv",
         known_negative_spread_exceptions=tmp_path / "docs" / "raw-data-negative-spread-exceptions.csv",
         tests=tmp_path / "tests",

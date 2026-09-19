@@ -244,6 +244,38 @@ def test_equity_curve_on_empty_trades_is_flat_at_initial_equity():
     assert (equity == 5_000.0).all()
 
 
+def test_equity_curves_by_combination_covers_the_whole_universe_and_splits_by_period():
+    """`equity_curves_by_combination` is the notebook's own entry point for
+    Section 4/5's equity-curve grids -- it must cover every configured
+    combination (so the grid never silently drops one) and must route
+    each trade into the correct period via `split_is_oos`."""
+    real = _real_config()
+    is_start = pd.Timestamp(real.meta["is_start"], tz="UTC") + pd.Timedelta(hours=1)
+    oos_start = pd.Timestamp(real.meta["oos_start"], tz="UTC") + pd.Timedelta(hours=1)
+    trades = pd.DataFrame(
+        {
+            "instrument": ["EURUSD", "EURUSD"], "timeframe": ["1H", "1H"],
+            "entry_ts": [is_start, oos_start],
+            "exit_ts": [is_start + pd.Timedelta(hours=5), oos_start + pd.Timedelta(hours=5)],
+            "net_pnl_account_ccy": [1_000.0, -500.0],
+        }
+    )
+
+    is_curves = metrics.equity_curves_by_combination(trades, real, "IS")
+    oos_curves = metrics.equity_curves_by_combination(trades, real, "OOS")
+
+    expected_combos = {(i, t) for i in real.universe["instruments"] for t in real.universe["timeframes"]}
+    assert set(is_curves) == expected_combos
+    assert set(oos_curves) == expected_combos
+
+    initial_equity = float(real.portfolio["initial_equity_account_ccy"])
+    assert is_curves[("EURUSD", "1H")].iloc[-1] == pytest.approx(initial_equity + 1_000.0)
+    assert oos_curves[("EURUSD", "1H")].iloc[-1] == pytest.approx(initial_equity - 500.0)
+    # A combination with no trades at all is still present, flat at the
+    # starting equity -- never dropped from the grid.
+    assert (is_curves[("USDJPY", "4H")] == initial_equity).all()
+
+
 def test_annualised_return_stats_on_a_simple_doubling_equity_curve():
     config = _metrics_config()
     grid = pd.date_range("2024-01-01", periods=253, freq="1D", tz="UTC")  # ~1 year on the 252-basis
@@ -817,9 +849,9 @@ def _one_valid_trade_log_row(config_hash: str) -> pd.DataFrame:
 def test_build_costed_trade_log_fallback_window_matches_period_bounds():
     """Regression (PR #9 review, I3): the fallback cost-input window (used
     when no `cost_inputs_by_combo` is supplied) used to be hand-computed as
-    `oos_end + 1 day` -- one nanosecond later than `_period_bounds`'s own
+    `oos_end + 1 day` -- one nanosecond later than `period_bounds`'s own
     inclusive OOS upper bound, used everywhere else in this module for the
-    identical semantic boundary. It now reuses `_period_bounds` directly,
+    identical semantic boundary. It now reuses `period_bounds` directly,
     so the two can never drift apart again."""
     config = _real_config()
     candidate = execution.EntryCandidate(
@@ -846,7 +878,7 @@ def test_build_costed_trade_log_fallback_window_matches_period_bounds():
 
     assert spy.call_count == 1
     _, _, _, _, start, end = spy.call_args.args
-    expected_start, expected_end = metrics._period_bounds(config)["IS"][0], metrics._period_bounds(config)["OOS"][1]
+    expected_start, expected_end = metrics.period_bounds(config)["IS"][0], metrics.period_bounds(config)["OOS"][1]
     assert start == expected_start
     assert end == expected_end
     assert end.value % 1_000_000_000 == 999_999_999  # the -1ns convention, not a bare +1 day
