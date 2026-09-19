@@ -9,15 +9,24 @@ test run.
 "Restart Kernel and Run All reproduces the archived figures and the
 accept/reject table" (tasks.md's other named Stage 10 test) was verified
 directly: `jupyter nbconvert --to notebook --execute --inplace` completed
-with exit code 0 and zero error outputs across two independent full runs,
-with identical trade counts (119,653), verdict distribution (0 PASS / 48
-FAIL / 12 INSUFFICIENT_DATA) and the same two scorable combinations
-(NZDJPY/5m, NZDUSD/5m) both times -- consistent with the rest of this
-pipeline's own determinism guarantee. Not wired into the routine suite for
-the same reason `quality.run()`'s own ~280-second real-universe check
-isn't: it would make every `pytest` invocation an order of magnitude
-slower for a property that does not change between commits that don't
-touch the pipeline or the raw data.
+with exit code 0 and zero error outputs on three separate full runs. The
+first two ran an intermediate 58-cell draft (missing the OOS quantisation-
+drag figure and the intrabar-ambiguity/gap-fill table added later in the
+same change) and agreed on every headline number -- trade count (119,653),
+verdict distribution (0 PASS / 48 FAIL / 12 INSUFFICIENT_DATA), and the
+same two scorable combinations (NZDJPY/5m, NZDUSD/5m). The third run
+executed the final 61-cell notebook committed here (once, not twice) and
+reproduced the identical headline numbers -- those two added cells are
+additive display of already-computed values, so they could not have
+changed the pipeline's own determinism, but the exact 61-cell artifact on
+disk has itself only been executed successfully once, not twice
+independently (python-code-review, PR #10, I3 -- an earlier version of
+this docstring overstated this as "two independent full runs" of the
+committed notebook). Not wired into the routine suite for the same reason
+`quality.run()`'s own ~280-second real-universe check isn't: it would make
+every `pytest` invocation an order of magnitude slower for a property that
+does not change between commits that don't touch the pipeline or the raw
+data.
 """
 
 from __future__ import annotations
@@ -79,26 +88,55 @@ def test_no_code_cell_defines_a_function_or_a_class():
     assert offending == [], f"code cell(s) define logic instead of only calling into it: {offending}"
 
 
+_ALLOWED_STATEMENTS = (
+    ast.Import, ast.ImportFrom, ast.Assign, ast.AugAssign, ast.AnnAssign,
+    ast.Expr, ast.For, ast.With, ast.Pass,
+)
+
+
+def _statements(body: list[ast.stmt]):
+    """Every statement in `body`, recursing into `for`/`with` bodies (and a
+    `for`'s `orelse`) so a branching construct hidden inside a loop is just
+    as visible as one at the cell's own top level -- a flat `tree.body`
+    scan alone would miss it entirely (python-code-review, PR #10, I5)."""
+    for node in body:
+        yield node
+        if isinstance(node, (ast.For, ast.AsyncFor)):
+            yield from _statements(node.body)
+            yield from _statements(node.orelse)
+        elif isinstance(node, ast.With):
+            yield from _statements(node.body)
+
+
 def test_every_code_cell_is_import_call_assignment_or_expression():
-    """A stricter reading of the same requirement: every top-level
-    statement in every code cell is one of the shapes the spec names
-    (import, call, assignment, bare expression/render) or a handful of
-    unavoidable structural statements (`for`/`with`, used only to loop
-    over or scope existing package objects, never to compute a new
-    strategy quantity) -- never a `def`, `class`, or control-flow construct
-    that defines new branching *logic* about strategy state."""
+    """A stricter reading of the same requirement: every statement in every
+    code cell -- at the top level and inside any `for`/`with` it contains
+    -- is one of the shapes the spec names (import, call, assignment, bare
+    expression/render) or a handful of unavoidable structural statements
+    (`for`/`with`, used only to loop over or scope existing package
+    objects, never to compute a new strategy quantity) -- never a `def`,
+    `class`, or control-flow construct (`if`, `while`, `try`, ...) that
+    defines new branching *logic* about strategy state, at any nesting
+    depth."""
     notebook = _load_notebook()
-    allowed_top_level = (
-        ast.Import, ast.ImportFrom, ast.Assign, ast.AugAssign, ast.AnnAssign,
-        ast.Expr, ast.For, ast.With, ast.Pass,
-    )
     offending: list[tuple[int, str]] = []
     for i, source in enumerate(_code_cells(notebook)):
         tree = ast.parse(source)
-        for node in tree.body:
-            if not isinstance(node, allowed_top_level):
+        for node in _statements(tree.body):
+            if not isinstance(node, _ALLOWED_STATEMENTS):
                 offending.append((i, type(node).__name__))
-    assert offending == [], f"code cell(s) contain a disallowed top-level statement: {offending}"
+    assert offending == [], f"code cell(s) contain a disallowed statement: {offending}"
+
+
+def test_branching_logic_nested_inside_a_for_loop_is_caught():
+    """Regression (python-code-review, PR #10, I5): a top-level-only scan
+    of `tree.body` lets an `if`/`while`/`try` hidden inside an allowed
+    `for` or `with` body slip through undetected, even though it is
+    exactly the kind of branching logic this test exists to forbid."""
+    source = "for x in range(3):\n    if x > 1:\n        y = 1\n    else:\n        y = 2\n"
+    tree = ast.parse(source)
+    offending = [type(node).__name__ for node in _statements(tree.body) if not isinstance(node, _ALLOWED_STATEMENTS)]
+    assert offending == ["If"]
 
 
 def test_figures_were_archived_under_outputs_figures():

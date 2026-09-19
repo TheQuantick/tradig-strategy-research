@@ -149,7 +149,11 @@ def price_overlay_figure(
     the specification's prose describes". Long entries as green up-
     triangles, short entries as red down-triangles; only events whose
     fill bar (`event_idx + 1`) falls inside the window are marked, since a
-    signal firing on the window's own last bar has no fill bar to show."""
+    signal firing on the window's own last bar has no fill bar to show.
+    `n_bars` is clamped to what `feat` actually has left from
+    `window_start`, so a window requested near the end of the data can
+    never leave `fill_idx` pointing past `feat`'s last row."""
+    n_bars = min(n_bars, len(feat) - window_start)
     window = feat.iloc[window_start : window_start + n_bars]
     x = mdates.date2num(pd.DatetimeIndex(window["bar_start_ts"]))
 
@@ -430,10 +434,14 @@ def fired_vs_traded_bar(cost_table: pd.DataFrame, config: FrozenParams) -> Figur
 
 def fixed_horizon_errorbar(cost_table: pd.DataFrame, config: FrozenParams) -> Figure:
     """Mean direction-adjusted return at each fixed horizon `h`, pooled
-    (equal-weighted mean across combinations) with its standard error --
-    Section 2's diagnostic isolating the entry signal from the exit
-    machinery, "reported alongside, never instead of, the realised-trade
-    result"."""
+    (trade-count-weighted mean across combinations) with the standard
+    error *of that same weighted mean* -- Section 2's diagnostic isolating
+    the entry signal from the exit machinery, "reported alongside, never
+    instead of, the realised-trade result". The SE uses the weighted
+    variance around the weighted mean (not a plain unweighted std/sqrt(n)),
+    since pairing a weighted mean with an unweighted SE would describe two
+    different estimators on the same error bar (python-code-review, PR
+    #10, I2)."""
     horizons = [int(h) for h in config.metrics["fixed_horizons_bars"]]
     means, ses = [], []
     for h in horizons:
@@ -442,8 +450,16 @@ def fixed_horizon_errorbar(cost_table: pd.DataFrame, config: FrozenParams) -> Fi
         weights = cost_table[col_n].to_numpy(dtype="float64")
         values = cost_table[col_mean].to_numpy(dtype="float64")
         valid = np.isfinite(values) & (weights > 0)
-        pooled_mean = float(np.average(values[valid], weights=weights[valid])) if valid.any() else float("nan")
-        pooled_se = float(np.nanstd(values[valid]) / np.sqrt(valid.sum())) if valid.sum() > 1 else float("nan")
+        if valid.sum() > 1:
+            pooled_mean = float(np.average(values[valid], weights=weights[valid]))
+            weighted_variance = float(np.average((values[valid] - pooled_mean) ** 2, weights=weights[valid]))
+            pooled_se = float(np.sqrt(weighted_variance / weights[valid].sum()))
+        elif valid.any():
+            pooled_mean = float(values[valid][0])
+            pooled_se = float("nan")
+        else:
+            pooled_mean = float("nan")
+            pooled_se = float("nan")
         means.append(pooled_mean)
         ses.append(pooled_se)
 
@@ -480,7 +496,14 @@ def constraint_binding_bar(cost_table: pd.DataFrame, config: FrozenParams) -> Fi
     timeframe suppression, last-row) so no single figure conflates three
     different rules."""
     reasons = ["AGGREGATE_RISK_CAP", "LEVERAGE_CAP", "CROSS_TIMEFRAME_SUPPRESSION", "LAST_ROW"]
-    means = [cost_table.get(f"binding_rate_{r}", pd.Series(dtype="float64")).fillna(0.0).mean() for r in reasons]
+    # A reason absent from every combination's skips never becomes a column
+    # at all (`diagnostics.constraint_binding_rates` is a sparse dict), so
+    # the fallback must be an explicit 0.0, not an empty Series whose
+    # .mean() is NaN (python-code-review, PR #10, I4).
+    means = [
+        cost_table[f"binding_rate_{r}"].fillna(0.0).mean() if f"binding_rate_{r}" in cost_table.columns else 0.0
+        for r in reasons
+    ]
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.bar(range(len(reasons)), means, color=["tab:red", "tab:orange", "tab:blue", "0.6"])
     ax.set_ylabel("Mean skip rate across 60 combinations")
