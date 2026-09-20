@@ -17,6 +17,24 @@ Confirmation window (2022-04-01 → 2026-09-02) deliberately left unspent.
 4. [`docs/discovery-report-pass2.md`](docs/discovery-report-pass2.md) — pass 2: the pip anchor
    removed, the trade-overlap artefact, and why Confirmation is still unspent.
 
+## Data
+
+Bars come from **`strategies/bb-breakout-standard/data/interim`**, the Bollinger study's
+quality-gated layer (`{instrument}/{timeframe}/{ask|bid}/bars.parquet`) — not from `data/raw`,
+which is untracked and carries no provenance. Every series is pinned by SHA-256 in
+[`outputs/quality/provenance_manifest.json`](outputs/quality/provenance_manifest.json), alongside
+the upstream gate's config hash and pass flag.
+
+| Series | Role |
+|---|---|
+| 4H Ask | signals, features, entry fills |
+| 5m Ask | resolves every barrier (48 bars inside each 4H bar) |
+| 4H Bid | spread term of the cost model only — never touches a signal |
+
+**Origin is asserted, not verified.** The Dukascopy attribution comes from
+`bb-breakout-standard/docs/bollinger-squeeze-breakout-fx-spec.md` §7 and has not been checked
+against an independent source by this study.
+
 ## Reproduce
 
 ```bash
@@ -24,6 +42,7 @@ Confirmation window (2022-04-01 → 2026-09-02) deliberately left unspent.
 PY=five-min-exploring/.venv/bin/python
 run () { PYTHONPATH=four-hours-screening $PY -m "screening.$1"; }
 
+run provenance            # pin every input by SHA-256, cross-check raw   (~1 min)
 run run_stage0            # data-quality gate + cost-feasibility gate   (~30 s)
 run run_discovery         # pass 1: the 3,240-trial fixed-pip grid      (~2 min)
 run run_diagnostics       # pass 1 summaries, sensitivity, figures      (~1 min)
@@ -39,7 +58,8 @@ post-hoc check, and `run_discovery` reads its cost model from `outputs/metrics/`
 | Path | What |
 |---|---|
 | `screening/config.py` | Every Setup Declaration decision as a frozen constant. Unchanged since the grid ran. |
-| `screening/dataio.py` | Dukascopy 4H / 1H / 5m loading and the data-quality gate. 4H drives signals; 5m resolves barriers; 1H is gated but unused. |
+| `screening/dataio.py` | Loading from the interim layer + the data-quality gate. 4H drives signals; 5m resolves barriers; 1H is gated but unused. |
+| `screening/provenance.py` | SHA-256 manifest of every input, plus a bit-for-bit cross-check against `data/raw`. |
 | `screening/costs.py` | Cost model (house Eq. 27) and $C/\sigma(T)$ feasibility (Eq. 26). |
 | `screening/barriers.py` | First-touch resolution on the 5m proxy, pre-tabulated per instrument. |
 | `screening/features.py` | Causal rolling features for both search families. |

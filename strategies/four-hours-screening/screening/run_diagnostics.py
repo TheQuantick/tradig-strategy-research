@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 from . import barriers, config as cfg, dataio, evaluate, features as ft, grid
 
@@ -28,6 +29,16 @@ def enrich(led: pd.DataFrame) -> pd.DataFrame:
     led["hit_rate_required_excess"] = led["breakeven_hit_rate"] - led["rw_hit_rate"]
     led["hit_rate_shortfall"] = led["breakeven_hit_rate"] - led["hit_rate"]
     led["edge_coverage"] = led["hit_rate_excess_over_rw"] / led["hit_rate_required_excess"]
+
+    # Parametric control p-value.  At B=2000 the smallest attainable EMPIRICAL p is
+    # 1/(B+1) = 5.0e-4, which sits above both corrected thresholds -- so no cell could
+    # clear the correction empirically however strong it was.  The z-score is not
+    # resolution-limited, so it carries the corrected comparison.
+    n = int(led["n_trials_total"].iloc[0])
+    meff = json.load(open(MET / "stage1_multiplicity.json"))["meff_li_ji"]
+    led["control_p_parametric"] = norm.sf(led["control_z"])
+    led["p_param_bonferroni"] = np.minimum(1.0, led["control_p_parametric"] * n)
+    led["p_param_meff"] = np.minimum(1.0, led["control_p_parametric"] * meff)
     return led
 
 

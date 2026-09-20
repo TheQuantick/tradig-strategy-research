@@ -10,7 +10,14 @@ from __future__ import annotations
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-RAW_DIR = REPO_ROOT / "data" / "raw"
+# Bars are read from the Bollinger study's quality-gated interim layer, not from
+# data/raw.  Both are bit-identical for every series this study reads (verified, see
+# outputs/quality/provenance_manifest.json), but the interim layer is the one with a
+# documented chain of custody: it carries its own quality report, config hash and
+# pass/fail record, which data/raw does not.
+INTERIM_DIR = REPO_ROOT / "strategies" / "bb-breakout-standard" / "data" / "interim"
+QUALITY_DIR = REPO_ROOT / "strategies" / "bb-breakout-standard" / "outputs" / "quality"
+RAW_DIR = REPO_ROOT / "data" / "raw"    # retained for the provenance cross-check only
 STUDY_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = STUDY_ROOT / "outputs"
 

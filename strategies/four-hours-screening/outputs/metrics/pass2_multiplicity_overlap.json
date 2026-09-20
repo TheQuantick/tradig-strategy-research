@@ -8,7 +8,7 @@
   "meff_alpha_cumulative": 2.054228839966364e-05,
   "empirical_p_floor": 0.0004997501249375312,
   "sr_trials_sd": 0.04380289900723619,
+  "mode": "overlap",
   "n_passes_edge": 1056,
-  "n_shortlisted": 513,
-  "mode": "overlap"
+  "n_shortlisted": 513
 }

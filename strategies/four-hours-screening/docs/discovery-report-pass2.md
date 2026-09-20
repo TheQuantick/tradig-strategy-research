@@ -229,6 +229,38 @@ negative-spread bars are Bid-side and the barriers read Ask only, and the zero-r
 illiquid holiday minutes. It is recorded because an ungated input is a process defect whether or not
 it happened to be clean, and because the next pass should not have to rediscover it.
 
+### The source was also moved, for provenance rather than for data
+
+Both passes originally read `data/raw` — gitignored, untracked, no provenance metadata
+beyond "written by pyarrow 25.0.1 on 2026-09-14", and no download or conversion script
+anywhere in the repo. The Dukascopy attribution came entirely from a claim in a sibling
+strategy's spec, inherited rather than verified.
+
+Bars now come from **`bb-breakout-standard/data/interim`**, which carries a quality report
+with a config hash, an `overall_passed` flag and per-series defect counts. Its counts
+independently confirm this study's own gate — it records 25 excluded OHLC defects and 29
+excluded negative-spread bars on EURUSD 5m, the same numbers §6.1 found from scratch.
+
+**The switch changed no result, and that was verified rather than assumed:**
+
+| Check | Result |
+|---|---|
+| Raw vs interim, 20 series read | **bit-identical** — 0 differing OHLC cells, 0 rows only in one side |
+| Pass 1 ledger, 3,240 rows re-run | identical; best net −0.156 pips, 0 positive cells, max $z$ 4.272 |
+| Pass 2 overlap ledger, 9,000 rows | **exactly identical**, max $\lvert$diff$\rvert$ = 0 |
+| Pass 2 gated ledger, 9,000 rows | **exactly identical**, max $\lvert$diff$\rvert$ = 0 |
+
+Two residual deltas, both strictly improvements: `rw_hit_rate` moves by 3.3 × 10⁻¹⁶ (one
+float path now averages a per-bar array where it previously used a scalar — machine
+epsilon, invisible at the 4 decimals anything is reported to), and `p_param_meff` moves
+by 8 × 10⁻⁸ because the module now reads the exact $M_\text{eff}$ from the JSON where a
+one-off script had hard-coded 756.
+
+That one-off script was itself the defect worth naming: the parametric $p$-values in
+pass 1 §2.2 were originally produced by an ad-hoc inline command, not by a module, so
+re-running the pipeline silently dropped them. They are now computed in
+`run_diagnostics.enrich()` and regenerate with everything else.
+
 ## 7. Open questions for the originator
 
 Pass 1's questions 1 and 2 (commission tier, slippage) are **no longer load-bearing** — at +19 pips
