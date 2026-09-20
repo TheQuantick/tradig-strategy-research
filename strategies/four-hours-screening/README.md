@@ -16,6 +16,9 @@ Confirmation window (2022-04-01 → 2026-09-02) deliberately left unspent.
    pre-registration, confirmation decision, handoff, open questions.
 4. [`docs/discovery-report-pass2.md`](docs/discovery-report-pass2.md) — pass 2: the pip anchor
    removed, the trade-overlap artefact, and why Confirmation is still unspent.
+5. [`docs/replication-report.md`](docs/replication-report.md) — the 8-pair replication: the
+   cost-aware null, the 4x cross-instrument correlation inflation, and the claim's death.
+6. [`notebooks/research_report.ipynb`](notebooks/research_report.ipynb) — all of it, rendered.
 
 ## Data
 
@@ -48,6 +51,12 @@ run run_discovery         # pass 1: the 3,240-trial fixed-pip grid      (~2 min)
 run run_diagnostics       # pass 1 summaries, sensitivity, figures      (~1 min)
 run run_discovery_atr     # pass 2: the 9,000-trial ATR grid            (~8 min)
 run run_diagnostics_pass2 # pass 2 overlap artefact, Step-6 verdict     (~1 min)
+run replication           # 8-pair replication, 101 frozen hypotheses   (~4 min)
+
+# the notebook: structure is generated, never hand-edited; results only from Run All
+PYTHONPATH=four-hours-screening $PY four-hours-screening/notebooks/build_notebook.py
+cd four-hours-screening/notebooks && $PY -m jupyter nbconvert --to notebook \
+    --execute --inplace --ExecutePreprocessor.timeout=600 research_report.ipynb
 ```
 
 Stage 0 must run before the grid: the cost-feasibility gate is a precondition of the search, not a
@@ -68,6 +77,9 @@ post-hoc check, and `run_discovery` reads its cost model from `outputs/metrics/`
 | `outputs/trial_ledger_discovery.parquet` | Pass 1: 3,240 rows. Wins and losses alike. |
 | `outputs/trial_ledger_pass2_seq.parquet` | Pass 2: 9,000 rows, trades gated to one at a time. **The valid ledger.** |
 | `outputs/trial_ledger_pass2_overlap.parquet` | Pass 2 ungated — retained only so the overlap artefact is auditable. |
+| `outputs/replication_ledger.parquet` | Replication: 808 rows, 101 frozen hypotheses x 8 pairs. |
+| `screening/replication.py` | Frozen hypothesis set, cost-aware null, instrument clustering. |
+| `screening/notebook_api.py` | Everything the notebook calls. The notebook itself holds no logic. |
 | `outputs/metrics/`, `outputs/figures/` | Summary tables and the report's figures. |
 
 ## The one rule this directory exists to enforce

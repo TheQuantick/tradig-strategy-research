@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from . import config as cfg
+from . import config as cfg, figio
 
 FIG, MET = cfg.OUT_DIR / "figures", cfg.OUT_DIR / "metrics"
 KEY = ["instrument", "construction", "params", "atr_tp_mult", "atr_sl_mult"]
@@ -79,7 +79,7 @@ def figures(seq, ovl, p1, mult):
     ax.set_title("Pass 2: most of the apparent significance was trade overlap")
     fig.colorbar(sc, ax=ax, label="log$_{10}$ trades overlapping")
     ax.legend(frameon=False, fontsize=7.5, loc="upper left")
-    fig.tight_layout(); fig.savefig(FIG / "pass2_overlap_artifact.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "pass2_overlap_artifact.png"); plt.close(fig)
 
     # 2. best of the search vs best of noise
     fig, ax = plt.subplots(figsize=(7, 4.4))
@@ -93,7 +93,7 @@ def figures(seq, ovl, p1, mult):
     ax.set_xlabel("conditioned random-entry control, z"); ax.set_ylabel("trials")
     ax.set_title("The best cell of 12,240 is weaker than noise's expected best")
     ax.legend(frameon=False, fontsize=7.5)
-    fig.tight_layout(); fig.savefig(FIG / "pass2_best_vs_noise.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "pass2_best_vs_noise.png"); plt.close(fig)
 
     # 3. what removing the pip anchor bought, and what it cost
     fig, ax = plt.subplots(figsize=(7, 4.4))
@@ -112,7 +112,7 @@ def figures(seq, ovl, p1, mult):
     ax.set_title("Removing the pip anchor buys expectancy — and pays in time in market")
     h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=7.5, loc="upper left")
-    fig.tight_layout(); fig.savefig(FIG / "pass2_anchor_tradeoff.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "pass2_anchor_tradeoff.png"); plt.close(fig)
 
     # 4. gate inertness
     w = gate_inertness(seq)
@@ -127,7 +127,7 @@ def figures(seq, ovl, p1, mult):
     ax.set_title(f"Gate contribution disagrees across instruments in "
                  f"{int((~w.same_sign).sum())} of {len(w)} cases — the gates are inert")
     ax.legend(frameon=False)
-    fig.tight_layout(); fig.savefig(FIG / "pass2_gate_inertness.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "pass2_gate_inertness.png"); plt.close(fig)
 
 
 def main():

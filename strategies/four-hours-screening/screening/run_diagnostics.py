@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from . import barriers, config as cfg, dataio, evaluate, features as ft, grid
+from . import barriers, config as cfg, dataio, evaluate, features as ft, figio, grid
 
 FIG = cfg.OUT_DIR / "figures"
 MET = cfg.OUT_DIR / "metrics"
@@ -123,7 +123,7 @@ def figures(led: pd.DataFrame) -> None:
     ax.set_ylabel("hit-rate excess REALISED over the random walk")
     ax.set_title(f"All {len(led):,} Discovery trials: every cell sits below the break-even line")
     ax.legend(frameon=False, loc="upper left")
-    fig.tight_layout(); fig.savefig(FIG / "discovery_hit_rate_gap.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "discovery_hit_rate_gap.png"); plt.close(fig)
 
     # 2. gross edge against the cost floor
     fig, ax = plt.subplots(figsize=(7, 4.4))
@@ -136,7 +136,7 @@ def figures(led: pd.DataFrame) -> None:
     ax.set_ylabel("conditional GROSS edge, pips/trade")
     ax.set_title("Conditional gross edge vs. the round-trip cost floor (dotted)")
     ax.legend(frameon=False)
-    fig.tight_layout(); fig.savefig(FIG / "discovery_gross_vs_cost.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "discovery_gross_vs_cost.png"); plt.close(fig)
 
     # 3. net expectancy by construction
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
@@ -148,7 +148,7 @@ def figures(led: pd.DataFrame) -> None:
     ax.set_ylabel("net expectancy, pips/trade")
     ax.set_title("Net expectancy by construction — no construction crosses zero")
     ax.legend(frameon=False); ax.tick_params(axis="x", labelsize=6.5)
-    fig.tight_layout(); fig.savefig(FIG / "discovery_net_by_construction.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "discovery_net_by_construction.png"); plt.close(fig)
 
     # 4. holding-period distribution at the reference geometry
     fig, ax = plt.subplots(figsize=(7, 4))
@@ -159,7 +159,7 @@ def figures(led: pd.DataFrame) -> None:
     ax.set_xlabel("holding time, hours"); ax.set_ylabel("cells")
     ax.set_title("Time in market at the 12/12 reference geometry (360 cells)")
     ax.legend(frameon=False)
-    fig.tight_layout(); fig.savefig(FIG / "discovery_holding_period.png"); plt.close(fig)
+    fig.tight_layout(); figio.save(fig, FIG / "discovery_holding_period.png"); plt.close(fig)
 
 
 def main() -> None:

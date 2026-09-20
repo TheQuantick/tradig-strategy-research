@@ -100,6 +100,27 @@ def enumerate_cells() -> list[Cell]:
     return cells
 
 
+def replication_cells(windows=(30, 60, 120, 240)) -> list[Cell]:
+    """The headline hypothesis for the 8-pair replication.
+
+    Pass 2 established two things about its own 95-cell shortlist: the cells are one
+    claim wearing many gates (S4.1), and the gates are inert -- their high/low tercile
+    contribution disagrees in sign across instruments in 8 of 12 cases (S4.2).  The
+    honest hypothesis to carry to unseen instruments is therefore the UNGATED one:
+
+        at wide ATR-scaled barriers, 4H FX reverts.
+
+    This is deliberately not in `enumerate_cells()`: adding it there would change the
+    pass-1 and pass-2 grids and their trial counts after the fact.
+    """
+    return [Cell(
+        family="R_replication", construction="unconditional_reversion",
+        params={"window": w}, novelty="pre-specified replication",
+        hypothesis=(f"Trade against the sign of the trailing {w}-bar return. No gate, "
+                    f"no regime condition -- every bar is armed."),
+    ) for w in windows]
+
+
 def resolve(cell: Cell, f: dict) -> np.ndarray:
     """Signed position per 4H bar: +1 long, -1 short, 0 not armed.
 
@@ -114,6 +135,10 @@ def resolve(cell: Cell, f: dict) -> np.ndarray:
         return np.where(gate, d, 0.0)
 
     c = cell.construction
+    if c == "unconditional_reversion":
+        trend = np.nan_to_num(f[f"trend::{p['window']}"].to_numpy())
+        return -trend
+
     if c == "trend_alignment":
         s = p["slow"]
         above = (f["close"] > f[f"ema::{s}"]).to_numpy()
