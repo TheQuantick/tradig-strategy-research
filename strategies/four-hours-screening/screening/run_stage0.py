@@ -17,7 +17,12 @@ def main() -> None:
 
     qrows, crows, frows = [], [], []
     for inst in cfg.ALL_INSTRUMENTS:
-        for tf in ("4H", "1H"):
+        # 4H carries the signals; 5m resolves every barrier and so decides every
+        # trade's P&L -- it must be gated, not assumed clean.  It is pulled only for
+        # the instruments the grid actually runs on.  1H is gated for continuity with
+        # the vault's reports; no stage of this pipeline reads it.
+        timeframes = ("4H", "1H") + (("5m",) if inst in cfg.DISCOVERY_INSTRUMENTS else ())
+        for tf in timeframes:
             ask = dataio.load_bars(inst, tf, cfg.SIGNAL_SIDE)
             bid = dataio.load_bars(inst, tf, cfg.SPREAD_SIDE)
             qrows.append(dataio.quality_report(inst, tf, ask, bid))
@@ -58,7 +63,9 @@ def main() -> None:
     pd.set_option("display.width", 200, "display.max_columns", 50)
     print("=== DATA QUALITY (4H) ===")
     print(q[q.timeframe == "4H"].to_string(index=False))
-    print("\n=== DATA QUALITY (1H proxy) ===")
+    print("\n=== DATA QUALITY (5m — resolves every barrier) ===")
+    print(q[q.timeframe == "5m"].to_string(index=False))
+    print("\n=== DATA QUALITY (1H — gated for continuity; not read by the pipeline) ===")
     print(q[q.timeframe == "1H"].to_string(index=False))
     print("\n=== SPLIT ===")
     print(s.to_string(index=False))

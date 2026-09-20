@@ -39,7 +39,7 @@ post-hoc check, and `run_discovery` reads its cost model from `outputs/metrics/`
 | Path | What |
 |---|---|
 | `screening/config.py` | Every Setup Declaration decision as a frozen constant. Unchanged since the grid ran. |
-| `screening/dataio.py` | Dukascopy 4H / 1H / 5m loading and the data-quality gate. |
+| `screening/dataio.py` | Dukascopy 4H / 1H / 5m loading and the data-quality gate. 4H drives signals; 5m resolves barriers; 1H is gated but unused. |
 | `screening/costs.py` | Cost model (house Eq. 27) and $C/\sigma(T)$ feasibility (Eq. 26). |
 | `screening/barriers.py` | First-touch resolution on the 5m proxy, pre-tabulated per instrument. |
 | `screening/features.py` | Causal rolling features for both search families. |

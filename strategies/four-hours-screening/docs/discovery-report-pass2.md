@@ -213,6 +213,22 @@ against the pre-registered criteria — and it will be the only look.** My recom
 
 ---
 
+## 6.1 A process gap found after the run, and closed
+
+The stage-0 quality gate covered 4H and 1H. It did **not** cover the 5-minute series — which
+resolves every barrier and therefore decides every trade's P&L in both passes — while it did cover
+1H, which no stage of the pipeline reads. The gate has been extended and the series checked:
+
+| Series | Bars | OHLC-incoherent | Zero-range | Negative spread | NaN | Duplicate ts |
+|---|---:|---:|---:|---:|---:|---:|
+| EURUSD 5m Ask/Bid | 897,900 | 25 (0.0028%) | 2,065 (0.23%) | 29 | 0 | 0 |
+| USDJPY 5m Ask/Bid | 897,900 | 2 (0.0002%) | 726 (0.08%) | 0 | 0 | 0 |
+
+**No conclusion changes** — 25 defective bars in 897,900 cannot move a per-trade expectancy, the
+negative-spread bars are Bid-side and the barriers read Ask only, and the zero-range bars are
+illiquid holiday minutes. It is recorded because an ungated input is a process defect whether or not
+it happened to be clean, and because the next pass should not have to rediscover it.
+
 ## 7. Open questions for the originator
 
 Pass 1's questions 1 and 2 (commission tier, slippage) are **no longer load-bearing** — at +19 pips
