@@ -3,6 +3,11 @@
 **Status: no find.** 3,240 logged trials, zero with positive net expectancy, empty shortlist,
 Confirmation window deliberately left unspent.
 
+> **Superseded in part by [pass 2](discovery-report-pass2.md)**, which removed the 10–15 pip anchor
+> and searched ATR-scaled barriers. Pass 2 also invalidates one methodological choice made here:
+> §1.1's ungated trade population was safe at pass 1's 1.75 h holds (0.14 simultaneous positions)
+> but is not at pass 2's. This document is left as the record of what was known at the time.
+
 | | |
 |---|---|
 | Instruments (Discovery) | EURUSD, USDJPY |

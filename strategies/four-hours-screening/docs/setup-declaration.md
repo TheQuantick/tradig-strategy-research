@@ -47,3 +47,16 @@ Position-sizing currency conversion, portfolio correlation caps, leverage limits
 scheduling are all deliberately out of scope for a discovery pass and belong to the downstream
 `trading-model-spec` formalisation. They are listed in §5 of the discovery report as handoff inputs,
 not resolved here.
+
+---
+
+# Pass 2 addendum — the anchor removed
+
+Declared before the pass-2 grid ran; machine-readable in `screening/config.py`. Rows not listed here
+are unchanged from pass 1 and were not revisited.
+
+| # | Item | Pass 2 value | Rationale | Impact if chosen otherwise |
+|---|------|--------------|-----------|----------------------------|
+| 4′ | **Trade population** | **One position at a time.** An armed bar is traded only if the previous trade has closed. | Pass 1's ungated population was defensible at a 1.75 h median hold (0.14 simultaneous positions). At pass 2's holds coverage reaches 15.8, and overlapping trades share a price path — so independent direction-randomisation understates the null variance exactly where the result looks strongest, and the per-trade P&L stops being earnable inside the 5% portfolio cap. | Leaving it ungated inflates the best control $z$ from 3.65 to 10.63 and would have produced a 513-cell shortlist out of noise. Both ledgers are published so the size of the effect is auditable. |
+| 6′ | **Holding cap** | $\max\big(6,\; F \cdot (\mathrm{SL}/\sigma_\text{bar})^2\big)$ bars with **$F = 10$**, i.e. 6 → 143 bars (24 h → 572 h) across the grid. | $(\mathrm{SL}/\sigma)^2$ is the expected first-passage time of a driftless walk to that barrier, so the cap scales with the geometry and the barriers — not the clock — end the trade. $F$ was calibrated on **unconditional** entries, so no signal informs it: $F=4$ bound 6% of trades, $F=10$ binds ≤0.46%. | A flat 24 h cap against a 93-pip stop would convert most barrier outcomes into time-stop outcomes, measuring the cap instead of the signal. A larger $F$ changes nothing measurable and makes the 5-minute barrier scan several times slower. |
+| 8′ | **Barrier geometry and $N$** | TP $= a \times$ ATR14$(t)$, SL $= b \times$ ATR14$(t)$, $a, b \in \{0.5, 1.0, 1.5, 2.0, 3.0\}$ → **25 geometries**, 180 signal cells, 2 instruments = **9,000 trials**. ATR is Wilder's (house Eq. 14–15), read at the signal bar, acted on at the open of $t+1$. **Cumulative $N$ = 3,240 + 9,000 = 12,240.** | Removing the brief's pip target leaves no natural scale, and pips are not comparable across EURUSD and USDJPY. The house convention already sizes its stop in ATR. Realised span is 15–93 pips, so the old 10–15 pip band sits at the bottom edge and the two passes are directly comparable. | A wide fixed-pip grid would keep pass-1 units but carry the cross-instrument incomparability that ATR scaling exists to remove. Resetting $N$ instead of accumulating it would contradict Operating principle 2 and the rule this repo's README states in writing. |

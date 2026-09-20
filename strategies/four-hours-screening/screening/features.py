@@ -46,11 +46,23 @@ def trailing_tercile_side(x: pd.Series, side: str,
     return (out & x.notna() & q.notna()).to_numpy()
 
 
+def wilder_atr(bars: pd.DataFrame, period: int = cfg.ATR_PERIOD) -> pd.Series:
+    """House Eq. (14)-(15): Wilder's ATR, i.e. ewm(alpha=1/period, adjust=False) over
+    true range -- NOT a simple mean of TR, which is the usual silent substitution."""
+    prev_close = bars["close"].shift()
+    tr = pd.concat([bars["high"] - bars["low"],
+                    (bars["high"] - prev_close).abs(),
+                    (bars["low"] - prev_close).abs()], axis=1).max(axis=1)
+    return tr.ewm(alpha=1.0 / period, adjust=False).mean()
+
+
 def build_frame(bars4h: pd.DataFrame) -> dict:
     """Every feature the grid needs, computed once per instrument."""
     close = bars4h["close"]
     r = np.log(close).diff()
-    f = {"r": r, "close": close}
+    # ATR at the signal bar t sizes that trade's barriers; the fill is at t+1, so the
+    # barrier distance is known before it is acted on.
+    f = {"r": r, "close": close, "atr": wilder_atr(bars4h)}
 
     for stat in RETURN_STATS:
         for w in WINDOWS:

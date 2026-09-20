@@ -23,19 +23,43 @@ from . import config as cfg
 _TARGET, _STOP, _TIME = 1, 2, 3
 
 
+def sequential_keep(entry_bar: np.ndarray, exit_bar: np.ndarray) -> np.ndarray:
+    """Greedy one-position-at-a-time gate: an armed bar is traded only if the previous
+    trade has already closed.  This is what makes the trade population tradeable AND
+    the independent Rademacher control valid -- overlapping trades share a price path,
+    so randomising their directions independently understates the null variance.
+
+    Pass 1 could skip this: at a 1.75 h median hold against 4 h bars, coverage was
+    0.14 positions and gating changed nothing.  At pass 2's holds it is decisive."""
+    keep = np.zeros(entry_bar.size, dtype=bool)
+    free = -1
+    for i in range(entry_bar.size):
+        if entry_bar[i] >= free:
+            keep[i] = True
+            free = exit_bar[i]
+    return keep
+
+
 def evaluate(pos: np.ndarray, bt, window_mask: np.ndarray, cost_rt: float,
              rng: np.random.Generator, n_subperiods: int = 4,
-             block: int = 0) -> dict:
+             block: int = 0, sequential: bool = False) -> dict:
     """`pos[t]` is the signed position formed on the close of bar t.  The barrier
     table is already indexed by that same signal bar (its fill is the open of t+1),
     so the two align without a shift -- the shift lives in barriers.build()."""
     armed = (pos != 0) & bt.valid & window_mask
     idx = np.flatnonzero(armed)
-    n = idx.size
-    if n == 0:
-        return {"events": 0}
+    n_armed = idx.size
+    if n_armed == 0:
+        return {"events": 0, "events_armed": 0}
 
     d = pos[idx]
+    if sequential:
+        ex = np.where(d > 0, bt.exit_bar_long[idx], bt.exit_bar_short[idx])
+        keep = sequential_keep(idx + 1, ex)
+        idx, d = idx[keep], d[keep]
+    n = idx.size
+    if n == 0:
+        return {"events": 0, "events_armed": int(n_armed)}
     gl, gs = bt.gross_long[idx], bt.gross_short[idx]
     diff = 0.5 * (gl - gs)
     base = float(np.mean(0.5 * (gl + gs)) - cost_rt)
@@ -66,6 +90,8 @@ def evaluate(pos: np.ndarray, bt, window_mask: np.ndarray, cost_rt: float,
     sd = float(net.std(ddof=1)) if n > 1 else np.nan
     return {
         "events": int(n),
+        "events_armed": int(n_armed),
+        "gated_share": float(1.0 - n / n_armed),
         "gross_mean_pips": float(gross.mean()),
         "net_mean_pips": obs,
         "net_sd_pips": sd,
@@ -79,6 +105,11 @@ def evaluate(pos: np.ndarray, bt, window_mask: np.ndarray, cost_rt: float,
         "hold_hours_p90": float(np.quantile(hold, 0.90)),
         "hold_hours_max": float(np.max(hold)),
         "long_share": float((d > 0).mean()),
+        "tp_pips_mean": float(np.mean(bt.tp_pips[idx])),
+        "sl_pips_mean": float(np.mean(bt.sl_pips[idx])),
+        "rw_hit_rate": float(np.mean(bt.sl_pips[idx] / (bt.tp_pips[idx] + bt.sl_pips[idx]))),
+        "breakeven_hit_rate": float(np.mean((bt.sl_pips[idx] + cost_rt)
+                                            / (bt.tp_pips[idx] + bt.sl_pips[idx]))),
         "gross_to_cost_ratio": float(gross.mean() / cost_rt),
         "control_mean_pips": ctrl_mean,
         "control_sd_pips": ctrl_sd,

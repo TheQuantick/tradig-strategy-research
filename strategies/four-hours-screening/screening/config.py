@@ -71,6 +71,24 @@ STOP_LOSS_PIPS = 12.0        # symmetric: random-walk first-touch probability = 
 TP_GRID_PIPS = (10.0, 12.0, 15.0)
 SL_GRID_PIPS = (8.0, 12.0, 18.0)
 
+# --- Pass 2: the pip anchor removed --------------------------------------
+# The 10-15 pip target is dropped.  Barriers revert to the house ATR convention
+# (Bollinger spec Eq. 20 sets its stop at 2.0 x ATR14) and the multiple becomes the
+# search axis.  Holding is no longer capped at a fixed 24 h: the cap scales with the
+# stop's own first-passage time so the time stop stays non-binding and the barriers,
+# not the clock, decide the trade.
+ATR_PERIOD = 14
+ATR_TP_MULTIPLES = (0.5, 1.0, 1.5, 2.0, 3.0)
+ATR_SL_MULTIPLES = (0.5, 1.0, 1.5, 2.0, 3.0)
+HOLD_CAP_FACTOR = 10.0           # cap = factor x (SL / sigma_bar)^2 bars, floored at 6.
+                                 # Calibrated on unconditional entries so the time stop binds on
+                                 # <=0.5% of trades at every geometry (F=4 bound 6%; see report).
+HOLD_CAP_FLOOR_BARS = 6
+
+# Operating principle 2: the trial count never resets.  Pass 1 logged 3,240 trials
+# and every correction in pass 2 is computed against the cumulative total.
+PRIOR_TRIALS = 3240
+
 # --- Cost model (house Eq. 25/27) -----------------------------------------
 COMMISSION_PER_SIDE_OF_NOTIONAL = 35.0 / 1_000_000.0   # Dukascopy Self Trader entry tier
 SLIPPAGE_ASSUMED_PIPS_PER_SIDE = 0.2                   # assumption, not a measurement
