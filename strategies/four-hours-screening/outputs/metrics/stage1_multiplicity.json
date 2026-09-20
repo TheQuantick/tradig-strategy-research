@@ -1,0 +1,11 @@
+{
+  "n_trials": 3240,
+  "n_signal_cells": 180,
+  "n_geometries": 9,
+  "meff_li_ji": 755.9999379810317,
+  "bonferroni_alpha": 1.54320987654321e-05,
+  "meff_alpha": 6.613757156320629e-05,
+  "sr_trials_sd": 0.03520328043303538,
+  "n_passes_edge": 0,
+  "n_shortlisted": 0
+}
