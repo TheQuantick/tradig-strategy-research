@@ -1,0 +1,10 @@
+indicator,tier,convention
+ATR(14),Tier 1,"Wilder EWM, ewm(alpha=1/14, adjust=False)"
+momentum_return,Tier 1,log(P_t) - log(P_t-lookback)
+rolling_zscore,Tier 1,"(price - rolling mean) / rolling std, ddof=0"
+ema / ma_cross_diff,Tier 1,"pandas ewm(span=..., adjust=False)"
+realized_vol,Tier 1,"rolling std of log returns, ddof=0"
+variance_ratio,Tier 1,"Lo-MacKinlay, overlapping-returns estimator"
+hurst_exponent,Tier 3,"single-scale rescaled-range (R/S), hand-rolled, chunked for memory"
+skewness / kurtosis,Tier 1,"pandas rolling().skew()/.kurt(), sample convention"
+permutation_entropy,Tier 3,"Bandt-Pompe order-3, hand-rolled, vectorised rolling-count form"
