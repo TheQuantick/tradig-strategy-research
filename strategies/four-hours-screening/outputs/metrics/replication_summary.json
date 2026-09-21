@@ -1,0 +1,41 @@
+{
+  "hypotheses_frozen": 101,
+  "instruments_unseen": 6,
+  "instruments_reference": 2,
+  "trials_logged": 808,
+  "cumulative_N_including_prior": 13048,
+  "note": "Hypothesis set frozen from pass 2's shortlist before this ran; no parameter scanned. Max-of-N deflation does not apply to the replication test itself. Trials logged per Operating principle 2.",
+  "pooled": {
+    "trials_unseen": 606,
+    "positive": 153,
+    "positive_share": 0.2524752475247525,
+    "naive_binomial_p": 1.0
+  },
+  "calibrated_null": {
+    "trials_unseen": 606,
+    "observed_positive": 153,
+    "expected_positive_no_edge": 130.64436921714585,
+    "expected_share_no_edge": 0.21558476768505916,
+    "observed_share": 0.2524752475247525,
+    "poisson_binomial_sd": 9.405556768114693,
+    "z_vs_no_edge": 2.376853527548827,
+    "note": "z is how far the replication beat a zero-edge hypothesis set. Positive means it did better; ~0 means indistinguishable from no edge at all."
+  },
+  "cluster_test": {
+    "clusters": 6,
+    "mean_within_instrument_z": 0.926050402704948,
+    "sd_within_instrument_z": 3.828309376529777,
+    "t_stat": 0.5925202849677157,
+    "df": 5,
+    "p_one_sided": 0.289640728725113,
+    "instruments_positive": 3,
+    "sign_test_p": 0.65625
+  },
+  "replication_rate": {
+    "k": 5,
+    "hypotheses": 101,
+    "observed": 1,
+    "expected_naive_binomial_half": 11.046875,
+    "expected_cost_aware_no_edge": 0.6589186798459342
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "n_trials_pass2": 9000,
+  "n_trials_prior": 3240,
+  "n_trials_cumulative": 12240,
+  "meff_pass2": 1678.00347133819,
+  "meff_cumulative": 2434.0034093192216,
+  "bonferroni_alpha_cumulative": 4.084967320261438e-06,
+  "meff_alpha_cumulative": 2.054228839966364e-05,
+  "empirical_p_floor": 0.0004997501249375312,
+  "sr_trials_sd": 0.04380289900723619,
+  "mode": "overlap",
+  "n_passes_edge": 1056,
+  "n_shortlisted": 513
+}

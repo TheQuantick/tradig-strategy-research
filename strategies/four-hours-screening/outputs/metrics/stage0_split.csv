@@ -1,0 +1,3 @@
+instrument,total_bars,first_bar,last_bar,discovery_bars,purge_bars,confirmation_bars,discovery_years,confirmation_years
+EURUSD,18712,2014-09-01 01:00:00+00:00,2026-09-02 01:00:00+00:00,11435,385,6892,7.33,4.42
+USDJPY,18712,2014-09-01 01:00:00+00:00,2026-09-02 01:00:00+00:00,11435,385,6892,7.33,4.42
