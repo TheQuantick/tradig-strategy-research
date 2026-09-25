@@ -1,0 +1,1 @@
+execution_id,symbol,timeframe,label,status,direction,amount_lots,units,entry_fill_price,open_price,close_price,pnl_usd,pnl_pips,open_time,close_time,holding_hours,holding_bars,exit_reason,equity_before,equity_after,return_pct,r_multiple,cum_pnl_usd,cum_pips
