@@ -219,3 +219,7 @@ __marimo__/
 
 # Raw market data shared across strategies (large binary Parquet, not versioned)
 data/raw/
+
+strategies/bb-breakout-benchmark-jforex/outputs/jforex-reports/
+strategies/bb-breakout-benchmark-jforex/outputs/messages/
+/strategies/bb-breakout-benchmark-jforex/outputs/
