@@ -109,6 +109,8 @@ Open notional equals the sum of Units x (1 if the base is USD, otherwise the pri
 - **[60 manual runs with an R1 → R0 dependency]** A mistyped `fixedUnits`, the wrong instrument, or a shifted date range invalidates a cell without any error. TSR-3 had all three. → The run header is written first. The R0 value is printed in a form ready to paste. The observed date range is in the header, so collation can reject mismatches.
 - **[Multiple comparisons]** 20 instrument x timeframe cells give about 1 spurious "edge" at 5%. → Record m = 20 with the results. Apply the Bonferroni or consistency rule from spec §9 before any finding is promoted.
 - **[Bandwidth float jitter]** This is inherited from TSR-3. It is harmless only while the 20 window values come from one call. → Keep the ported fetch intact.
+- **[Holiday short sessions remain in N's window]** The Sunday merge removes the weekly stub bar, but holiday sessions stay in the window as their own bars, for example 2024-12-25 (range 15 pips) and 2025-01-01 (11.5 pips) on EUR/USD. Their small TR pulls N down in the same way the Sunday bars did, though only a few days a year. → Not changed: whether to merge or drop them is a spec decision (see Open Questions). The window can be inspected with `dumpDailyWindow`.
+- **[On 1d the Sunday session is a host signal bar]** `Filter.WEEKENDS` removes only the flat Saturday bar, so on a 1d host the Sunday stub has volume and is evaluated like any other bar. A 2025 EUR/USD 1d run evaluated 312 host bars, which is about 261 weekdays plus 52 Sundays. The stub counts toward the 120-bar warm-up and sits inside the 20-bar bands and squeeze window, which makes the 1d bands tighter than a weekdays-only series would. → Kept as is: the host signal is ported unchanged from TSR-3, so parity with TSR-3 holds. The Sunday merge applies to N only. Read 1d signal counts with this in mind.
 
 ## Migration Plan
 
@@ -116,4 +118,5 @@ None. This is a new strategy file. TSR-3 is read, not modified.
 
 ## Open Questions
 
+- Holiday short sessions (24-25 December, 31 December - 1 January) stay in N's daily window as separate bars. The spec says only "weekends filtered". If they should be merged into the next session or dropped, `TurtleMath.mergeSundays` is the place to extend, with a matching self-check.
 - The tester date range and tester leverage are chosen in the platform UI. They must be fixed before run 1 and held constant across all 60 runs. They change no spec, approach or task, and the run header records what was actually used. The account currency (USD) and starting equity (100,000 USD) are fixed by `docs/directive.md`, but they are also set in the UI, so the run header is still the check that they were applied.
