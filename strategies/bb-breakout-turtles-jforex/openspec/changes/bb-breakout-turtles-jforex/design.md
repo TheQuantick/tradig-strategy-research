@@ -101,7 +101,7 @@ Open notional equals the sum of Units x (1 if the base is USD, otherwise the pri
 
 ### Drawdown anchor set on the first eligible host bar of each year
 
-`E_anc` is set from `account.getEquity()` on the first eligible host bar of the run, and again on the first eligible host bar whose calendar year (GMT) differs from the anchor's. `FIXED` computes the anchor but never uses it for size.
+`E_anc` is set from the module's mark-to-market equity (`startingEquity` plus the account's P&L since the start) on the first eligible host bar of the run, and again on the first eligible host bar whose calendar year (GMT) differs from the anchor's. `FIXED` computes the anchor but never uses it for size.
 
 *Why:* this is the spec's "first bar of each calendar year". The host bar is the only bar clock the strategy has in every mode.
 

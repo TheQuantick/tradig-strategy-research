@@ -26,13 +26,13 @@ import com.dukascopy.api.Period;
 /**
  * Bollinger squeeze-breakout host with Turtle position management, for JForex.
  *
- * openspec/changes/bb-breakout-turtles-jforex, Stage 1 plus Stage 2 step A
- * (tasks 2.1-2.2): the host signal, the Turtle arithmetic with its start-up
+ * openspec/changes/bb-breakout-turtles-jforex, Stage 1 plus Stage 2 steps A-B
+ * (tasks 2.1-2.3): the host signal, the Turtle arithmetic with its start-up
  * self-checks, the run header, the daily N fetch with its lookahead check,
- * sizing, and one-Unit positions - a market entry with a server-side stop at
- * fill -/+ 2N, the leverage cap, and exits by host EXIT or by the stop.
- * Pyramiding, the ratchet and the drawdown anchor reset are not in yet, so
- * FULL currently trades exactly like UNITS_ONLY. An entry or exit due while
+ * sizing, one-Unit positions - a market entry with a server-side stop at
+ * fill -/+ 2N, the leverage cap, and exits by host EXIT or by the stop - and
+ * the yearly drawdown anchor (task 2.3). Pyramiding and the ratchet are not in
+ * yet, so FULL currently trades exactly like UNITS_ONLY. An entry or exit due while
  * the market is closed (a Friday bar that closes after the weekly close) is
  * deferred to the first tick after the reopen.
  *
@@ -160,6 +160,9 @@ public class BbTurtleBreakout implements IStrategy {
     /* Tester deposit at start; the strategy's equity is startingEquity plus the account's change since then. */
     private double accountStartEquity;
     private double anchorEquity;
+    /* GMT calendar year of the bar that last set the anchor; 0 until the first eligible host bar. */
+    private int anchorYear;
+    private long anchorResets;
     private long firstBarTime;
     private long lastBarTime;
 
@@ -210,6 +213,8 @@ public class BbTurtleBreakout implements IStrategy {
         hostExits = 0;
         otherExits = 0;
         lookaheadViolations = 0;
+        anchorYear = 0;
+        anchorResets = 0;
         java.util.Arrays.fill(skips, 0L);
         firstBarTime = 0L;
         lastBarTime = 0L;
@@ -221,10 +226,9 @@ public class BbTurtleBreakout implements IStrategy {
         accountStartEquity = account.getEquity();
 
         /*
-         * The drawdown anchor starts at the run's starting equity. The yearly
-         * reset on the first eligible host bar of each calendar year is a
-         * Stage 2 task (tasks.md 2.3), not implemented yet: until then the
-         * anchor stays at the starting equity for the whole run.
+         * Placeholder until the first eligible host bar sets the anchor from
+         * equity (updateAnchor); with the run flat at the start, both are the
+         * starting equity.
          */
         anchorEquity = startingEquity;
 
@@ -305,6 +309,8 @@ public class BbTurtleBreakout implements IStrategy {
         }
         lastBarTime = barTime;
 
+        updateAnchor(barTime);
+
         final Signal s = signal(bidBar);
         if (s == Signal.EXIT) {
             closeOnHostExit(barTime);
@@ -371,6 +377,8 @@ public class BbTurtleBreakout implements IStrategy {
                 + " skipUZero=" + skips[SkipReason.U_ZERO.ordinal()]
                 + " skipLeverage=" + skips[SkipReason.LEVERAGE.ordinal()]
                 + " lookaheadViolations=" + lookaheadViolations
+                + " anchorResets=" + anchorResets
+                + " anchor=" + anchorEquity
                 + " bandsLayout=" + (outputMajorLayout == null
                         ? "unresolved"
                         : (outputMajorLayout.booleanValue() ? "output-major" : "bar-major"))
@@ -994,6 +1002,34 @@ public class BbTurtleBreakout implements IStrategy {
         return invalid.isEmpty() ? null : String.join("; ", invalid);
     }
 
+    /**
+     * Drawdown anchor (specs/turtle-position-management - Drawdown scaling;
+     * design.md - Drawdown anchor set on the first eligible host bar of each
+     * year): E_anc is the mark-to-market equity at the first eligible host bar
+     * of the run, and again at the first eligible host bar whose GMT calendar
+     * year, by bar open time, differs from the anchor's. It runs before the
+     * signal, so an entry on that bar is already sized from the new anchor.
+     * FIXED keeps the anchor for the log but never sizes from it.
+     */
+    private void updateAnchor(long barTime) {
+        final int year = TurtleMath.gmtYear(barTime);
+        if (year == anchorYear) {
+            return;
+        }
+        final double previous = anchorEquity;
+        final boolean first = anchorYear == 0;
+        anchorEquity = equity();
+        anchorYear = year;
+        if (!first) {
+            anchorResets++;
+        }
+        out().println("ANCHOR_SET t=" + stamp.format(new Date(barTime))
+                + " year=" + year
+                + " reason=" + (first ? "RUN_START" : "NEW_YEAR")
+                + " anchor=" + anchorEquity
+                + " previous=" + previous);
+    }
+
     /** True when the stop distance is overridden for testing; such a run is not a result. */
     private boolean isTestStop() {
         return stopNTest != STOP_N;
@@ -1177,7 +1213,7 @@ public class BbTurtleBreakout implements IStrategy {
 
         static final String SELF_CHECK_NAMES =
                 "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
-                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop";
+                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear";
 
         /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
         private static final double DD_EPSILON = 1e-9;
@@ -1230,6 +1266,10 @@ public class BbTurtleBreakout implements IStrategy {
                         java.util.Arrays.copyOfRange(close, from, size()),
                         java.util.Arrays.copyOfRange(merged, from, size()));
             }
+        }
+
+        static int gmtYear(long time) {
+            return java.time.Instant.ofEpochMilli(time).atZone(java.time.ZoneOffset.UTC).getYear();
         }
 
         static boolean isGmtDay(long time, int epochDayMod7) {
@@ -1539,6 +1579,12 @@ public class BbTurtleBreakout implements IStrategy {
                     || (f = near("sundayMerge monday high", 1.1060, ds.high[2], PRICE_TOLERANCE)) != null
                     || (f = near("sundayMerge monday low", 1.1020, ds.low[2], PRICE_TOLERANCE)) != null
                     || (f = near("sundayMerge monday close", 1.1045, ds.close[2], PRICE_TOLERANCE)) != null) {
+                return f;
+            }
+
+            /* Anchor year boundary: the last hour of 2025 and the first of 2026, GMT. */
+            if ((f = equal("anchorYear 2025-12-31 23:00", 2025L, gmtYear(1767222000000L))) != null
+                    || (f = equal("anchorYear 2026-01-01 00:00", 2026L, gmtYear(1767225600000L))) != null) {
                 return f;
             }
 
