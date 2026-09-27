@@ -87,7 +87,9 @@ A stop-out generates up to four close messages. The position is marked flat when
 
 When `EXIT` is decided in `onBar`, a `closing` flag is set before the close orders are submitted. `onTick` returns early while `closing` is set. It also returns early on a tick whose time is at or past the end of the current host bar that has not yet been processed.
 
-*Why:* the spec's order is stop, then EXIT, then add, but EXIT is decided in `onBar` and adds in `onTick`. JForex does not document which of the two callbacks sees the bar-closing tick first. The guard makes the order irrelevant: an add can never fire on the tick that closes a bar. Stage 2 logs the callback order once to confirm this.
+*Why:* the spec's order is stop, then EXIT, then add, but EXIT is decided in `onBar` and adds in `onTick`. JForex does not document which of the two callbacks sees the bar-closing tick first. The guard makes the order irrelevant: an add can never fire on the tick that closes a bar.
+
+*Observed (task 2.6):* in the JForex Historical Tester, `onBar` runs before `onTick` on the bar-closing tick. EUR/USD 1h, Every tick, 2025-09-21 to 2026-09-24: `callbackOnBarFirst=6301`, `callbackOnTickFirst=0`, and the first logged case is `CALLBACK_ORDER first=ONBAR barClose=2025-09-21 22:00:00 tick=2025-09-21 22:00:00`. So an EXIT decided in `onBar` sets `closing` before `onTick` sees that tick, and the new-bar guard never had to block an add (`addsBlockedNewBar=0`). The guard stays in place because the platform does not document this order.
 
 ### Orders due while the market is closed are sent at the reopen
 

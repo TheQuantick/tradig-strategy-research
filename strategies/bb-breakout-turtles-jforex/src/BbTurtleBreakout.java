@@ -174,6 +174,21 @@ public class BbTurtleBreakout implements IStrategy {
     private long lastBarTime;
 
     /*
+     * Precedence (design.md - Precedence enforced with a pending-close flag and
+     * a new-bar guard): processedBarEnd is the close time of the last host bar
+     * onBar has handled, weekend bars included. A tick at or past
+     * processedBarEnd + one period closes a host bar onBar has not seen yet, so
+     * no add may fire on it. classifiedEnd marks the bar close whose callback
+     * order has been counted, so each bar close is counted once.
+     */
+    private long processedBarEnd;
+    private long classifiedEnd;
+    private long onBarFirst;
+    private long onTickFirst;
+    private int callbackOrderLogged;
+    private long addsBlockedNewBar;
+
+    /*
      * +1 long, -1 short, 0 flat. Set when the entry order is submitted, so a
      * signal on the bars before the fill is already treated as positioned,
      * and cleared when the last Unit has closed.
@@ -231,6 +246,12 @@ public class BbTurtleBreakout implements IStrategy {
         java.util.Arrays.fill(skips, 0L);
         firstBarTime = 0L;
         lastBarTime = 0L;
+        processedBarEnd = 0L;
+        classifiedEnd = 0L;
+        onBarFirst = 0;
+        onTickFirst = 0;
+        callbackOrderLogged = 0;
+        addsBlockedNewBar = 0;
         positionSide = 0;
         position = null;
         positionSeq = 0;
@@ -299,6 +320,7 @@ public class BbTurtleBreakout implements IStrategy {
         if (halted || !instrument.equals(barInstrument) || !period.equals(barPeriod)) {
             return;
         }
+        processedBarEnd = bidBar.getTime() + period.getInterval();
 
         /*
          * Filter.WEEKENDS excludes closed-market bars from every INDICATOR
@@ -382,6 +404,9 @@ public class BbTurtleBreakout implements IStrategy {
                 + " addLatches=" + addLatches
                 + " stopMoves=" + stopMoves
                 + " fullPyramids=" + fullPyramids
+                + " addsBlockedNewBar=" + addsBlockedNewBar
+                + " callbackOnBarFirst=" + onBarFirst
+                + " callbackOnTickFirst=" + onTickFirst
                 + " ordersRejected=" + ordersRejected
                 + " ordersDeferred=" + ordersDeferred
                 + " orderRetries=" + orderRetries
@@ -407,11 +432,15 @@ public class BbTurtleBreakout implements IStrategy {
 
     @Override
     public void onTick(Instrument tickInstrument, ITick tick) throws JFException {
-        if (halted || position == null || !instrument.equals(tickInstrument)) {
+        if (halted || !instrument.equals(tickInstrument)) {
+            return;
+        }
+        final long now = tick.getTime();
+        classifyCallbackOrder(now);
+        if (position == null) {
             return;
         }
         final Position p = position;
-        final long now = tick.getTime();
         if (p.submitPending || p.closePending) {
             if (dataService.isOfflineTime(now, instrument)) {
                 return;
@@ -427,6 +456,42 @@ public class BbTurtleBreakout implements IStrategy {
         }
         if (mode == Mode.FULL) {
             checkAdd(p, tick);
+        }
+    }
+
+    /**
+     * Counts, once per host bar close, which callback saw it first (task 2.6).
+     * The first tick at or past processedBarEnd + one period arrives before
+     * onBar has handled the bar that tick closes: onTick first. The first tick
+     * at or past processedBarEnd, with that bar already handled: onBar first.
+     * The first few are logged as CALLBACK_ORDER lines; RUN_SUMMARY has the
+     * totals.
+     */
+    private void classifyCallbackOrder(long now) {
+        if (processedBarEnd == 0L) {
+            return;
+        }
+        final long nextEnd = processedBarEnd + period.getInterval();
+        final String first;
+        final long barEnd;
+        if (now >= nextEnd && classifiedEnd != nextEnd) {
+            onTickFirst++;
+            classifiedEnd = nextEnd;
+            first = "ONTICK";
+            barEnd = nextEnd;
+        } else if (now >= processedBarEnd && now < nextEnd && classifiedEnd != processedBarEnd) {
+            onBarFirst++;
+            classifiedEnd = processedBarEnd;
+            first = "ONBAR";
+            barEnd = processedBarEnd;
+        } else {
+            return;
+        }
+        if (callbackOrderLogged < 3) {
+            callbackOrderLogged++;
+            out().println("CALLBACK_ORDER first=" + first
+                    + " barClose=" + stamp.format(new Date(barEnd))
+                    + " tick=" + stamp.format(new Date(now)));
         }
     }
 
@@ -448,6 +513,19 @@ public class BbTurtleBreakout implements IStrategy {
         }
         final double price = p.dir > 0 ? tick.getAsk() : tick.getBid();
         final boolean reached = p.dir > 0 ? price >= p.nextAdd : price <= p.nextAdd;
+
+        /*
+         * New-bar guard (spec - Event precedence): this tick closes a host bar
+         * onBar has not handled yet, and that bar may produce EXIT. No add on it.
+         */
+        if (tick.getTime() >= processedBarEnd + period.getInterval()) {
+            if (reached && !p.addLatched) {
+                addsBlockedNewBar++;
+                out().println("ADD_BLOCKED pos=" + p.id + " reason=NEW_BAR level=" + p.nextAdd
+                        + " t=" + stamp.format(new Date(tick.getTime())) + " price=" + price);
+            }
+            return;
+        }
         if (!reached) {
             if (p.addLatched) {
                 p.addLatched = false;
