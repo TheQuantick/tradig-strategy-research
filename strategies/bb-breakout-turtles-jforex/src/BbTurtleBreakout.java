@@ -26,13 +26,14 @@ import com.dukascopy.api.Period;
 /**
  * Bollinger squeeze-breakout host with Turtle position management, for JForex.
  *
- * openspec/changes/bb-breakout-turtles-jforex, Stage 1 plus Stage 2 steps A-B
- * (tasks 2.1-2.3): the host signal, the Turtle arithmetic with its start-up
+ * openspec/changes/bb-breakout-turtles-jforex, Stage 1 plus Stage 2 steps A-C
+ * (tasks 2.1-2.5): the host signal, the Turtle arithmetic with its start-up
  * self-checks, the run header, the daily N fetch with its lookahead check,
  * sizing, one-Unit positions - a market entry with a server-side stop at
  * fill -/+ 2N, the leverage cap, and exits by host EXIT or by the stop - and
- * the yearly drawdown anchor (task 2.3). Pyramiding and the ratchet are not in
- * yet, so FULL currently trades exactly like UNITS_ONLY. An entry or exit due while
+ * the yearly drawdown anchor (task 2.3), and in FULL the pyramid: up to 4
+ * Units, each added when price moves N/2 beyond the last actual fill, with the
+ * common stop moved to the newest fill -/+ 2N on every add (tasks 2.4-2.5). An entry or exit due while
  * the market is closed (a Friday bar that closes after the weekly close) is
  * deferred to the first tick after the reopen.
  *
@@ -146,6 +147,12 @@ public class BbTurtleBreakout implements IStrategy {
     private long shortSignals;
     private long entriesSubmitted;
     private long entriesFilled;
+    private long addsSubmitted;
+    private long addsFilled;
+    private long addsRejected;
+    private long addLatches;
+    private long stopMoves;
+    private long fullPyramids;
     private long ordersRejected;
     private long ordersDeferred;
     private long orderRetries;
@@ -203,6 +210,12 @@ public class BbTurtleBreakout implements IStrategy {
         shortSignals = 0;
         entriesSubmitted = 0;
         entriesFilled = 0;
+        addsSubmitted = 0;
+        addsFilled = 0;
+        addsRejected = 0;
+        addLatches = 0;
+        stopMoves = 0;
+        fullPyramids = 0;
         ordersRejected = 0;
         ordersDeferred = 0;
         orderRetries = 0;
@@ -341,6 +354,7 @@ public class BbTurtleBreakout implements IStrategy {
                     + " side=" + (position.dir > 0 ? "LONG" : "SHORT")
                     + " unitsOpen=" + position.openUnits
                     + " pLast=" + position.pLast
+                    + " nextAdd=" + position.nextAdd
                     + " stop=" + position.stop
                     + " unrealizedPnl=" + unrealized);
         }
@@ -362,6 +376,12 @@ public class BbTurtleBreakout implements IStrategy {
                 + " shortSignals=" + shortSignals
                 + " entriesSubmitted=" + entriesSubmitted
                 + " entriesFilled=" + entriesFilled
+                + " addsSubmitted=" + addsSubmitted
+                + " addsFilled=" + addsFilled
+                + " addsRejected=" + addsRejected
+                + " addLatches=" + addLatches
+                + " stopMoves=" + stopMoves
+                + " fullPyramids=" + fullPyramids
                 + " ordersRejected=" + ordersRejected
                 + " ordersDeferred=" + ordersDeferred
                 + " orderRetries=" + orderRetries
@@ -391,20 +411,82 @@ public class BbTurtleBreakout implements IStrategy {
             return;
         }
         final Position p = position;
-        if (!p.submitPending && !p.closePending) {
-            return;
-        }
         final long now = tick.getTime();
-        if (dataService.isOfflineTime(now, instrument)) {
+        if (p.submitPending || p.closePending) {
+            if (dataService.isOfflineTime(now, instrument)) {
+                return;
+            }
+            if (p.submitPending) {
+                p.submitPending = false;
+                sendEntryOrder(p, now);
+            } else {
+                p.closePending = false;
+                sendCloses(p, now);
+            }
             return;
         }
-        if (p.submitPending) {
-            p.submitPending = false;
-            sendEntryOrder(p, now);
-        } else {
-            p.closePending = false;
-            sendCloses(p, now);
+        if (mode == Mode.FULL) {
+            checkAdd(p, tick);
         }
+    }
+
+    /**
+     * Pyramiding (specs/turtle-position-management - Pyramiding), FULL only.
+     * An add triggers on the first tick at which the ask (long) reaches
+     * P_last + N/2, or the bid (short) reaches P_last - N/2, while fewer than 4
+     * Units are open, no add is in flight and no close is pending. It is a
+     * market order of the position's frozen U. An add refused by the leverage
+     * cap is logged once and latches its level: the level re-arms only after
+     * price has moved back through it, and the next level stays measured from
+     * the same P_last.
+     */
+    private void checkAdd(Position p, ITick tick) throws JFException {
+        /* stoppedOut: a multi-Unit stop-out closes Unit by Unit; no add between those closes. */
+        if (p.closing || p.stoppedOut || p.addInFlight || p.openUnits == 0
+                || !TurtleMath.canAddUnit(p.unitsFilled)) {
+            return;
+        }
+        final double price = p.dir > 0 ? tick.getAsk() : tick.getBid();
+        final boolean reached = p.dir > 0 ? price >= p.nextAdd : price <= p.nextAdd;
+        if (!reached) {
+            if (p.addLatched) {
+                p.addLatched = false;
+                out().println("ADD_REARMED pos=" + p.id + " level=" + p.nextAdd
+                        + " t=" + stamp.format(new Date(tick.getTime())) + " price=" + price);
+            }
+            return;
+        }
+        if (p.addLatched) {
+            return;
+        }
+        final double equity = equity();
+        final double openNotional = usdNotional((long) p.openUnits * p.unitSize, price);
+        final double notional = usdNotional(p.unitSize, price);
+        if (!TurtleMath.leverageOk(openNotional, notional, equity)) {
+            p.addLatched = true;
+            addLatches++;
+            skip(SkipReason.LEVERAGE, tick.getTime(), "pos=" + p.id + " add=" + (p.unitsFilled + 1)
+                    + " level=" + p.nextAdd + " price=" + price + " open=" + openNotional
+                    + " candidate=" + notional + " cap=" + MAX_LEVERAGE * equity);
+            return;
+        }
+        final int unit = p.unitsFilled + 1;
+        final String label = p.unitLabel(unit) + (p.addRejects > 0 ? "_r" + p.addRejects : "");
+        final IEngine.OrderCommand command = p.dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
+        final IOrder order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
+        p.units.add(order);
+        p.addInFlight = true;
+        p.addTrigger = p.nextAdd;
+        addsSubmitted++;
+        out().println("ADD_SUBMITTED pos=" + p.id + " label=" + label
+                + " unit=" + unit
+                + " t=" + stamp.format(new Date(tick.getTime()))
+                + " level=" + p.nextAdd
+                + " price=" + price
+                + " pLast=" + p.pLast
+                + " units=" + p.unitSize
+                + " openNotional=" + openNotional
+                + " equity=" + equity);
     }
 
     @Override
@@ -723,8 +805,13 @@ public class BbTurtleBreakout implements IStrategy {
      * fillBar says where it landed (LATER is normal across a weekend).
      */
     private void onUnitFilled(Position p, IOrder order) throws JFException {
+        if (!p.isEntry(order)) {
+            onAddFilled(p, order);
+            return;
+        }
         entriesFilled++;
         p.openUnits++;
+        p.unitsFilled++;
 
         final double requested = order.getRequestedAmount();
         final double filled = order.getAmount();
@@ -739,6 +826,7 @@ public class BbTurtleBreakout implements IStrategy {
                 instrument.getPipScale() + 1);
         p.pLast = fill;
         p.stop = stop;
+        p.nextAdd = TurtleMath.addLevel(fill, p.dir, p.n);
         order.setStopLossPrice(stop);
 
         final long fillTime = order.getFillTime();
@@ -757,12 +845,76 @@ public class BbTurtleBreakout implements IStrategy {
                 + " n=" + p.n
                 + " stop=" + stop
                 + " stopDistance=" + Math.abs(fill - stop)
+                + " nextAdd=" + (mode == Mode.FULL ? String.valueOf(p.nextAdd) : "n/a")
                 + " equity=" + equity());
 
         /* A host EXIT that arrived before this fill closed only the filled Units; close this one too. */
         if (p.closing) {
             order.close();
         }
+    }
+
+    /**
+     * An add's fill - the ratchet (specs/turtle-position-management - Common
+     * ratcheting stop; design.md - Units are separate orders): the actual fill
+     * becomes P_last, the next add level is P_last -/+ N/2, and the common stop
+     * P_last -/+ 2N is set on every open Unit. The stop never moves away from
+     * the position; a new level that would (an add filled on the wrong side of
+     * P_last) keeps the old stop.
+     */
+    private void onAddFilled(Position p, IOrder order) throws JFException {
+        p.addInFlight = false;
+        p.openUnits++;
+        p.unitsFilled++;
+        p.addLatched = false;
+        addsFilled++;
+
+        final double fill = order.getOpenPrice();
+        final double previousStop = p.stop;
+        final double computed = TurtleMath.roundPrice(TurtleMath.stopPrice(fill, p.dir, p.n, stopNTest),
+                instrument.getPipScale() + 1);
+        final boolean away = p.dir > 0 ? computed < previousStop : computed > previousStop;
+        final double stop = away ? previousStop : computed;
+        final double previousPLast = p.pLast;
+        p.pLast = fill;
+        p.stop = stop;
+        p.nextAdd = TurtleMath.addLevel(fill, p.dir, p.n);
+
+        out().println("ADD_FILL pos=" + p.id + " label=" + order.getLabel()
+                + " unit=" + p.unitsFilled
+                + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
+                + " t=" + stamp.format(new Date(order.getFillTime()))
+                + " trigger=" + p.addTrigger
+                + " fill=" + fill
+                + " slippage=" + p.dir * (fill - p.addTrigger)
+                + " pLastBefore=" + previousPLast
+                + " spacing=" + p.dir * (fill - previousPLast)
+                + " n=" + p.n
+                + " nextAdd=" + (TurtleMath.canAddUnit(p.unitsFilled) ? String.valueOf(p.nextAdd) : "none")
+                + " equity=" + equity());
+
+        /* A host EXIT or stop-out that arrived while this add was in flight: close it, do not ratchet. */
+        if (p.closing) {
+            order.close();
+            return;
+        }
+
+        int moved = 0;
+        for (IOrder unit : p.units) {
+            if (unit.getState() == IOrder.State.FILLED) {
+                unit.setStopLossPrice(stop);
+                moved++;
+            }
+        }
+        stopMoves++;
+        if (!TurtleMath.canAddUnit(p.unitsFilled)) {
+            fullPyramids++;
+        }
+        out().println("STOP_MOVED pos=" + p.id
+                + " from=" + previousStop
+                + " to=" + stop
+                + " units=" + moved
+                + (away ? " note=KEPT_PREVIOUS_WOULD_MOVE_AWAY computed=" + computed : ""));
     }
 
     /**
@@ -775,6 +927,15 @@ public class BbTurtleBreakout implements IStrategy {
         ordersRejected++;
         out().println("ORDER_REJECTED pos=" + p.id + " label=" + order.getLabel()
                 + " type=" + message.getType() + " reason=" + message.getContent());
+        if (!p.isEntry(order)) {
+            /* A rejected add latches its level like a leverage skip; the position is unchanged. */
+            p.addInFlight = false;
+            p.addLatched = true;
+            p.addRejects++;
+            addsRejected++;
+            finishIfFlat(p);
+            return;
+        }
         if (p.openUnits > 0) {
             return;
         }
@@ -812,7 +973,16 @@ public class BbTurtleBreakout implements IStrategy {
                 + " stop=" + order.getStopLossPrice()
                 + " pnl=" + pnl);
 
-        if (p.openUnits > 0) {
+        if (p.openUnits == 0 && p.addInFlight) {
+            /* The last open Unit is gone while an add is in flight: close the add when it fills. */
+            p.closing = true;
+        }
+        finishIfFlat(p);
+    }
+
+    /* Marks the position flat once no Unit is open and no add is in flight. */
+    private void finishIfFlat(Position p) {
+        if (p.openUnits > 0 || p.addInFlight || position != p) {
             return;
         }
         final String cause = p.stoppedOut ? "STOP" : p.closing ? "HOST_EXIT" : "OTHER";
@@ -827,7 +997,7 @@ public class BbTurtleBreakout implements IStrategy {
         out().println("POSITION_CLOSED pos=" + p.id
                 + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
                 + " cause=" + cause
-                + " units=" + p.units.size()
+                + " units=" + p.unitsFilled
                 + " n=" + p.n
                 + " unitSize=" + p.unitSize
                 + " pnl=" + p.realizedPnl
@@ -939,6 +1109,13 @@ public class BbTurtleBreakout implements IStrategy {
         int openUnits;
         double pLast = Double.NaN;
         double stop = Double.NaN;
+        /* Pyramid state (FULL): the next add level, the level of the add in flight, and the skip latch. */
+        double nextAdd = Double.NaN;
+        double addTrigger = Double.NaN;
+        int unitsFilled;
+        boolean addInFlight;
+        boolean addLatched;
+        int addRejects;
         boolean closing;
         boolean stoppedOut;
         /* Entry or close held for the next tradable tick (market closed, or a rejection being retried). */
@@ -963,6 +1140,11 @@ public class BbTurtleBreakout implements IStrategy {
         /* Labels are unique per run: position id, then Unit index. */
         String unitLabel(int unit) {
             return "TB" + id + "_U" + unit;
+        }
+
+        /* The entry order is always the first in the list (sendEntryOrder replaces it on a retry). */
+        boolean isEntry(IOrder order) {
+            return !units.isEmpty() && units.get(0).getLabel().equals(order.getLabel());
         }
 
         boolean owns(IOrder order) {
