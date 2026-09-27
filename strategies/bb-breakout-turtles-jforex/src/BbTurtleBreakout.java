@@ -70,6 +70,9 @@ public class BbTurtleBreakout implements IStrategy {
     @Configurable("Starting equity (account currency) used for sizing")
     public double startingEquity = 50_000.0d;
 
+    @Configurable("stopNTest: stop distance in N (TEST ONLY; 2.0 is the specified stop)")
+    public double stopNTest = STOP_N;
+
     @Configurable("Trace every evaluated bar, not just signal bars")
     public boolean traceEveryBar = false;
 
@@ -229,7 +232,8 @@ public class BbTurtleBreakout implements IStrategy {
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
                 + " startingEquity=" + startingEquity
-                + " accountEquity=" + accountStartEquity);
+                + " accountEquity=" + accountStartEquity
+                + (isTestStop() ? " TEST_RUN stopN=" + stopNTest : ""));
         out().println("RUN_PARAMS"
                 + " bb=" + BB_PERIOD + "/" + BB_DEV + "/SMA"
                 + " squeezeWindow=" + SQUEEZE_WINDOW
@@ -239,7 +243,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " nPeriod=" + N_PERIOD
                 + " nWindowDays=" + N_WINDOW_DAYS
                 + " addStepN=" + ADD_STEP_N
-                + " stopN=" + STOP_N
+                + " stopN=" + stopNTest
                 + " maxUnits=" + MAX_UNITS
                 + " ddStep=" + DD_STEP
                 + " ddCut=" + DD_CUT
@@ -356,7 +360,8 @@ public class BbTurtleBreakout implements IStrategy {
                 + " lookaheadViolations=" + lookaheadViolations
                 + " bandsLayout=" + (outputMajorLayout == null
                         ? "unresolved"
-                        : (outputMajorLayout.booleanValue() ? "output-major" : "bar-major")));
+                        : (outputMajorLayout.booleanValue() ? "output-major" : "bar-major"))
+                + (isTestStop() ? " TEST_RUN stopN=" + stopNTest : ""));
     }
 
     @Override
@@ -608,7 +613,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " units=" + units
                 + " notional=" + notional
                 + " addLevel=" + TurtleMath.addLevel(bidBar.getClose(), dir, n)
-                + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n));
+                + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n, stopNTest));
 
         /*
          * One line per bar of the exact series N was computed from, oldest
@@ -673,7 +678,7 @@ public class BbTurtleBreakout implements IStrategy {
         }
 
         final double fill = order.getOpenPrice();
-        final double stop = TurtleMath.roundPrice(TurtleMath.stopPrice(fill, p.dir, p.n),
+        final double stop = TurtleMath.roundPrice(TurtleMath.stopPrice(fill, p.dir, p.n, stopNTest),
                 instrument.getPipScale() + 1);
         p.pLast = fill;
         p.stop = stop;
@@ -860,6 +865,9 @@ public class BbTurtleBreakout implements IStrategy {
             invalid.add("startingEquity=" + startingEquity + " exceeds the tester deposit "
                     + accountStartEquity + "; the account could not carry the positions sized from it");
         }
+        if (isNotFinite(stopNTest) || stopNTest <= 0.0d) {
+            invalid.add("stopNTest=" + stopNTest + " must be greater than 0");
+        }
         if (isNotFinite(riskPerN) || riskPerN <= 0.0d) {
             invalid.add("riskPerN=" + riskPerN + " must be greater than 0");
         }
@@ -868,6 +876,11 @@ public class BbTurtleBreakout implements IStrategy {
                     + LOT_STEP_UNITS + " when mode=FIXED");
         }
         return invalid.isEmpty() ? null : String.join("; ", invalid);
+    }
+
+    /** True when the stop distance is overridden for testing; such a run is not a result. */
+    private boolean isTestStop() {
+        return stopNTest != STOP_N;
     }
 
     /**
@@ -1211,7 +1224,11 @@ public class BbTurtleBreakout implements IStrategy {
         }
 
         static double stopPrice(double lastFill, int dir, double n) {
-            return lastFill - dir * STOP_N * n;
+            return stopPrice(lastFill, dir, n, STOP_N);
+        }
+
+        static double stopPrice(double lastFill, int dir, double n, double stopN) {
+            return lastFill - dir * stopN * n;
         }
 
         /** Rounds a price half-up to the given number of decimals (a stop sent to the platform). */
