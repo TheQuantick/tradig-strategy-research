@@ -10,9 +10,11 @@ import com.dukascopy.api.IAccount;
 import com.dukascopy.api.IBar;
 import com.dukascopy.api.IConsole;
 import com.dukascopy.api.IContext;
+import com.dukascopy.api.IEngine;
 import com.dukascopy.api.IHistory;
 import com.dukascopy.api.IIndicators;
 import com.dukascopy.api.IMessage;
+import com.dukascopy.api.IOrder;
 import com.dukascopy.api.IStrategy;
 import com.dukascopy.api.ITick;
 import com.dukascopy.api.Instrument;
@@ -23,10 +25,13 @@ import com.dukascopy.api.Period;
 /**
  * Bollinger squeeze-breakout host with Turtle position management, for JForex.
  *
- * Stage 1 of openspec/changes/bb-breakout-turtles-jforex: the host signal,
- * the Turtle arithmetic with its start-up self-checks, the run header, the
- * daily N fetch with its lookahead check, and would-be sizing. No orders are
- * placed yet; every accepted entry is logged as WOULD_ENTER.
+ * openspec/changes/bb-breakout-turtles-jforex, Stage 1 plus Stage 2 step A
+ * (tasks 2.1-2.2): the host signal, the Turtle arithmetic with its start-up
+ * self-checks, the run header, the daily N fetch with its lookahead check,
+ * sizing, and one-Unit positions - a market entry with a server-side stop at
+ * fill -/+ 2N, the leverage cap, and exits by host EXIT or by the stop.
+ * Pyramiding, the ratchet and the drawdown anchor reset are not in yet, so
+ * FULL currently trades exactly like UNITS_ONLY.
  *
  * The signal rules are fixed by docs/directive.md and are ported unchanged
  * from strategies/bb-breakout-benchmark-jforex (TSR-3), minus ATR. Position
@@ -61,6 +66,9 @@ public class BbTurtleBreakout implements IStrategy {
 
     @Configurable("fixedUnits (FIXED mode only)")
     public long fixedUnits = 0L;
+
+    @Configurable("Starting equity (account currency) used for sizing")
+    public double startingEquity = 50_000.0d;
 
     @Configurable("Trace every evaluated bar, not just signal bars")
     public boolean traceEveryBar = false;
@@ -118,6 +126,7 @@ public class BbTurtleBreakout implements IStrategy {
     private IIndicators indicators;
     private IHistory history;
     private IAccount account;
+    private IEngine engine;
 
     /* Set when onStart rejects the run; every callback returns immediately afterwards. */
     private boolean halted;
@@ -126,16 +135,33 @@ public class BbTurtleBreakout implements IStrategy {
     private long squeezeBars;
     private long longSignals;
     private long shortSignals;
-    private long wouldEnter;
+    private long entriesSubmitted;
+    private long entriesFilled;
+    private long ordersRejected;
+    private long fillMismatches;
+    private long stopSetRejected;
+    private long positionsClosed;
+    private long stopExits;
+    private long hostExits;
+    private long otherExits;
     private long lookaheadViolations;
     private final long[] skips = new long[SkipReason.values().length];
-    private double startingEquity;
+    /* Tester deposit at start; the strategy's equity is startingEquity plus the account's change since then. */
+    private double accountStartEquity;
     private double anchorEquity;
     private long firstBarTime;
     private long lastBarTime;
 
-    /* +1 long, -1 short, 0 flat. Always 0 in Stage 1: no orders are placed. */
+    /*
+     * +1 long, -1 short, 0 flat. Set when the entry order is submitted, so a
+     * signal on the bars before the fill is already treated as positioned,
+     * and cleared when the last Unit has closed.
+     */
     private int positionSide;
+
+    /* The open position, from entry submission until its last Unit closes; null when flat. */
+    private Position position;
+    private long positionSeq;
 
     /* Resolved from the first indicator response; see normaliseBands. */
     private Boolean outputMajorLayout;
@@ -153,27 +179,38 @@ public class BbTurtleBreakout implements IStrategy {
         indicators = context.getIndicators();
         history = context.getHistory();
         account = context.getAccount();
+        engine = context.getEngine();
 
         halted = false;
         barsSeen = 0;
         squeezeBars = 0;
         longSignals = 0;
         shortSignals = 0;
-        wouldEnter = 0;
+        entriesSubmitted = 0;
+        entriesFilled = 0;
+        ordersRejected = 0;
+        fillMismatches = 0;
+        stopSetRejected = 0;
+        positionsClosed = 0;
+        stopExits = 0;
+        hostExits = 0;
+        otherExits = 0;
         lookaheadViolations = 0;
         java.util.Arrays.fill(skips, 0L);
         firstBarTime = 0L;
         lastBarTime = 0L;
         positionSide = 0;
+        position = null;
+        positionSeq = 0;
         outputMajorLayout = null;
 
-        startingEquity = account.getEquity();
+        accountStartEquity = account.getEquity();
 
         /*
          * The drawdown anchor starts at the run's starting equity. The yearly
          * reset on the first eligible host bar of each calendar year is a
-         * Stage 2 task (tasks.md 2.3); in Stage 1 no trade changes equity, so
-         * k is always 0 and E_s always equals equity.
+         * Stage 2 task (tasks.md 2.3), not implemented yet: until then the
+         * anchor stays at the starting equity for the whole run.
          */
         anchorEquity = startingEquity;
 
@@ -191,7 +228,8 @@ public class BbTurtleBreakout implements IStrategy {
                 + " instrument=" + instrument
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
-                + " startingEquity=" + startingEquity);
+                + " startingEquity=" + startingEquity
+                + " accountEquity=" + accountStartEquity);
         out().println("RUN_PARAMS"
                 + " bb=" + BB_PERIOD + "/" + BB_DEV + "/SMA"
                 + " squeezeWindow=" + SQUEEZE_WINDOW
@@ -253,6 +291,10 @@ public class BbTurtleBreakout implements IStrategy {
         lastBarTime = barTime;
 
         final Signal s = signal(bidBar);
+        if (s == Signal.EXIT) {
+            closeOnHostExit(barTime);
+            return;
+        }
         if (s != Signal.ENTER_LONG && s != Signal.ENTER_SHORT) {
             return;
         }
@@ -267,6 +309,20 @@ public class BbTurtleBreakout implements IStrategy {
 
     @Override
     public void onStop() throws JFException {
+        if (position != null) {
+            double unrealized = 0.0d;
+            for (IOrder unit : position.units) {
+                if (unit.getState() == IOrder.State.FILLED) {
+                    unrealized += unit.getProfitLossInAccountCurrency();
+                }
+            }
+            out().println("OPEN_AT_END pos=" + position.id
+                    + " side=" + (position.dir > 0 ? "LONG" : "SHORT")
+                    + " unitsOpen=" + position.openUnits
+                    + " pLast=" + position.pLast
+                    + " stop=" + position.stop
+                    + " unrealizedPnl=" + unrealized);
+        }
         out().println("RUN_SUMMARY"
                 + " strategy=" + STRATEGY_NAME
                 + " mode=" + mode
@@ -276,14 +332,23 @@ public class BbTurtleBreakout implements IStrategy {
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
                 + " startingEquity=" + startingEquity
-                + " endingEquity=" + account.getEquity()
+                + " endingEquity=" + equity()
                 + " rangeStart=" + (firstBarTime == 0L ? "n/a" : stamp.format(new Date(firstBarTime)))
                 + " rangeEnd=" + (lastBarTime == 0L ? "n/a" : stamp.format(new Date(lastBarTime)))
                 + " barsEvaluated=" + barsSeen
                 + " squeezeBars=" + squeezeBars
                 + " longSignals=" + longSignals
                 + " shortSignals=" + shortSignals
-                + " wouldEnter=" + wouldEnter
+                + " entriesSubmitted=" + entriesSubmitted
+                + " entriesFilled=" + entriesFilled
+                + " ordersRejected=" + ordersRejected
+                + " fillMismatches=" + fillMismatches
+                + " stopSetRejected=" + stopSetRejected
+                + " positionsClosed=" + positionsClosed
+                + " stopExits=" + stopExits
+                + " hostExits=" + hostExits
+                + " otherExits=" + otherExits
+                + " openAtEnd=" + (position == null ? 0 : 1)
                 + " skipWarmupHost=" + skips[SkipReason.WARMUP_HOST.ordinal()]
                 + " skipWarmupDaily=" + skips[SkipReason.WARMUP_DAILY.ordinal()]
                 + " skipUZero=" + skips[SkipReason.U_ZERO.ordinal()]
@@ -300,6 +365,43 @@ public class BbTurtleBreakout implements IStrategy {
 
     @Override
     public void onMessage(IMessage message) throws JFException {
+        if (halted || position == null) {
+            return;
+        }
+        final IOrder order = message.getOrder();
+        if (order == null || !position.owns(order)) {
+            return;
+        }
+
+        switch (message.getType()) {
+            case ORDER_FILL_OK:
+                onUnitFilled(position, order);
+                break;
+            case ORDER_SUBMIT_REJECTED:
+            case ORDER_FILL_REJECTED:
+                onUnitRejected(position, order, message);
+                break;
+            case ORDER_CHANGED_OK:
+                if (message.getReasons().contains(IMessage.Reason.ORDER_CHANGED_SL)) {
+                    out().println("STOP_SET pos=" + position.id + " label=" + order.getLabel()
+                            + " stop=" + order.getStopLossPrice());
+                }
+                break;
+            case ORDER_CHANGED_REJECTED:
+                stopSetRejected++;
+                out().println("STOP_REJECTED pos=" + position.id + " label=" + order.getLabel()
+                        + " requested=" + position.stop + " reason=" + message.getContent());
+                break;
+            case ORDER_CLOSE_OK:
+                onUnitClosed(position, order, message);
+                break;
+            case ORDER_CLOSE_REJECTED:
+                out().println("CLOSE_REJECTED pos=" + position.id + " label=" + order.getLabel()
+                        + " reason=" + message.getContent());
+                break;
+            default:
+                break;
+        }
     }
 
     @Override
@@ -352,19 +454,30 @@ public class BbTurtleBreakout implements IStrategy {
         final double open = bidBar.getOpen();
         final double close = bidBar.getClose();
 
+        /* Band cross, tested against the bands at t-1. Both ends are strict. */
+        final boolean longEntry = squeeze && open < upper && close > upper;
+        final boolean shortEntry = squeeze && open > lower && close < lower;
+
         if (positionSide != 0) {
             final boolean longExit = positionSide > 0 && close < middle;
             final boolean shortExit = positionSide < 0 && close > middle;
+            /*
+             * One position at a time, no reversal: an entry cross while
+             * positioned is only logged, and an opposite cross on an EXIT
+             * bar produces the exit alone (tasks.md 2.2).
+             */
+            if (longEntry || shortEntry) {
+                out().println("ENTRY_IGNORED t=" + stamp.format(new Date(barTime))
+                        + " side=" + (longEntry ? "LONG" : "SHORT")
+                        + " positionSide=" + positionSide
+                        + " exitThisBar=" + (longExit || shortExit));
+            }
             if (longExit || shortExit) {
                 log("EXIT", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
                 return Signal.EXIT;
             }
             return Signal.NONE;
         }
-
-        /* Band cross, tested against the bands at t-1. Both ends are strict. */
-        final boolean longEntry = squeeze && open < upper && close > upper;
-        final boolean shortEntry = squeeze && open > lower && close < lower;
 
         if (longEntry) {
             longSignals++;
@@ -445,7 +558,7 @@ public class BbTurtleBreakout implements IStrategy {
 
         final double rate = quoteToUsdRate();
         final double dv = n * rate;
-        final double equity = account.getEquity();
+        final double equity = equity();
         final int k = TurtleMath.drawdownSteps(equity, anchorEquity);
         final double sizingEquity = mode == Mode.FIXED
                 ? equity
@@ -459,8 +572,22 @@ public class BbTurtleBreakout implements IStrategy {
             return;
         }
 
-        wouldEnter++;
-        out().println("WOULD_ENTER"
+        /*
+         * Leverage cap (specs/turtle-position-management - Leverage cap): open
+         * USD notional after the candidate may not exceed 20x equity. Flat at
+         * entry, so the open notional is 0. Priced at the side the order will
+         * fill on.
+         */
+        final ITick tick = history.getLastTick(instrument);
+        final double entryPrice = tick == null ? Double.NaN : (dir > 0 ? tick.getAsk() : tick.getBid());
+        final double notional = usdNotional(units, entryPrice);
+        if (!TurtleMath.leverageOk(0.0d, notional, equity)) {
+            skip(SkipReason.LEVERAGE, barTime, "units=" + units + " notional=" + notional
+                    + " cap=" + MAX_LEVERAGE * equity);
+            return;
+        }
+
+        out().println("ENTER"
                 + " t=" + stamp.format(new Date(barTime))
                 + " side=" + (dir > 0 ? "LONG" : "SHORT")
                 + " idx=" + barsSeen
@@ -479,6 +606,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " k=" + k
                 + " es=" + sizingEquity
                 + " units=" + units
+                + " notional=" + notional
                 + " addLevel=" + TurtleMath.addLevel(bidBar.getClose(), dir, n)
                 + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n));
 
@@ -499,6 +627,223 @@ public class BbTurtleBreakout implements IStrategy {
                         + " merged=" + daily.merged[i]);
             }
         }
+
+        submitEntry(dir, n, units, barTime, signalClose, bidBar.getClose(), equity);
+    }
+
+    /**
+     * Submits the first Unit as a market order at the close of the signal bar
+     * (specs/turtle-position-management - Entry execution). It fills at the
+     * next available price; the stop is attached in onUnitFilled, from the
+     * actual fill.
+     */
+    private void submitEntry(int dir, double n, long units, long barTime, long signalClose,
+                             double signalPrice, double equity) throws JFException {
+        final Position p = new Position(++positionSeq, dir, n, units, barTime, signalClose,
+                signalPrice, equity);
+        final String label = p.unitLabel(1);
+        final IEngine.OrderCommand command = dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
+        final IOrder order = engine.submitOrder(label, instrument, command, units / 1_000_000.0d);
+        p.units.add(order);
+        position = p;
+        positionSide = dir;
+        entriesSubmitted++;
+        out().println("ORDER_SUBMITTED pos=" + p.id + " label=" + label
+                + " side=" + (dir > 0 ? "LONG" : "SHORT")
+                + " units=" + units
+                + " t=" + stamp.format(new Date(barTime)));
+    }
+
+    /**
+     * A Unit's fill: records the actual fill price and attaches the stop at
+     * fill -/+ 2N, rounded to pipScale + 1 decimals (design.md - Units are
+     * separate orders). The fill is expected in the bar after the signal bar;
+     * fillBar says where it landed (LATER is normal across a weekend).
+     */
+    private void onUnitFilled(Position p, IOrder order) throws JFException {
+        entriesFilled++;
+        p.openUnits++;
+
+        final double requested = order.getRequestedAmount();
+        final double filled = order.getAmount();
+        if (Math.abs(filled - requested) > 1e-9) {
+            fillMismatches++;
+            out().println("ORDER_FILL_MISMATCH pos=" + p.id + " label=" + order.getLabel()
+                    + " requested=" + requested + " filled=" + filled);
+        }
+
+        final double fill = order.getOpenPrice();
+        final double stop = TurtleMath.roundPrice(TurtleMath.stopPrice(fill, p.dir, p.n),
+                instrument.getPipScale() + 1);
+        p.pLast = fill;
+        p.stop = stop;
+        order.setStopLossPrice(stop);
+
+        final long fillTime = order.getFillTime();
+        final String fillBar = fillTime < p.signalClose ? "BEFORE"
+                : fillTime < p.signalClose + period.getInterval() ? "NEXT" : "LATER";
+        out().println("FILL pos=" + p.id + " label=" + order.getLabel()
+                + " unit=" + p.openUnits
+                + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
+                + " t=" + stamp.format(new Date(fillTime))
+                + " signalBar=" + stamp.format(new Date(p.signalTime))
+                + " fillBar=" + fillBar
+                + " units=" + Math.round(filled * 1_000_000.0d)
+                + " signalPrice=" + p.signalPrice
+                + " fill=" + fill
+                + " slippage=" + p.dir * (fill - p.signalPrice)
+                + " n=" + p.n
+                + " stop=" + stop
+                + " stopDistance=" + Math.abs(fill - stop)
+                + " equity=" + equity());
+
+        /* A host EXIT that arrived before this fill closed only the filled Units; close this one too. */
+        if (p.closing) {
+            order.close();
+        }
+    }
+
+    /** A submit or fill rejection. With no Unit filled, the position never existed. */
+    private void onUnitRejected(Position p, IOrder order, IMessage message) {
+        ordersRejected++;
+        out().println("ORDER_REJECTED pos=" + p.id + " label=" + order.getLabel()
+                + " type=" + message.getType() + " reason=" + message.getContent());
+        if (p.openUnits == 0) {
+            position = null;
+            positionSide = 0;
+        }
+    }
+
+    /**
+     * A Unit's close. The position is flat once its last Unit has closed
+     * (specs/turtle-position-management - Position state and host exit). The
+     * position's cause is STOP if any Unit went by its stop, HOST_EXIT if the
+     * close was ours, and OTHER for anything else (e.g. a margin call).
+     */
+    private void onUnitClosed(Position p, IOrder order, IMessage message) {
+        p.openUnits--;
+        final double pnl = order.getProfitLossInAccountCurrency();
+        p.realizedPnl += pnl;
+        final boolean bySl = message.getReasons().contains(IMessage.Reason.ORDER_CLOSED_BY_SL);
+        if (bySl) {
+            p.stoppedOut = true;
+        }
+        out().println("UNIT_CLOSED pos=" + p.id + " label=" + order.getLabel()
+                + " cause=" + (bySl ? "STOP" : p.closing ? "HOST_EXIT" : "OTHER")
+                + " t=" + stamp.format(new Date(order.getCloseTime()))
+                + " open=" + order.getOpenPrice()
+                + " close=" + order.getClosePrice()
+                + " stop=" + order.getStopLossPrice()
+                + " pnl=" + pnl);
+
+        if (p.openUnits > 0) {
+            return;
+        }
+        final String cause = p.stoppedOut ? "STOP" : p.closing ? "HOST_EXIT" : "OTHER";
+        if (p.stoppedOut) {
+            stopExits++;
+        } else if (p.closing) {
+            hostExits++;
+        } else {
+            otherExits++;
+        }
+        positionsClosed++;
+        out().println("POSITION_CLOSED pos=" + p.id
+                + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
+                + " cause=" + cause
+                + " units=" + p.units.size()
+                + " n=" + p.n
+                + " unitSize=" + p.unitSize
+                + " pnl=" + p.realizedPnl
+                + " equityAtEntry=" + p.entryEquity
+                + " equity=" + equity());
+        position = null;
+        positionSide = 0;
+    }
+
+    /**
+     * Host EXIT: closes every filled Unit at market. The position is marked
+     * flat in onUnitClosed, once the last close is confirmed; the closing
+     * flag stops a second EXIT from resubmitting the closes meanwhile.
+     */
+    private void closeOnHostExit(long barTime) throws JFException {
+        final Position p = position;
+        if (p == null || p.closing) {
+            return;
+        }
+        p.closing = true;
+        out().println("EXIT_SUBMITTED pos=" + p.id + " t=" + stamp.format(new Date(barTime))
+                + " unitsOpen=" + p.openUnits);
+        for (IOrder unit : p.units) {
+            if (unit.getState() == IOrder.State.FILLED) {
+                unit.close();
+            }
+        }
+    }
+
+    /**
+     * USD notional of a candidate size (specs/turtle-position-management -
+     * Leverage cap): the unit count when the base currency is USD, and the
+     * unit count x price when the quote currency is USD.
+     */
+    private double usdNotional(long units, double price) throws JFException {
+        final String accountCode = account.getAccountCurrency().getCurrencyCode();
+        if (instrument.getPrimaryJFCurrency().getCurrencyCode().equals(accountCode)) {
+            return units;
+        }
+        if (instrument.getSecondaryJFCurrency().getCurrencyCode().equals(accountCode)) {
+            if (isNotFinite(price) || price <= 0.0d) {
+                throw new JFException("no usable price for the notional of " + instrument);
+            }
+            return units * price;
+        }
+        throw new JFException("no USD notional for " + instrument
+                + " - outside the directive's instrument set");
+    }
+
+    /** One position: its frozen N and Unit size, its Unit orders, and its stop. */
+    private static final class Position {
+        final long id;
+        final int dir;
+        final double n;
+        final long unitSize;
+        final long signalTime;
+        final long signalClose;
+        final double signalPrice;
+        final double entryEquity;
+        final List<IOrder> units = new java.util.ArrayList<>();
+        int openUnits;
+        double pLast = Double.NaN;
+        double stop = Double.NaN;
+        boolean closing;
+        boolean stoppedOut;
+        double realizedPnl;
+
+        Position(long id, int dir, double n, long unitSize, long signalTime, long signalClose,
+                 double signalPrice, double entryEquity) {
+            this.id = id;
+            this.dir = dir;
+            this.n = n;
+            this.unitSize = unitSize;
+            this.signalTime = signalTime;
+            this.signalClose = signalClose;
+            this.signalPrice = signalPrice;
+            this.entryEquity = entryEquity;
+        }
+
+        /* Labels are unique per run: position id, then Unit index. */
+        String unitLabel(int unit) {
+            return "TB" + id + "_U" + unit;
+        }
+
+        boolean owns(IOrder order) {
+            for (IOrder unit : units) {
+                if (unit.getLabel().equals(order.getLabel())) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     /**
@@ -509,6 +854,12 @@ public class BbTurtleBreakout implements IStrategy {
      */
     private String validateParameters() {
         final List<String> invalid = new java.util.ArrayList<>();
+        if (isNotFinite(startingEquity) || startingEquity <= 0.0d) {
+            invalid.add("startingEquity=" + startingEquity + " must be greater than 0");
+        } else if (startingEquity > accountStartEquity) {
+            invalid.add("startingEquity=" + startingEquity + " exceeds the tester deposit "
+                    + accountStartEquity + "; the account could not carry the positions sized from it");
+        }
         if (isNotFinite(riskPerN) || riskPerN <= 0.0d) {
             invalid.add("riskPerN=" + riskPerN + " must be greater than 0");
         }
@@ -517,6 +868,14 @@ public class BbTurtleBreakout implements IStrategy {
                     + LOT_STEP_UNITS + " when mode=FIXED");
         }
         return invalid.isEmpty() ? null : String.join("; ", invalid);
+    }
+
+    /**
+     * The strategy's equity: the configured starting equity plus the account's
+     * P&L since the start, so sizing does not depend on the tester deposit.
+     */
+    private double equity() {
+        return startingEquity + (account.getEquity() - accountStartEquity);
     }
 
     private void abort(String message) {
@@ -689,7 +1048,7 @@ public class BbTurtleBreakout implements IStrategy {
 
         static final String SELF_CHECK_NAMES =
                 "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
-                        + "drawdownBoundary,matchedSize,sundayMerge";
+                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop";
 
         /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
         private static final double DD_EPSILON = 1e-9;
@@ -855,6 +1214,12 @@ public class BbTurtleBreakout implements IStrategy {
             return lastFill - dir * STOP_N * n;
         }
 
+        /** Rounds a price half-up to the given number of decimals (a stop sent to the platform). */
+        static double roundPrice(double price, int decimals) {
+            return java.math.BigDecimal.valueOf(price)
+                    .setScale(decimals, java.math.RoundingMode.HALF_UP).doubleValue();
+        }
+
         /** L(k) = (2k - k(k-1)/4) rho: equity lost when k Units are stopped out together. */
         static double lossFraction(int k, double rho) {
             return (2.0d * k - k * (k - 1) / 4.0d) * rho;
@@ -1009,6 +1374,16 @@ public class BbTurtleBreakout implements IStrategy {
             /* Test 12: matched size for R0 on a 3-trade record. */
             if ((f = equal("matchedSize", 151000L, matchedFixedUnits(new long[] {153000L, 120000L, 200000L},
                     new double[] {0.0065, 0.0080, 0.0050}))) != null) {
+                return f;
+            }
+
+            /*
+             * Entry stop from the spec's Entry execution scenario: a long filled at
+             * 1.09000 with N = 0.0065 has its stop at 1.07700, and the mirror short
+             * at 1.10300, both after rounding to 5 decimals (EURUSD pipScale + 1).
+             */
+            if ((f = near("entryStop long", 1.07700d, roundPrice(stopPrice(1.09000d, 1, 0.0065d), 5), 0.0d)) != null
+                    || (f = near("entryStop short", 1.10300d, roundPrice(stopPrice(1.09000d, -1, 0.0065d), 5), 0.0d)) != null) {
                 return f;
             }
 
