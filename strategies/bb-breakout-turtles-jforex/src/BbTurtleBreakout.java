@@ -482,17 +482,20 @@ public class BbTurtleBreakout implements IStrategy {
 
     /**
      * Rejects a parameter combination the spec forbids
-     * (docs/turtle-position-sizing-spec.md - Section 9). Returns null when valid.
+     * (docs/turtle-position-sizing-spec.md - Section 9). Every rule is checked,
+     * so one start reports all invalid parameters, joined by "; ". Returns
+     * null when valid.
      */
     private String validateParameters() {
+        final List<String> invalid = new java.util.ArrayList<>();
         if (isNotFinite(riskPerN) || riskPerN <= 0.0d) {
-            return "riskPerN=" + riskPerN + " must be greater than 0";
+            invalid.add("riskPerN=" + riskPerN + " must be greater than 0");
         }
         if (mode == Mode.FIXED && (fixedUnits <= 0L || fixedUnits % LOT_STEP_UNITS != 0L)) {
-            return "fixedUnits=" + fixedUnits + " must be a positive multiple of "
-                    + LOT_STEP_UNITS + " when mode=FIXED";
+            invalid.add("fixedUnits=" + fixedUnits + " must be a positive multiple of "
+                    + LOT_STEP_UNITS + " when mode=FIXED");
         }
-        return null;
+        return invalid.isEmpty() ? null : String.join("; ", invalid);
     }
 
     private void abort(String message) {
