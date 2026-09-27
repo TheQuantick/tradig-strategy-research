@@ -68,6 +68,9 @@ public class BbTurtleBreakout implements IStrategy {
     @Configurable("Dump the squeeze window on signal bars")
     public boolean dumpSqueezeWindow = false;
 
+    @Configurable("Dump the merged daily window behind N on each entry")
+    public boolean dumpDailyWindow = false;
+
     private static final String STRATEGY_NAME = "BbTurtleBreakout";
 
     /* Host model parameters. See docs/directive.md - Indicators, Warm-up. */
@@ -478,6 +481,24 @@ public class BbTurtleBreakout implements IStrategy {
                 + " units=" + units
                 + " addLevel=" + TurtleMath.addLevel(bidBar.getClose(), dir, n)
                 + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n));
+
+        /*
+         * One line per bar of the exact series N was computed from, oldest
+         * first, so N can be recomputed by hand (task 1.7). merged marks a
+         * Monday bar that carries the Sunday session.
+         */
+        if (dumpDailyWindow) {
+            final String signalStamp = stamp.format(new Date(barTime));
+            for (int i = 0; i < daily.size(); i++) {
+                out().println("DAILY_WINDOW t=" + signalStamp
+                        + " i=" + i
+                        + " day=" + stamp.format(new Date(daily.time[i]))
+                        + " high=" + daily.high[i]
+                        + " low=" + daily.low[i]
+                        + " close=" + daily.close[i]
+                        + " merged=" + daily.merged[i]);
+            }
+        }
     }
 
     /**
