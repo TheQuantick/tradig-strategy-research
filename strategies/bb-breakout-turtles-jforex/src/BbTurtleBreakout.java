@@ -1,0 +1,1026 @@
+import java.io.PrintStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.TimeZone;
+
+import com.dukascopy.api.Configurable;
+import com.dukascopy.api.Filter;
+import com.dukascopy.api.IAccount;
+import com.dukascopy.api.IBar;
+import com.dukascopy.api.IConsole;
+import com.dukascopy.api.IContext;
+import com.dukascopy.api.IHistory;
+import com.dukascopy.api.IIndicators;
+import com.dukascopy.api.IMessage;
+import com.dukascopy.api.IStrategy;
+import com.dukascopy.api.ITick;
+import com.dukascopy.api.Instrument;
+import com.dukascopy.api.JFException;
+import com.dukascopy.api.OfferSide;
+import com.dukascopy.api.Period;
+
+/**
+ * Bollinger squeeze-breakout host with Turtle position management, for JForex.
+ *
+ * Stage 1 of openspec/changes/bb-breakout-turtles-jforex: the host signal,
+ * the Turtle arithmetic with its start-up self-checks, the run header, the
+ * daily N fetch with its lookahead check, and would-be sizing. No orders are
+ * placed yet; every accepted entry is logged as WOULD_ENTER.
+ *
+ * The signal rules are fixed by docs/directive.md and are ported unchanged
+ * from strategies/bb-breakout-benchmark-jforex (TSR-3), minus ATR. Position
+ * management is fixed by docs/turtle-position-sizing-spec.md rev. 6. Nothing
+ * here reinterprets either document.
+ *
+ * The host and the module meet at one point only: signal(), which returns a
+ * Signal and never touches orders. Every indicator value it uses belongs to
+ * bar t-1, and only the open and close of bar t itself are current. That
+ * shift is resolved once, where the bands are fetched.
+ */
+public class BbTurtleBreakout implements IStrategy {
+
+    public enum Mode { FIXED, UNITS_ONLY, FULL }
+
+    private enum Signal { ENTER_LONG, ENTER_SHORT, EXIT, NONE }
+
+    /* Reasons an entry or add is rejected. See specs/run-diagnostics - Skip log. */
+    private enum SkipReason { WARMUP_HOST, WARMUP_DAILY, U_ZERO, LEVERAGE }
+
+    @Configurable("Instrument")
+    public Instrument instrument = Instrument.EURUSD;
+
+    @Configurable("Period")
+    public Period period = Period.ONE_HOUR;
+
+    @Configurable("mode")
+    public Mode mode = Mode.FULL;
+
+    @Configurable("riskPerN")
+    public double riskPerN = 0.01;
+
+    @Configurable("fixedUnits (FIXED mode only)")
+    public long fixedUnits = 0L;
+
+    @Configurable("Trace every evaluated bar, not just signal bars")
+    public boolean traceEveryBar = false;
+
+    @Configurable("Dump the squeeze window on signal bars")
+    public boolean dumpSqueezeWindow = false;
+
+    private static final String STRATEGY_NAME = "BbTurtleBreakout";
+
+    /* Host model parameters. See docs/directive.md - Indicators, Warm-up. */
+    private static final int BB_PERIOD = 20;
+    private static final double BB_DEV = 2.0;
+    private static final int SQUEEZE_WINDOW = 20;
+    private static final int WARMUP_BARS = 120;
+    private static final OfferSide SIDE = OfferSide.BID;
+    private static final Filter FILTER = Filter.WEEKENDS;
+
+    /* Frozen Turtle parameters. See docs/turtle-position-sizing-spec.md - Section 9. */
+    static final int N_PERIOD = 20;
+    static final int N_WINDOW_DAYS = 150;
+    /*
+     * Daily candles for N. Filter.WEEKENDS removes only the flat Saturday
+     * bar; plain DAILY keeps the ~3h Sunday session (21:00-24:00 GMT) as its
+     * own bar, whose small TR biases N down. TurtleMath.mergeSundays folds
+     * that session into Monday, so the window holds 150 full trading days.
+     * Period.DAILY_SUNDAY_IN_MONDAY would do the same, but it is deprecated
+     * and equals() DAILY, so the platform may silently ignore it.
+     */
+    private static final Period N_DAILY = Period.DAILY;
+    /* Raw bars fetched so ~1 Sunday in 6 plus the trimmed ends still leave 150. */
+    static final int N_FETCH_DAYS = N_WINDOW_DAYS + N_WINDOW_DAYS / 4 + 5;
+    static final double ADD_STEP_N = 0.5;
+    static final double STOP_N = 2.0;
+    static final int MAX_UNITS = 4;
+    static final double DD_STEP = 0.10;
+    static final double DD_CUT = 0.20;
+    static final double MAX_LEVERAGE = 20.0;
+    static final long LOT_STEP_UNITS = 1000L;
+
+    /* bbands returns its outputs in the order Upper, Middle, Lower. */
+    private static final int UPPER = 0;
+    private static final int MIDDLE = 1;
+    private static final int LOWER = 2;
+
+    /* Bars fetched per evaluation: t-20 .. t inclusive. */
+    private static final int WINDOW_BARS = SQUEEZE_WINDOW + 1;
+    /* Index of bar t-1 within that window. */
+    private static final int PREV = WINDOW_BARS - 2;
+
+    private IContext context;
+    private IConsole console;
+    private IIndicators indicators;
+    private IHistory history;
+    private IAccount account;
+
+    /* Set when onStart rejects the run; every callback returns immediately afterwards. */
+    private boolean halted;
+
+    private long barsSeen;
+    private long squeezeBars;
+    private long longSignals;
+    private long shortSignals;
+    private long wouldEnter;
+    private long lookaheadViolations;
+    private final long[] skips = new long[SkipReason.values().length];
+    private double startingEquity;
+    private double anchorEquity;
+    private long firstBarTime;
+    private long lastBarTime;
+
+    /* +1 long, -1 short, 0 flat. Always 0 in Stage 1: no orders are placed. */
+    private int positionSide;
+
+    /* Resolved from the first indicator response; see normaliseBands. */
+    private Boolean outputMajorLayout;
+
+    private final SimpleDateFormat stamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+    public BbTurtleBreakout() {
+        stamp.setTimeZone(TimeZone.getTimeZone("GMT"));
+    }
+
+    @Override
+    public void onStart(IContext context) throws JFException {
+        this.context = context;
+        console = context.getConsole();
+        indicators = context.getIndicators();
+        history = context.getHistory();
+        account = context.getAccount();
+
+        halted = false;
+        barsSeen = 0;
+        squeezeBars = 0;
+        longSignals = 0;
+        shortSignals = 0;
+        wouldEnter = 0;
+        lookaheadViolations = 0;
+        java.util.Arrays.fill(skips, 0L);
+        firstBarTime = 0L;
+        lastBarTime = 0L;
+        positionSide = 0;
+        outputMajorLayout = null;
+
+        startingEquity = account.getEquity();
+
+        /*
+         * The drawdown anchor starts at the run's starting equity. The yearly
+         * reset on the first eligible host bar of each calendar year is a
+         * Stage 2 task (tasks.md 2.3); in Stage 1 no trade changes equity, so
+         * k is always 0 and E_s always equals equity.
+         */
+        anchorEquity = startingEquity;
+
+        /*
+         * The run header comes first, before validation, so that even a
+         * rejected run records the settings it was rejected for. With 60
+         * manual runs this line is the only link between a result and its
+         * settings (docs/turtle-position-sizing-spec.md - Section 9, Run header).
+         */
+        out().println("RUN_HEADER"
+                + " strategy=" + STRATEGY_NAME
+                + " mode=" + mode
+                + " riskPerN=" + riskPerN
+                + " fixedUnits=" + fixedUnits
+                + " instrument=" + instrument
+                + " period=" + period
+                + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
+                + " startingEquity=" + startingEquity);
+        out().println("RUN_PARAMS"
+                + " bb=" + BB_PERIOD + "/" + BB_DEV + "/SMA"
+                + " squeezeWindow=" + SQUEEZE_WINDOW
+                + " warmupHostBars=" + WARMUP_BARS
+                + " side=" + SIDE
+                + " filter=" + FILTER
+                + " nPeriod=" + N_PERIOD
+                + " nWindowDays=" + N_WINDOW_DAYS
+                + " addStepN=" + ADD_STEP_N
+                + " stopN=" + STOP_N
+                + " maxUnits=" + MAX_UNITS
+                + " ddStep=" + DD_STEP
+                + " ddCut=" + DD_CUT
+                + " maxLeverage=" + MAX_LEVERAGE
+                + " lotStepUnits=" + LOT_STEP_UNITS);
+
+        final String invalid = validateParameters();
+        if (invalid != null) {
+            abort("RUN_ABORT invalid parameter: " + invalid);
+            return;
+        }
+
+        final String failed = TurtleMath.selfCheck();
+        if (failed != null) {
+            abort("SELF_CHECK_FAILED " + failed);
+            return;
+        }
+        out().println("SELF_CHECK passed checks=" + TurtleMath.SELF_CHECK_NAMES);
+    }
+
+    @Override
+    public void onBar(Instrument barInstrument, Period barPeriod, IBar askBar, IBar bidBar)
+            throws JFException {
+
+        if (halted || !instrument.equals(barInstrument) || !period.equals(barPeriod)) {
+            return;
+        }
+
+        /*
+         * Filter.WEEKENDS excludes closed-market bars from every INDICATOR
+         * window, but onBar still fires once per period through a closed
+         * market with a synthetic zero-range, zero-volume bar. Left uncounted,
+         * those bars would open the 120-bar warm-up gate on bars the
+         * indicators never saw. Confirmed in TSR-3 - see its design.md.
+         */
+        if (bidBar.getVolume() <= 0.0d) {
+            if (traceEveryBar) {
+                out().println("SKIP_NO_VOLUME t=" + stamp.format(new Date(bidBar.getTime())));
+            }
+            return;
+        }
+
+        barsSeen++;
+
+        final long barTime = bidBar.getTime();
+        if (firstBarTime == 0L) {
+            firstBarTime = barTime;
+        }
+        lastBarTime = barTime;
+
+        final Signal s = signal(bidBar);
+        if (s != Signal.ENTER_LONG && s != Signal.ENTER_SHORT) {
+            return;
+        }
+
+        if (barsSeen < WARMUP_BARS) {
+            skip(SkipReason.WARMUP_HOST, barTime, "idx=" + barsSeen + " side=" + s);
+            return;
+        }
+
+        onEntrySignal(s == Signal.ENTER_LONG ? 1 : -1, bidBar);
+    }
+
+    @Override
+    public void onStop() throws JFException {
+        out().println("RUN_SUMMARY"
+                + " strategy=" + STRATEGY_NAME
+                + " mode=" + mode
+                + " riskPerN=" + riskPerN
+                + " fixedUnits=" + fixedUnits
+                + " instrument=" + instrument
+                + " period=" + period
+                + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
+                + " startingEquity=" + startingEquity
+                + " endingEquity=" + account.getEquity()
+                + " rangeStart=" + (firstBarTime == 0L ? "n/a" : stamp.format(new Date(firstBarTime)))
+                + " rangeEnd=" + (lastBarTime == 0L ? "n/a" : stamp.format(new Date(lastBarTime)))
+                + " barsEvaluated=" + barsSeen
+                + " squeezeBars=" + squeezeBars
+                + " longSignals=" + longSignals
+                + " shortSignals=" + shortSignals
+                + " wouldEnter=" + wouldEnter
+                + " skipWarmupHost=" + skips[SkipReason.WARMUP_HOST.ordinal()]
+                + " skipWarmupDaily=" + skips[SkipReason.WARMUP_DAILY.ordinal()]
+                + " skipUZero=" + skips[SkipReason.U_ZERO.ordinal()]
+                + " skipLeverage=" + skips[SkipReason.LEVERAGE.ordinal()]
+                + " lookaheadViolations=" + lookaheadViolations
+                + " bandsLayout=" + (outputMajorLayout == null
+                        ? "unresolved"
+                        : (outputMajorLayout.booleanValue() ? "output-major" : "bar-major")));
+    }
+
+    @Override
+    public void onTick(Instrument tickInstrument, ITick tick) throws JFException {
+    }
+
+    @Override
+    public void onMessage(IMessage message) throws JFException {
+    }
+
+    @Override
+    public void onAccount(IAccount updatedAccount) throws JFException {
+    }
+
+    /**
+     * The host signal (specs/squeeze-breakout-signal). Evaluated at the close
+     * of bar t; returns ENTER_* only while flat, EXIT only while positioned,
+     * and never both on one bar, so a same-bar reversal cannot arise.
+     */
+    private Signal signal(IBar bidBar) throws JFException {
+        final long barTime = bidBar.getTime();
+
+        /*
+         * One fetch per evaluation, ending at bar t, then the t-1 shift is
+         * applied here and nowhere else. All 20 bandwidth values come from
+         * this one call: the platform's rolling standard deviation jitters at
+         * ~1e-9 across calls, which could flip a tie (TSR-3 design.md).
+         */
+        final double[][] bands = normaliseBands(
+                indicators.bbands(instrument, period, SIDE,
+                        IIndicators.AppliedPrice.CLOSE, BB_PERIOD, BB_DEV, BB_DEV,
+                        IIndicators.MaType.SMA, FILTER, WINDOW_BARS, barTime, 0));
+
+        final double upper = bands[PREV][UPPER];
+        final double middle = bands[PREV][MIDDLE];
+        final double lower = bands[PREV][LOWER];
+
+        if (isNotFinite(upper) || isNotFinite(middle) || isNotFinite(lower) || middle == 0.0d) {
+            return Signal.NONE;
+        }
+
+        /* Bandwidth over bars t-20 .. t-1; the last element is bar t-1. */
+        final double[] bandwidth = new double[SQUEEZE_WINDOW];
+        for (int i = 0; i < SQUEEZE_WINDOW; i++) {
+            final double m = bands[i][MIDDLE];
+            if (isNotFinite(bands[i][UPPER]) || isNotFinite(bands[i][LOWER])
+                    || isNotFinite(m) || m == 0.0d) {
+                return Signal.NONE;
+            }
+            bandwidth[i] = (bands[i][UPPER] - bands[i][LOWER]) / m;
+        }
+
+        final boolean squeeze = isSqueeze(bandwidth);
+        if (squeeze) {
+            squeezeBars++;
+        }
+
+        final double open = bidBar.getOpen();
+        final double close = bidBar.getClose();
+
+        if (positionSide != 0) {
+            final boolean longExit = positionSide > 0 && close < middle;
+            final boolean shortExit = positionSide < 0 && close > middle;
+            if (longExit || shortExit) {
+                log("EXIT", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
+                return Signal.EXIT;
+            }
+            return Signal.NONE;
+        }
+
+        /* Band cross, tested against the bands at t-1. Both ends are strict. */
+        final boolean longEntry = squeeze && open < upper && close > upper;
+        final boolean shortEntry = squeeze && open > lower && close < lower;
+
+        if (longEntry) {
+            longSignals++;
+            log("LONG", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
+            return Signal.ENTER_LONG;
+        }
+        if (shortEntry) {
+            shortSignals++;
+            log("SHORT", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
+            return Signal.ENTER_SHORT;
+        }
+        if (traceEveryBar) {
+            log("BAR", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
+        }
+        return Signal.NONE;
+    }
+
+    /**
+     * Position management's response to an accepted entry signal. Stage 1
+     * computes N, the conversion rate and the would-be size, and logs them;
+     * no order is submitted.
+     */
+    private void onEntrySignal(int dir, IBar bidBar) throws JFException {
+        final long barTime = bidBar.getTime();
+        final long signalClose = barTime + period.getInterval();
+
+        /*
+         * N from the daily bars that end strictly before the host signal bar
+         * (docs/turtle-position-sizing-spec.md - Section 4). The previous
+         * daily bar start relative to the signal bar's own start is the last
+         * daily bar that is certainly complete, whatever the host period.
+         */
+        final long prevDayStart = history.getPreviousBarStart(N_DAILY, barTime);
+        final List<IBar> raw = history.getBars(instrument, N_DAILY, SIDE, FILTER,
+                N_FETCH_DAYS, prevDayStart, 0);
+        final int rawCount = raw == null ? 0 : raw.size();
+        final long[] rawTime = new long[rawCount];
+        final double[] rawHigh = new double[rawCount];
+        final double[] rawLow = new double[rawCount];
+        final double[] rawClose = new double[rawCount];
+        for (int i = 0; i < rawCount; i++) {
+            final IBar b = raw.get(i);
+            rawTime[i] = b.getTime();
+            rawHigh[i] = b.getHigh();
+            rawLow[i] = b.getLow();
+            rawClose[i] = b.getClose();
+        }
+        final TurtleMath.DailySeries daily = TurtleMath.mergeSundays(rawTime, rawHigh, rawLow, rawClose)
+                .last(N_WINDOW_DAYS);
+
+        if (daily.size() < N_WINDOW_DAYS) {
+            skip(SkipReason.WARMUP_DAILY, barTime,
+                    "dailyBars=" + daily.size() + " required=" + N_WINDOW_DAYS);
+            return;
+        }
+
+        /*
+         * Lookahead assertion (specs/run-diagnostics). Both timestamps are
+         * logged on every entry so the platform's daily-candle offset is
+         * visible from the first run.
+         */
+        /* A merged Monday keeps Monday's own start, so every kept bar ends 24h after it. */
+        final long lastDailyTime = daily.time[daily.size() - 1];
+        final long lastDailyEnd = lastDailyTime + N_DAILY.getInterval();
+        final boolean lookaheadOk = lastDailyEnd < signalClose;
+        if (!lookaheadOk) {
+            lookaheadViolations++;
+            out().println("LOOKAHEAD_VIOLATION t=" + stamp.format(new Date(barTime))
+                    + " signalClose=" + stamp.format(new Date(signalClose))
+                    + " lastDailyEnd=" + stamp.format(new Date(lastDailyEnd)));
+        }
+
+        final double n = TurtleMath.wilderN(daily.high, daily.low, daily.close, N_PERIOD);
+        if (isNotFinite(n) || n <= 0.0d) {
+            throw new JFException("invalid N=" + n + " from " + daily.size() + " daily bars for "
+                    + instrument + " at " + stamp.format(new Date(barTime)));
+        }
+
+        final double rate = quoteToUsdRate();
+        final double dv = n * rate;
+        final double equity = account.getEquity();
+        final int k = TurtleMath.drawdownSteps(equity, anchorEquity);
+        final double sizingEquity = mode == Mode.FIXED
+                ? equity
+                : TurtleMath.sizingEquity(equity, anchorEquity);
+        final long units = mode == Mode.FIXED
+                ? fixedUnits
+                : TurtleMath.units(riskPerN, sizingEquity, dv);
+
+        if (units <= 0L) {
+            skip(SkipReason.U_ZERO, barTime, "n=" + n + " dv=" + dv + " es=" + sizingEquity);
+            return;
+        }
+
+        wouldEnter++;
+        out().println("WOULD_ENTER"
+                + " t=" + stamp.format(new Date(barTime))
+                + " side=" + (dir > 0 ? "LONG" : "SHORT")
+                + " idx=" + barsSeen
+                + " signalClose=" + stamp.format(new Date(signalClose))
+                + " firstDaily=" + stamp.format(new Date(daily.time[0]))
+                + " lastDaily=" + stamp.format(new Date(lastDailyTime))
+                + " lastDailyEnd=" + stamp.format(new Date(lastDailyEnd))
+                + " dailyBars=" + daily.size()
+                + " sundaysMerged=" + daily.sundaysMerged
+                + " lookahead=" + (lookaheadOk ? "OK" : "VIOLATION")
+                + " n=" + n
+                + " rate=" + rate
+                + " dv=" + dv
+                + " equity=" + equity
+                + " anchor=" + anchorEquity
+                + " k=" + k
+                + " es=" + sizingEquity
+                + " units=" + units
+                + " addLevel=" + TurtleMath.addLevel(bidBar.getClose(), dir, n)
+                + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n));
+    }
+
+    /**
+     * Rejects a parameter combination the spec forbids
+     * (docs/turtle-position-sizing-spec.md - Section 9). Returns null when valid.
+     */
+    private String validateParameters() {
+        if (isNotFinite(riskPerN) || riskPerN <= 0.0d) {
+            return "riskPerN=" + riskPerN + " must be greater than 0";
+        }
+        if (mode == Mode.FIXED && (fixedUnits <= 0L || fixedUnits % LOT_STEP_UNITS != 0L)) {
+            return "fixedUnits=" + fixedUnits + " must be a positive multiple of "
+                    + LOT_STEP_UNITS + " when mode=FIXED";
+        }
+        return null;
+    }
+
+    private void abort(String message) {
+        halted = true;
+        out().println(message);
+        context.stop();
+    }
+
+    private void skip(SkipReason reason, long barTime, String detail) {
+        skips[reason.ordinal()]++;
+        out().println("SKIP reason=" + reason + " t=" + stamp.format(new Date(barTime)) + " " + detail);
+    }
+
+    /**
+     * True when the bandwidth at bar t-1, the last element, is at or below every
+     * other value in the window. Ties count, so the comparison rejects only a
+     * strictly greater value.
+     */
+    private boolean isSqueeze(double[] bandwidth) {
+        final double atPrev = bandwidth[bandwidth.length - 1];
+        for (int k = 0; k < bandwidth.length - 1; k++) {
+            if (atPrev > bandwidth[k]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns the band values indexed as [bar][output], oldest bar first.
+     *
+     * The array layout of the multi-output bbands overload is not stated in the
+     * API javadoc, so it is resolved from the shape of the response rather than
+     * assumed: the window is deliberately larger than three bars, so the
+     * output dimension of length three is unambiguous. TSR-3 confirmed
+     * output-major against a live run; both branches are kept since nothing
+     * prevents a different API version from returning the other layout.
+     */
+    private double[][] normaliseBands(double[][] raw) throws JFException {
+        if (raw == null || raw.length == 0 || raw[0] == null) {
+            throw new JFException("bbands returned no data");
+        }
+        if (raw.length == 3 && raw[0].length == WINDOW_BARS) {
+            if (outputMajorLayout == null) {
+                outputMajorLayout = Boolean.TRUE;
+                out().println("RUN bands layout resolved: output-major [output][bar]");
+            }
+            final double[][] byBar = new double[WINDOW_BARS][3];
+            for (int bar = 0; bar < WINDOW_BARS; bar++) {
+                byBar[bar][UPPER] = raw[UPPER][bar];
+                byBar[bar][MIDDLE] = raw[MIDDLE][bar];
+                byBar[bar][LOWER] = raw[LOWER][bar];
+            }
+            return byBar;
+        }
+        if (raw.length == WINDOW_BARS && raw[0].length == 3) {
+            if (outputMajorLayout == null) {
+                outputMajorLayout = Boolean.FALSE;
+                out().println("RUN bands layout resolved: bar-major [bar][output]");
+            }
+            return raw;
+        }
+        throw new JFException("unexpected bbands shape " + raw.length + "x" + raw[0].length
+                + " for a " + WINDOW_BARS + "-bar window");
+    }
+
+    /**
+     * The quote-to-account conversion rate for sizing (docs/directive.md -
+     * Account). Derived from the instrument's own currencies rather than
+     * hard-coded per instrument:
+     *
+     * - quote currency == account currency: rate is 1 (EURUSD, GBPUSD).
+     * - base currency == account currency: 1 quote unit = 1/price account
+     *   units (USDJPY, USDCHF).
+     *
+     * The directive's four instruments always fall in one of the two cases;
+     * any other pairing is rejected rather than guessed at.
+     */
+    private double quoteToUsdRate() throws JFException {
+        final String accountCode = account.getAccountCurrency().getCurrencyCode();
+        final String quoteCode = instrument.getSecondaryJFCurrency().getCurrencyCode();
+        final String baseCode = instrument.getPrimaryJFCurrency().getCurrencyCode();
+
+        if (quoteCode.equals(accountCode)) {
+            return 1.0d;
+        }
+        if (baseCode.equals(accountCode)) {
+            final ITick lastTick = history.getLastTick(instrument);
+            final double price = lastTick == null ? Double.NaN : lastTick.getBid();
+            if (isNotFinite(price) || price <= 0.0d) {
+                throw new JFException("no usable price to convert " + quoteCode + " to "
+                        + accountCode + " for " + instrument);
+            }
+            return 1.0d / price;
+        }
+        throw new JFException("no conversion path from " + quoteCode + " to account currency "
+                + accountCode + " for " + instrument + " - outside the directive's instrument set");
+    }
+
+    private void log(String event, long barTime, IBar bar,
+                     double upper, double middle, double lower,
+                     double[] bandwidth, boolean squeeze) throws JFException {
+
+        final StringBuilder line = new StringBuilder(256);
+        line.append(event)
+                .append(" idx=").append(barsSeen)
+                .append(" t=").append(stamp.format(new Date(barTime)))
+                .append(" tPrev=").append(stamp.format(new Date(previousBarTime())))
+                .append(" open=").append(bar.getOpen())
+                .append(" high=").append(bar.getHigh())
+                .append(" low=").append(bar.getLow())
+                .append(" close=").append(bar.getClose())
+                .append(" volume=").append(bar.getVolume())
+                .append(" upperPrev=").append(upper)
+                .append(" middlePrev=").append(middle)
+                .append(" lowerPrev=").append(lower)
+                .append(" bwPrev=").append(bandwidth[bandwidth.length - 1])
+                .append(" bwMinOthers=").append(minExcludingLast(bandwidth))
+                .append(" squeeze=").append(squeeze)
+                .append(" warm=").append(barsSeen >= WARMUP_BARS)
+                .append(" positionSide=").append(positionSide);
+
+        if (dumpSqueezeWindow) {
+            line.append(" bwWindow=[");
+            for (int i = 0; i < bandwidth.length; i++) {
+                if (i > 0) {
+                    line.append(',');
+                }
+                line.append(bandwidth[i]);
+            }
+            line.append(']');
+        }
+
+        out().println(line.toString());
+    }
+
+    /**
+     * Time of bar t-1, printed so the t-1 shift is visible in the log.
+     * getBar's shift 1 is the last formed bar (bar t), so bar t-1 is shift 2.
+     */
+    private long previousBarTime() throws JFException {
+        final IBar prev = history.getBar(instrument, period, SIDE, 2);
+        return prev == null ? 0L : prev.getTime();
+    }
+
+    private double minExcludingLast(double[] values) {
+        double min = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < values.length - 1; i++) {
+            if (values[i] < min) {
+                min = values[i];
+            }
+        }
+        return min;
+    }
+
+    private static boolean isNotFinite(double value) {
+        return Double.isNaN(value) || Double.isInfinite(value);
+    }
+
+    private PrintStream out() {
+        return console.getOut();
+    }
+
+    /**
+     * The Turtle arithmetic (docs/turtle-position-sizing-spec.md - Sections 3
+     * and 9), pure and free of platform calls, so selfCheck() can verify it
+     * against the spec's own numbers before a run touches the market.
+     */
+    static final class TurtleMath {
+
+        static final String SELF_CHECK_NAMES =
+                "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
+                        + "drawdownBoundary,matchedSize,sundayMerge";
+
+        /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
+        private static final double DD_EPSILON = 1e-9;
+
+        /* Ladder prices are sums of 5-decimal quotes; this only absorbs double rounding. */
+        private static final double PRICE_TOLERANCE = 1e-9;
+
+        private TurtleMath() {
+        }
+
+        private static final long DAY_MILLIS = 24L * 60L * 60L * 1000L;
+        /* 1970-01-01 was a Thursday, so GMT epoch day mod 7 is 3 on Sundays and 4 on Mondays. */
+        private static final int EPOCH_DAY_SUNDAY = 3;
+        private static final int EPOCH_DAY_MONDAY = 4;
+
+        /** Daily high/low/close, oldest first, as used for N. */
+        static final class DailySeries {
+            final long[] time;
+            final double[] high;
+            final double[] low;
+            final double[] close;
+            /* Sunday bars folded into a kept bar within this series. */
+            final int sundaysMerged;
+            private final boolean[] merged;
+
+            DailySeries(long[] time, double[] high, double[] low, double[] close, boolean[] merged) {
+                this.time = time;
+                this.high = high;
+                this.low = low;
+                this.close = close;
+                this.merged = merged;
+                int count = 0;
+                for (boolean m : merged) {
+                    count += m ? 1 : 0;
+                }
+                this.sundaysMerged = count;
+            }
+
+            int size() {
+                return time.length;
+            }
+
+            /** The newest {@code count} bars, or all of them if there are fewer. */
+            DailySeries last(int count) {
+                final int from = Math.max(0, size() - count);
+                return new DailySeries(
+                        java.util.Arrays.copyOfRange(time, from, size()),
+                        java.util.Arrays.copyOfRange(high, from, size()),
+                        java.util.Arrays.copyOfRange(low, from, size()),
+                        java.util.Arrays.copyOfRange(close, from, size()),
+                        java.util.Arrays.copyOfRange(merged, from, size()));
+            }
+        }
+
+        static boolean isGmtDay(long time, int epochDayMod7) {
+            return Math.floorMod(Math.floorDiv(time, DAY_MILLIS), 7L) == epochDayMod7;
+        }
+
+        /**
+         * Folds each Sunday bar into the bar after it: high and low widen to
+         * cover both, and the close and start time stay the next bar's. A
+         * trailing Sunday is dropped, because the bar it belongs to has not
+         * closed. A leading Monday is dropped, because its Sunday lies before
+         * the fetched range and the bar would be incomplete.
+         */
+        static DailySeries mergeSundays(long[] time, double[] high, double[] low, double[] close) {
+            final int len = time.length;
+            final long[] t = new long[len];
+            final double[] h = new double[len];
+            final double[] l = new double[len];
+            final double[] c = new double[len];
+            final boolean[] m = new boolean[len];
+            int out = 0;
+            int i = 0;
+            if (len > 0 && isGmtDay(time[0], EPOCH_DAY_MONDAY)) {
+                i = 1;
+            }
+            for (; i < len; i++) {
+                if (isGmtDay(time[i], EPOCH_DAY_SUNDAY)) {
+                    if (i + 1 >= len) {
+                        break;
+                    }
+                    t[out] = time[i + 1];
+                    h[out] = Math.max(high[i], high[i + 1]);
+                    l[out] = Math.min(low[i], low[i + 1]);
+                    c[out] = close[i + 1];
+                    m[out] = true;
+                    out++;
+                    i++;
+                } else {
+                    t[out] = time[i];
+                    h[out] = high[i];
+                    l[out] = low[i];
+                    c[out] = close[i];
+                    out++;
+                }
+            }
+            return new DailySeries(java.util.Arrays.copyOf(t, out), java.util.Arrays.copyOf(h, out),
+                    java.util.Arrays.copyOf(l, out), java.util.Arrays.copyOf(c, out),
+                    java.util.Arrays.copyOf(m, out));
+        }
+
+        static double trueRange(double high, double low, double prevClose) {
+            return Math.max(high - low, Math.max(Math.abs(high - prevClose), Math.abs(low - prevClose)));
+        }
+
+        /**
+         * Wilder N at every bar, oldest first. TR starts at bar 1 (it needs the
+         * previous close); N is seeded at bar p with the mean of TR[1..p] and
+         * recursed as ((p-1) N + TR) / p afterwards. Bars before p are NaN.
+         */
+        static double[] wilderSeries(double[] high, double[] low, double[] close, int p) {
+            final double[] n = new double[close.length];
+            java.util.Arrays.fill(n, Double.NaN);
+            if (close.length <= p) {
+                return n;
+            }
+            double sum = 0.0d;
+            for (int i = 1; i <= p; i++) {
+                sum += trueRange(high[i], low[i], close[i - 1]);
+            }
+            n[p] = sum / p;
+            for (int i = p + 1; i < close.length; i++) {
+                n[i] = ((p - 1) * n[i - 1] + trueRange(high[i], low[i], close[i - 1])) / p;
+            }
+            return n;
+        }
+
+        static double wilderN(double[] high, double[] low, double[] close, int p) {
+            final double[] n = wilderSeries(high, low, close, p);
+            return n[n.length - 1];
+        }
+
+        /** U = 1000 floor(rho E_s / (1000 DV)); 0 when the size floors away. */
+        static long units(double rho, double sizingEquity, double dollarValueOfN) {
+            if (!(dollarValueOfN > 0.0d) || !(sizingEquity > 0.0d)) {
+                return 0L;
+            }
+            final double raw = rho * sizingEquity / (LOT_STEP_UNITS * dollarValueOfN);
+            return (long) Math.floor(raw) * LOT_STEP_UNITS;
+        }
+
+        /** k = floor(max(0, (E_anc - E) / E_anc) / ddStep). */
+        static int drawdownSteps(double equity, double anchor) {
+            if (!(anchor > 0.0d)) {
+                return 0;
+            }
+            final double drawdown = Math.max(0.0d, (anchor - equity) / anchor);
+            return (int) Math.floor(drawdown / DD_STEP + DD_EPSILON);
+        }
+
+        /** E_s = min(E, E_anc (1 - ddCut)^k). */
+        static double sizingEquity(double equity, double anchor) {
+            final int k = drawdownSteps(equity, anchor);
+            return Math.min(equity, anchor * Math.pow(1.0d - DD_CUT, k));
+        }
+
+        static double addLevel(double lastFill, int dir, double n) {
+            return lastFill + dir * ADD_STEP_N * n;
+        }
+
+        static double stopPrice(double lastFill, int dir, double n) {
+            return lastFill - dir * STOP_N * n;
+        }
+
+        /** L(k) = (2k - k(k-1)/4) rho: equity lost when k Units are stopped out together. */
+        static double lossFraction(int k, double rho) {
+            return (2.0d * k - k * (k - 1) / 4.0d) * rho;
+        }
+
+        static boolean canAddUnit(int unitsOpen) {
+            return unitsOpen < MAX_UNITS;
+        }
+
+        /** Open notional after the candidate may not exceed maxLeverage x equity. */
+        static boolean leverageOk(double openNotional, double candidateNotional, double equity) {
+            return openNotional + candidateNotional <= MAX_LEVERAGE * equity;
+        }
+
+        /** R0's matched size: 1000 floor(mean(U DV) / (1000 mean(DV))). */
+        static long matchedFixedUnits(long[] units, double[] dollarValueOfN) {
+            if (units.length == 0 || units.length != dollarValueOfN.length) {
+                return 0L;
+            }
+            double sumUdv = 0.0d;
+            double sumDv = 0.0d;
+            for (int i = 0; i < units.length; i++) {
+                sumUdv += units[i] * dollarValueOfN[i];
+                sumDv += dollarValueOfN[i];
+            }
+            final double meanUdv = sumUdv / units.length;
+            final double meanDv = sumDv / units.length;
+            return (long) Math.floor(meanUdv / (LOT_STEP_UNITS * meanDv)) * LOT_STEP_UNITS;
+        }
+
+        /**
+         * Verifies the arithmetic against the spec's acceptance tests 1-7 and
+         * 12 (docs/turtle-position-sizing-spec.md - Section 11). Returns null
+         * when every check passes, otherwise a description of the first
+         * failure naming the check, the expected value and the actual value.
+         *
+         * The N fixture and its expected values were computed independently
+         * with exact rational arithmetic. The series exercises all three true
+         * range branches: a plain range, a gap up (day 3, 8, 13) and a gap
+         * down (day 15).
+         */
+        static String selfCheck() {
+            String f;
+
+            /* Test 1: N recursion on a 25-day toy series, N_21..N_25 to 1e-12. */
+            final double[] h = {1.09060, 1.09065, 1.09130, 1.09105, 1.09205, 1.09210, 1.09120, 1.09175,
+                    1.09105, 1.09215, 1.09220, 1.09160, 1.09185, 1.09215, 1.09000, 1.09170, 1.09165,
+                    1.09170, 1.09285, 1.09250, 1.09205, 1.09250, 1.09255, 1.09405, 1.09345};
+            final double[] l = {1.08980, 1.08949, 1.09090, 1.08980, 1.09036, 1.09000, 1.08994, 1.09070,
+                    1.08942, 1.08936, 1.09130, 1.08980, 1.09130, 1.09097, 1.08936, 1.08970, 1.09044,
+                    1.09058, 1.09052, 1.09030, 1.09110, 1.09124, 1.09143, 1.09165, 1.09176};
+            final double[] c = {1.09035, 1.08975, 1.09095, 1.09080, 1.09160, 1.09020, 1.09065, 1.09075,
+                    1.08980, 1.09180, 1.09150, 1.09080, 1.09135, 1.09160, 1.08980, 1.09070, 1.09130,
+                    1.09090, 1.09240, 1.09130, 1.09150, 1.09225, 1.09175, 1.09305, 1.09220};
+            final double[] expectedN = {0.0015755, 0.001559725, 0.00153773875, 0.0015808518125,
+                    0.001586309221875};
+            final double[] n = wilderSeries(h, l, c, N_PERIOD);
+            for (int d = 0; d < expectedN.length; d++) {
+                if ((f = near("nRecursion N_" + (21 + d), expectedN[d], n[20 + d], 1e-12)) != null) {
+                    return f;
+                }
+            }
+            if (!Double.isNaN(n[19])) {
+                return "check=nRecursion expected N_20=NaN (not yet seeded) actual=" + n[19];
+            }
+
+            /* Test 2: Unit size from the Section 5.1 example and the drawdown case. */
+            final double exN = 0.0065;
+            if ((f = equal("unitSize E=100000", 153000L, units(0.01, sizingEquity(100000, 100000), exN))) != null) {
+                return f;
+            }
+            if ((f = near("unitSize E_s at E=88000", 80000.0d, sizingEquity(88000, 100000), 1e-6)) != null) {
+                return f;
+            }
+            if ((f = equal("unitSize E=88000", 123000L, units(0.01, sizingEquity(88000, 100000), exN))) != null) {
+                return f;
+            }
+
+            /* Test 3: add and stop ladder from a 1.09000 long, fills at the triggers. */
+            final double[] expectedFills = {1.09000, 1.09325, 1.09650, 1.09975};
+            final double[] expectedStops = {1.07700, 1.08025, 1.08350, 1.08675};
+            double fill = 1.09000;
+            for (int u = 0; u < MAX_UNITS; u++) {
+                if ((f = near("ladder fill " + (u + 1), expectedFills[u], fill, PRICE_TOLERANCE)) != null) {
+                    return f;
+                }
+                if ((f = near("ladder stop " + (u + 1), expectedStops[u], stopPrice(fill, 1, exN),
+                        PRICE_TOLERANCE)) != null) {
+                    return f;
+                }
+                fill = addLevel(fill, 1, exN);
+            }
+
+            /* L(k) from the formula, cross-checked against the ladder itself. */
+            final double[] expectedL = {0.020, 0.035, 0.045, 0.050};
+            for (int k = 1; k <= MAX_UNITS; k++) {
+                if ((f = near("lossByUnits L(" + k + ")", expectedL[k - 1], lossFraction(k, 0.01), 1e-12)) != null) {
+                    return f;
+                }
+                double lossInN = 0.0d;
+                for (int u = 0; u < k; u++) {
+                    lossInN += (expectedFills[u] - expectedStops[k - 1]) / exN;
+                }
+                if ((f = near("lossByUnits ladder L(" + k + ")", expectedL[k - 1], lossInN * 0.01, 1e-9)) != null) {
+                    return f;
+                }
+            }
+
+            /* Test 4: a gapped add re-bases the stop and the next trigger. */
+            if ((f = near("gapRebase stop", 1.08045, stopPrice(1.09345, 1, exN), PRICE_TOLERANCE)) != null) {
+                return f;
+            }
+            if ((f = near("gapRebase next trigger", 1.09670, addLevel(1.09345, 1, exN), PRICE_TOLERANCE)) != null) {
+                return f;
+            }
+
+            /* Test 5: a long's stop never decreases, a short's never increases. */
+            for (int dir = -1; dir <= 1; dir += 2) {
+                double last = 1.09000;
+                double prevStop = stopPrice(last, dir, exN);
+                for (int u = 1; u < MAX_UNITS; u++) {
+                    last = addLevel(last, dir, exN);
+                    final double stop = stopPrice(last, dir, exN);
+                    if (dir * (stop - prevStop) < 0.0d) {
+                        return "check=stopMonotonic dir=" + dir + " unit=" + (u + 1)
+                                + " previousStop=" + prevStop + " newStop=" + stop;
+                    }
+                    prevStop = stop;
+                }
+            }
+
+            /* Test 6: no fifth Unit; the cap admits exactly 20x and rejects anything above. */
+            if (!canAddUnit(MAX_UNITS - 1) || canAddUnit(MAX_UNITS)) {
+                return "check=unitLimit expected add allowed at 3 Units and refused at 4, actual "
+                        + canAddUnit(MAX_UNITS - 1) + "/" + canAddUnit(MAX_UNITS);
+            }
+            if (!leverageOk(1847000.0d, 153000.0d, 100000.0d) || leverageOk(1847001.0d, 153000.0d, 100000.0d)) {
+                return "check=leverageCap expected 2,000,000 at 100,000 equity allowed and 2,000,001 refused";
+            }
+
+            /* Test 7: drawdown boundary, plus a step where 0.3 / 0.1 is not exact in doubles. */
+            if ((f = equal("drawdownBoundary 10.00%", 1L, drawdownSteps(90000, 100000))) != null) {
+                return f;
+            }
+            if ((f = equal("drawdownBoundary 9.99%", 0L, drawdownSteps(90010, 100000))) != null) {
+                return f;
+            }
+            if ((f = equal("drawdownBoundary 30.00%", 3L, drawdownSteps(70000, 100000))) != null) {
+                return f;
+            }
+
+            /* Test 12: matched size for R0 on a 3-trade record. */
+            if ((f = equal("matchedSize", 151000L, matchedFixedUnits(new long[] {153000L, 120000L, 200000L},
+                    new double[] {0.0065, 0.0080, 0.0050}))) != null) {
+                return f;
+            }
+
+            /*
+             * Sunday merge on GMT days Mon 08-10 (leading, dropped), Tue 08-11,
+             * Fri 08-14, Sun 08-16 + Mon 08-17 (merged), Tue 08-18, Sun 08-23
+             * (trailing, dropped).
+             */
+            final DailySeries ds = mergeSundays(
+                    new long[] {1786320000000L, 1786406400000L, 1786665600000L, 1786838400000L,
+                            1786924800000L, 1787011200000L, 1787443200000L},
+                    new double[] {1.1010, 1.1020, 1.1030, 1.1060, 1.1050, 1.1040, 1.1070},
+                    new double[] {1.0990, 1.1000, 1.1010, 1.1020, 1.1030, 1.1020, 1.1060},
+                    new double[] {1.1000, 1.1010, 1.1020, 1.1040, 1.1045, 1.1030, 1.1065});
+            if ((f = equal("sundayMerge bars", 4L, ds.size())) != null
+                    || (f = equal("sundayMerge merged", 1L, ds.sundaysMerged)) != null
+                    || (f = equal("sundayMerge first", 1786406400000L, ds.time[0])) != null
+                    || (f = equal("sundayMerge monday time", 1786924800000L, ds.time[2])) != null
+                    || (f = equal("sundayMerge last", 1787011200000L, ds.time[3])) != null
+                    || (f = near("sundayMerge monday high", 1.1060, ds.high[2], PRICE_TOLERANCE)) != null
+                    || (f = near("sundayMerge monday low", 1.1020, ds.low[2], PRICE_TOLERANCE)) != null
+                    || (f = near("sundayMerge monday close", 1.1045, ds.close[2], PRICE_TOLERANCE)) != null) {
+                return f;
+            }
+
+            return null;
+        }
+
+        private static String near(String name, double expected, double actual, double tolerance) {
+            return Math.abs(expected - actual) <= tolerance
+                    ? null
+                    : "check=" + name + " expected=" + expected + " actual=" + actual;
+        }
+
+        private static String equal(String name, long expected, long actual) {
+            return expected == actual ? null : "check=" + name + " expected=" + expected + " actual=" + actual;
+        }
+    }
+}

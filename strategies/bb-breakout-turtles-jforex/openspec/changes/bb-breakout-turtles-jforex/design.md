@@ -60,7 +60,11 @@ The host gate counts 120 eligible host bars. The daily gate requires 150 complet
 
 ### N fetched per entry from `IHistory`, ending before the signal bar's daily bar
 
-At each accepted entry, the strategy requests 150 daily BID bars with `Filter.WEEKENDS`, ending at `getPreviousBarStart(Period.DAILY, bidBar.getTime())`. It then computes N in `TurtleMath`. The result is stored in `Position` and never recomputed.
+At each accepted entry, the strategy requests 192 daily BID bars with `Filter.WEEKENDS`, ending at `getPreviousBarStart(Period.DAILY, bidBar.getTime())`. `TurtleMath.mergeSundays` folds each Sunday bar into the Monday after it, and the newest 150 bars are kept. N is then computed in `TurtleMath`. The result is stored in `Position` and never recomputed.
+
+The merge is needed because `Filter.WEEKENDS` removes only the flat Saturday bar. With plain `DAILY`, the ~3h Sunday session (21:00-24:00 GMT) stays in the window as its own bar. The first Stage 1 run (EUR/USD 1h, Aug 2026) showed it: 150 bars spanned 175 calendar days, and Monday signals used a Sunday bar as the last daily bar. About 1 bar in 6 was a stub with a small TR, which biased N down and oversized Units. A merged bar keeps Monday's start time and close, and takes the high and low across both sessions. A trailing Sunday is dropped, because its Monday has not closed. A leading Monday is also dropped, because its Sunday falls outside the fetch. 192 raw bars leave headroom over the ~180 needed.
+
+`Period.DAILY_SUNDAY_IN_MONDAY` would do the same merge, but it is deprecated in API 4.8.13, and `Period.equals` treats it as equal to `DAILY`, so the platform may silently ignore it. The merge is done in code instead, so it can be checked in `selfCheck` (`sundayMerge`).
 
 *Why:* the spec fixes this call. Fetching per entry costs nothing at these trade counts. It also avoids keeping a rolling daily series in sync with the host's bars.
 
