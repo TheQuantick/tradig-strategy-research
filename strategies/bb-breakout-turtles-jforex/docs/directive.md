@@ -76,7 +76,7 @@ Position management rules are defined here: `turtle-position-sizing-spec.md` so 
 
 The account currency is USD. The Strategy Tester account must be set to USD for every run.
 
-Starting equity is 100,000 USD and must be identical for all runs. Runs started from different equity are not comparable to each other.
+Starting equity is 50,000 USD (the JForex tester deposit, which cannot be raised to 100,000) and must be identical for all runs. Runs started from different equity are not comparable to each other.
 
 Position size is in units of the instrument's base currency, but profit and loss accrue in its quote currency. The quote-to-USD conversion used for sizing is therefore derived from the instrument's quote currency, not hard-coded per instrument:
 
