@@ -114,6 +114,8 @@ public class BbTurtleBreakout implements IStrategy {
     static final double STOP_N = 2.0;
     /* Resubmissions of a rejected entry or close, each on the next tradable tick, before giving up. */
     static final int MAX_ORDER_RETRIES = 3;
+    /* Below this many closed positions the run summary carries flag=INSUFFICIENT_DATA (spec - Aggregate diagnostics). */
+    static final int MIN_POSITIONS = 30;
     static final int MAX_UNITS = 4;
     static final double DD_STEP = 0.10;
     static final double DD_CUT = 0.20;
@@ -188,6 +190,17 @@ public class BbTurtleBreakout implements IStrategy {
     private int callbackOrderLogged;
     private long addsBlockedNewBar;
 
+    /* Stage 3 diagnostics (specs/run-diagnostics): one record per closed position, R0's matched-size inputs, the equity curve's drawdown, and cost totals. */
+    private final List<ClosedPosition> closedPositions = new java.util.ArrayList<>();
+    private final List<Long> matchedUnits = new java.util.ArrayList<>();
+    private final List<Double> matchedDv = new java.util.ArrayList<>();
+    private double peakEquity;
+    private double maxDrawdown;
+    private double maxDrawdownPct;
+    private long entriesAbandoned;
+    private double commissionTotal;
+    private double spreadCostEst;
+
     /*
      * +1 long, -1 short, 0 flat. Set when the entry order is submitted, so a
      * signal on the bars before the fill is already treated as positioned,
@@ -252,6 +265,15 @@ public class BbTurtleBreakout implements IStrategy {
         onTickFirst = 0;
         callbackOrderLogged = 0;
         addsBlockedNewBar = 0;
+        closedPositions.clear();
+        matchedUnits.clear();
+        matchedDv.clear();
+        peakEquity = Double.NaN;
+        maxDrawdown = 0.0d;
+        maxDrawdownPct = 0.0d;
+        entriesAbandoned = 0;
+        commissionTotal = 0.0d;
+        spreadCostEst = 0.0d;
         positionSide = 0;
         position = null;
         positionSeq = 0;
@@ -282,7 +304,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
                 + " startingEquity=" + startingEquity
                 + " accountEquity=" + accountStartEquity
-                + (isTestStop() ? " TEST_RUN stopN=" + stopNTest : ""));
+                + testMarker());
         out().println("RUN_PARAMS"
                 + " bb=" + BB_PERIOD + "/" + BB_DEV + "/SMA"
                 + " squeezeWindow=" + SQUEEZE_WINDOW
@@ -345,6 +367,7 @@ public class BbTurtleBreakout implements IStrategy {
         lastBarTime = barTime;
 
         updateAnchor(barTime);
+        trackEquity();
 
         final Signal s = signal(bidBar);
         if (s == Signal.EXIT) {
@@ -379,6 +402,9 @@ public class BbTurtleBreakout implements IStrategy {
                     + " nextAdd=" + position.nextAdd
                     + " stop=" + position.stop
                     + " unrealizedPnl=" + unrealized);
+        }
+        if (!halted) {
+            reportDiagnostics();
         }
         out().println("RUN_SUMMARY"
                 + " strategy=" + STRATEGY_NAME
@@ -427,7 +453,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " bandsLayout=" + (outputMajorLayout == null
                         ? "unresolved"
                         : (outputMajorLayout.booleanValue() ? "output-major" : "bar-major"))
-                + (isTestStop() ? " TEST_RUN stopN=" + stopNTest : ""));
+                + testMarker());
     }
 
     @Override
@@ -553,6 +579,8 @@ public class BbTurtleBreakout implements IStrategy {
         final IEngine.OrderCommand command = p.dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
         final IOrder order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
         p.units.add(order);
+        p.unitIndex.put(label, unit);
+        p.spreadAtSend[unit] = tick.getAsk() - tick.getBid();
         p.addInFlight = true;
         p.addTrigger = p.nextAdd;
         addsSubmitted++;
@@ -834,7 +862,7 @@ public class BbTurtleBreakout implements IStrategy {
             }
         }
 
-        submitEntry(dir, n, units, barTime, signalClose, bidBar.getClose(), equity);
+        submitEntry(dir, n, units, dv, barTime, signalClose, bidBar.getClose(), equity);
     }
 
     /**
@@ -845,10 +873,11 @@ public class BbTurtleBreakout implements IStrategy {
      * held and sent on the first tick after the reopen (onTick), which is the
      * next available price the rule asks for.
      */
-    private void submitEntry(int dir, double n, long units, long barTime, long signalClose,
+    private void submitEntry(int dir, double n, long units, double dv, long barTime, long signalClose,
                              double signalPrice, double equity) throws JFException {
         final Position p = new Position(++positionSeq, dir, n, units, barTime, signalClose,
                 signalPrice, equity);
+        p.dv = dv;
         position = p;
         positionSide = dir;
         if (dataService.isOfflineTime(signalClose, instrument)) {
@@ -865,9 +894,23 @@ public class BbTurtleBreakout implements IStrategy {
     private void sendEntryOrder(Position p, long time) throws JFException {
         final String label = p.unitLabel(1) + (p.entryRetries > 0 ? "_r" + p.entryRetries : "");
         final IEngine.OrderCommand command = p.dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
-        final IOrder order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
+        final ITick sendTick = history.getLastTick(instrument);
+        final IOrder order;
+        try {
+            order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
+        } catch (JFException e) {
+            /* The platform refused the order outright; handled like a submit rejection. */
+            entriesSubmitted++;
+            ordersRejected++;
+            out().println("ORDER_REJECTED pos=" + p.id + " label=" + label
+                    + " type=SUBMIT_EXCEPTION reason=" + e.getMessage());
+            onEntryRejected(p);
+            return;
+        }
         p.units.clear();
         p.units.add(order);
+        p.unitIndex.put(label, 1);
+        p.spreadAtSend[1] = sendTick == null ? 0.0d : sendTick.getAsk() - sendTick.getBid();
         entriesSubmitted++;
         out().println("ORDER_SUBMITTED pos=" + p.id + " label=" + label
                 + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
@@ -904,13 +947,21 @@ public class BbTurtleBreakout implements IStrategy {
                 instrument.getPipScale() + 1);
         p.pLast = fill;
         p.stop = stop;
+        p.fill1 = fill;
         p.nextAdd = TurtleMath.addLevel(fill, p.dir, p.n);
         order.setStopLossPrice(stop);
+        spreadCostEst += p.spreadAtSend[1] * p.unitSize * quoteToUsdRate();
+        matchedUnits.add(p.unitSize);
+        matchedDv.add(p.dv);
+        final double fillEquity = equity();
+        final int fillK = TurtleMath.drawdownSteps(fillEquity, anchorEquity);
+        final double fillEs = mode == Mode.FIXED ? fillEquity : TurtleMath.sizingEquity(fillEquity, anchorEquity);
 
         final long fillTime = order.getFillTime();
         final String fillBar = fillTime < p.signalClose ? "BEFORE"
                 : fillTime < p.signalClose + period.getInterval() ? "NEXT" : "LATER";
         out().println("FILL pos=" + p.id + " label=" + order.getLabel()
+                + " instrument=" + instrument
                 + " unit=" + p.openUnits
                 + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
                 + " t=" + stamp.format(new Date(fillTime))
@@ -918,13 +969,18 @@ public class BbTurtleBreakout implements IStrategy {
                 + " fillBar=" + fillBar
                 + " units=" + Math.round(filled * 1_000_000.0d)
                 + " signalPrice=" + p.signalPrice
+                + " trigger=" + p.signalPrice
                 + " fill=" + fill
                 + " slippage=" + p.dir * (fill - p.signalPrice)
                 + " n=" + p.n
                 + " stop=" + stop
                 + " stopDistance=" + Math.abs(fill - stop)
                 + " nextAdd=" + (mode == Mode.FULL ? String.valueOf(p.nextAdd) : "n/a")
-                + " equity=" + equity());
+                + " u=" + p.unitSize
+                + " stopAfter=" + stop
+                + " es=" + fillEs
+                + " k=" + fillK
+                + " equity=" + fillEquity);
 
         /* A host EXIT that arrived before this fill closed only the filled Units; close this one too. */
         if (p.closing) {
@@ -957,8 +1013,14 @@ public class BbTurtleBreakout implements IStrategy {
         p.pLast = fill;
         p.stop = stop;
         p.nextAdd = TurtleMath.addLevel(fill, p.dir, p.n);
+        final Integer addIndex = p.unitIndex.get(order.getLabel());
+        spreadCostEst += p.spreadAtSend[addIndex == null ? 0 : addIndex] * p.unitSize * quoteToUsdRate();
+        final double addEquity = equity();
+        final int addK = TurtleMath.drawdownSteps(addEquity, anchorEquity);
+        final double addEs = TurtleMath.sizingEquity(addEquity, anchorEquity);
 
         out().println("ADD_FILL pos=" + p.id + " label=" + order.getLabel()
+                + " instrument=" + instrument
                 + " unit=" + p.unitsFilled
                 + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
                 + " t=" + stamp.format(new Date(order.getFillTime()))
@@ -969,7 +1031,11 @@ public class BbTurtleBreakout implements IStrategy {
                 + " spacing=" + p.dir * (fill - previousPLast)
                 + " n=" + p.n
                 + " nextAdd=" + (TurtleMath.canAddUnit(p.unitsFilled) ? String.valueOf(p.nextAdd) : "none")
-                + " equity=" + equity());
+                + " u=" + p.unitSize
+                + " stopAfter=" + (p.closing ? "n/a" : String.valueOf(stop))
+                + " es=" + addEs
+                + " k=" + addK
+                + " equity=" + addEquity);
 
         /* A host EXIT or stop-out that arrived while this add was in flight: close it, do not ratchet. */
         if (p.closing) {
@@ -1017,6 +1083,11 @@ public class BbTurtleBreakout implements IStrategy {
         if (p.openUnits > 0) {
             return;
         }
+        onEntryRejected(p);
+    }
+
+    /* A rejected entry: retried on the next tradable tick up to MAX_ORDER_RETRIES times, then abandoned. */
+    private void onEntryRejected(Position p) {
         if (!p.closing && p.entryRetries < MAX_ORDER_RETRIES) {
             p.entryRetries++;
             orderRetries++;
@@ -1024,6 +1095,7 @@ public class BbTurtleBreakout implements IStrategy {
             out().println("ORDER_RETRY_QUEUED pos=" + p.id + " attempt=" + p.entryRetries);
             return;
         }
+        entriesAbandoned++;
         out().println("ENTRY_ABANDONED pos=" + p.id + " attempts=" + (p.entryRetries + 1));
         position = null;
         positionSide = 0;
@@ -1035,10 +1107,20 @@ public class BbTurtleBreakout implements IStrategy {
      * position's cause is STOP if any Unit went by its stop, HOST_EXIT if the
      * close was ours, and OTHER for anything else (e.g. a margin call).
      */
-    private void onUnitClosed(Position p, IOrder order, IMessage message) {
+    private void onUnitClosed(Position p, IOrder order, IMessage message) throws JFException {
         p.openUnits--;
-        final double pnl = order.getProfitLossInAccountCurrency();
+        final double pnl = unitPnlUsd(p.dir, order);
+        final double commission = order.getCommissionInUSD();
         p.realizedPnl += pnl;
+        p.commission += commission;
+        commissionTotal += commission;
+        final Integer index = p.unitIndex.get(order.getLabel());
+        final int unitIdx = index == null ? 0 : index;
+        p.unitPnl[unitIdx] += pnl;
+        p.unitCommission[unitIdx] += commission;
+        if (unitIdx == 1) {
+            p.exitPrice1 = order.getClosePrice();
+        }
         final boolean bySl = message.getReasons().contains(IMessage.Reason.ORDER_CLOSED_BY_SL);
         if (bySl) {
             p.stoppedOut = true;
@@ -1049,7 +1131,8 @@ public class BbTurtleBreakout implements IStrategy {
                 + " open=" + order.getOpenPrice()
                 + " close=" + order.getClosePrice()
                 + " stop=" + order.getStopLossPrice()
-                + " pnl=" + pnl);
+                + " pnl=" + pnl
+                + " commission=" + commission);
 
         if (p.openUnits == 0 && p.addInFlight) {
             /* The last open Unit is gone while an add is in flight: close the add when it fills. */
@@ -1072,6 +1155,18 @@ public class BbTurtleBreakout implements IStrategy {
             otherExits++;
         }
         positionsClosed++;
+        /* z: the host trade's move in N, from Unit 1's fill to Unit 1's exit (design.md - z is the host trade's move). */
+        final double z = p.unitsFilled > 0 ? p.dir * (p.exitPrice1 - p.fill1) / p.n : Double.NaN;
+        final double net = p.realizedPnl - p.commission;
+        final StringBuilder unitPnls = new StringBuilder();
+        final double[] unitNet = new double[p.unitsFilled];
+        for (int u = 1; u <= p.unitsFilled; u++) {
+            unitNet[u - 1] = p.unitPnl[u] - p.unitCommission[u];
+            unitPnls.append(u == 1 ? "" : ",").append(round2(unitNet[u - 1]));
+        }
+        if (p.unitsFilled > 0) {
+            closedPositions.add(new ClosedPosition(p.unitsFilled, cause, net, unitNet, p.n, z));
+        }
         out().println("POSITION_CLOSED pos=" + p.id
                 + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
                 + " cause=" + cause
@@ -1079,10 +1174,201 @@ public class BbTurtleBreakout implements IStrategy {
                 + " n=" + p.n
                 + " unitSize=" + p.unitSize
                 + " pnl=" + p.realizedPnl
+                + " commission=" + round2(p.commission)
+                + " net=" + round2(net)
+                + " unitNet=[" + unitPnls + "]"
+                + " z=" + z
                 + " equityAtEntry=" + p.entryEquity
                 + " equity=" + equity());
         position = null;
         positionSide = 0;
+        trackEquity();
+    }
+
+    /* Max drawdown of the module's mark-to-market equity, sampled on every counted host bar and every close. */
+    private void trackEquity() {
+        final double e = equity();
+        if (isNotFinite(peakEquity) || e > peakEquity) {
+            peakEquity = e;
+        }
+        final double dd = peakEquity - e;
+        if (dd > maxDrawdown) {
+            maxDrawdown = dd;
+            maxDrawdownPct = peakEquity > 0.0d ? dd / peakEquity : 0.0d;
+        }
+    }
+
+    private static double round2(double v) {
+        return Math.round(v * 100.0d) / 100.0d;
+    }
+
+    /**
+     * End-of-run diagnostics (specs/run-diagnostics - Aggregate diagnostics,
+     * Matched size for R0, Run assertions). P&L figures are per closed
+     * position, net of commission; costs are commission plus an estimate of
+     * the spread paid (ask - bid at order submission x Unit size, in USD).
+     */
+    private void reportDiagnostics() {
+        final int count = closedPositions.size();
+        double net = 0.0d;
+        double grossProfit = 0.0d;
+        double grossLoss = 0.0d;
+        double largestLoss = 0.0d;
+        final List<Double> losses = new java.util.ArrayList<>();
+        final double[] byUnitsTotal = new double[MAX_UNITS + 1];
+        final int[] byUnitsCount = new int[MAX_UNITS + 1];
+        double addedTotal = 0.0d;
+        int addedCount = 0;
+        int stops = 0;
+        int hosts = 0;
+        int others = 0;
+        for (ClosedPosition c : closedPositions) {
+            net += c.net;
+            if (c.net > 0.0d) {
+                grossProfit += c.net;
+            } else if (c.net < 0.0d) {
+                grossLoss -= c.net;
+                losses.add(c.net);
+                largestLoss = Math.min(largestLoss, c.net);
+            }
+            byUnitsTotal[c.units] += c.net;
+            byUnitsCount[c.units]++;
+            for (int u = 1; u < c.unitNet.length; u++) {
+                addedTotal += c.unitNet[u];
+                addedCount++;
+            }
+            if ("STOP".equals(c.cause)) {
+                stops++;
+            } else if ("HOST_EXIT".equals(c.cause)) {
+                hosts++;
+            } else {
+                others++;
+            }
+        }
+        for (int u = 1; u <= MAX_UNITS; u++) {
+            out().println("PNL_BY_UNITS units=" + u
+                    + " count=" + byUnitsCount[u]
+                    + " total=" + round2(byUnitsTotal[u])
+                    + " mean=" + (byUnitsCount[u] == 0 ? "n/a" : String.valueOf(round2(byUnitsTotal[u] / byUnitsCount[u]))));
+        }
+        out().println("ADDED_UNITS count=" + addedCount
+                + " total=" + round2(addedTotal)
+                + " meanPerAdd=" + (addedCount == 0 ? "n/a" : String.valueOf(round2(addedTotal / addedCount))));
+
+        final StringBuilder reach = new StringBuilder();
+        for (int u = 1; u <= MAX_UNITS; u++) {
+            int reached = 0;
+            for (int v = u; v <= MAX_UNITS; v++) {
+                reached += byUnitsCount[v];
+            }
+            reach.append(" reach").append(u).append("=").append(pct(reached, count));
+        }
+        out().println("BINDING positions=" + count + reach
+                + " exitStop=" + pct(stops, count)
+                + " exitHost=" + pct(hosts, count)
+                + " exitOther=" + pct(others, count));
+
+        final double[] ns = new double[count];
+        final double[] zs = new double[count];
+        for (int i = 0; i < count; i++) {
+            ns[i] = closedPositions.get(i).n;
+            zs[i] = closedPositions.get(i).z;
+        }
+        final double costs = commissionTotal + spreadCostEst;
+        out().println("RUN_DIAGNOSTICS positions=" + count
+                + " netPnl=" + round2(net)
+                + " grossProfit=" + round2(grossProfit)
+                + " grossLoss=" + round2(grossLoss)
+                + " profitFactor=" + (grossLoss > 0.0d ? String.valueOf(grossProfit / grossLoss) : "n/a")
+                + " maxDrawdown=" + round2(maxDrawdown)
+                + " maxDrawdownPct=" + maxDrawdownPct
+                + " largestPositionLoss=" + round2(largestLoss)
+                + " stdevLosses=" + (losses.size() < 2 ? "n/a" : String.valueOf(round2(sampleStdev(losses))))
+                + " covNZ=" + (count < 2 ? "n/a" : String.valueOf(sampleCov(ns, zs)))
+                + " fills=" + (entriesFilled + addsFilled)
+                + " commission=" + round2(commissionTotal)
+                + " spreadCostEst=" + round2(spreadCostEst)
+                + " totalCosts=" + round2(costs)
+                + " equityChange=" + round2(equity() - startingEquity)
+                + (count < MIN_POSITIONS ? " flag=INSUFFICIENT_DATA" : ""));
+
+        if (mode == Mode.UNITS_ONLY) {
+            final long[] us = new long[matchedUnits.size()];
+            final double[] dvs = new double[matchedDv.size()];
+            for (int i = 0; i < us.length; i++) {
+                us[i] = matchedUnits.get(i);
+                dvs[i] = matchedDv.get(i);
+            }
+            out().println("MATCHED_SIZE fixedUnits=" + (us.length == 0 ? "n/a" : String.valueOf(TurtleMath.matchedFixedUnits(us, dvs)))
+                    + " positions=" + us.length);
+        }
+
+        final long uZero = skips[SkipReason.U_ZERO.ordinal()];
+        final long notFilled = fillMismatches + entriesAbandoned + addsRejected;
+        final boolean uZeroOk = uZero == 0;
+        final boolean lookOk = lookaheadViolations == 0;
+        final boolean fillOk = notFilled == 0;
+        out().println("ASSERT U_ZERO " + (uZeroOk ? "PASS" : "FAIL") + " count=" + uZero);
+        out().println("ASSERT LOOKAHEAD " + (lookOk ? "PASS" : "FAIL") + " violations=" + lookaheadViolations);
+        out().println("ASSERT FULL_FILL " + (fillOk ? "PASS" : "FAIL")
+                + " mismatches=" + fillMismatches + " entriesAbandoned=" + entriesAbandoned
+                + " addsRejected=" + addsRejected);
+        out().println("ASSERTIONS " + (uZeroOk && lookOk && fillOk ? "PASS" : "FAIL")
+                + " skipLeverage=" + skips[SkipReason.LEVERAGE.ordinal()]
+                + " skipWarmupHost=" + skips[SkipReason.WARMUP_HOST.ordinal()]
+                + " skipWarmupDaily=" + skips[SkipReason.WARMUP_DAILY.ordinal()]);
+    }
+
+    private static String pct(int part, int whole) {
+        return whole == 0 ? "n/a" : String.valueOf(round2(100.0d * part / whole));
+    }
+
+    private static double sampleStdev(List<Double> v) {
+        double mean = 0.0d;
+        for (double x : v) {
+            mean += x;
+        }
+        mean /= v.size();
+        double ss = 0.0d;
+        for (double x : v) {
+            ss += (x - mean) * (x - mean);
+        }
+        return Math.sqrt(ss / (v.size() - 1));
+    }
+
+    private static double sampleCov(double[] a, double[] b) {
+        double ma = 0.0d;
+        double mb = 0.0d;
+        for (int i = 0; i < a.length; i++) {
+            ma += a[i];
+            mb += b[i];
+        }
+        ma /= a.length;
+        mb /= b.length;
+        double s = 0.0d;
+        for (int i = 0; i < a.length; i++) {
+            s += (a[i] - ma) * (b[i] - mb);
+        }
+        return s / (a.length - 1);
+    }
+
+    /** A closed position, as the end-of-run aggregates need it. */
+    private static final class ClosedPosition {
+        final int units;
+        final String cause;
+        final double net;
+        final double[] unitNet;
+        final double n;
+        final double z;
+
+        ClosedPosition(int units, String cause, double net, double[] unitNet, double n, double z) {
+            this.units = units;
+            this.cause = cause;
+            this.net = net;
+            this.unitNet = unitNet;
+            this.n = n;
+            this.z = z;
+        }
     }
 
     /**
@@ -1154,6 +1440,27 @@ public class BbTurtleBreakout implements IStrategy {
     }
 
     /**
+     * A closed Unit's P&L in USD, computed as the tester report does: amount x
+     * (close - open), with the open price as the platform left it after
+     * overnight interest, converted to USD at the close price for a USD-base
+     * pair. getProfitLossInAccountCurrency differs from the report by up to
+     * 0.33 per order (run F, 89 of 159 orders), so the report would not
+     * reconcile.
+     */
+    private double unitPnlUsd(int dir, IOrder order) throws JFException {
+        final double units = order.getAmount() * 1_000_000.0d;
+        final double quotePnl = dir * units * (order.getClosePrice() - order.getOpenPrice());
+        final String accountCode = account.getAccountCurrency().getCurrencyCode();
+        if (instrument.getSecondaryJFCurrency().getCurrencyCode().equals(accountCode)) {
+            return round2(quotePnl);
+        }
+        if (instrument.getPrimaryJFCurrency().getCurrencyCode().equals(accountCode)) {
+            return round2(quotePnl / order.getClosePrice());
+        }
+        throw new JFException("no USD P&L for " + instrument + " - outside the directive's instrument set");
+    }
+
+    /**
      * USD notional of a candidate size (specs/turtle-position-management -
      * Leverage cap): the unit count when the base currency is USD, and the
      * unit count x price when the quote currency is USD.
@@ -1191,6 +1498,15 @@ public class BbTurtleBreakout implements IStrategy {
         double nextAdd = Double.NaN;
         double addTrigger = Double.NaN;
         int unitsFilled;
+        /* Diagnostics: DV of 1 N at entry, Unit index per order label, Unit 1's fill and exit, per-Unit P&L and commission, spread at submission. */
+        double dv = Double.NaN;
+        final java.util.Map<String, Integer> unitIndex = new java.util.HashMap<>();
+        double fill1 = Double.NaN;
+        double exitPrice1 = Double.NaN;
+        double commission;
+        final double[] unitPnl = new double[MAX_UNITS + 1];
+        final double[] unitCommission = new double[MAX_UNITS + 1];
+        final double[] spreadAtSend = new double[MAX_UNITS + 1];
         boolean addInFlight;
         boolean addLatched;
         int addRejects;
@@ -1288,6 +1604,11 @@ public class BbTurtleBreakout implements IStrategy {
                 + " reason=" + (first ? "RUN_START" : "NEW_YEAR")
                 + " anchor=" + anchorEquity
                 + " previous=" + previous);
+    }
+
+    /* " TEST_RUN ..." when any test-only parameter is active, so such a run cannot pass as a result. */
+    private String testMarker() {
+        return isTestStop() ? " TEST_RUN stopN=" + stopNTest : "";
     }
 
     /** True when the stop distance is overridden for testing; such a run is not a result. */

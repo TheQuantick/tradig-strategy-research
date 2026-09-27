@@ -107,8 +107,20 @@ Open notional equals the sum of Units x (1 if the base is USD, otherwise the pri
 
 *Why:* this is the spec's "first bar of each calendar year". The host bar is the only bar clock the strategy has in every mode.
 
+### `z` is the host trade's move; P&L is net of commission; spread cost is estimated
+
+`z` for a position is Unit 1's price move from its fill to its exit, in units of the position's frozen N: `z = dir x (exit1 - fill1) / N`. It is a property of the host trade, not of the sizing or the pyramid, so the same trade has the same `z` in R0, R1 and R2. That is what hypothesis (A)'s `Cov(N, z)` needs.
+
+Position and per-Unit P&L are net of commission. A Unit's gross P&L is computed as the tester report computes it: amount x (close - open), with the open price as the platform left it after overnight interest, converted to USD at the close price for a USD-base pair. `getProfitLossInAccountCurrency` was not used because it differed from the report by up to 0.33 per order (run F: 89 of 159 orders, -3.89 in total). With the report's formula every order matches the report, and net P&L matches the equity change to within 0.04 of commission rounding. Total costs are commission plus an estimated spread: ask minus bid at order submission, times the Unit size, converted to USD. The spread paid is implicit in the fills, so it cannot be read back exactly.
+
+Max drawdown is measured on the module's mark-to-market equity, sampled on every counted host bar and on every position close.
+
+*Why:* the spec defines `z` as "P&L in N units" without saying which fill it is measured from; with several Units the choice changes `Cov(N, z)`. Measuring from Unit 1 keeps (A) a statement about the host's trades.
+
 ## Risks / Trade-offs
 
+- **[Stop set on an order that has already closed]** `onUnitFilled` calls `setStopLossPrice` before it writes the `FILL` line. If the order is already closed when its fill message is handled, the call throws "Order state immutable", the `FILL` line is lost, and the handler stops there. The ratchet loop has the same exposure. Seen only in a test run whose entries were stopped out on the fill tick (a since-removed `rejectTest` switch, 2026-09-27); in normal runs it needs an order to close before its own fill message is processed. → Left as is (known issue). Fix if it ever appears in a real run: write the log line first, set the stop only on `FILLED` orders, and catch the exception.
+- **[The Historical Tester does not enforce its leverage setting]** A FIXED run with 800,000 units filled at a 1:10 setting (about 19x notional). The module's 20x cap is the only leverage limit in these runs.
 - **[Short timeframes barely use the Turtle machinery]** On 5m and 15m, the host's middle-band exit is a few pips away, while the first add is about 32 pips away on EURUSD and the stop about 130 pips. So FULL will be almost identical to UNITS_ONLY, and the 2% initial-stop risk is nominal. → This is expected per spec §4. The binding-rate diagnostics measure it per timeframe, and it should be read as the result, not as a bug.
 - **[Hypothesis (B) is only testable where trade counts are lowest]** Adds realistically happen on 4h and 1d, which also have the fewest trades. → Report the `insufficient data` flag and treat those cells as unmeasured, not negative.
 - **[The cost confound against TSR-3 is out of scope but real]** Daily-N Units are 4-5 times smaller than TSR-3's 5m positions, so commissions fall by about the same factor. → Not measured: R0/R1/R2 all use daily-N-scale sizes, so the comparison within this change is unaffected. Recorded so nobody reads a 5m improvement as a Turtle effect when comparing informally against TSR-3.
