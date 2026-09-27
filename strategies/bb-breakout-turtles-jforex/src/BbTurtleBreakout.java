@@ -10,6 +10,7 @@ import com.dukascopy.api.IAccount;
 import com.dukascopy.api.IBar;
 import com.dukascopy.api.IConsole;
 import com.dukascopy.api.IContext;
+import com.dukascopy.api.IDataService;
 import com.dukascopy.api.IEngine;
 import com.dukascopy.api.IHistory;
 import com.dukascopy.api.IIndicators;
@@ -31,7 +32,9 @@ import com.dukascopy.api.Period;
  * sizing, and one-Unit positions - a market entry with a server-side stop at
  * fill -/+ 2N, the leverage cap, and exits by host EXIT or by the stop.
  * Pyramiding, the ratchet and the drawdown anchor reset are not in yet, so
- * FULL currently trades exactly like UNITS_ONLY.
+ * FULL currently trades exactly like UNITS_ONLY. An entry or exit due while
+ * the market is closed (a Friday bar that closes after the weekly close) is
+ * deferred to the first tick after the reopen.
  *
  * The signal rules are fixed by docs/directive.md and are ported unchanged
  * from strategies/bb-breakout-benchmark-jforex (TSR-3), minus ATR. Position
@@ -108,6 +111,8 @@ public class BbTurtleBreakout implements IStrategy {
     static final int N_FETCH_DAYS = N_WINDOW_DAYS + N_WINDOW_DAYS / 4 + 5;
     static final double ADD_STEP_N = 0.5;
     static final double STOP_N = 2.0;
+    /* Resubmissions of a rejected entry or close, each on the next tradable tick, before giving up. */
+    static final int MAX_ORDER_RETRIES = 3;
     static final int MAX_UNITS = 4;
     static final double DD_STEP = 0.10;
     static final double DD_CUT = 0.20;
@@ -130,6 +135,7 @@ public class BbTurtleBreakout implements IStrategy {
     private IHistory history;
     private IAccount account;
     private IEngine engine;
+    private IDataService dataService;
 
     /* Set when onStart rejects the run; every callback returns immediately afterwards. */
     private boolean halted;
@@ -141,6 +147,8 @@ public class BbTurtleBreakout implements IStrategy {
     private long entriesSubmitted;
     private long entriesFilled;
     private long ordersRejected;
+    private long ordersDeferred;
+    private long orderRetries;
     private long fillMismatches;
     private long stopSetRejected;
     private long positionsClosed;
@@ -183,6 +191,7 @@ public class BbTurtleBreakout implements IStrategy {
         history = context.getHistory();
         account = context.getAccount();
         engine = context.getEngine();
+        dataService = context.getDataService();
 
         halted = false;
         barsSeen = 0;
@@ -192,6 +201,8 @@ public class BbTurtleBreakout implements IStrategy {
         entriesSubmitted = 0;
         entriesFilled = 0;
         ordersRejected = 0;
+        ordersDeferred = 0;
+        orderRetries = 0;
         fillMismatches = 0;
         stopSetRejected = 0;
         positionsClosed = 0;
@@ -346,6 +357,8 @@ public class BbTurtleBreakout implements IStrategy {
                 + " entriesSubmitted=" + entriesSubmitted
                 + " entriesFilled=" + entriesFilled
                 + " ordersRejected=" + ordersRejected
+                + " ordersDeferred=" + ordersDeferred
+                + " orderRetries=" + orderRetries
                 + " fillMismatches=" + fillMismatches
                 + " stopSetRejected=" + stopSetRejected
                 + " positionsClosed=" + positionsClosed
@@ -366,6 +379,24 @@ public class BbTurtleBreakout implements IStrategy {
 
     @Override
     public void onTick(Instrument tickInstrument, ITick tick) throws JFException {
+        if (halted || position == null || !instrument.equals(tickInstrument)) {
+            return;
+        }
+        final Position p = position;
+        if (!p.submitPending && !p.closePending) {
+            return;
+        }
+        final long now = tick.getTime();
+        if (dataService.isOfflineTime(now, instrument)) {
+            return;
+        }
+        if (p.submitPending) {
+            p.submitPending = false;
+            sendEntryOrder(p, now);
+        } else {
+            p.closePending = false;
+            sendCloses(p, now);
+        }
     }
 
     @Override
@@ -401,8 +432,7 @@ public class BbTurtleBreakout implements IStrategy {
                 onUnitClosed(position, order, message);
                 break;
             case ORDER_CLOSE_REJECTED:
-                out().println("CLOSE_REJECTED pos=" + position.id + " label=" + order.getLabel()
-                        + " reason=" + message.getContent());
+                onCloseRejected(position, order, message);
                 break;
             default:
                 break;
@@ -480,6 +510,9 @@ public class BbTurtleBreakout implements IStrategy {
             if (longExit || shortExit) {
                 log("EXIT", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
                 return Signal.EXIT;
+            }
+            if (traceEveryBar) {
+                log("BAR", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
             }
             return Signal.NONE;
         }
@@ -640,23 +673,39 @@ public class BbTurtleBreakout implements IStrategy {
      * Submits the first Unit as a market order at the close of the signal bar
      * (specs/turtle-position-management - Entry execution). It fills at the
      * next available price; the stop is attached in onUnitFilled, from the
-     * actual fill.
+     * actual fill. If the market is closed at the signal close, the order is
+     * held and sent on the first tick after the reopen (onTick), which is the
+     * next available price the rule asks for.
      */
     private void submitEntry(int dir, double n, long units, long barTime, long signalClose,
                              double signalPrice, double equity) throws JFException {
         final Position p = new Position(++positionSeq, dir, n, units, barTime, signalClose,
                 signalPrice, equity);
-        final String label = p.unitLabel(1);
-        final IEngine.OrderCommand command = dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
-        final IOrder order = engine.submitOrder(label, instrument, command, units / 1_000_000.0d);
-        p.units.add(order);
         position = p;
         positionSide = dir;
+        if (dataService.isOfflineTime(signalClose, instrument)) {
+            ordersDeferred++;
+            p.submitPending = true;
+            out().println("ENTRY_DEFERRED pos=" + p.id + " reason=MARKET_CLOSED"
+                    + " signalClose=" + stamp.format(new Date(signalClose)));
+            return;
+        }
+        sendEntryOrder(p, signalClose);
+    }
+
+    /* Sends the entry order; a retry after a rejection carries an _rK suffix so the label stays unique. */
+    private void sendEntryOrder(Position p, long time) throws JFException {
+        final String label = p.unitLabel(1) + (p.entryRetries > 0 ? "_r" + p.entryRetries : "");
+        final IEngine.OrderCommand command = p.dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
+        final IOrder order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
+        p.units.clear();
+        p.units.add(order);
         entriesSubmitted++;
         out().println("ORDER_SUBMITTED pos=" + p.id + " label=" + label
-                + " side=" + (dir > 0 ? "LONG" : "SHORT")
-                + " units=" + units
-                + " t=" + stamp.format(new Date(barTime)));
+                + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
+                + " units=" + p.unitSize
+                + " t=" + stamp.format(new Date(p.signalTime))
+                + " sent=" + stamp.format(new Date(time)));
     }
 
     /**
@@ -708,15 +757,29 @@ public class BbTurtleBreakout implements IStrategy {
         }
     }
 
-    /** A submit or fill rejection. With no Unit filled, the position never existed. */
+    /**
+     * A submit or fill rejection. It is retried on the next tradable tick, up
+     * to MAX_ORDER_RETRIES times - a rejection at the weekly close that the
+     * offline check missed must not lose the signal. After that, with no Unit
+     * filled, the position never existed.
+     */
     private void onUnitRejected(Position p, IOrder order, IMessage message) {
         ordersRejected++;
         out().println("ORDER_REJECTED pos=" + p.id + " label=" + order.getLabel()
                 + " type=" + message.getType() + " reason=" + message.getContent());
-        if (p.openUnits == 0) {
-            position = null;
-            positionSide = 0;
+        if (p.openUnits > 0) {
+            return;
         }
+        if (!p.closing && p.entryRetries < MAX_ORDER_RETRIES) {
+            p.entryRetries++;
+            orderRetries++;
+            p.submitPending = true;
+            out().println("ORDER_RETRY_QUEUED pos=" + p.id + " attempt=" + p.entryRetries);
+            return;
+        }
+        out().println("ENTRY_ABANDONED pos=" + p.id + " attempts=" + (p.entryRetries + 1));
+        position = null;
+        positionSide = 0;
     }
 
     /**
@@ -777,13 +840,61 @@ public class BbTurtleBreakout implements IStrategy {
             return;
         }
         p.closing = true;
+        final long barClose = barTime + period.getInterval();
+
+        /* An entry still held for the reopen is dropped: the position never traded. */
+        if (p.submitPending && p.openUnits == 0) {
+            out().println("ENTRY_CANCELLED pos=" + p.id + " t=" + stamp.format(new Date(barTime))
+                    + " reason=EXIT_BEFORE_SUBMIT");
+            position = null;
+            positionSide = 0;
+            return;
+        }
         out().println("EXIT_SUBMITTED pos=" + p.id + " t=" + stamp.format(new Date(barTime))
                 + " unitsOpen=" + p.openUnits);
+        if (dataService.isOfflineTime(barClose, instrument)) {
+            ordersDeferred++;
+            p.closePending = true;
+            out().println("EXIT_DEFERRED pos=" + p.id + " reason=MARKET_CLOSED"
+                    + " barClose=" + stamp.format(new Date(barClose)));
+            return;
+        }
+        sendCloses(p, barClose);
+    }
+
+    /* Closes every filled Unit at market. */
+    private void sendCloses(Position p, long time) throws JFException {
+        int sent = 0;
         for (IOrder unit : p.units) {
             if (unit.getState() == IOrder.State.FILLED) {
                 unit.close();
+                sent++;
             }
         }
+        out().println("CLOSE_SENT pos=" + p.id + " units=" + sent
+                + " sent=" + stamp.format(new Date(time)));
+    }
+
+    /**
+     * A rejected close. The closing flag stays set, so the rejection is
+     * retried on the next tradable tick, up to MAX_ORDER_RETRIES times; after
+     * that the flag is cleared so the next host EXIT tries again, and the
+     * server-side stop still protects the Unit meanwhile.
+     */
+    private void onCloseRejected(Position p, IOrder order, IMessage message) {
+        out().println("CLOSE_REJECTED pos=" + p.id + " label=" + order.getLabel()
+                + " reason=" + message.getContent());
+        if (p.closeRetries < MAX_ORDER_RETRIES) {
+            p.closeRetries++;
+            orderRetries++;
+            p.closePending = true;
+            out().println("CLOSE_RETRY_QUEUED pos=" + p.id + " attempt=" + p.closeRetries);
+            return;
+        }
+        out().println("CLOSE_ABANDONED pos=" + p.id + " attempts=" + (p.closeRetries + 1)
+                + " note=next host EXIT retries");
+        p.closing = false;
+        p.closeRetries = 0;
     }
 
     /**
@@ -822,6 +933,11 @@ public class BbTurtleBreakout implements IStrategy {
         double stop = Double.NaN;
         boolean closing;
         boolean stoppedOut;
+        /* Entry or close held for the next tradable tick (market closed, or a rejection being retried). */
+        boolean submitPending;
+        boolean closePending;
+        int entryRetries;
+        int closeRetries;
         double realizedPnl;
 
         Position(long id, int dir, double n, long unitSize, long signalTime, long signalClose,

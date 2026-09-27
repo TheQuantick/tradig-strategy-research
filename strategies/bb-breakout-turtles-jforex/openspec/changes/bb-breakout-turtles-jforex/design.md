@@ -89,6 +89,12 @@ When `EXIT` is decided in `onBar`, a `closing` flag is set before the close orde
 
 *Why:* the spec's order is stop, then EXIT, then add, but EXIT is decided in `onBar` and adds in `onTick`. JForex does not document which of the two callbacks sees the bar-closing tick first. The guard makes the order irrelevant: an add can never fire on the tick that closes a bar. Stage 2 logs the callback order once to confirm this.
 
+### Orders due while the market is closed are sent at the reopen
+
+If a signal bar closes while the market is closed (`IDataService.isOfflineTime` at the bar close), the entry or host-EXIT close is held and sent on the first tick after the reopen. This happens when a Friday bar closes after the weekly close, as the Friday daily bar always does. The log shows `ENTRY_DEFERRED` or `EXIT_DEFERRED`, then `ORDER_SUBMITTED` or `CLOSE_SENT` with the send time, and the fill reports `fillBar=LATER`. A rejected entry or close is retried the same way on the next tradable tick, up to 3 times, so a rejection at the close boundary that the offline check misses does not lose the order. If the retries run out, the entry is abandoned, or the `closing` flag is cleared so the next EXIT tries again; the server-side stop protects the Unit meanwhile. An EXIT that arrives while the entry is still held cancels the entry.
+
+*Why:* an order sent while the market is closed is rejected ("System offline", seen in a 1d test run). Without deferral, a Friday entry was lost. A Friday EXIT would also leave `closing` set with the close rejected, which blocked every later EXIT. The first tick after the reopen is the next available price, which is what the entry rule asks for.
+
 ### Leverage notional in USD, derived from base and quote currency
 
 Open notional equals the sum of Units x (1 if the base is USD, otherwise the price x the quote-to-USD rate). The candidate Unit is included. This expression covers all four instruments without special-casing any of them by name.
