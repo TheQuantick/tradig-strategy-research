@@ -23,7 +23,7 @@
             <map>
               <entry key="id" value="instrument"/>
               <entry key="type" value="com.dukascopy.api.Instrument"/>
-              <entry key="value" value="USD/JPY"/>
+              <entry key="value" value="EUR/USD"/>
             </map>
           </node>
           <node name="parameter@period">
