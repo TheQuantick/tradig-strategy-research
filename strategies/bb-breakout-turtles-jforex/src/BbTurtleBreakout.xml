@@ -12,6 +12,13 @@
             <entry key="id" value="Custom Preset"/>
             <entry key="name" value="Custom Preset"/>
           </map>
+          <node name="parameter@dumpDailyWindow">
+            <map>
+              <entry key="id" value="dumpDailyWindow"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="false"/>
+            </map>
+          </node>
           <node name="parameter@dumpSqueezeWindow">
             <map>
               <entry key="id" value="dumpSqueezeWindow"/>
@@ -23,7 +30,7 @@
             <map>
               <entry key="id" value="fixedUnits"/>
               <entry key="type" value="long"/>
-              <entry key="value" value="0"/>
+              <entry key="value" value="80000"/>
             </map>
           </node>
           <node name="parameter@instrument">
@@ -37,14 +44,14 @@
             <map>
               <entry key="id" value="mode"/>
               <entry key="type" value="BbTurtleBreakout$Mode"/>
-              <entry key="value" value="FULL"/>
+              <entry key="value" value="FIXED"/>
             </map>
           </node>
           <node name="parameter@period">
             <map>
               <entry key="id" value="period"/>
               <entry key="type" value="com.dukascopy.api.Period"/>
-              <entry key="value" value="Hourly"/>
+              <entry key="value" value="4 Hours"/>
             </map>
           </node>
           <node name="parameter@riskPerN">
@@ -54,11 +61,25 @@
               <entry key="value" value="0.01"/>
             </map>
           </node>
+          <node name="parameter@startingEquity">
+            <map>
+              <entry key="id" value="startingEquity"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="50000.0"/>
+            </map>
+          </node>
+          <node name="parameter@stopNTest">
+            <map>
+              <entry key="id" value="stopNTest"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="2.0"/>
+            </map>
+          </node>
           <node name="parameter@traceEveryBar">
             <map>
               <entry key="id" value="traceEveryBar"/>
               <entry key="type" value="boolean"/>
-              <entry key="value" value="true"/>
+              <entry key="value" value="false"/>
             </map>
           </node>
         </node>
