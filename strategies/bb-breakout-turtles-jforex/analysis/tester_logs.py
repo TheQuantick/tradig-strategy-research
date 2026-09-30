@@ -1,0 +1,410 @@
+"""Parse BbTurtleBreakout Historical Tester logs and reduce them to run metrics.
+
+Source of truth for which runs exist is `docs/run-sheet.md`; only rows whose
+ASSERTIONS column reads PASS are loaded. Each log is the tester's message CSV
+(`timestamp,message`), one line per strategy `println`.
+
+Conventions (pinned here, used by every table and figure):
+
+* **Net P&L** is `POSITION_CLOSED net`: fill-to-fill P&L after commission. Fills
+  are at bid/ask, so the spread is already inside it.
+* **Gross P&L** is `POSITION_CLOSED pnl`: the same before commission (spread
+  still included; the tester has no spread-free price to subtract it from).
+* **Equity curves are realised**: they step at position closes only. The
+  strategy's own `RUN_DIAGNOSTICS maxDrawdown` is marked more often and is
+  reported beside the realised figure.
+* **Daily grid** for Sharpe: realised equity on Monday-Friday calendar days,
+  forward-filled, annualised with sqrt(260). Risk-free rate 0.
+* **Years** are calendar: span in days / 365.25.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN_SHEET = ROOT / "docs" / "run-sheet.md"
+MESSAGES = ROOT / "outputs" / "messages"
+
+STARTING_EQUITY = 50_000.0
+MIN_POSITIONS = 30
+M_COMBINATIONS = 20
+TIMEFRAMES = ["1d", "4h", "1h", "15m", "5m"]
+INSTRUMENTS = ["EUR/USD", "USD/JPY", "GBP/USD", "USD/CHF"]
+RUN_ORDER = ["R0", "R1", "R2"]
+MODE_OF_RUN = {"R0": "FIXED", "R1": "UNITS_ONLY", "R2": "FULL"}
+PERIOD_OF_TF = {"1d": "Daily", "4h": "4 Hours", "1h": "Hourly", "15m": "15 Mins", "5m": "5 Mins"}
+
+_KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
+
+
+def parse_kv(text: str) -> dict[str, str]:
+    """`a=1 b=4 Hours c=[1,2]` -> {'a': '1', 'b': '4 Hours', 'c': '[1,2]'}."""
+    return {k: v.strip() for k, v in _KV.findall(text)}
+
+
+def _num(v: str):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return np.nan if v in ("n/a", None) else v
+
+
+# --------------------------------------------------------------------------- run sheet
+
+
+def load_run_sheet(path: Path = RUN_SHEET) -> pd.DataFrame:
+    """Every row of the run table, with the log path resolved.
+
+    `path_note` records a correction: rows whose sheet path points at
+    `outputs/reports/*.csv` (where only the HTML report lives) are read from
+    `outputs/messages/` with the same file name.
+    """
+    rows = []
+    for line in path.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 10 or not cells[0].isdigit():
+            continue
+        n, inst, tf, run, mode, fixed, _strat, log, assertions, notes = cells
+        p = Path(log) if log else None
+        note = ""
+        if p is not None and not p.exists():
+            alt = MESSAGES / p.name
+            if alt.exists():
+                note = f"sheet path {p.parent.name}/ -> messages/"
+                p = alt
+        rows.append(dict(row=int(n), instrument=inst, tf=tf, run=run.strip("*"), mode=mode,
+                         assertions=assertions, notes=notes, log=p, path_note=note))
+    return pd.DataFrame(rows).set_index("row")
+
+
+# --------------------------------------------------------------------------- one log
+
+
+@dataclass
+class Run:
+    row: int
+    instrument: str
+    tf: str
+    run: str
+    log: Path
+    sheet_notes: str = ""
+    path_note: str = ""
+    header: dict = field(default_factory=dict)
+    params: dict = field(default_factory=dict)
+    summary: dict = field(default_factory=dict)
+    diagnostics: dict = field(default_factory=dict)
+    binding: dict = field(default_factory=dict)
+    added_units: dict = field(default_factory=dict)
+    pnl_by_units: pd.DataFrame | None = None
+    matched_size: float = np.nan
+    assertions: str = ""
+    positions: pd.DataFrame | None = None
+    open_at_end_pnl: float = 0.0
+    tag_counts: dict = field(default_factory=dict)
+    sha256: str = ""
+
+    @property
+    def label(self) -> str:
+        return f"{self.instrument} {self.tf} {self.run}"
+
+    @property
+    def mode(self) -> str:
+        return self.header.get("mode", "")
+
+
+def parse_log(path: Path) -> dict:
+    """All structured content of one tester message log."""
+    out = dict(header={}, params={}, summary={}, diagnostics={}, binding={}, added_units={},
+               pnl_by_units=[], matched_size=np.nan, assertions="", fills={}, closes=[], tags={})
+    raw = path.read_bytes()
+    out["sha256"] = hashlib.sha256(raw).hexdigest()
+    for line in raw.decode("utf-8", errors="replace").splitlines():
+        stamp, _, msg = line.partition(",")
+        tag, _, rest = msg.partition(" ")
+        out["tags"][tag] = out["tags"].get(tag, 0) + 1
+        if tag == "RUN_HEADER":
+            out["header"] = parse_kv(rest)
+        elif tag == "RUN_PARAMS":
+            out["params"] = parse_kv(rest)
+        elif tag == "RUN_SUMMARY":
+            out["summary"] = parse_kv(rest)
+        elif tag == "RUN_DIAGNOSTICS":
+            out["diagnostics"] = {k: _num(v) for k, v in parse_kv(rest).items()}
+        elif tag == "BINDING":
+            out["binding"] = {k: _num(v) for k, v in parse_kv(rest).items()}
+        elif tag == "ADDED_UNITS":
+            out["added_units"] = {k: _num(v) for k, v in parse_kv(rest).items()}
+        elif tag == "PNL_BY_UNITS":
+            out["pnl_by_units"].append({k: _num(v) for k, v in parse_kv(rest).items()})
+        elif tag == "MATCHED_SIZE":
+            out["matched_size"] = _num(parse_kv(rest).get("fixedUnits"))
+        elif tag == "ASSERTIONS":
+            out["assertions"] = rest.split(" ", 1)[0]
+        elif tag == "OPEN_AT_END":
+            out["open_at_end"] = out.get("open_at_end", 0.0) + float(parse_kv(rest).get("unrealizedPnl", "nan"))
+        elif tag == "FILL":
+            kv = parse_kv(rest)
+            if kv.get("unit") == "1":
+                out["fills"][int(kv["pos"])] = kv["t"]
+        elif tag == "POSITION_CLOSED":
+            kv = parse_kv(rest)
+            kv["exit_time"] = stamp
+            out["closes"].append(kv)
+    return out
+
+
+def _positions(closes: list[dict], fills: dict) -> pd.DataFrame:
+    cols = ["pos", "side", "cause", "units", "n", "unitSize", "pnl", "commission", "net", "z",
+            "equityAtEntry", "equity"]
+    if not closes:
+        return pd.DataFrame(columns=cols + ["entry_time", "exit_time", "hold_hours", "unitNet"])
+    df = pd.DataFrame(closes)
+    for c in ["pos", "units", "unitSize"]:
+        df[c] = df[c].astype(int)
+    for c in ["n", "pnl", "commission", "net", "z", "equityAtEntry", "equity"]:
+        df[c] = df[c].astype(float)
+    df["unitNet"] = df["unitNet"].map(lambda s: [float(x) for x in s.strip("[]").split(",") if x])
+    df["exit_time"] = pd.to_datetime(df["exit_time"], format="%Y.%m.%d %H:%M:%S")
+    df["entry_time"] = pd.to_datetime(df["pos"].map(fills), format="%Y-%m-%d %H:%M:%S")
+    df["hold_hours"] = (df["exit_time"] - df["entry_time"]).dt.total_seconds() / 3600
+    return df[cols + ["entry_time", "exit_time", "hold_hours", "unitNet"]].sort_values("exit_time").reset_index(drop=True)
+
+
+def load_pass_runs(sheet: pd.DataFrame | None = None) -> list[Run]:
+    """Parse every run whose sheet row reads PASS, in sheet order."""
+    sheet = load_run_sheet() if sheet is None else sheet
+    runs = []
+    for row, r in sheet[sheet["assertions"] == "PASS"].iterrows():
+        p = parse_log(r["log"])
+        run = Run(row=row, instrument=r["instrument"], tf=r["tf"], run=r["run"], log=r["log"],
+                  sheet_notes=r["notes"], path_note=r["path_note"], header=p["header"],
+                  params=p["params"], summary=p["summary"], diagnostics=p["diagnostics"],
+                  binding=p["binding"], added_units=p["added_units"],
+                  pnl_by_units=pd.DataFrame(p["pnl_by_units"]), matched_size=p["matched_size"],
+                  assertions=p["assertions"], positions=_positions(p["closes"], p["fills"]),
+                  open_at_end_pnl=p.get("open_at_end", 0.0), tag_counts=p["tags"], sha256=p["sha256"])
+        runs.append(run)
+    return runs
+
+
+# --------------------------------------------------------------------------- checks
+
+
+def validation_table(runs: list[Run]) -> pd.DataFrame:
+    """Does each log say what its sheet row says, and does it reconcile with itself?
+
+    `issues` lists anything worth a reader's attention; an empty cell means none.
+    """
+    rows = []
+    by_combo = {(r.instrument, r.tf, r.run): r for r in runs}
+    for r in runs:
+        h, s, d = r.header, r.summary, r.diagnostics
+        issues = []
+        if h.get("instrument") != r.instrument:
+            issues.append(f"header instrument {h.get('instrument')}")
+        if h.get("period") != PERIOD_OF_TF[r.tf]:
+            issues.append(f"header period {h.get('period')}")
+        if h.get("mode") != MODE_OF_RUN[r.run]:
+            issues.append(f"header mode {h.get('mode')}")
+        if h.get("riskPerN") != "0.01" or h.get("accountCurrency") != "USD" \
+                or float(h.get("startingEquity", 0)) != STARTING_EQUITY:
+            issues.append("header riskPerN/currency/equity differ from run sheet")
+        if r.run != "R0" and h.get("fixedUnits") != "0":
+            issues.append(f"fixedUnits={h.get('fixedUnits')} (ignored outside FIXED)")
+        if r.run == "R0":
+            r1 = by_combo.get((r.instrument, r.tf, "R1"))
+            if r1 is None:
+                issues.append("R1 not PASS: fixedUnits unverified")
+            elif float(h.get("fixedUnits", 0)) != r1.matched_size:
+                issues.append(f"fixedUnits {h.get('fixedUnits')} != R1 MATCHED_SIZE {r1.matched_size:.0f}")
+        if not s.get("rangeStart", "").startswith("2025-09-01"):
+            issues.append(f"rangeStart {s.get('rangeStart')}")
+        if r.tag_counts.get("DAILY_WINDOW"):
+            issues.append(f"dumpDailyWindow on ({r.tag_counts['DAILY_WINDOW']} lines)")
+        if r.tag_counts.get("OPEN_AT_END"):
+            issues.append(f"position open at end (unrealised {r.open_at_end_pnl:+.2f})")
+        sum_net = r.positions["net"].sum()
+        if abs(sum_net - d.get("netPnl", np.nan)) > 0.05:
+            issues.append(f"sum(net) {sum_net:.2f} != netPnl {d.get('netPnl')}")
+        if len(r.positions) != d.get("positions"):
+            issues.append("position count != RUN_DIAGNOSTICS")
+        if r.sheet_notes:
+            issues.append(f"sheet: {r.sheet_notes}")
+        if r.path_note:
+            issues.append(r.path_note)
+        rows.append(dict(row=r.row, run=r.label, mode=r.mode, positions=len(r.positions),
+                         rangeStart=s.get("rangeStart"), rangeEnd=s.get("rangeEnd"),
+                         assertions=r.assertions, sum_net=round(sum_net, 2),
+                         netPnl_log=d.get("netPnl"), issues="; ".join(issues)))
+    return pd.DataFrame(rows).set_index("row")
+
+
+# --------------------------------------------------------------------------- metrics
+
+
+def daily_equity(r: Run, start: str = "2025-09-01", end: str = "2026-09-28") -> pd.Series:
+    """Realised equity on the Monday-Friday calendar grid, forward-filled."""
+    grid = pd.bdate_range(start, end)
+    eq = pd.Series(STARTING_EQUITY + r.positions["net"].cumsum().to_numpy(),
+                   index=r.positions["exit_time"].dt.normalize())
+    eq = eq.groupby(level=0).last()
+    return eq.reindex(grid.union(eq.index)).ffill().fillna(STARTING_EQUITY).reindex(grid)
+
+
+def _max_dd(equity: np.ndarray) -> tuple[float, float]:
+    peak = np.maximum.accumulate(equity)
+    dd = peak - equity
+    i = int(dd.argmax()) if len(dd) else 0
+    return (float(dd.max()) if len(dd) else 0.0, float(dd[i] / peak[i]) if len(dd) and peak[i] else 0.0)
+
+
+def run_metrics(r: Run) -> dict:
+    p = r.positions
+    net, gross = p["net"], p["pnl"]
+    wins, losses = net[net > 0], net[net <= 0]
+    realised = np.concatenate([[STARTING_EQUITY], STARTING_EQUITY + net.cumsum().to_numpy()])
+    dd_usd, dd_pct = _max_dd(realised)
+    daily = daily_equity(r)
+    ret = daily.pct_change().dropna()
+    sharpe = float(ret.mean() / ret.std() * np.sqrt(260)) if ret.std() > 0 else np.nan
+    years = (daily.index[-1] - daily.index[0]).days / 365.25
+    added = p["unitNet"].map(lambda u: sum(u[1:]))
+    d, b = r.diagnostics, r.binding
+    return {
+        "row": r.row, "instrument": r.instrument, "tf": r.tf, "run": r.run, "mode": r.mode,
+        "positions": len(p),
+        "insufficient": len(p) < MIN_POSITIONS,
+        "net_pnl": net.sum(),
+        "open_pnl_at_end": r.open_at_end_pnl,
+        "equity_change_mtm": d.get("equityChange"),
+        "sign_flips_with_open": np.sign(net.sum()) != np.sign(d.get("equityChange", np.nan)),
+        "gross_pnl_before_commission": gross.sum(),
+        "commission": p["commission"].sum(),
+        "spread_cost_est": d.get("spreadCostEst"),
+        "return_pct": 100 * net.sum() / STARTING_EQUITY,
+        "win_rate_pct": 100 * len(wins) / len(p) if len(p) else np.nan,
+        "avg_win": wins.mean(),
+        "avg_loss": losses.mean(),
+        "profit_factor_net": wins.sum() / -losses.sum() if losses.sum() < 0 else np.nan,
+        "expectancy": net.mean(),
+        "stdev_losses": losses.std(ddof=1) if len(losses) > 1 else np.nan,
+        "largest_loss": net.min(),
+        "max_dd_realised_usd": dd_usd,
+        "max_dd_realised_pct": 100 * dd_pct,
+        "max_dd_log_usd": d.get("maxDrawdown"),
+        "sharpe_daily_net": sharpe,
+        "sharpe_se": 1 / np.sqrt(years) if years > 0 else np.nan,
+        "cov_n_z": d.get("covNZ"),
+        "added_units_pnl": added.sum(),
+        "adds": int(p["units"].sum() - len(p)),
+        "reach2_pct": b.get("reach2"), "reach3_pct": b.get("reach3"), "reach4_pct": b.get("reach4"),
+        "exit_stop_pct": b.get("exitStop"), "exit_host_pct": b.get("exitHost"),
+        "hold_median_h": p["hold_hours"].median(),
+        "hold_p90_h": p["hold_hours"].quantile(0.9),
+        "fills": d.get("fills"),
+    }
+
+
+def metrics_table(runs: list[Run]) -> pd.DataFrame:
+    return pd.DataFrame([run_metrics(r) for r in runs]).set_index("row")
+
+
+def pnl_by_units_table(runs: list[Run]) -> pd.DataFrame:
+    """Net P&L by Units at exit (1-4), R2 runs only; recomputed from positions."""
+    rows = []
+    for r in runs:
+        if r.run != "R2":
+            continue
+        g = r.positions.groupby("units")["net"]
+        for k in range(1, 5):
+            s = g.get_group(k) if k in g.groups else pd.Series(dtype=float)
+            rows.append(dict(combo=f"{r.instrument} {r.tf}", units=k, count=len(s), total=s.sum(),
+                             mean=s.mean() if len(s) else np.nan))
+    return pd.DataFrame(rows)
+
+
+# --------------------------------------------------------------------------- pre-registered comparisons
+
+
+def falsification_table(metrics: pd.DataFrame) -> pd.DataFrame:
+    """Spec section 2 checks per instrument x timeframe, using PASS runs only.
+
+    (A) holds if R1 stdev of losing positions < R0's.
+    (B) holds if the summed net P&L of added Units (2-4) in R2 > 0.
+    Overall holds if R2 net P&L > R0 net P&L.
+    A check whose runs are not all PASS is `n/a`.
+    """
+    rows = []
+    for inst in INSTRUMENTS:
+        for tf in TIMEFRAMES:
+            m = metrics[(metrics["instrument"] == inst) & (metrics["tf"] == tf)].set_index("run")
+            get = lambda run, col: m.at[run, col] if run in m.index else np.nan
+            have = set(m.index)
+            a = ("holds" if get("R1", "stdev_losses") < get("R0", "stdev_losses") else "falsified") \
+                if {"R0", "R1"} <= have else "n/a"
+            b = ("holds" if get("R2", "added_units_pnl") > 0 else "falsified") if "R2" in have else "n/a"
+            o = ("holds" if get("R2", "net_pnl") > get("R0", "net_pnl") else "falsified") \
+                if {"R0", "R2"} <= have else "n/a"
+            rows.append(dict(
+                instrument=inst, tf=tf, runs_pass=",".join(sorted(have)) or "-",
+                insufficient=bool(m["insufficient"].any()) if len(m) else np.nan,
+                R0_net=get("R0", "net_pnl"), R1_net=get("R1", "net_pnl"), R2_net=get("R2", "net_pnl"),
+                A_R1_minus_R0_net=get("R1", "net_pnl") - get("R0", "net_pnl"),
+                A_stdev_losses_R0=get("R0", "stdev_losses"), A_stdev_losses_R1=get("R1", "stdev_losses"),
+                A_cov_n_z_R1=get("R1", "cov_n_z"),
+                B_R2_minus_R1_net=get("R2", "net_pnl") - get("R1", "net_pnl"),
+                B_added_units_pnl_R2=get("R2", "added_units_pnl"),
+                A=a, B=b, overall=o))
+    return pd.DataFrame(rows)
+
+
+def consistency_table(falsification: pd.DataFrame) -> pd.DataFrame:
+    """Spec section 9 consistency rule: sign of R2 - R1 on adjacent timeframes of
+    the same instrument. Only combinations with both R1 and R2 PASS have a sign."""
+    sign = falsification.pivot(index="instrument", columns="tf", values="B_R2_minus_R1_net")
+    sign = np.sign(sign.reindex(index=INSTRUMENTS, columns=TIMEFRAMES))
+    rows = []
+    for inst in INSTRUMENTS:
+        for i, tf in enumerate(TIMEFRAMES):
+            s = sign.at[inst, tf]
+            if np.isnan(s):
+                continue
+            nbrs = [TIMEFRAMES[j] for j in (i - 1, i + 1) if 0 <= j < len(TIMEFRAMES)]
+            known = [sign.at[inst, t] for t in nbrs if not np.isnan(sign.at[inst, t])]
+            rows.append(dict(instrument=inst, tf=tf, sign_R2_minus_R1="+" if s > 0 else "-",
+                             adjacent_known=len(known),
+                             adjacent_same_sign=sum(k == s for k in known),
+                             consistent=bool(known) and all(k == s for k in known)))
+    return pd.DataFrame(rows)
+
+
+def provenance(runs: list[Run]) -> pd.DataFrame:
+    return pd.DataFrame([dict(row=r.row, run=r.label, file=r.log.name, bytes=r.log.stat().st_size,
+                              sha256=r.sha256[:16]) for r in runs]).set_index("row")
+
+
+def config_hash(runs: list[Run]) -> str:
+    h = hashlib.sha256()
+    for r in runs:
+        h.update(r.sha256.encode())
+    return h.hexdigest()[:12]
+
+
+def concentration_table(runs: list[Run]) -> pd.DataFrame:
+    """How much of a run's net P&L rests on its best positions."""
+    rows = []
+    for r in runs:
+        net = r.positions["net"].sort_values(ascending=False)
+        rows.append(dict(row=r.row, run=r.label, mode=r.mode, positions=len(net), net_pnl=net.sum(),
+                         best_position=net.iloc[0], net_without_best=net.iloc[1:].sum(),
+                         top5_sum=net.iloc[:5].sum(), net_without_top5=net.iloc[5:].sum(),
+                         four_unit_positions=int((r.positions["units"] == 4).sum()),
+                         four_unit_net=r.positions.loc[r.positions["units"] == 4, "net"].sum()))
+    return pd.DataFrame(rows).set_index("row")

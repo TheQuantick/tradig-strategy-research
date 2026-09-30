@@ -1,0 +1,229 @@
+"""Figures for the PASS-run analysis. Every function returns a Figure.
+
+Palette: the dataviz reference instance (light mode), validated all-pairs for
+the three categorical slots used here. Profit/loss heatmaps use its blue<->red
+diverging pair with a gray zero midpoint.
+"""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+from matplotlib.ticker import FuncFormatter
+
+from . import tester_logs as tl
+
+SURFACE = "#fcfcfb"
+INK = "#0b0b0b"
+INK_2 = "#52514e"
+MUTED = "#898781"
+GRID = "#e1e0d9"
+BASELINE = "#c3c2b7"
+SLOT = ["#2a78d6", "#eb6834", "#1baf7a"]
+RUN_COLOR = {"R0": SLOT[0], "R1": SLOT[1], "R2": SLOT[2]}
+RUN_STYLE = {"R0": ":", "R1": "--", "R2": "-"}
+RUN_NAME = {"R0": "R0 FIXED", "R1": "R1 UNITS_ONLY", "R2": "R2 FULL"}
+PNL_CMAP = LinearSegmentedColormap.from_list("pnl", ["#e34948", "#f0efec", "#2a78d6"])
+USD = FuncFormatter(lambda v, _: f"{v:,.0f}")
+
+plt.rcParams.update({
+    "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+    "axes.edgecolor": BASELINE, "axes.labelcolor": INK_2, "text.color": INK,
+    "xtick.color": MUTED, "ytick.color": MUTED, "axes.titlecolor": INK,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "grid.linestyle": "-",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "font.family": "sans-serif", "font.size": 9, "axes.titlesize": 10, "lines.linewidth": 2,
+    "legend.frameon": False,
+})
+
+
+def _caption(fig, cfg: str, note: str = "") -> None:
+    fig.text(0.01, 0.005, f"config {cfg}" + (f" · {note}" if note else ""), color=MUTED, fontsize=7)
+
+
+def _cum(r: tl.Run, col: str) -> pd.Series:
+    p = r.positions
+    start = pd.Series([0.0], index=[pd.Timestamp("2025-09-01")])
+    return pd.concat([start, pd.Series(p[col].cumsum().to_numpy(), index=p["exit_time"])])
+
+
+def pnl_curves(runs: list[tl.Run], cfg: str) -> plt.Figure:
+    """Cumulative realised P&L per profitable run: net (after commission) and
+    gross (before commission; spread inside both). One panel per run."""
+    n = len(runs)
+    cols = 3
+    rows = int(np.ceil(n / cols))
+    fig, axes = plt.subplots(rows, cols, figsize=(13, 3.1 * rows), sharex=True, squeeze=False)
+    for ax, r in zip(axes.flat, runs):
+        net, gross = _cum(r, "net"), _cum(r, "pnl")
+        ax.step(gross.index, gross.values, where="post", color=SLOT[1], lw=1.5, ls="--",
+                label="gross (before commission)")
+        ax.step(net.index, net.values, where="post", color=SLOT[0], lw=2, label="net")
+        ax.axhline(0, color=BASELINE, lw=1)
+        flag = " · <30 positions" if len(r.positions) < tl.MIN_POSITIONS else ""
+        ax.set_title(f"{r.label} ({r.mode}) · row {r.row}\n"
+                     f"net {net.iloc[-1]:+,.0f} USD · {len(r.positions)} positions{flag}",
+                     loc="left", fontsize=9)
+        ax.yaxis.set_major_formatter(USD)
+        ax.set_ylabel("USD")
+    for ax in axes.flat[n:]:
+        ax.set_visible(False)
+    axes.flat[0].legend(loc="upper left", fontsize=8)
+    fig.autofmt_xdate()
+    fig.suptitle("Cumulative realised P&L, runs with net P&L > 0", x=0.01, ha="left", fontsize=12)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+    _caption(fig, cfg, "steps at position closes; 2025-09-01 → 2026-09-28")
+    return fig
+
+
+def combo_curves(runs: list[tl.Run], combos: list[tuple[str, str]], cfg: str) -> plt.Figure:
+    """Net cumulative P&L of every PASS run (R0/R1/R2) in the given combinations,
+    so a profitable run can be read against its siblings."""
+    fig, axes = plt.subplots(1, len(combos), figsize=(4.4 * len(combos), 3.4), squeeze=False, sharey=True)
+    for ax, (inst, tf) in zip(axes.flat, combos):
+        for r in [x for x in runs if x.instrument == inst and x.tf == tf]:
+            c = _cum(r, "net")
+            ax.step(c.index, c.values, where="post", color=RUN_COLOR[r.run], ls=RUN_STYLE[r.run],
+                    label=f"{RUN_NAME[r.run]} {c.iloc[-1]:+,.0f}")
+        ax.axhline(0, color=BASELINE, lw=1)
+        ax.set_title(f"{inst} {tf}", loc="left")
+        ax.yaxis.set_major_formatter(USD)
+        ax.legend(loc="upper left", fontsize=8)
+        ax.tick_params(axis="x", labelrotation=30)
+    axes.flat[0].set_ylabel("net P&L, USD")
+    fig.suptitle("Net cumulative P&L of all PASS runs in each combination that has a profitable run",
+                 x=0.01, ha="left", fontsize=11)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+    _caption(fig, cfg)
+    return fig
+
+
+def drawdown_curves(runs: list[tl.Run], cfg: str) -> plt.Figure:
+    """Realised drawdown from the running peak, USD, one panel per run, shared scale."""
+    cols = 3
+    rows = int(np.ceil(len(runs) / cols))
+    fig, axes = plt.subplots(rows, cols, figsize=(13, 2.4 * rows), sharex=True, sharey=True, squeeze=False)
+    for ax, r in zip(axes.flat, runs):
+        eq = tl.STARTING_EQUITY + _cum(r, "net")
+        dd = eq - eq.cummax()
+        ax.fill_between(dd.index, dd.values, 0, step="post", color=SLOT[0], alpha=0.25, lw=0)
+        ax.step(dd.index, dd.values, where="post", color=SLOT[0], lw=1.5)
+        ax.axhline(0, color=BASELINE, lw=1)
+        ax.set_title(f"{r.label} · max {dd.min():,.0f} USD", loc="left", fontsize=9)
+        ax.yaxis.set_major_formatter(USD)
+    for ax in axes.flat[len(runs):]:
+        ax.set_visible(False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("USD")
+    fig.autofmt_xdate()
+    fig.suptitle("Realised drawdown from running peak, profitable runs", x=0.01, ha="left", fontsize=12)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.96))
+    _caption(fig, cfg)
+    return fig
+
+
+def pnl_heatmaps(metrics: pd.DataFrame, cfg: str) -> plt.Figure:
+    """Net P&L by instrument x timeframe, one panel per run type. Blank = no PASS run."""
+    lim = metrics["net_pnl"].abs().max()
+    norm = TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.4), sharey=True)
+    for ax, run in zip(axes, tl.RUN_ORDER):
+        m = metrics[metrics["run"] == run].pivot(index="instrument", columns="tf", values="net_pnl")
+        m = m.reindex(index=tl.INSTRUMENTS, columns=tl.TIMEFRAMES)
+        im = ax.imshow(m.to_numpy(dtype=float), cmap=PNL_CMAP, norm=norm, aspect="auto")
+        for (i, j), v in np.ndenumerate(m.to_numpy(dtype=float)):
+            ax.text(j, i, "no PASS" if np.isnan(v) else f"{v:+,.0f}", ha="center", va="center",
+                    fontsize=8, color=MUTED if np.isnan(v) else INK)
+        ax.set_xticks(range(len(tl.TIMEFRAMES)), tl.TIMEFRAMES)
+        ax.set_yticks(range(len(tl.INSTRUMENTS)), tl.INSTRUMENTS)
+        ax.grid(False)
+        ax.set_title(RUN_NAME[run], loc="left")
+    fig.colorbar(im, ax=axes, shrink=0.85, format=USD, label="net P&L, USD")
+    fig.suptitle("Net realised P&L by instrument × timeframe (blue profit, red loss)", x=0.01, ha="left", fontsize=11)
+    _caption(fig, cfg)
+    return fig
+
+
+def cost_bars(metrics: pd.DataFrame, cfg: str) -> plt.Figure:
+    """Gross (before commission), commission and estimated spread per timeframe,
+    summed over PASS runs. The spread is inside gross; its bar is the strategy's estimate."""
+    g = metrics.groupby("tf")[["gross_pnl_before_commission", "commission", "spread_cost_est"]].sum().reindex(tl.TIMEFRAMES)
+    x = np.arange(len(g))
+    fig, ax = plt.subplots(figsize=(8, 3.4))
+    ax.bar(x - 0.27, g["gross_pnl_before_commission"], 0.26, color=SLOT[0], label="gross P&L before commission (spread inside)")
+    ax.bar(x, -g["commission"], 0.26, color=SLOT[1], label="commission (negative)")
+    ax.bar(x + 0.27, -g["spread_cost_est"], 0.26, color=SLOT[2], label="estimated spread (negative, already inside gross)")
+    ax.axhline(0, color=BASELINE, lw=1)
+    ax.set_xticks(x, g.index)
+    ax.yaxis.set_major_formatter(USD)
+    ax.set_ylabel("USD, summed over PASS runs")
+    ax.set_title("Where the losses come from, by timeframe", loc="left")
+    ax.legend(fontsize=8)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _caption(fig, cfg, "spread is the strategy's spreadCostEst, an estimate; it is already paid inside gross")
+    return fig
+
+
+def pnl_by_units_bars(table: pd.DataFrame, cfg: str) -> plt.Figure:
+    """R2 net P&L by Units at exit (1-4), per combination."""
+    combos = table["combo"].unique()
+    fig, ax = plt.subplots(figsize=(12, 3.6))
+    w = 0.2
+    colors = ["#9ec5f4", "#5598e7", "#256abf", "#0d366b"]
+    x = np.arange(len(combos))
+    for k in range(1, 5):
+        v = table[table["units"] == k].set_index("combo").reindex(combos)["total"]
+        ax.bar(x + (k - 2.5) * w, v, w * 0.92, color=colors[k - 1], label=f"{k} Unit{'s' if k > 1 else ''} at exit")
+    ax.axhline(0, color=BASELINE, lw=1)
+    ax.set_xticks(x, combos, rotation=30, ha="right")
+    ax.yaxis.set_major_formatter(USD)
+    ax.set_ylabel("net P&L, USD")
+    ax.set_title("R2 FULL: net P&L by Units at exit (test of B)", loc="left")
+    ax.legend(ncol=4, fontsize=8)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _caption(fig, cfg)
+    return fig
+
+
+def exit_composition(metrics: pd.DataFrame, cfg: str) -> plt.Figure:
+    """Share of exits by stop vs host EXIT, per PASS run."""
+    order = metrics["tf"].map(tl.TIMEFRAMES.index) * 100 + metrics["instrument"].map(tl.INSTRUMENTS.index) * 10 \
+        + metrics["run"].map(tl.RUN_ORDER.index)
+    m = metrics.loc[order.sort_values().index]
+    labels = m["instrument"] + " " + m["tf"] + " " + m["run"]
+    fig, ax = plt.subplots(figsize=(13, 3.6))
+    x = np.arange(len(m))
+    ax.bar(x, m["exit_stop_pct"], 0.8, color=SLOT[1], label="stop")
+    ax.bar(x, m["exit_host_pct"], 0.8, bottom=m["exit_stop_pct"], color=SLOT[0], label="host EXIT",
+           edgecolor=SURFACE, linewidth=1)
+    ax.set_xticks(x, labels, rotation=90, fontsize=7)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("% of positions")
+    ax.set_title("Exit reason by run", loc="left")
+    ax.legend(ncol=2, fontsize=8, loc="upper right")
+    ax.grid(axis="x", visible=False)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _caption(fig, cfg)
+    return fig
+
+
+def holding_hist(runs: list[tl.Run], cfg: str) -> plt.Figure:
+    """Holding period per timeframe, one trade list per combination (R1, else R0,
+    else R2): the host signals are the same in every mode, so pooling modes would
+    count each trade two or three times."""
+    fig, axes = plt.subplots(1, len(tl.TIMEFRAMES), figsize=(14, 2.8))
+    for ax, tf in zip(axes, tl.TIMEFRAMES):
+        pick = {}
+        for r in sorted((r for r in runs if r.tf == tf), key=lambda r: ["R1", "R0", "R2"].index(r.run)):
+            pick.setdefault(r.instrument, r)
+        h = pd.concat([r.positions["hold_hours"] for r in pick.values()])
+        ax.hist(h.dropna(), bins=30, color=SLOT[0], edgecolor=SURFACE, linewidth=0.8)
+        ax.axvline(h.median(), color=INK_2, lw=1)
+        ax.set_title(f"{tf}: median {h.median():.1f} h", loc="left", fontsize=9)
+        ax.set_xlabel("hours held")
+    axes[0].set_ylabel("positions")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    _caption(fig, cfg, "one run per combination (R1, else R0, else R2), instruments pooled")
+    return fig
