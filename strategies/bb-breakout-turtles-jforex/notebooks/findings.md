@@ -55,7 +55,7 @@ known adjacent timeframes:
   overall.
 
 No positive pyramiding effect passes the consistency rule on a profitable combination. No
-Bonferroni test was run (see open item 6).
+Bonferroni test was run (see open item 5).
 
 **5. How pyramiding pays when it pays.**
 

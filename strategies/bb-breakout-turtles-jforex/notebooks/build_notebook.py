@@ -227,11 +227,10 @@ md("""
 |---|---|---|---|
 | 1 | 15 of 60 runs are not PASS (rows 1-6, 8, 16-18, 30, 43, 45, 52, 57). | Excluded. Combinations missing a run show `n/a` for the checks that need it. | EUR/USD 1d, USD/JPY 1d and 4h have no PASS run at all; GBP/USD 15m has R0 only. |
 | 2 | Rows 44 and 53 (R0) were run with an R1 that is not PASS. | Included; `fixedUnits` cannot be verified against a MATCHED_SIZE. | Their R0 numbers, if the rerun R1 prints a different MATCHED_SIZE. |
-| 3 | Five sheet paths point to `outputs/reports/*.csv`, where only the HTML exists (rows 28, 40, 42, 46, 56). | Read from `outputs/messages/` with the same name; each header matches its row. | Nothing, if the sheet is corrected. |
-| 4 | Row 51 ran with `dumpDailyWindow = true` (run sheet says false). | Included: it adds log lines only. | Nothing expected. |
-| 5 | Row 60 (USD/CHF 5m R2) has 1,143 positions against 1,144 in R0/R1. | Included as is. | A small difference in the USD/CHF 5m comparisons. |
-| 6 | The spec asks for a Bonferroni threshold but defines no test statistic for a p-value. | Only the consistency rule is evaluated. | Which findings count as carried forward. |
-| 7 | Positions open at the end (rows 7, 9, 22-24, 34-36) are not in realised P&L. | Reported in `open_pnl_at_end`; no run changes sign. | Net P&L of those runs by the open amount. |
+| 3 | Row 51 ran with `dumpDailyWindow = true` (run sheet says false). | Included: it adds log lines only. | Nothing expected. |
+| 4 | Row 60 (USD/CHF 5m R2) has 1,143 positions against 1,144 in R0/R1. | Included as is. | A small difference in the USD/CHF 5m comparisons. |
+| 5 | The spec asks for a Bonferroni threshold but defines no test statistic for a p-value. | Only the consistency rule is evaluated. | Which findings count as carried forward. |
+| 6 | Positions open at the end (rows 7, 9, 22-24, 34-36) are not in realised P&L. | Reported in `open_pnl_at_end`; no run changes sign. | Net P&L of those runs by the open amount. |
 """)
 
 nb = nbf.v4.new_notebook(cells=cells)
