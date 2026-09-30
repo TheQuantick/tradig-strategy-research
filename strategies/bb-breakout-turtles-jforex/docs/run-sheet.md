@@ -4,91 +4,94 @@
 
 ## Fixed for every run (do not change between runs)
 
-| Tester setting | Value |
-|---|---|
-| Date range | **2020-09-01 00:00 → 2026-09-22 23:59** (TSR-3's range, so signals are comparable) |
-| Data / tick mode | Every tick |
-| Account currency | USD |
-| Initial deposit | 50,000 |
-| Leverage | 1:30 (the tester does not enforce it; the strategy's 20x cap applies) |
-| Commission / spread | Tester defaults |
 
-| Strategy parameter | Value |
-|---|---|
-| riskPerN | **0.01** in every run (R0, R1 and R2 of a combination must share it) |
-| startingEquity | 50000 |
-| stopNTest | 2.0 |
-| traceEveryBar / dumpSqueezeWindow / dumpDailyWindow | false |
+| Tester setting      | Value                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Date range          | **2025-09-01 00:00 → 2026-09-28 23:59** (one year; shortened from TSR-3's 2020-09-01 → 2026-09-22 to keep the 5m runs tractable, so signals are not directly comparable with TSR-3) |
+| Data / tick mode    | Every tick                                                                                                                                                                            |
+| Account currency    | USD                                                                                                                                                                                   |
+| Initial deposit     | 50,000                                                                                                                                                                                |
+| Leverage            | 1:30 (the tester does not enforce it; the strategy's 20x cap applies)                                                                                                                 |
+| Commission / spread | Tester defaults                                                                                                                                                                       |
+
+
+| Strategy parameter                                  | Value                                                                |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| riskPerN                                            | **0.01** in every run (R0, R1 and R2 of a combination must share it) |
+| startingEquity                                      | 50000                                                                |
+| stopNTest                                           | 2.0                                                                  |
+| traceEveryBar / dumpSqueezeWindow / dumpDailyWindow | false                                                                |
 
 ## Per-run rules
 
 - **Order within a combination:** R1 first, then R0, then R2. R0's `fixedUnits` is the number in R1's line `MATCHED_SIZE fixedUnits=NNNNNN`.
 - **The tester chart and the strategy must name the same instrument and period.** TSR-3 lost runs to a chart instrument that differed from the `instrument` parameter.
 - **Header check before accepting a run:** `RUN_HEADER … mode=<mode> riskPerN=0.01 fixedUnits=<value> instrument=<instrument> period=<period> accountCurrency=USD startingEquity=50000.0 accountEquity=50000.0`, with no `TEST_RUN`.
-- **Accept a run only if** the log ends with `ASSERTIONS PASS` and `RUN_SUMMARY rangeStart/rangeEnd` cover the date range above. `flag=INSUFFICIENT_DATA` (fewer than 30 positions) is expected on 1d and possibly 4h; it is a result, not a failure.
+- **Accept a run only if** the log ends with `ASSERTIONS PASS` and `RUN_SUMMARY rangeStart/rangeEnd` cover the date range above. `flag=INSUFFICIENT_DATA` (fewer than 30 positions) is expected on 1d and 4h, and possible on 1h, over one year; it is a result, not a failure.
 - Rows are ordered slowest-last: 1d runs finish in minutes, 5m runs over six years of ticks take much longer.
 
 ## Runs
 
-| # | Instrument | TF | Run | mode | fixedUnits | Strategy instrument / period | Log file (`outputs/messages/…csv`) | ASSERTIONS | Notes |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | EUR/USD | 1d | **R1** | UNITS_ONLY | 0 | EURUSD / DAILY | | | |
-| 2 | EUR/USD | 1d | **R0** | FIXED | ← R1 `MATCHED_SIZE` | EURUSD / DAILY | | | |
-| 3 | EUR/USD | 1d | **R2** | FULL | 0 | EURUSD / DAILY | | | |
-| 4 | USD/JPY | 1d | **R1** | UNITS_ONLY | 0 | USDJPY / DAILY | | | |
-| 5 | USD/JPY | 1d | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDJPY / DAILY | | | |
-| 6 | USD/JPY | 1d | **R2** | FULL | 0 | USDJPY / DAILY | | | |
-| 7 | GBP/USD | 1d | **R1** | UNITS_ONLY | 0 | GBPUSD / DAILY | | | |
-| 8 | GBP/USD | 1d | **R0** | FIXED | ← R1 `MATCHED_SIZE` | GBPUSD / DAILY | | | |
-| 9 | GBP/USD | 1d | **R2** | FULL | 0 | GBPUSD / DAILY | | | |
-| 10 | USD/CHF | 1d | **R1** | UNITS_ONLY | 0 | USDCHF / DAILY | | | |
-| 11 | USD/CHF | 1d | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDCHF / DAILY | | | |
-| 12 | USD/CHF | 1d | **R2** | FULL | 0 | USDCHF / DAILY | | | |
-| 13 | EUR/USD | 4h | **R1** | UNITS_ONLY | 0 | EURUSD / FOUR_HOURS | | | |
-| 14 | EUR/USD | 4h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | EURUSD / FOUR_HOURS | | | |
-| 15 | EUR/USD | 4h | **R2** | FULL | 0 | EURUSD / FOUR_HOURS | | | |
-| 16 | USD/JPY | 4h | **R1** | UNITS_ONLY | 0 | USDJPY / FOUR_HOURS | | | |
-| 17 | USD/JPY | 4h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDJPY / FOUR_HOURS | | | |
-| 18 | USD/JPY | 4h | **R2** | FULL | 0 | USDJPY / FOUR_HOURS | | | |
-| 19 | GBP/USD | 4h | **R1** | UNITS_ONLY | 0 | GBPUSD / FOUR_HOURS | | | |
-| 20 | GBP/USD | 4h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | GBPUSD / FOUR_HOURS | | | |
-| 21 | GBP/USD | 4h | **R2** | FULL | 0 | GBPUSD / FOUR_HOURS | | | |
-| 22 | USD/CHF | 4h | **R1** | UNITS_ONLY | 0 | USDCHF / FOUR_HOURS | | | |
-| 23 | USD/CHF | 4h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDCHF / FOUR_HOURS | | | |
-| 24 | USD/CHF | 4h | **R2** | FULL | 0 | USDCHF / FOUR_HOURS | | | |
-| 25 | EUR/USD | 1h | **R1** | UNITS_ONLY | 0 | EURUSD / ONE_HOUR | | | |
-| 26 | EUR/USD | 1h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | EURUSD / ONE_HOUR | | | |
-| 27 | EUR/USD | 1h | **R2** | FULL | 0 | EURUSD / ONE_HOUR | | | |
-| 28 | USD/JPY | 1h | **R1** | UNITS_ONLY | 0 | USDJPY / ONE_HOUR | | | |
-| 29 | USD/JPY | 1h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDJPY / ONE_HOUR | | | |
-| 30 | USD/JPY | 1h | **R2** | FULL | 0 | USDJPY / ONE_HOUR | | | |
-| 31 | GBP/USD | 1h | **R1** | UNITS_ONLY | 0 | GBPUSD / ONE_HOUR | | | |
-| 32 | GBP/USD | 1h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | GBPUSD / ONE_HOUR | | | |
-| 33 | GBP/USD | 1h | **R2** | FULL | 0 | GBPUSD / ONE_HOUR | | | |
-| 34 | USD/CHF | 1h | **R1** | UNITS_ONLY | 0 | USDCHF / ONE_HOUR | | | |
-| 35 | USD/CHF | 1h | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDCHF / ONE_HOUR | | | |
-| 36 | USD/CHF | 1h | **R2** | FULL | 0 | USDCHF / ONE_HOUR | | | |
-| 37 | EUR/USD | 15m | **R1** | UNITS_ONLY | 0 | EURUSD / FIFTEEN_MINS | | | |
-| 38 | EUR/USD | 15m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | EURUSD / FIFTEEN_MINS | | | |
-| 39 | EUR/USD | 15m | **R2** | FULL | 0 | EURUSD / FIFTEEN_MINS | | | |
-| 40 | USD/JPY | 15m | **R1** | UNITS_ONLY | 0 | USDJPY / FIFTEEN_MINS | | | |
-| 41 | USD/JPY | 15m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDJPY / FIFTEEN_MINS | | | |
-| 42 | USD/JPY | 15m | **R2** | FULL | 0 | USDJPY / FIFTEEN_MINS | | | |
-| 43 | GBP/USD | 15m | **R1** | UNITS_ONLY | 0 | GBPUSD / FIFTEEN_MINS | | | |
-| 44 | GBP/USD | 15m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | GBPUSD / FIFTEEN_MINS | | | |
-| 45 | GBP/USD | 15m | **R2** | FULL | 0 | GBPUSD / FIFTEEN_MINS | | | |
-| 46 | USD/CHF | 15m | **R1** | UNITS_ONLY | 0 | USDCHF / FIFTEEN_MINS | | | |
-| 47 | USD/CHF | 15m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDCHF / FIFTEEN_MINS | | | |
-| 48 | USD/CHF | 15m | **R2** | FULL | 0 | USDCHF / FIFTEEN_MINS | | | |
-| 49 | EUR/USD | 5m | **R1** | UNITS_ONLY | 0 | EURUSD / FIVE_MINS | | | |
-| 50 | EUR/USD | 5m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | EURUSD / FIVE_MINS | | | |
-| 51 | EUR/USD | 5m | **R2** | FULL | 0 | EURUSD / FIVE_MINS | | | |
-| 52 | USD/JPY | 5m | **R1** | UNITS_ONLY | 0 | USDJPY / FIVE_MINS | | | |
-| 53 | USD/JPY | 5m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDJPY / FIVE_MINS | | | |
-| 54 | USD/JPY | 5m | **R2** | FULL | 0 | USDJPY / FIVE_MINS | | | |
-| 55 | GBP/USD | 5m | **R1** | UNITS_ONLY | 0 | GBPUSD / FIVE_MINS | | | |
-| 56 | GBP/USD | 5m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | GBPUSD / FIVE_MINS | | | |
-| 57 | GBP/USD | 5m | **R2** | FULL | 0 | GBPUSD / FIVE_MINS | | | |
-| 58 | USD/CHF | 5m | **R1** | UNITS_ONLY | 0 | USDCHF / FIVE_MINS | | | |
-| 59 | USD/CHF | 5m | **R0** | FIXED | ← R1 `MATCHED_SIZE` | USDCHF / FIVE_MINS | | | |
-| 60 | USD/CHF | 5m | **R2** | FULL | 0 | USDCHF / FIVE_MINS | | | |
+
+| #  | Instrument | TF  | Run    | mode       | fixedUnits          | Strategy instrument / period | Log file (`outputs/messages/…csv`)                                                                                                                        | ASSERTIONS | Notes                                                             |
+| -- | ---------- | --- | ------ | ---------- | ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------- |
+| 1  | EUR/USD    | 1d  | **R1** | UNITS_ONLY | 0                   | EURUSD / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_27092026_224344.csv           |            | RERUN: six-year range                                             |
+| 2  | EUR/USD    | 1d  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | EURUSD / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_27092026_225345.csv           |            | RERUN: six-year range; use the new R1's MATCHED_SIZE              |
+| 3  | EUR/USD    | 1d  | **R2** | FULL       | 0                   | EURUSD / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_27092026_230349.csv           |            | RERUN: six-year range                                             |
+| 4  | USD/JPY    | 1d  | **R1** | UNITS_ONLY | 0                   | USDJPY / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_27092026_233032.csvassertions |            | RERUN: six-year range                                             |
+| 5  | USD/JPY    | 1d  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDJPY / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_002426.csv           |            | RERUN: six-year range; use the new R1's MATCHED_SIZE              |
+| 6  | USD/JPY    | 1d  | **R2** | FULL       | 0                   | USDJPY / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_004119.csv           |            | RERUN: six-year range                                             |
+| 7  | GBP/USD    | 1d  | **R1** | UNITS_ONLY | 0                   | GBPUSD / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_165455.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 8  | GBP/USD    | 1d  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | GBPUSD / DAILY               |                                                                                                                                                            |            | RERUN: log is UNITS_ONLY, not FIXED; use fixedUnits=61000 (row 7) |
+| 9  | GBP/USD    | 1d  | **R2** | FULL       | 0                   | GBPUSD / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_164907.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 10 | USD/CHF    | 1d  | **R1** | UNITS_ONLY | 0                   | USDCHF / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_015337.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 11 | USD/CHF    | 1d  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDCHF / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_015551.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 12 | USD/CHF    | 1d  | **R2** | FULL       | 0                   | USDCHF / DAILY               | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_014958.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 13 | EUR/USD    | 4h  | **R1** | UNITS_ONLY | 0                   | EURUSD / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_194450.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 14 | EUR/USD    | 4h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | EURUSD / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_195808.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 15 | EUR/USD    | 4h  | **R2** | FULL       | 0                   | EURUSD / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_193842.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 16 | USD/JPY    | 4h  | **R1** | UNITS_ONLY | 0                   | USDJPY / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_005630.csv           |            | RERUN: six-year range                                             |
+| 17 | USD/JPY    | 4h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDJPY / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_011332.csv           |            | RERUN: six-year range; use the new R1's MATCHED_SIZE              |
+| 18 | USD/JPY    | 4h  | **R2** | FULL       | 0                   | USDJPY / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_013033.csv           |            | RERUN: six-year range                                             |
+| 19 | GBP/USD    | 4h  | **R1** | UNITS_ONLY | 0                   | GBPUSD / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_163920.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 20 | GBP/USD    | 4h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | GBPUSD / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_164340.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 21 | GBP/USD    | 4h  | **R2** | FULL       | 0                   | GBPUSD / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_130518.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 22 | USD/CHF    | 4h  | **R1** | UNITS_ONLY | 0                   | USDCHF / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_014522.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 23 | USD/CHF    | 4h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDCHF / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_014730.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 24 | USD/CHF    | 4h  | **R2** | FULL       | 0                   | USDCHF / FOUR_HOURS          | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_000328.csv           | PASS       | INSUFFICIENT_DATA                                                 |
+| 25 | EUR/USD    | 1h  | **R1** | UNITS_ONLY | 0                   | EURUSD / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_192900.csv           | PASS       |                                                                   |
+| 26 | EUR/USD    | 1h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | EURUSD / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_193411.csv           | PASS       |                                                                   |
+| 27 | EUR/USD    | 1h  | **R2** | FULL       | 0                   | EURUSD / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_191631.csv           | PASS       |                                                                   |
+| 28 | USD/JPY    | 1h  | **R1** | UNITS_ONLY | 0                   | USDJPY / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/reports/BbTurtleBreakout_28092026_175511.csv            | PASS       |                                                                   |
+| 29 | USD/JPY    | 1h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDJPY / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_180752.csv           | PASS       |                                                                   |
+| 30 | USD/JPY    | 1h  | **R2** | FULL       | 0                   | USDJPY / ONE_HOUR            |                                                                                                                                                            |            | RERUN: six-year range                                             |
+| 31 | GBP/USD    | 1h  | **R1** | UNITS_ONLY | 0                   | GBPUSD / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_124255.csv           | PASS       |                                                                   |
+| 32 | GBP/USD    | 1h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | GBPUSD / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_124644.csv           | PASS       |                                                                   |
+| 33 | GBP/USD    | 1h  | **R2** | FULL       | 0                   | GBPUSD / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_123636.csv           | PASS       |                                                                   |
+| 34 | USD/CHF    | 1h  | **R1** | UNITS_ONLY | 0                   | USDCHF / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_232616.csv           | PASS       |                                                                   |
+| 35 | USD/CHF    | 1h  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDCHF / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_235541.csv           | PASS       |                                                                   |
+| 36 | USD/CHF    | 1h  | **R2** | FULL       | 0                   | USDCHF / ONE_HOUR            | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_232338.csv           | PASS       |                                                                   |
+| 37 | EUR/USD    | 15m | **R1** | UNITS_ONLY | 0                   | EURUSD / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_183843.csv           | PASS       |                                                                   |
+| 38 | EUR/USD    | 15m | **R0** | FIXED      | ← R1`MATCHED_SIZE` | EURUSD / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_184656.csv           | PASS       |                                                                   |
+| 39 | EUR/USD    | 15m | **R2** | FULL       | 0                   | EURUSD / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_183329.csv           | PASS       |                                                                   |
+| 40 | USD/JPY    | 15m | **R1** | UNITS_ONLY | 0                   | USDJPY / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/reports/BbTurtleBreakout_28092026_183002.csv            | PASS       |                                                                   |
+| 41 | USD/JPY    | 15m | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDJPY / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_183457.csv           | PASS       |                                                                   |
+| 42 | USD/JPY    | 15m | **R2** | FULL       | 0                   | USDJPY / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/reports/BbTurtleBreakout_28092026_181946.csv            | PASS       |                                                                   |
+| 43 | GBP/USD    | 15m | **R1** | UNITS_ONLY | 0                   | GBPUSD / FIFTEEN_MINS        |                                                                                                                                                            |            | RERUN: log is a FULL run with no MATCHED_SIZE                     |
+| 44 | GBP/USD    | 15m | **R0** | FIXED      | ← R1`MATCHED_SIZE` | GBPUSD / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_022253.csv           | PASS       | Recheck: rerun if the new row-43 MATCHED_SIZE is not 56000        |
+| 45 | GBP/USD    | 15m | **R2** | FULL       | 0                   | GBPUSD / FIFTEEN_MINS        |                                                                                                                                                            |            | RERUN: log is row 56's file (GBP/USD 5m FIXED)                    |
+| 46 | USD/CHF    | 15m | **R1** | UNITS_ONLY | 0                   | USDCHF / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/reports/BbTurtleBreakout_28092026_231725.csv            | PASS       |                                                                   |
+| 47 | USD/CHF    | 15m | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDCHF / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_232105.csv           | PASS       |                                                                   |
+| 48 | USD/CHF    | 15m | **R2** | FULL       | 0                   | USDCHF / FIFTEEN_MINS        | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_230548.csv           | PASS       |                                                                   |
+| 49 | EUR/USD    | 5m  | **R1** | UNITS_ONLY | 0                   | EURUSD / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_182140.csv           | PASS       |                                                                   |
+| 50 | EUR/USD    | 5m  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | EURUSD / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_182546.csv           | PASS       |                                                                   |
+| 51 | EUR/USD    | 5m  | **R2** | FULL       | 0                   | EURUSD / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_170446.csv           | PASS       |                                                                   |
+| 52 | USD/JPY    | 5m  | **R1** | UNITS_ONLY | 0                   | USDJPY / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_190748.csv           |            | RERUN: log is row 54's file (FULL)                                |
+| 53 | USD/JPY    | 5m  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDJPY / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_194006.csv           | PASS       | Recheck: rerun if the new row-52 MATCHED_SIZE is not 67000        |
+| 54 | USD/JPY    | 5m  | **R2** | FULL       | 0                   | USDJPY / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_190748.csv           | PASS       |                                                                   |
+| 55 | GBP/USD    | 5m  | **R1** | UNITS_ONLY | 0                   | GBPUSD / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_29092026_020155.csv           | PASS       |                                                                   |
+| 56 | GBP/USD    | 5m  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | GBPUSD / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/reports/BbTurtleBreakout_29092026_021044.csv            | PASS       |                                                                   |
+| 57 | GBP/USD    | 5m  | **R2** | FULL       | 0                   | GBPUSD / FIVE_MINS           |                                                                                                                                                            |            | RERUN: log is row 11's file (USD/CHF 1d FIXED)                    |
+| 58 | USD/CHF    | 5m  | **R1** | UNITS_ONLY | 0                   | USDCHF / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_211914.csv           | PASS       |                                                                   |
+| 59 | USD/CHF    | 5m  | **R0** | FIXED      | ← R1`MATCHED_SIZE` | USDCHF / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_212246.csv           | PASS       |                                                                   |
+| 60 | USD/CHF    | 5m  | **R2** | FULL       | 0                   | USDCHF / FIVE_MINS           | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages/BbTurtleBreakout_28092026_205520.csv           | PASS       |                                                                   |
