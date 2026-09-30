@@ -1,20 +1,20 @@
 ## 1. Close out TSR-4
 
-- [ ] 1.1 In `openspec/changes/bb-breakout-turtles-jforex/tasks.md`, tick 3.5 and 3.6 and append to each: "Superseded by `turtles-reduced-scope-reruns`; not executed as written." (design D7). Verify: the file has no `- [ ]` lines, and both tasks carry the note.
-- [ ] 1.2 Archive `bb-breakout-turtles-jforex` without a spec sync; its specs are already in `openspec/specs/`. Verify: it is under `openspec/changes/archive/<date>-bb-breakout-turtles-jforex/`, `openspec list` shows only `turtles-reduced-scope-reruns` as active, and `openspec validate --specs` still passes.
+- [x] 1.1 In `openspec/changes/bb-breakout-turtles-jforex/tasks.md`, tick 3.5 and 3.6 and append to each: "Superseded by `turtles-reduced-scope-reruns`; not executed as written." (design D7). Verify: the file has no `- [ ]` lines, and both tasks carry the note.
+- [x] 1.2 Archive `bb-breakout-turtles-jforex` without a spec sync; its specs are already in `openspec/specs/`. Verify: it is under `openspec/changes/archive/<date>-bb-breakout-turtles-jforex/`, `openspec list` shows only `turtles-reduced-scope-reruns` as active, and `openspec validate --specs` still passes.
 
 ## 2. Parameterise the analysis (design D4, D5)
 
-- [ ] 2.1 Before any edit, copy the current (gitignored) `outputs/metrics/run_metrics.csv` and `consistency.csv` and note the TSR-4 notebook's config hash (`8b03a1b9c1ad`). Verify: the copy exists in the scratchpad.
-- [ ] 2.2 Add a frozen `Study` dataclass to `analysis/tester_logs.py` with `name`, `run_sheet`, `start`, `end`, `instruments`, `timeframes`, `m`, `min_positions`. Define `TSR4` with today's values and `REDUCED` with EUR/USD, USD/JPY, GBP/USD × 1d, 4h, 1h, 2020-09-01 → 2026-09-22 and m = 9. Verify: both import, and `TSR4` reproduces every current module constant.
-- [ ] 2.3 Replace the hard-coded grid, window, run sheet and m in `analysis/tester_logs.py` and `analysis/plots.py` with a `study` argument. This covers the `rangeStart` check, `daily_equity`, the P&L curve origin, captions and grid layouts. Verify: `grep -n "2025-09\|2026-09-28\|M_COMBINATIONS" analysis/` returns nothing outside the `TSR4` definition.
-- [ ] 2.4 Add the related-instrument part of the consistency rule: EUR/USD ↔ GBP/USD on the same timeframe, `n/a` for USD/JPY. Report it separately from the adjacent-timeframe part. Verify: on the TSR-4 study, the adjacent-timeframe columns equal the `consistency.csv` copied in 2.1, and the new columns are `n/a` wherever a sign is missing.
-- [ ] 2.5 Pass `TSR4` from `notebooks/build_notebook.py`, then rebuild and execute the TSR-4 notebook. Verify: the regenerated `run_metrics.csv` is identical to the copy from 2.1, the config hash is unchanged, and the notebook has 8 figures and no errors.
+- [x] 2.1 Before any edit, copy the current (gitignored) `outputs/metrics/run_metrics.csv` and `consistency.csv` and note the TSR-4 notebook's config hash (`8b03a1b9c1ad`). Verify: the copy exists in the scratchpad.
+- [x] 2.2 Add a frozen `Study` dataclass to `analysis/tester_logs.py` with `name`, `run_sheet`, `start`, `end`, `instruments`, `timeframes`, `m`, `min_positions`. Define `TSR4` with today's values and `REDUCED` with EUR/USD, USD/JPY, GBP/USD × 1d, 4h, 1h, 2020-09-01 → 2026-09-22 and m = 9. Verify: both import, and `TSR4` reproduces every current module constant.
+- [x] 2.3 Replace the hard-coded grid, window, run sheet and m in `analysis/tester_logs.py` and `analysis/plots.py` with a `study` argument. This covers the `rangeStart` check, `daily_equity`, the P&L curve origin, captions and grid layouts. Verify: `grep -n "2025-09\|2026-09-28\|M_COMBINATIONS" analysis/` returns nothing outside the `TSR4` definition.
+- [x] 2.4 Add the related-instrument part of the consistency rule: EUR/USD ↔ GBP/USD on the same timeframe, `n/a` for USD/JPY. Report it separately from the adjacent-timeframe part. Verify: on the TSR-4 study, the adjacent-timeframe columns equal the `consistency.csv` copied in 2.1, and the new columns are `n/a` wherever a sign is missing.
+- [x] 2.5 Pass `TSR4` from `notebooks/build_notebook.py`, then rebuild and execute the TSR-4 notebook. Verify: the regenerated `run_metrics.csv` is identical to the copy from 2.1, the config hash is unchanged, and the notebook has 8 figures and no errors.
 
 ## 3. Run sheet (design D1, D3, D6)
 
-- [ ] 3.1 Create `docs/run-sheet-reduced-scope.md`, following `docs/run-sheet.md`'s format and fixed-settings tables with the window 2020-09-01 00:00 → 2026-09-22 23:59. It has 27 rows, ordered 1d → 4h → 1h, and R1 → R0 → R2 within each combination. Verify: `load_run_sheet(REDUCED.run_sheet)` returns 27 rows covering every instrument × timeframe × run exactly once.
-- [ ] 3.2 Record the sha256 of `src/BbTurtleBreakout.jfx` in the run sheet, above the runs table. Verify: it matches `sha256sum src/BbTurtleBreakout.jfx` at `main` `fadd977`.
+- [x] 3.1 Create `docs/run-sheet-reduced-scope.md`, following `docs/run-sheet.md`'s format and fixed-settings tables with the window 2020-09-01 00:00 → 2026-09-22 23:59. It has 27 rows, ordered 1d → 4h → 1h, and R1 → R0 → R2 within each combination. Verify: `load_run_sheet(REDUCED.run_sheet)` returns 27 rows covering every instrument × timeframe × run exactly once.
+- [x] 3.2 Record the sha256 of `src/BbTurtleBreakout.jfx` in the run sheet, above the runs table. Verify: it matches `sha256sum src/BbTurtleBreakout.jfx` at `main` `fadd977`.
 
 ## 4. Runs (27, GUI Historical Tester)
 

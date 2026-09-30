@@ -29,17 +29,44 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-RUN_SHEET = ROOT / "docs" / "run-sheet.md"
 MESSAGES = ROOT / "outputs" / "messages"
 
 STARTING_EQUITY = 50_000.0
-MIN_POSITIONS = 30
-M_COMBINATIONS = 20
-TIMEFRAMES = ["1d", "4h", "1h", "15m", "5m"]
-INSTRUMENTS = ["EUR/USD", "USD/JPY", "GBP/USD", "USD/CHF"]
 RUN_ORDER = ["R0", "R1", "R2"]
 MODE_OF_RUN = {"R0": "FIXED", "R1": "UNITS_ONLY", "R2": "FULL"}
 PERIOD_OF_TF = {"1d": "Daily", "4h": "4 Hours", "1h": "Hourly", "15m": "15 Mins", "5m": "5 Mins"}
+# Consistency rule, related-instrument part: both quoted in USD (design D5).
+RELATED_INSTRUMENT = {"EUR/USD": "GBP/USD", "GBP/USD": "EUR/USD"}
+
+
+@dataclass(frozen=True)
+class Study:
+    """One evaluation: which run sheet, which window, which grid, which m.
+
+    `start` and `end` are the tester window's first and last calendar day (GMT).
+    """
+    name: str
+    run_sheet: Path
+    start: str
+    end: str
+    instruments: tuple[str, ...]
+    timeframes: tuple[str, ...]
+    m: int
+    min_positions: int = 30
+
+    @property
+    def window(self) -> str:
+        return f"{self.start} → {self.end}"
+
+
+TSR4 = Study(name="TSR-4 one-year", run_sheet=ROOT / "docs" / "run-sheet.md",
+             start="2025-09-01", end="2026-09-28",
+             instruments=("EUR/USD", "USD/JPY", "GBP/USD", "USD/CHF"),
+             timeframes=("1d", "4h", "1h", "15m", "5m"), m=20)
+REDUCED = Study(name="TSR-7 reduced scope", run_sheet=ROOT / "docs" / "run-sheet-reduced-scope.md",
+                start="2020-09-01", end="2026-09-22",
+                instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
+                timeframes=("1d", "4h", "1h"), m=9)
 
 _KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
 
@@ -59,15 +86,15 @@ def _num(v: str):
 # --------------------------------------------------------------------------- run sheet
 
 
-def load_run_sheet(path: Path = RUN_SHEET) -> pd.DataFrame:
-    """Every row of the run table, with the log path resolved.
+def load_run_sheet(study: Study) -> pd.DataFrame:
+    """Every row of the study's run table, with the log path resolved.
 
     `path_note` records a correction: rows whose sheet path points at
     `outputs/reports/*.csv` (where only the HTML report lives) are read from
     `outputs/messages/` with the same file name.
     """
     rows = []
-    for line in path.read_text().splitlines():
+    for line in study.run_sheet.read_text().splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) != 10 or not cells[0].isdigit():
             continue
@@ -177,9 +204,9 @@ def _positions(closes: list[dict], fills: dict) -> pd.DataFrame:
     return df[cols + ["entry_time", "exit_time", "hold_hours", "unitNet"]].sort_values("exit_time").reset_index(drop=True)
 
 
-def load_pass_runs(sheet: pd.DataFrame | None = None) -> list[Run]:
+def load_pass_runs(study: Study, sheet: pd.DataFrame | None = None) -> list[Run]:
     """Parse every run whose sheet row reads PASS, in sheet order."""
-    sheet = load_run_sheet() if sheet is None else sheet
+    sheet = load_run_sheet(study) if sheet is None else sheet
     runs = []
     for row, r in sheet[sheet["assertions"] == "PASS"].iterrows():
         p = parse_log(r["log"])
@@ -197,7 +224,7 @@ def load_pass_runs(sheet: pd.DataFrame | None = None) -> list[Run]:
 # --------------------------------------------------------------------------- checks
 
 
-def validation_table(runs: list[Run]) -> pd.DataFrame:
+def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
     """Does each log say what its sheet row says, and does it reconcile with itself?
 
     `issues` lists anything worth a reader's attention; an empty cell means none.
@@ -224,8 +251,10 @@ def validation_table(runs: list[Run]) -> pd.DataFrame:
                 issues.append("R1 not PASS: fixedUnits unverified")
             elif float(h.get("fixedUnits", 0)) != r1.matched_size:
                 issues.append(f"fixedUnits {h.get('fixedUnits')} != R1 MATCHED_SIZE {r1.matched_size:.0f}")
-        if not s.get("rangeStart", "").startswith("2025-09-01"):
+        if not s.get("rangeStart", "").startswith(study.start):
             issues.append(f"rangeStart {s.get('rangeStart')}")
+        if s.get("rangeEnd", "")[:10] > study.end:
+            issues.append(f"rangeEnd {s.get('rangeEnd')} after {study.end}")
         if r.tag_counts.get("DAILY_WINDOW"):
             issues.append(f"dumpDailyWindow on ({r.tag_counts['DAILY_WINDOW']} lines)")
         if r.tag_counts.get("OPEN_AT_END"):
@@ -249,9 +278,9 @@ def validation_table(runs: list[Run]) -> pd.DataFrame:
 # --------------------------------------------------------------------------- metrics
 
 
-def daily_equity(r: Run, start: str = "2025-09-01", end: str = "2026-09-28") -> pd.Series:
-    """Realised equity on the Monday-Friday calendar grid, forward-filled."""
-    grid = pd.bdate_range(start, end)
+def daily_equity(r: Run, study: Study) -> pd.Series:
+    """Realised equity on the study window's Monday-Friday grid, forward-filled."""
+    grid = pd.bdate_range(study.start, study.end)
     eq = pd.Series(STARTING_EQUITY + r.positions["net"].cumsum().to_numpy(),
                    index=r.positions["exit_time"].dt.normalize())
     eq = eq.groupby(level=0).last()
@@ -265,13 +294,13 @@ def _max_dd(equity: np.ndarray) -> tuple[float, float]:
     return (float(dd.max()) if len(dd) else 0.0, float(dd[i] / peak[i]) if len(dd) and peak[i] else 0.0)
 
 
-def run_metrics(r: Run) -> dict:
+def run_metrics(r: Run, study: Study) -> dict:
     p = r.positions
     net, gross = p["net"], p["pnl"]
     wins, losses = net[net > 0], net[net <= 0]
     realised = np.concatenate([[STARTING_EQUITY], STARTING_EQUITY + net.cumsum().to_numpy()])
     dd_usd, dd_pct = _max_dd(realised)
-    daily = daily_equity(r)
+    daily = daily_equity(r, study)
     ret = daily.pct_change().dropna()
     sharpe = float(ret.mean() / ret.std() * np.sqrt(260)) if ret.std() > 0 else np.nan
     years = (daily.index[-1] - daily.index[0]).days / 365.25
@@ -280,7 +309,7 @@ def run_metrics(r: Run) -> dict:
     return {
         "row": r.row, "instrument": r.instrument, "tf": r.tf, "run": r.run, "mode": r.mode,
         "positions": len(p),
-        "insufficient": len(p) < MIN_POSITIONS,
+        "insufficient": len(p) < study.min_positions,
         "net_pnl": net.sum(),
         "open_pnl_at_end": r.open_at_end_pnl,
         "equity_change_mtm": d.get("equityChange"),
@@ -312,8 +341,8 @@ def run_metrics(r: Run) -> dict:
     }
 
 
-def metrics_table(runs: list[Run]) -> pd.DataFrame:
-    return pd.DataFrame([run_metrics(r) for r in runs]).set_index("row")
+def metrics_table(runs: list[Run], study: Study) -> pd.DataFrame:
+    return pd.DataFrame([run_metrics(r, study) for r in runs]).set_index("row")
 
 
 def pnl_by_units_table(runs: list[Run]) -> pd.DataFrame:
@@ -333,7 +362,7 @@ def pnl_by_units_table(runs: list[Run]) -> pd.DataFrame:
 # --------------------------------------------------------------------------- pre-registered comparisons
 
 
-def falsification_table(metrics: pd.DataFrame) -> pd.DataFrame:
+def falsification_table(metrics: pd.DataFrame, study: Study) -> pd.DataFrame:
     """Spec section 2 checks per instrument x timeframe, using PASS runs only.
 
     (A) holds if R1 stdev of losing positions < R0's.
@@ -342,8 +371,8 @@ def falsification_table(metrics: pd.DataFrame) -> pd.DataFrame:
     A check whose runs are not all PASS is `n/a`.
     """
     rows = []
-    for inst in INSTRUMENTS:
-        for tf in TIMEFRAMES:
+    for inst in study.instruments:
+        for tf in study.timeframes:
             m = metrics[(metrics["instrument"] == inst) & (metrics["tf"] == tf)].set_index("run")
             get = lambda run, col: m.at[run, col] if run in m.index else np.nan
             have = set(m.index)
@@ -365,23 +394,36 @@ def falsification_table(metrics: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def consistency_table(falsification: pd.DataFrame) -> pd.DataFrame:
-    """Spec section 9 consistency rule: sign of R2 - R1 on adjacent timeframes of
-    the same instrument. Only combinations with both R1 and R2 PASS have a sign."""
+def consistency_table(falsification: pd.DataFrame, study: Study) -> pd.DataFrame:
+    """Spec section 9 consistency rule on the sign of R2 - R1, in two parts.
+
+    * Adjacent timeframes of the same instrument: `adjacent_*` and `consistent`.
+    * The related instrument on the same timeframe (`RELATED_INSTRUMENT`):
+      `related_*`; `n/a` when the instrument has no related one in the study
+      or the related combination has no sign.
+
+    Only combinations with both R1 and R2 PASS have a sign.
+    """
+    tfs = list(study.timeframes)
     sign = falsification.pivot(index="instrument", columns="tf", values="B_R2_minus_R1_net")
-    sign = np.sign(sign.reindex(index=INSTRUMENTS, columns=TIMEFRAMES))
+    sign = np.sign(sign.reindex(index=list(study.instruments), columns=tfs))
     rows = []
-    for inst in INSTRUMENTS:
-        for i, tf in enumerate(TIMEFRAMES):
+    for inst in study.instruments:
+        for i, tf in enumerate(tfs):
             s = sign.at[inst, tf]
             if np.isnan(s):
                 continue
-            nbrs = [TIMEFRAMES[j] for j in (i - 1, i + 1) if 0 <= j < len(TIMEFRAMES)]
+            nbrs = [tfs[j] for j in (i - 1, i + 1) if 0 <= j < len(tfs)]
             known = [sign.at[inst, t] for t in nbrs if not np.isnan(sign.at[inst, t])]
+            rel = RELATED_INSTRUMENT.get(inst)
+            rel_s = sign.at[rel, tf] if rel in sign.index else np.nan
             rows.append(dict(instrument=inst, tf=tf, sign_R2_minus_R1="+" if s > 0 else "-",
                              adjacent_known=len(known),
                              adjacent_same_sign=sum(k == s for k in known),
-                             consistent=bool(known) and all(k == s for k in known)))
+                             consistent=bool(known) and all(k == s for k in known),
+                             related_instrument=rel if rel in sign.index else "n/a",
+                             related_sign="n/a" if np.isnan(rel_s) else ("+" if rel_s > 0 else "-"),
+                             related_consistent="n/a" if np.isnan(rel_s) else bool(rel_s == s)))
     return pd.DataFrame(rows)
 
 
