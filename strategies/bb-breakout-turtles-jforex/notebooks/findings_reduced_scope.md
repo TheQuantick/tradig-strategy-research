@@ -1,4 +1,4 @@
-*Written 2026-10-02 from the tables above (27 PASS runs, config hash in section 0). If the
+*Written 2026-10-01 from the tables above (27 PASS runs, config hash in section 0). If the
 PASS set changes, re-check these statements against the regenerated tables.*
 
 **1. Five of 27 runs are profitable, all on USD/JPY 4h and 1h, and none of them is evidence of an edge.**
