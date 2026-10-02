@@ -53,6 +53,9 @@ class Study:
     timeframes: tuple[str, ...]
     m: int
     min_positions: int = 30
+    messages: Path = MESSAGES
+    # Exit rule every run of the study must report; logs without `exitMode` predate it.
+    exit_mode: str = "MIDDLE_BAND"
 
     @property
     def window(self) -> str:
@@ -67,6 +70,11 @@ REDUCED = Study(name="TSR-7 reduced scope", run_sheet=ROOT / "docs" / "run-sheet
                 start="2020-09-01", end="2026-09-22",
                 instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
                 timeframes=("1d", "4h", "1h"), m=9)
+EXIT_INSIDE = Study(name="Exit first close inside", run_sheet=ROOT / "docs" / "run-sheet-exit-inside.md",
+                    start="2020-09-01", end="2026-09-22",
+                    instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
+                    timeframes=("1d", "4h", "1h"), m=9,
+                    messages=ROOT / "outputs" / "messages-exit-inside", exit_mode="FIRST_CLOSE_INSIDE")
 
 _KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
 
@@ -91,7 +99,7 @@ def load_run_sheet(study: Study) -> pd.DataFrame:
 
     `path_note` records a correction: rows whose sheet path points at
     `outputs/reports/*.csv` (where only the HTML report lives) are read from
-    `outputs/messages/` with the same file name.
+    the study's messages folder with the same file name.
     """
     rows = []
     for line in study.run_sheet.read_text().splitlines():
@@ -102,9 +110,9 @@ def load_run_sheet(study: Study) -> pd.DataFrame:
         p = Path(log) if log else None
         note = ""
         if p is not None and not p.exists():
-            alt = MESSAGES / p.name
+            alt = study.messages / p.name
             if alt.exists():
-                note = f"sheet path {p.parent.name}/ -> messages/"
+                note = f"sheet path {p.parent.name}/ -> {study.messages.name}/"
                 p = alt
         rows.append(dict(row=int(n), instrument=inst, tf=tf, run=run.strip("*"), mode=mode,
                          assertions=assertions, notes=notes, log=p, path_note=note))
@@ -145,13 +153,18 @@ class Run:
     def mode(self) -> str:
         return self.header.get("mode", "")
 
+    @property
+    def exit_mode(self) -> str:
+        return self.header.get("exitMode", "MIDDLE_BAND")
+
 
 def parse_log(path: Path) -> dict:
     """All structured content of one tester message log."""
     out = dict(header={}, params={}, summary={}, diagnostics={}, binding={}, added_units={},
-               pnl_by_units=[], matched_size=np.nan, assertions="", fills={}, closes=[], tags={})
+               pnl_by_units=[], matched_size=np.nan, assertions="", fills={}, dv={}, closes=[], tags={})
     raw = path.read_bytes()
     out["sha256"] = hashlib.sha256(raw).hexdigest()
+    pending_dv = np.nan  # from the last ENTER line, claimed by the next Unit 1 fill
     for line in raw.decode("utf-8", errors="replace").splitlines():
         stamp, _, msg = line.partition(",")
         tag, _, rest = msg.partition(" ")
@@ -176,10 +189,14 @@ def parse_log(path: Path) -> dict:
             out["assertions"] = rest.split(" ", 1)[0]
         elif tag == "OPEN_AT_END":
             out["open_at_end"] = out.get("open_at_end", 0.0) + float(parse_kv(rest).get("unrealizedPnl", "nan"))
+        elif tag == "ENTER":
+            pending_dv = float(parse_kv(rest).get("dv", "nan"))
         elif tag == "FILL":
             kv = parse_kv(rest)
             if kv.get("unit") == "1":
                 out["fills"][int(kv["pos"])] = kv["t"]
+                out["dv"][int(kv["pos"])] = pending_dv
+                pending_dv = np.nan
         elif tag == "POSITION_CLOSED":
             kv = parse_kv(rest)
             kv["exit_time"] = stamp
@@ -187,11 +204,11 @@ def parse_log(path: Path) -> dict:
     return out
 
 
-def _positions(closes: list[dict], fills: dict) -> pd.DataFrame:
+def _positions(closes: list[dict], fills: dict, dv: dict | None = None) -> pd.DataFrame:
     cols = ["pos", "side", "cause", "units", "n", "unitSize", "pnl", "commission", "net", "z",
             "equityAtEntry", "equity"]
     if not closes:
-        return pd.DataFrame(columns=cols + ["entry_time", "exit_time", "hold_hours", "unitNet"])
+        return pd.DataFrame(columns=cols + ["entry_time", "exit_time", "hold_hours", "unitNet", "dv", "pnl_n"])
     df = pd.DataFrame(closes)
     for c in ["pos", "units", "unitSize"]:
         df[c] = df[c].astype(int)
@@ -201,7 +218,11 @@ def _positions(closes: list[dict], fills: dict) -> pd.DataFrame:
     df["exit_time"] = pd.to_datetime(df["exit_time"], format="%Y.%m.%d %H:%M:%S")
     df["entry_time"] = pd.to_datetime(df["pos"].map(fills), format="%Y-%m-%d %H:%M:%S")
     df["hold_hours"] = (df["exit_time"] - df["entry_time"]).dt.total_seconds() / 3600
-    return df[cols + ["entry_time", "exit_time", "hold_hours", "unitNet"]].sort_values("exit_time").reset_index(drop=True)
+    # P&L in N, net of commission: dv is the account-currency value of a 1 N move per unit at entry.
+    df["dv"] = df["pos"].map(dv or {}).astype(float)
+    df["pnl_n"] = df["net"] / (df["unitSize"] * df["dv"])
+    return df[cols + ["entry_time", "exit_time", "hold_hours", "unitNet", "dv", "pnl_n"]] \
+        .sort_values("exit_time").reset_index(drop=True)
 
 
 def load_pass_runs(study: Study, sheet: pd.DataFrame | None = None) -> list[Run]:
@@ -215,7 +236,7 @@ def load_pass_runs(study: Study, sheet: pd.DataFrame | None = None) -> list[Run]
                   params=p["params"], summary=p["summary"], diagnostics=p["diagnostics"],
                   binding=p["binding"], added_units=p["added_units"],
                   pnl_by_units=pd.DataFrame(p["pnl_by_units"]), matched_size=p["matched_size"],
-                  assertions=p["assertions"], positions=_positions(p["closes"], p["fills"]),
+                  assertions=p["assertions"], positions=_positions(p["closes"], p["fills"], p["dv"]),
                   open_at_end_pnl=p.get("open_at_end", 0.0), tag_counts=p["tags"], sha256=p["sha256"])
         runs.append(run)
     return runs
@@ -240,6 +261,8 @@ def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
             issues.append(f"header period {h.get('period')}")
         if h.get("mode") != MODE_OF_RUN[r.run]:
             issues.append(f"header mode {h.get('mode')}")
+        if r.exit_mode != study.exit_mode:
+            issues.append(f"header exitMode {r.exit_mode}")
         if h.get("riskPerN") != "0.01" or h.get("accountCurrency") != "USD" \
                 or float(h.get("startingEquity", 0)) != STARTING_EQUITY:
             issues.append("header riskPerN/currency/equity differ from run sheet")
