@@ -78,11 +78,13 @@ def save_table(df, name):
     df.to_csv(MET / f"{name}.csv")
     return df
 
-sheet = tl.load_run_sheet()
-runs = tl.load_pass_runs(sheet)
+STUDY = tl.TSR4
+sheet = tl.load_run_sheet(STUDY)
+runs = tl.load_pass_runs(STUDY, sheet)
 CFG = tl.config_hash(runs)
 print(f"run at      {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M:%S} UTC")
 print(f"PROJECT_ROOT {ROOT}")
+print(f"study       {STUDY.name} · {STUDY.window} · {len(STUDY.instruments)} × {len(STUDY.timeframes)} grid · m = {STUDY.m}")
 print(f"config hash {CFG}  (sha256 over the {len(runs)} PASS log files)")
 print(f"python {platform.python_version()} · pandas {pd.__version__} · numpy {np.__version__} · matplotlib {matplotlib.__version__}")
 print(f"run sheet rows {len(sheet)} · PASS {len(runs)} · not PASS {len(sheet) - len(runs)} "
@@ -102,7 +104,7 @@ riskPerN, currency, starting equity), each R0's `fixedUnits` against its R1's
 `issues` lists everything worth a reader's attention; blank means none.
 """)
 code("""
-validation = save_table(tl.validation_table(runs), "validation")
+validation = save_table(tl.validation_table(runs, STUDY), "validation")
 print("sum(net) reconciles with netPnl on every run:",
       bool((validation["sum_net"] - validation["netPnl_log"]).abs().max() < 0.05))
 validation[["run", "mode", "positions", "rangeStart", "rangeEnd", "sum_net", "issues"]]
@@ -117,10 +119,10 @@ is the commission paid. Runs with fewer than 30 positions are flagged
 `INSUFFICIENT_DATA` by the strategy (spec §9).
 """)
 code("""
-metrics = save_table(tl.metrics_table(runs), "run_metrics")
+metrics = save_table(tl.metrics_table(runs, STUDY), "run_metrics")
 profitable = [r for r in runs if r.positions["net"].sum() > 0]
 print(f"{len(profitable)} of {len(runs)} PASS runs are profitable (net)")
-save_fig(pl.pnl_curves(profitable, CFG), "pnl_curves_profitable")
+save_fig(pl.pnl_curves(profitable, CFG, STUDY), "pnl_curves_profitable")
 """)
 code("""
 cols = ["instrument", "tf", "run", "mode", "positions", "insufficient", "net_pnl",
@@ -135,9 +137,9 @@ can be read against its siblings on identical host signals.
 """)
 code("""
 combos = sorted({(r.instrument, r.tf) for r in profitable},
-                key=lambda c: (tl.TIMEFRAMES.index(c[1]), tl.INSTRUMENTS.index(c[0])))
-save_fig(pl.combo_curves(runs, combos, CFG), "pnl_curves_combinations")
-save_fig(pl.drawdown_curves(profitable, CFG), "drawdown_profitable")
+                key=lambda c: (STUDY.timeframes.index(c[1]), STUDY.instruments.index(c[0])))
+save_fig(pl.combo_curves(runs, combos, CFG, STUDY), "pnl_curves_combinations")
+save_fig(pl.drawdown_curves(profitable, CFG, STUDY), "drawdown_profitable")
 """)
 md("""
 **Concentration.** How much of each profitable run's P&L rests on its best positions.
@@ -153,7 +155,7 @@ metrics[cols + ["stdev_losses", "largest_loss", "cov_n_z", "reach2_pct", "reach4
                 "exit_stop_pct", "hold_median_h", "fills"]].style.format(precision=2, thousands=",")
 """)
 code("""
-save_fig(pl.pnl_heatmaps(metrics, CFG), "net_pnl_heatmaps")
+save_fig(pl.pnl_heatmaps(metrics, CFG, STUDY), "net_pnl_heatmaps")
 """)
 
 md("""
@@ -165,13 +167,13 @@ spread is an estimate, not a measurement. Summed over the PASS runs of each time
 """)
 code("""
 cost = metrics.groupby("tf")[["positions", "gross_pnl_before_commission", "commission",
-                              "spread_cost_est", "net_pnl"]].sum().reindex(tl.TIMEFRAMES)
+                              "spread_cost_est", "net_pnl"]].sum().reindex(list(STUDY.timeframes))
 cost["commission_per_position"] = cost["commission"] / cost["positions"]
 cost["pnl_before_costs_est"] = cost["gross_pnl_before_commission"] + cost["spread_cost_est"]
 cost["costs_share_of_loss_pct"] = np.where(cost["net_pnl"] < 0,
     100 * (cost["commission"] + cost["spread_cost_est"]) / -cost["net_pnl"], np.nan)
 display(save_table(cost, "costs_by_timeframe").style.format(precision=2, thousands=","))
-save_fig(pl.cost_bars(metrics, CFG), "costs_by_timeframe")
+save_fig(pl.cost_bars(metrics, CFG, STUDY), "costs_by_timeframe")
 """)
 
 md("""
@@ -190,7 +192,7 @@ statistic for the Bonferroni route, so only the consistency rule is evaluated he
 (see section 8).
 """)
 code("""
-fals = save_table(tl.falsification_table(metrics), "falsification")
+fals = save_table(tl.falsification_table(metrics, STUDY), "falsification")
 fals.style.format(precision=1, thousands=",", na_rep="")
 """)
 code("""
@@ -199,11 +201,16 @@ summary = fals.melt(id_vars=["instrument", "tf"], value_vars=["A", "B", "overall
 display(pd.crosstab(summary["check"], summary["result"]))
 """)
 md("""
-**Consistency rule** — the same sign of R2 − R1 on the adjacent timeframes of the same
-instrument (only combinations where both R1 and R2 PASS have a sign).
+**Consistency rule** — the same sign of R2 − R1, checked two ways (only combinations where
+both R1 and R2 PASS have a sign):
+
+* `consistent`: on the adjacent timeframes of the same instrument.
+* `related_consistent`: on the same timeframe of the related instrument. EUR/USD and
+  GBP/USD are related (both quoted in USD); USD/JPY and USD/CHF have no related
+  instrument here, so theirs is `n/a`.
 """)
 code("""
-save_table(tl.consistency_table(fals), "consistency")
+save_table(tl.consistency_table(fals, STUDY), "consistency")
 """)
 
 md("## 6. Diagnostics")
@@ -213,8 +220,8 @@ save_fig(pl.pnl_by_units_bars(units, CFG), "pnl_by_units_R2")
 units.pivot(index="combo", columns="units", values="total").style.format(precision=0, thousands=",")
 """)
 code("""
-save_fig(pl.exit_composition(metrics, CFG), "exit_composition")
-save_fig(pl.holding_hist(runs, CFG), "holding_period")
+save_fig(pl.exit_composition(metrics, CFG, STUDY), "exit_composition")
+save_fig(pl.holding_hist(runs, CFG, STUDY), "holding_period")
 """)
 
 md("## 7. Findings")
