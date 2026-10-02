@@ -34,6 +34,7 @@ public class HeadlessRunner {
         a.put("period", "ONE_HOUR");
         a.put("mode", "FULL");
         a.put("exitMode", "MIDDLE_BAND");
+        a.put("regimeFilter", "false");
         a.put("riskPerN", "0.01");
         a.put("fixedUnits", "0");
         a.put("startingEquity", "50000");
@@ -76,6 +77,7 @@ public class HeadlessRunner {
         strategy.period = period;
         strategy.mode = BbTurtleBreakout.Mode.valueOf(a.get("mode"));
         strategy.exitMode = BbTurtleBreakout.ExitMode.valueOf(a.get("exitMode"));
+        strategy.regimeFilter = Boolean.parseBoolean(a.get("regimeFilter"));
         strategy.riskPerN = Double.parseDouble(a.get("riskPerN"));
         strategy.fixedUnits = Long.parseLong(a.get("fixedUnits"));
         strategy.startingEquity = Double.parseDouble(a.get("startingEquity"));
@@ -173,6 +175,7 @@ public class HeadlessRunner {
     private static void usage(String problem) {
         System.err.println(problem);
         System.err.println("usage: HeadlessRunner [instrument=EURUSD] [period=ONE_HOUR] [mode=FULL|UNITS_ONLY|FIXED] [exitMode=MIDDLE_BAND|FIRST_CLOSE_INSIDE]"
+                + " [regimeFilter=false|true]"
                 + " [riskPerN=0.01] [fixedUnits=0] [startingEquity=50000] [stopNTest=2.0]"
                 + " [from='yyyy-MM-dd HH:mm'] [to='yyyy-MM-dd HH:mm'] (GMT, 'to' minute inclusive)"
                 + " [deposit=50000] [leverage=30] [cache=dir] [out=dir] [tag=text]");
