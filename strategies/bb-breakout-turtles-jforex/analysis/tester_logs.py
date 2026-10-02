@@ -56,6 +56,8 @@ class Study:
     messages: Path = MESSAGES
     # Exit rule every run of the study must report; logs without `exitMode` predate it.
     exit_mode: str = "MIDDLE_BAND"
+    # Regime-filter study (TSR-9): every run is R1, and the sheet's run column is OFF/ON for `regimeFilter`.
+    regime_runs: bool = False
 
     @property
     def window(self) -> str:
@@ -75,6 +77,11 @@ EXIT_INSIDE = Study(name="Exit first close inside", run_sheet=ROOT / "docs" / "r
                     instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
                     timeframes=("1d", "4h", "1h"), m=9,
                     messages=ROOT / "outputs" / "messages-exit-inside", exit_mode="FIRST_CLOSE_INSIDE")
+HOLDOUT = Study(name="Regime filter holdout", run_sheet=ROOT / "docs" / "run-sheet-holdout.md",
+                start="2014-09-01", end="2020-08-31",
+                instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
+                timeframes=("4h", "1h"), m=6,
+                messages=ROOT / "outputs" / "messages-holdout", regime_runs=True)
 
 _KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
 
@@ -157,16 +164,36 @@ class Run:
     def exit_mode(self) -> str:
         return self.header.get("exitMode", "MIDDLE_BAND")
 
+    @property
+    def regime_filter(self) -> bool:
+        """`regimeFilter` from the header; logs that predate it ran without the filter."""
+        return self.header.get("regimeFilter", "false") == "true"
+
+
+_GUI_STAMP = re.compile(r"^\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2},")
+
 
 def parse_log(path: Path) -> dict:
-    """All structured content of one tester message log."""
+    """All structured content of one tester log.
+
+    Two forms: the GUI tester's message CSV (`yyyy.MM.dd HH:mm:ss,message`) and the
+    headless runner's plain log (`message`, no timestamp). A headless position's exit
+    time is its last `UNIT_CLOSED t=`, which equals the GUI line stamp on every
+    TSR-4/7/8 position.
+    """
     out = dict(header={}, params={}, summary={}, diagnostics={}, binding={}, added_units={},
-               pnl_by_units=[], matched_size=np.nan, assertions="", fills={}, dv={}, closes=[], tags={})
+               pnl_by_units=[], matched_size=np.nan, assertions="", fills={}, dv={}, closes=[], tags={},
+               regimes=[], regime={})
     raw = path.read_bytes()
     out["sha256"] = hashlib.sha256(raw).hexdigest()
     pending_dv = np.nan  # from the last ENTER line, claimed by the next Unit 1 fill
+    regime_by_bar = {}  # REGIME line by signal bar, claimed by that signal's Unit 1 fill
+    unit_close = {}  # last UNIT_CLOSED time per position, in the GUI stamp format
     for line in raw.decode("utf-8", errors="replace").splitlines():
-        stamp, _, msg = line.partition(",")
+        if _GUI_STAMP.match(line):
+            stamp, _, msg = line.partition(",")
+        else:
+            stamp, msg = "", line
         tag, _, rest = msg.partition(" ")
         out["tags"][tag] = out["tags"].get(tag, 0) + 1
         if tag == "RUN_HEADER":
@@ -197,14 +224,27 @@ def parse_log(path: Path) -> dict:
                 out["fills"][int(kv["pos"])] = kv["t"]
                 out["dv"][int(kv["pos"])] = pending_dv
                 pending_dv = np.nan
+                if kv.get("signalBar") in regime_by_bar:
+                    out["regime"][int(kv["pos"])] = regime_by_bar.pop(kv["signalBar"])
+        elif tag == "REGIME":
+            kv = parse_kv(rest)
+            out["regimes"].append(kv)
+            regime_by_bar[kv["t"]] = kv
+        elif tag == "UNIT_CLOSED":
+            kv = parse_kv(rest)
+            unit_close[kv["pos"]] = kv["t"].replace("-", ".")
         elif tag == "POSITION_CLOSED":
             kv = parse_kv(rest)
-            kv["exit_time"] = stamp
+            kv["exit_time"] = stamp or unit_close.get(kv["pos"], "")
             out["closes"].append(kv)
     return out
 
 
-def _positions(closes: list[dict], fills: dict, dv: dict | None = None) -> pd.DataFrame:
+REGIME_COLS = ["volPct", "volPass", "trendPass", "pass", "action"]
+
+
+def _positions(closes: list[dict], fills: dict, dv: dict | None = None,
+               regime: dict | None = None) -> pd.DataFrame:
     cols = ["pos", "side", "cause", "units", "n", "unitSize", "pnl", "commission", "net", "z",
             "equityAtEntry", "equity"]
     if not closes:
@@ -221,7 +261,16 @@ def _positions(closes: list[dict], fills: dict, dv: dict | None = None) -> pd.Da
     # P&L in N, net of commission: dv is the account-currency value of a 1 N move per unit at entry.
     df["dv"] = df["pos"].map(dv or {}).astype(float)
     df["pnl_n"] = df["net"] / (df["unitSize"] * df["dv"])
-    return df[cols + ["entry_time", "exit_time", "hold_hours", "unitNet", "dv", "pnl_n"]] \
+    extra = []
+    if regime:
+        # The REGIME line of the signal each position was opened from (TSR-9 logs only).
+        tags = df["pos"].map(lambda p: regime.get(p, {}))
+        df["volPct"] = tags.map(lambda t: float(t.get("volPct", "nan")))
+        for c in ["volPass", "trendPass", "pass"]:
+            df[c] = tags.map(lambda t, c=c: t.get(c) == "true")
+        df["action"] = tags.map(lambda t: t.get("action", ""))
+        extra = REGIME_COLS
+    return df[cols + ["entry_time", "exit_time", "hold_hours", "unitNet", "dv", "pnl_n"] + extra] \
         .sort_values("exit_time").reset_index(drop=True)
 
 
@@ -236,7 +285,7 @@ def load_pass_runs(study: Study, sheet: pd.DataFrame | None = None) -> list[Run]
                   params=p["params"], summary=p["summary"], diagnostics=p["diagnostics"],
                   binding=p["binding"], added_units=p["added_units"],
                   pnl_by_units=pd.DataFrame(p["pnl_by_units"]), matched_size=p["matched_size"],
-                  assertions=p["assertions"], positions=_positions(p["closes"], p["fills"], p["dv"]),
+                  assertions=p["assertions"], positions=_positions(p["closes"], p["fills"], p["dv"], p["regime"]),
                   open_at_end_pnl=p.get("open_at_end", 0.0), tag_counts=p["tags"], sha256=p["sha256"])
         runs.append(run)
     return runs
@@ -259,8 +308,11 @@ def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
             issues.append(f"header instrument {h.get('instrument')}")
         if h.get("period") != PERIOD_OF_TF[r.tf]:
             issues.append(f"header period {h.get('period')}")
-        if h.get("mode") != MODE_OF_RUN[r.run]:
+        expected_mode = "UNITS_ONLY" if study.regime_runs else MODE_OF_RUN[r.run]
+        if h.get("mode") != expected_mode:
             issues.append(f"header mode {h.get('mode')}")
+        if study.regime_runs and r.regime_filter != (r.run == "ON"):
+            issues.append(f"header regimeFilter {h.get('regimeFilter')} != sheet {r.run}")
         if r.exit_mode != study.exit_mode:
             issues.append(f"header exitMode {r.exit_mode}")
         if h.get("riskPerN") != "0.01" or h.get("accountCurrency") != "USD" \

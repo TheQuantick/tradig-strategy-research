@@ -37,7 +37,7 @@ See proposal.md for the hypothesis and scope.
 **Non-Goals:**
 - Choosing thresholds on holdout data, or adding features after seeing it.
 - Re-deriving the filter on Turtles trades.
-- Matching the exploration to the last decimal. ATR seeding and day boundaries differ slightly (D1, D2). The JForex definition here is authoritative.
+- Matching the exploration to the last decimal. ATR seeding, the 4h bar grid and day boundaries differ (D1, D2). The JForex definition here is authoritative; agreement is measured on pass/fail decisions, not on `volPct` values.
 
 ## Decisions
 
@@ -52,7 +52,11 @@ At the close of bar `t`:
 
 *Why 500 bars and 2/3:* they are the exploration's values (a trailing 500-bar rank, top tercile). Other values were not tried, and none are tried here.
 
-*Known difference:* pandas seeded ATR with an exponential mean from the first bar; the platform uses its own seed. Over a 500-bar rank this changes no tercile except at the boundary.
+*Known differences:*
+- **ATR seed:** pandas seeded ATR with an exponential mean from the first bar; the platform uses its own seed.
+- **4h bar grid (the larger one):** the exploration's 4h parquet bars start at 01:00, 05:00, … GMT (NY-close aligned); JForex's start at 00:00, 04:00, …. They are different bars, so `a_k` differs bar by bar, most on bars that hold a scheduled release (for example a 16:00–20:00 bar with an 18:00 FOMC decision, whose exploration counterpart closed at 17:00). 1h grids coincide.
+
+*Measured* (TSR-9 regression run, EUR/USD 4h, 146 signals, `analysis/regime_crosscheck.py`): `volPct` within 0.02 on 49/146 (median difference 0.047, correlation 0.91); `volPass` agrees on 134/146; the **combined filter decision agrees on 140/146 (96%)**: 27 passes here, 23 on the exploration's bars, 22 in both. The holdout therefore tests the filter on the bars the strategy trades, which make the same decision as the explored filter on about 96% of 4h signals. Findings must say so (D5).
 
 *Fetch:* one `indicators.atr(instrument, period, SIDE, 14, FILTER, 500, barTime, 0)` call, and one `history.getBars(instrument, period, SIDE, FILTER, 500, barTime, 0)` call for the closes. The two arrays must have equal length and the last bar's time must be `barTime`. If not, the regime is unavailable (D4).
 
@@ -130,6 +134,8 @@ P&L in N does not depend on equity or the drawdown-scaled Unit size, so filter-o
 - c. Per cell and per year: mean `pnl_n`, position count, and the mean after removing the 5 best positions.
 - d. P&L before commission (`pnl`), so the cost share is visible.
 
+**Disclosures in findings:** the filter was derived on benchmark trades; the base signal was studied on 2015–2022 by bb-breakout-standard; and on 4h the JForex volatility rank is computed on a bar grid one hour off the exploration's (combined decision agreement 96% on the regression run, D1).
+
 ### D6. Runs, folder and run sheet
 
 - **12 runs:** EUR/USD, GBP/USD and USD/JPY × 4h and 1h × `regimeFilter` false/true.
@@ -148,7 +154,7 @@ P&L in N does not depend on equity or the drawdown-scaled Unit size, so filter-o
 - **[The holdout was already seen for the base signal (bb-breakout-standard IS 2015–2022)]** → Disclosed in findings. The filter itself was not derived from it.
 - **[The filter was derived on the benchmark host, not Turtles]** → Same entry signal and position rule (counts within 1%); disclosed in findings. Re-deriving on Turtles trades would add a second post hoc search, so it is not done.
 - **[Low power: about 330 positions, MDE about +0.09 N]** → Stated in advance (D5). A non-rejection closes the line of work because an edge below that size, at 1h/4h, is within cost uncertainty, not because it proves no edge exists. Dropping USD/CHF, AUD/USD and USD/CAD halves the sample; that was chosen before any holdout data was seen.
-- **[Definitions differ from the exploration (ATR seed, day boundary)]** → Listed in D1 and D2. The JForex build is authoritative, and the regression run shows the filter-off path is untouched.
+- **[Definitions differ from the exploration (ATR seed, 4h bar grid, day boundary)]** → Listed and measured in D1 and D2: the combined decision agrees on 96% of 4h signals, and the check is repeated on 1h. The JForex build is authoritative, the regression run shows the filter-off path is untouched, and findings disclose the difference.
 - **[Tick data revised between runs]** → All 12 holdout runs use the same headless cache in one session, so every cell sees the same ticks. The 2014–2020 data is old and unlikely to change; the only accepted difference so far is in the newest month.
 - **[Settings drift across 13 runs]** → Smaller than with GUI runs, because every setting is a scripted argument. The run sheet header check plus `RUN_HEADER` and `RUN_PARAMS` fields still apply.
 - **[Temptation to retune after a near-miss]** → Non-goal, stated in proposal and here. Any new threshold is a new change with a new holdout.
