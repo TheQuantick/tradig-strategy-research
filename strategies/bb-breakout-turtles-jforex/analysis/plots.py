@@ -228,3 +228,59 @@ def holding_hist(runs: list[tl.Run], cfg: str, study: tl.Study) -> plt.Figure:
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     _caption(fig, cfg, "one run per combination (R1, else R0, else R2), instruments pooled")
     return fig
+
+
+# --------------------------------------------------------------------------- exit comparison
+
+EXIT_COLOR = {"middle": SLOT[0], "inside": SLOT[1]}
+EXIT_NAME = {"middle": "middle band (TSR-7)", "inside": "first close inside"}
+
+
+def exit_pair_curves(cells: dict[tuple[str, str], pd.DataFrame], cfg: str, study: tl.Study) -> plt.Figure:
+    """Cumulative P&L in N over the matched positions, both exits, one panel per cell."""
+    fig, axes = plt.subplots(len(study.instruments), len(study.timeframes),
+                             figsize=(13, 3.1 * len(study.instruments)), squeeze=False)
+    for i, inst in enumerate(study.instruments):
+        for j, tf in enumerate(study.timeframes):
+            ax = axes[i, j]
+            df = cells.get((inst, tf))
+            if df is None:
+                ax.set_visible(False)
+                continue
+            df = df.sort_values("entry_time")
+            for side in ("middle", "inside"):
+                ax.step(df["entry_time"], df[f"pnl_n_{side}"].cumsum(), where="post",
+                        color=EXIT_COLOR[side], label=EXIT_NAME[side])
+            ax.axhline(0, color=BASELINE, lw=1)
+            ax.set_title(f"{inst} {tf} · {len(df)} matched · Δ {df['d'].sum():+.1f} N", loc="left", fontsize=9)
+            ax.set_ylabel("cumulative P&L, N")
+    axes[0, 0].legend(loc="upper left", fontsize=8)
+    fig.autofmt_xdate()
+    fig.suptitle("Cumulative net P&L in N on matched entries, by exit rule", x=0.01, ha="left", fontsize=12)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+    _caption(fig, cfg, f"R1 UNITS_ONLY; entries matched on Unit 1 fill time; {study.window}")
+    return fig
+
+
+def delta_forest(table: pd.DataFrame, pooled: dict, cfg: str) -> plt.Figure:
+    """Δ = Σ d (first close inside minus middle band, in N) per cell with its bootstrap 95% CI."""
+    t = table.reset_index()
+    labels = [f"{a} {b}" for a, b in zip(t["instrument"], t["tf"])]
+    y = np.arange(len(t))[::-1]
+    fig, ax = plt.subplots(figsize=(8, 0.42 * len(t) + 1.4))
+    ax.axvline(0, color=BASELINE, lw=1)
+    colors = [SLOT[0] if v > 0 else "#e34948" for v in t["delta_n"]]
+    ax.hlines(y, t["ci_low"], t["ci_high"], color=colors, lw=2)
+    ax.scatter(t["delta_n"], y, color=colors, zorder=3)
+    for yi, (_, r) in zip(y, t.iterrows()):
+        ax.text(ax.get_xlim()[1], yi, f"  n={r['n']:.0f} · p={r['p']:.3f} · Holm {r['p_holm']:.3f}",
+                va="center", fontsize=8, color=INK_2)
+    ax.set_yticks(y, labels)
+    ax.set_xlabel("Δ = Σ (P&L inside − P&L middle), N")
+    ax.grid(axis="y", visible=False)
+    ax.set_title(f"Pooled Δ {pooled['delta_n']:+.1f} N over {pooled['n']} matched entries · "
+                 f"one-sided p = {pooled['p']:.4f} · H0 {'rejected' if pooled['reject_h0'] else 'not rejected'}"
+                 f" at α = {pooled['alpha']}", loc="left", fontsize=9)
+    fig.tight_layout(rect=(0, 0.04, 0.78, 1))
+    _caption(fig, cfg, f"paired bootstrap, {pooled['n_boot']:,} resamples, seed {pooled['seed']}")
+    return fig

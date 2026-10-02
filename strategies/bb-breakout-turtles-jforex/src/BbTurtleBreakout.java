@@ -51,6 +51,9 @@ public class BbTurtleBreakout implements IStrategy {
 
     public enum Mode { FIXED, UNITS_ONLY, FULL }
 
+    /* Host exit rule (specs/squeeze-breakout-signal - Exit signals). */
+    public enum ExitMode { MIDDLE_BAND, FIRST_CLOSE_INSIDE }
+
     private enum Signal { ENTER_LONG, ENTER_SHORT, EXIT, NONE }
 
     /* Reasons an entry or add is rejected. See specs/run-diagnostics - Skip log. */
@@ -64,6 +67,9 @@ public class BbTurtleBreakout implements IStrategy {
 
     @Configurable("mode")
     public Mode mode = Mode.FULL;
+
+    @Configurable("exitMode")
+    public ExitMode exitMode = ExitMode.MIDDLE_BAND;
 
     @Configurable("riskPerN")
     public double riskPerN = 0.01;
@@ -299,6 +305,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " mode=" + mode
                 + " riskPerN=" + riskPerN
                 + " fixedUnits=" + fixedUnits
+                + " exitMode=" + exitMode
                 + " instrument=" + instrument
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
@@ -411,6 +418,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " mode=" + mode
                 + " riskPerN=" + riskPerN
                 + " fixedUnits=" + fixedUnits
+                + " exitMode=" + exitMode
                 + " instrument=" + instrument
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
@@ -690,8 +698,26 @@ public class BbTurtleBreakout implements IStrategy {
         final boolean shortEntry = squeeze && open > lower && close < lower;
 
         if (positionSide != 0) {
-            final boolean longExit = positionSide > 0 && close < middle;
-            final boolean shortExit = positionSide < 0 && close > middle;
+            final boolean longExit;
+            final boolean shortExit;
+            if (exitMode == ExitMode.FIRST_CLOSE_INSIDE) {
+                /*
+                 * The spec's crossover close[t-1] outside band[t-2] and close[t]
+                 * on or inside band[t-1] reduces to the second half while a
+                 * position is open, and the latch retries an exit whose close
+                 * was abandoned (design.md D1).
+                 */
+                final boolean exit = TurtleMath.insideExit(positionSide, close,
+                        positionSide > 0 ? upper : lower, position.insideExitSeen);
+                if (exit) {
+                    position.insideExitSeen = true;
+                }
+                longExit = positionSide > 0 && exit;
+                shortExit = positionSide < 0 && exit;
+            } else {
+                longExit = positionSide > 0 && close < middle;
+                shortExit = positionSide < 0 && close > middle;
+            }
             /*
              * One position at a time, no reversal: an entry cross while
              * positioned is only logged, and an opposite cross on an EXIT
@@ -1512,6 +1538,8 @@ public class BbTurtleBreakout implements IStrategy {
         int addRejects;
         boolean closing;
         boolean stoppedOut;
+        /* FIRST_CLOSE_INSIDE: the exit condition has held once; EXIT repeats until flat. */
+        boolean insideExitSeen;
         /* Entry or close held for the next tradable tick (market closed, or a rejection being retried). */
         boolean submitPending;
         boolean closePending;
@@ -1794,7 +1822,7 @@ public class BbTurtleBreakout implements IStrategy {
 
         static final String SELF_CHECK_NAMES =
                 "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
-                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear";
+                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear,exitInside";
 
         /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
         private static final double DD_EPSILON = 1e-9;
@@ -1803,6 +1831,15 @@ public class BbTurtleBreakout implements IStrategy {
         private static final double PRICE_TOLERANCE = 1e-9;
 
         private TurtleMath() {
+        }
+
+        /**
+         * FIRST_CLOSE_INSIDE host exit (specs/squeeze-breakout-signal - Exit
+         * signals): true once a long closes on or below its upper band (a
+         * short on or above its lower band) at t-1, and on every bar after.
+         */
+        static boolean insideExit(int dir, double close, double band, boolean latched) {
+            return latched || (dir > 0 ? close <= band : close >= band);
         }
 
         private static final long DAY_MILLIS = 24L * 60L * 60L * 1000L;
@@ -2167,6 +2204,37 @@ public class BbTurtleBreakout implements IStrategy {
             if ((f = equal("anchorYear 2025-12-31 23:00", 2025L, gmtYear(1767222000000L))) != null
                     || (f = equal("anchorYear 2026-01-01 00:00", 2026L, gmtYear(1767225600000L))) != null) {
                 return f;
+            }
+
+            /*
+             * FIRST_CLOSE_INSIDE exit on a long entered at bar 0 (close 1.1010
+             * over upper[-1] 1.1000). Bar 1 stays outside; bar 2 closes inside
+             * a band that widened past close[1]; bar 3 is back outside and
+             * must still exit through the latch. The literal crossover of the
+             * spec must agree with the state test on bars 1 and 2.
+             */
+            final double[] xClose = {1.1010, 1.1020, 1.1025, 1.1100};
+            final double[] xUpperPrev = {1.1000, 1.1005, 1.1030, 1.1040};
+            final boolean[] xExpected = {false, false, true, true};
+            boolean latch = false;
+            for (int t = 1; t < xClose.length; t++) {
+                final boolean exit = insideExit(1, xClose[t], xUpperPrev[t], latch);
+                if (exit != xExpected[t]) {
+                    return "check=exitInside bar=" + t + " expected=" + xExpected[t] + " actual=" + exit;
+                }
+                if (!latch) {
+                    final boolean crossover = xClose[t - 1] > xUpperPrev[t - 1] && xClose[t] <= xUpperPrev[t];
+                    if (crossover != exit) {
+                        return "check=exitInside crossover bar=" + t + " expected=" + exit + " actual=" + crossover;
+                    }
+                }
+                latch = exit;
+            }
+            if (!insideExit(1, 1.1000, 1.1000, false) || !insideExit(-1, 1.1000, 1.1000, false)) {
+                return "check=exitInside close on the band expected exit for long and short";
+            }
+            if (insideExit(-1, 1.0990, 1.1000, false) || !insideExit(-1, 1.1005, 1.1000, false)) {
+                return "check=exitInside short expected hold below the lower band and exit above it";
             }
 
             return null;
