@@ -33,6 +33,7 @@ public class HeadlessRunner {
         a.put("instrument", "EURUSD");
         a.put("period", "ONE_HOUR");
         a.put("mode", "FULL");
+        a.put("exitMode", "MIDDLE_BAND");
         a.put("riskPerN", "0.01");
         a.put("fixedUnits", "0");
         a.put("startingEquity", "50000");
@@ -74,6 +75,7 @@ public class HeadlessRunner {
         strategy.instrument = instrument;
         strategy.period = period;
         strategy.mode = BbTurtleBreakout.Mode.valueOf(a.get("mode"));
+        strategy.exitMode = BbTurtleBreakout.ExitMode.valueOf(a.get("exitMode"));
         strategy.riskPerN = Double.parseDouble(a.get("riskPerN"));
         strategy.fixedUnits = Long.parseLong(a.get("fixedUnits"));
         strategy.startingEquity = Double.parseDouble(a.get("startingEquity"));
@@ -95,6 +97,20 @@ public class HeadlessRunner {
 
         ITesterClient client = TesterFactory.getDefaultInstance();
         CountDownLatch done = new CountDownLatch(1);
+        /*
+         * After the strategy's onStop, the tester thread builds GUI state and
+         * dies on a missing theme manager, so ISystemListener.onStop never
+         * fires. Treat that thread's death as the end of the run; whether the
+         * run is complete is judged from the log (RUN_SUMMARY) below.
+         */
+        final boolean[] testerCrashed = {false};
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            System.err.println("TESTER_THREAD_DIED thread=" + t.getName() + " error=" + e);
+            if ("StrategyRunner Thread".equals(t.getName())) {
+                testerCrashed[0] = true;
+                done.countDown();
+            }
+        });
         final long[] pid = {0L};
         client.setSystemListener(new ISystemListener() {
             @Override public void onStart(long processId) { pid[0] = processId; }
@@ -142,8 +158,11 @@ public class HeadlessRunner {
         done.await();
         client.disconnect();
         log.close();
-        System.err.println("HEADLESS_DONE log=" + logFile + " report=" + reportFile);
-        System.exit(0);
+        boolean complete = new String(java.nio.file.Files.readAllBytes(logFile.toPath()), "UTF-8")
+                .contains("RUN_SUMMARY");
+        System.err.println("HEADLESS_DONE complete=" + complete + " testerThreadDied=" + testerCrashed[0]
+                + " log=" + logFile + (reportFile.exists() ? " report=" + reportFile : " report=none"));
+        System.exit(complete ? 0 : 1);
     }
 
     private static String env(String key, String dflt) {
@@ -153,7 +172,7 @@ public class HeadlessRunner {
 
     private static void usage(String problem) {
         System.err.println(problem);
-        System.err.println("usage: HeadlessRunner [instrument=EURUSD] [period=ONE_HOUR] [mode=FULL|UNITS_ONLY|FIXED]"
+        System.err.println("usage: HeadlessRunner [instrument=EURUSD] [period=ONE_HOUR] [mode=FULL|UNITS_ONLY|FIXED] [exitMode=MIDDLE_BAND|FIRST_CLOSE_INSIDE]"
                 + " [riskPerN=0.01] [fixedUnits=0] [startingEquity=50000] [stopNTest=2.0]"
                 + " [from='yyyy-MM-dd HH:mm'] [to='yyyy-MM-dd HH:mm'] (GMT, 'to' minute inclusive)"
                 + " [deposit=50000] [leverage=30] [cache=dir] [out=dir] [tag=text]");

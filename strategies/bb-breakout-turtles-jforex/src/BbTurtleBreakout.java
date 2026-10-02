@@ -174,6 +174,12 @@ public class BbTurtleBreakout implements IStrategy {
     private final long[] skips = new long[SkipReason.values().length];
     /* Tester deposit at start; the strategy's equity is startingEquity plus the account's change since then. */
     private double accountStartEquity;
+    /*
+     * The headless tester (ITesterClient) reports 0 equity in onStart and fills
+     * the account in later; the GUI tester has it at onStart. Until it is
+     * known, the deposit capture and its check wait for the first host bar.
+     */
+    private boolean accountPending;
     private double anchorEquity;
     /* GMT calendar year of the bar that last set the anchor; 0 until the first eligible host bar. */
     private int anchorYear;
@@ -286,6 +292,7 @@ public class BbTurtleBreakout implements IStrategy {
         outputMajorLayout = null;
 
         accountStartEquity = account.getEquity();
+        accountPending = !(accountStartEquity > 0.0d);
 
         /*
          * Placeholder until the first eligible host bar sets the anchor from
@@ -347,6 +354,9 @@ public class BbTurtleBreakout implements IStrategy {
             throws JFException {
 
         if (halted || !instrument.equals(barInstrument) || !period.equals(barPeriod)) {
+            return;
+        }
+        if (accountPending && !resolveAccount(bidBar.getTime())) {
             return;
         }
         processedBarEnd = bidBar.getTime() + period.getInterval();
@@ -1589,7 +1599,7 @@ public class BbTurtleBreakout implements IStrategy {
         final List<String> invalid = new java.util.ArrayList<>();
         if (isNotFinite(startingEquity) || startingEquity <= 0.0d) {
             invalid.add("startingEquity=" + startingEquity + " must be greater than 0");
-        } else if (startingEquity > accountStartEquity) {
+        } else if (!accountPending && startingEquity > accountStartEquity) {
             invalid.add("startingEquity=" + startingEquity + " exceeds the tester deposit "
                     + accountStartEquity + "; the account could not carry the positions sized from it");
         }
@@ -1650,6 +1660,30 @@ public class BbTurtleBreakout implements IStrategy {
      */
     private double equity() {
         return startingEquity + (account.getEquity() - accountStartEquity);
+    }
+
+    /**
+     * Captures the tester deposit once the account reports it (headless
+     * tester only; see accountPending) and runs the deposit check that
+     * validateParameters skipped. Returns false while the bar must be skipped:
+     * the account is still empty, or the check failed and the run stopped.
+     */
+    private boolean resolveAccount(long barTime) {
+        final double e = account.getEquity();
+        if (!(e > 0.0d)) {
+            out().println("ACCOUNT_PENDING t=" + stamp.format(new Date(barTime)) + " accountEquity=" + e);
+            return false;
+        }
+        accountStartEquity = e;
+        accountPending = false;
+        out().println("ACCOUNT_READY t=" + stamp.format(new Date(barTime)) + " accountEquity=" + e);
+        if (startingEquity > accountStartEquity) {
+            abort("RUN_ABORT invalid parameter: startingEquity=" + startingEquity
+                    + " exceeds the tester deposit " + accountStartEquity
+                    + "; the account could not carry the positions sized from it");
+            return false;
+        }
+        return true;
     }
 
     private void abort(String message) {
