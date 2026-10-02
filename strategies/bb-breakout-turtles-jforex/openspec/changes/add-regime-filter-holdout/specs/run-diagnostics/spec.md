@@ -53,6 +53,20 @@ The strategy cannot enforce that the tester date range is identical across runs.
 
 ## ADDED Requirements
 
+### Requirement: Deferred deposit capture
+
+When the account reports no equity at start, as the headless tester does, the strategy SHALL defer capturing the tester deposit, and the check that `startingEquity` does not exceed it, to the first host bar on which the account reports equity. It SHALL log `ACCOUNT_READY` with that equity, and skip host bars until then. When the account reports equity at start, as the GUI tester does, the capture and the check SHALL happen at start as before.
+
+#### Scenario: Headless start
+
+- **WHEN** a run starts with the account reporting 0 equity, and the first host bar sees 50,000
+- **THEN** the header shows `accountEquity=0.0`, the next line is `ACCOUNT_READY accountEquity=50000.0`, and sizing uses 50,000 as the deposit
+
+#### Scenario: Deposit too small, found late
+
+- **WHEN** the deferred capture finds a deposit smaller than `startingEquity`
+- **THEN** the run stops with the same `RUN_ABORT` message as a check at start, before any order
+
 ### Requirement: Regime constants in the run parameters
 
 The `RUN_PARAMS` line SHALL include `volWindow=500`, `volThreshold=0.6667`, `dailySma=50` and `atrPeriod=14`, in both filter modes.

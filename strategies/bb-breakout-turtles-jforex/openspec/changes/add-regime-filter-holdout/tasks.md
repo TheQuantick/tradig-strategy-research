@@ -6,16 +6,16 @@
 - [ ] 1.4 Implement the daily trend (design D2): take the daily bar starting at `history.getPreviousBarStart(DAILY, signalClose)`, fetch 80 raw daily bid bars ending there, `TurtleMath.mergeSundays(...).last(50)`, then `trendSign`. Verify: a trace over one weekend shows no Sunday bar among the 50, `dailyBarTime + 1 day ≤ signalClose` on every line, and the 23:00 1h bar uses the day closing at its own close.
 - [x] 1.5 Gate entries in `onBar` (design D3, D4): after the warm-up check and before `onEntrySignal`, compute the regime, log `REGIME` (and `REGIME_UNAVAILABLE` when applicable), and with `regimeFilter=true` return when `pass` is false. Verify: a code read shows that with `regimeFilter=false` the path reaches `onEntrySignal` with unchanged arguments, and that no state other than the regime counters changes.
 - [x] 1.6 Add `regimeFilter=` to `RUN_HEADER` (after `exitMode`) and `RUN_SUMMARY`; the constants to `RUN_PARAMS`; `regimeEvaluated`, `regimeRejected`, `regimeUnavailable` to `RUN_SUMMARY` (reset in `onStart`); and `ASSERT REGIME_AVAILABLE` to `reportDiagnostics`, folded into the `ASSERTIONS` verdict. Verify: field names and order match `specs/run-diagnostics/spec.md`.
-- [ ] 1.7 Compile `src/BbTurtleBreakout.jfx` in JForex from the new source, and record its sha256. Verify: it differs from the TSR-8 build's, and `git status src/` shows only `.java` and `.jfx` changed (revert any `.xml` preset change).
+- [ ] 1.7 Record the build: the git commit and the sha256 of `src/BbTurtleBreakout.java` (design D6). Verify: `tester/run.sh`'s `javac` line compiles it with no errors, and `git status src/ tester/` is clean at that commit.
 
 ## 2. Analysis support (design D5, D6)
 
-- [ ] 2.1 In `analysis/tester_logs.py`, read `regimeFilter` from `RUN_HEADER` (missing → `false`) and parse `REGIME` lines, attaching `volPct`, `volPass`, `trendPass`, `pass` and `action` to the position opened from that signal. Verify: `validation_table(REDUCED)` and `validation_table(EXIT_INSIDE)` are unchanged (compare to copies taken first), and their positions carry no regime fields.
+- [ ] 2.1 In `analysis/tester_logs.py`, read `regimeFilter` from `RUN_HEADER` (missing → `false`) and parse `REGIME` lines, attaching `volPct`, `volPass`, `trendPass`, `pass` and `action` to the position opened from that signal. Also parse headless logs, which have no `timestamp,` prefix: take a position's exit time from its last `UNIT_CLOSED t=`. Verify: `validation_table(REDUCED)` and `validation_table(EXIT_INSIDE)` are unchanged (compare to copies taken first), and their positions carry no regime fields; the headless baseline log (design D3) parses to the same positions as TSR-7 row 10, apart from position 146's P&L.
 - [ ] 2.2 Define `HOLDOUT = Study(name="Regime filter holdout", run_sheet=docs/run-sheet-holdout.md, start="2014-09-01", end="2020-08-31", instruments=(EUR/USD, USD/JPY, GBP/USD), timeframes=(4h, 1h), m=6, messages=outputs/messages-holdout)`, and include `regimeFilter` in its header-vs-sheet validation. Verify: it imports, and the TSR-7 and TSR-8 config hashes are unchanged.
 
 ## 3. Regression (design D3)
 
-- [ ] 3.1 Run EUR/USD 4h R1 `MIDDLE_BAND` with `regimeFilter=false` on TSR-7's window and settings, and save the log to `outputs/messages-holdout/regression/`. Verify: `exit_compare.regression_check` against TSR-7 row 10 returns an empty frame (ignoring the new fields), `ASSERTIONS PASS`, and `regimeEvaluated` equals the post-warm-up signal count. If not, stop and diagnose before section 4.
+- [ ] 3.1 Run EUR/USD 4h R1 `MIDDLE_BAND` with `regimeFilter=false` headless on TSR-7's window and settings, and save the log to `outputs/messages-holdout/regression/`. Verify both tiers of design D3: (a) identical to the headless baseline log on every `POSITION_CLOSED` and shared `RUN_SUMMARY` field; (b) against TSR-7 row 10, differences only in fill-driven P&L within 1 pipette, each listed. Also `ASSERTIONS PASS`, and `regimeEvaluated` equals the post-warm-up signal count. If not, stop and diagnose before section 4.
 - [ ] 3.2 On the regression log, check 1.3 and 1.4 against the exploration: `volPct` within 0.02 and the same `trendSign` on at least 3 signals. Verify: recorded in the run sheet's regression table.
 
 ## 4. Run sheet (design D6)
@@ -23,15 +23,16 @@
 - [ ] 4.1 Create `docs/run-sheet-holdout.md` in the TSR-7 10-column format with:
   - TSR-7's tester settings and the 2014-09-01 → 2020-08-31 window;
   - the strategy parameters (`mode=UNITS_ONLY`, `exitMode=MIDDLE_BAND`, `riskPerN=0.01`, `fixedUnits=0`, `startingEquity=50000`, `stopNTest=2.0`, traces off);
-  - the `.jfx` sha256 from 1.7;
+  - the build identity from 1.7 (commit and `.java` sha256);
+  - each row's `tester/run.sh` command;
   - the log folder `outputs/messages-holdout/`;
-  - the header and `RUN_PARAMS` checks;
+  - the header check (including `accountEquity=0.0` then `ACCOUNT_READY accountEquity=50000.0`) and the `RUN_PARAMS` check;
   - the regression run in its own table;
   - 12 rows (run column `OFF` / `ON`), all `OFF` rows before any `ON` row.
 
   Verify: `load_run_sheet(HOLDOUT)` returns 12 rows.
 
-## 5. Holdout runs (GUI Historical Tester)
+## 5. Holdout runs (headless, one at a time)
 
 - [ ] 5.1 Run the 6 `regimeFilter=false` cells. Verify: each has `ASSERTIONS PASS` (including `REGIME_AVAILABLE`), a header matching its row, `rangeStart` = 2014-09-01 and `rangeEnd` ≤ 2020-08-31, and `regimeRejected=0`.
 - [ ] 5.2 Run the 6 `regimeFilter=true` cells. Verify: as 5.1, except that `regimeRejected` equals the count of `REGIME` lines with `pass=false`.

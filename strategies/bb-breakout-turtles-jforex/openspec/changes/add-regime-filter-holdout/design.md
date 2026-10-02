@@ -7,6 +7,7 @@ See proposal.md for the hypothesis and scope.
   - `signal()` returns `ENTER_LONG` / `ENTER_SHORT` only while flat. An entry cross while positioned is logged as `ENTRY_IGNORED`.
   - `onBar` then applies the 120-bar host warm-up gate and calls `onEntrySignal`. That computes N from Sunday-merged daily bars (`TurtleMath.mergeSundays`), sizes the Unit, applies the leverage cap and submits the order. It can still skip with `WARMUP_DAILY`, `U_ZERO` or `LEVERAGE`.
   - `POSITION_CLOSED` logs `pnl`, `commission` and `net` (fill-to-fill, after commission). `analysis/tester_logs.py` derives `pnl_n = net / (unitSize × dv)` from it and the `ENTER` line (TSR-8 task 2.3).
+- **Headless runner:** `tester/run.sh` compiles `src/BbTurtleBreakout.java` with `tester/HeadlessRunner.java` and runs one backtest in the JForex tester engine without the GUI, with a demo login. Commit `50967bd` made it usable: the strategy defers the deposit capture to the first host bar when the headless account reads 0 at `onStart` (`ACCOUNT_READY`), and the runner ends the run when the tester thread dies after `onStop`. On 2026-10-02 a headless EUR/USD 4h R1 run of that build reproduced TSR-7 row 10 (a GUI run) on all 146 positions and every `RUN_SUMMARY` count. The one difference: position 146's exit fill was 1.15967 headless and 1.15966 in the GUI (0.76 USD), from tick data downloaded on a different date. Accepted.
 - **Baseline:** the TSR-7 R1 runs (`docs/run-sheet-reduced-scope.md`), 2020-09-01 → 2026-09-22. On 3 pairs × 4h/1h they hold 2,424 positions with mean `pnl_n` −0.021 N and SD 0.63 N.
 - **Exploration:** `analysis/regime_exploration.py` (moved here from `bb-breakout-benchmark-jforex`) tags each TSR-3 benchmark trade (latest run per symbol and timeframe, 22,659 trades) with regime features computed from `data/raw/*_Bid_*.parquet`. A feature is used only once its bar has closed at or before the trade's fill time. Results are in proposal.md. The features tried were:
   - side of the 200-bar SMA;
@@ -84,7 +85,9 @@ Counters: `regimeEvaluated`, `regimeRejected` and `regimeUnavailable` go into `R
 
 *Why also compute it with the filter off:* one filter-off run per cell then serves three purposes: it is the unfiltered baseline, it gives the per-feature replication (D5 secondary b), and it shows how many entries the filter would remove.
 
-*Check:* one regression run with the filter off on the new build: EUR/USD 4h R1 `MIDDLE_BAND` on TSR-7's window and settings. `exit_compare.regression_check` against TSR-7 row 10 must return an empty frame: every `POSITION_CLOSED` (side, cause, net, z, exit time) and every shared `RUN_SUMMARY` field identical. The TSR-8 regression log for that cell already matched row 10, so either log is a valid baseline.
+*Check:* one headless regression run with the filter off on the new build: EUR/USD 4h R1 `MIDDLE_BAND` on TSR-7's window and settings. Two tiers:
+- **(a) Exact, against the headless baseline** `outputs/headless/regression/EURUSD_FOUR_HOURS_UNITS_ONLY_tsr7-row10_20261002_122257.log` (build `50967bd`, same machine and tick cache): every `POSITION_CLOSED` field and every shared `RUN_SUMMARY` field identical. This is the test that the filter-off path is untouched.
+- **(b) Against the GUI**, TSR-7 row 10: side, cause, units, N, unit size, commission and exit time identical on every position. P&L, net and z may differ only through a fill price within 1 pipette, and each such difference is listed. Position 146 is the known one.
 
 ### D4. Missing regime data
 
@@ -131,10 +134,12 @@ P&L in N does not depend on equity or the drawdown-scaled Unit size, so filter-o
 
 - **12 runs:** EUR/USD, GBP/USD and USD/JPY × 4h and 1h × `regimeFilter` false/true.
   - Window: tester range 2014-09-01 00:00 → 2020-08-31 23:59.
-  - Tester settings as TSR-7: every tick, USD account, 50,000 deposit, 1:30, tester default commission and spread.
+  - Tester settings as TSR-7, passed as `tester/run.sh` arguments: every tick (the runner's `ALL_TICKS`), USD account, `deposit=50000`, `leverage=30`, the engine's default commission and spread (the accepted regression shows they match the GUI's).
   - Strategy: `mode=UNITS_ONLY`, `exitMode=MIDDLE_BAND`, `riskPerN=0.01`, `fixedUnits=0`, `startingEquity=50000`, `stopNTest=2.0`, traces off.
   - One regression run (D3), on TSR-7's window, in its own table.
-- **Logs:** saved to `outputs/messages-holdout/`. The run sheet is `docs/run-sheet-holdout.md`, in the TSR-7 10-column format so `load_run_sheet` parses it; the run column holds `OFF` or `ON`. It records the `.jfx` sha256 and a header check expecting `mode=UNITS_ONLY riskPerN=0.01 fixedUnits=0 exitMode=MIDDLE_BAND regimeFilter=<value>` and `RUN_PARAMS … volWindow=500 volThreshold=0.6667 dailySma=50 atrPeriod=14`.
+- **Execution:** headless, through `tester/run.sh` with every argument explicit (`out=outputs/messages-holdout`). One JVM at a time; `git status src/ tester/` clean before each run; nothing compiled into `tester/build/` while a run is going (the JVM loads classes from there lazily).
+- **Build identity:** the git commit and the sha256 of `src/BbTurtleBreakout.java`. `tester/run.sh` compiles that source, so no GUI `.jfx` is involved.
+- **Logs:** saved to `outputs/messages-holdout/`. Headless logs carry no `timestamp,` prefix; the parser handles both forms (task 2.1). The run sheet is `docs/run-sheet-holdout.md`, in the TSR-7 10-column format so `load_run_sheet` parses it; the run column holds `OFF` or `ON`, and each row records its `tester/run.sh` command. It records the build identity and a header check expecting `mode=UNITS_ONLY riskPerN=0.01 fixedUnits=0 exitMode=MIDDLE_BAND regimeFilter=<value>` with `accountEquity=0.0`, then `ACCOUNT_READY accountEquity=50000.0`, and `RUN_PARAMS … volWindow=500 volThreshold=0.6667 dailySma=50 atrPeriod=14`.
 - **Analysis:** a `HOLDOUT` `Study` in `analysis/tester_logs.py` (window above, 3 instruments, 4h/1h, `messages=outputs/messages-holdout`), and `analysis/regime_holdout.py` for D5.
 - **Order:** the regression run first, then all filter-off runs before any filter-on run. Results aren't read until all 12 logs pass validation.
 
@@ -144,7 +149,8 @@ P&L in N does not depend on equity or the drawdown-scaled Unit size, so filter-o
 - **[The filter was derived on the benchmark host, not Turtles]** → Same entry signal and position rule (counts within 1%); disclosed in findings. Re-deriving on Turtles trades would add a second post hoc search, so it is not done.
 - **[Low power: about 330 positions, MDE about +0.09 N]** → Stated in advance (D5). A non-rejection closes the line of work because an edge below that size, at 1h/4h, is within cost uncertainty, not because it proves no edge exists. Dropping USD/CHF, AUD/USD and USD/CAD halves the sample; that was chosen before any holdout data was seen.
 - **[Definitions differ from the exploration (ATR seed, day boundary)]** → Listed in D1 and D2. The JForex build is authoritative, and the regression run shows the filter-off path is untouched.
-- **[Operator settings drift across 13 GUI runs]** → Run sheet header check plus `RUN_HEADER` and `RUN_PARAMS` fields, as in TSR-7 and TSR-8.
+- **[Tick data revised between runs]** → All 12 holdout runs use the same headless cache in one session, so every cell sees the same ticks. The 2014–2020 data is old and unlikely to change; the only accepted difference so far is in the newest month.
+- **[Settings drift across 13 runs]** → Smaller than with GUI runs, because every setting is a scripted argument. The run sheet header check plus `RUN_HEADER` and `RUN_PARAMS` fields still apply.
 - **[Temptation to retune after a near-miss]** → Non-goal, stated in proposal and here. Any new threshold is a new change with a new holdout.
 
 ## Migration Plan

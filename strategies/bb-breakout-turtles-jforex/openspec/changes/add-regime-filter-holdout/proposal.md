@@ -23,7 +23,7 @@ The filter was found on benchmark trades, not Turtles trades. Both strategies ta
   - **Daily trend:** the trade direction matches the sign of `dailyClose − SMA50(dailyClose)` on the last daily bar completed at or before `t`'s close, with Sunday sessions merged into Monday (`TurtleMath.mergeSundays`).
 - **Regime tags on every signal, in both modes:** each entry signal that clears the host warm-up logs a `REGIME` line with `volPct`, `dailyClose`, `dailySma50`, `volPass`, `trendPass` and `pass`. With the filter off, the holdout also tests each filter on its own, using the same runs.
 - **Run header and summary:** `RUN_HEADER` and `RUN_SUMMARY` gain `regimeFilter=`. `RUN_PARAMS` gains the frozen filter constants. `RUN_SUMMARY` gains regime counters, and `ASSERTIONS` gains `REGIME_AVAILABLE`.
-- **Holdout runs:** 12 Historical Tester runs: EUR/USD, GBP/USD and USD/JPY × 4h and 1h × filter off and on, over 2014-09-01 → 2020-08-31. Every run is R1 (`mode=UNITS_ONLY`) with `exitMode=MIDDLE_BAND`, the TSR-7 R1 configuration. One regression run checks that the new build with the filter off reproduces TSR-7 row 10.
+- **Holdout runs:** 12 headless runs through `tester/run.sh` (the JForex tester engine without the GUI), launched by Claude: EUR/USD, GBP/USD and USD/JPY × 4h and 1h × filter off and on, over 2014-09-01 → 2020-08-31. Every run is R1 (`mode=UNITS_ONLY`) with `exitMode=MIDDLE_BAND`, the TSR-7 R1 configuration. One regression run checks that the new build with the filter off reproduces TSR-7 row 10.
 - **Pre-registered test (design D5):**
   - H0: μ ≤ 0, where μ is the mean P&L in N per position, net of commission, over the 6 filter-on runs pooled.
   - H1: μ > 0.
@@ -55,7 +55,7 @@ The filter was found on benchmark trades, not Turtles trades. Both strategies ta
   - two pure helpers in `TurtleMath` (volatility rank, trend sign) with start-up self-checks;
   - `RUN_HEADER`, `RUN_PARAMS`, `RUN_SUMMARY` and the assertions in `reportDiagnostics`.
 
-  The `.jfx` is rebuilt, and its sha256 is recorded in the new run sheet.
+  The build is identified by its git commit and the sha256 of `src/BbTurtleBreakout.java`, both recorded in the new run sheet.
 - **Analysis:** `analysis/tester_logs.py` gains a `HOLDOUT` study and parses `REGIME` lines; a new `analysis/regime_holdout.py` holds the test; a notebook builder for the holdout. `analysis/regime_exploration.py`, moved here from `bb-breakout-benchmark-jforex`, is kept as the filter's provenance.
 - **Docs:** new `docs/run-sheet-holdout.md`.
-- **Operator workload:** 13 manual GUI runs (12 plus 1 regression).
+- **Run time:** no manual runs. 13 headless runs (12 plus 1 regression), one at a time, about 1h45m each: roughly a day in total.
