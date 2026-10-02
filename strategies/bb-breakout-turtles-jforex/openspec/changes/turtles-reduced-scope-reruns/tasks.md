@@ -18,11 +18,11 @@
 
 ## 4. Runs (27, GUI Historical Tester)
 
-- [ ] 4.1 Before run 1, confirm the tester settings (window, Every tick, USD, 50,000, leverage above 20x) and that `git status src/` is clean. Verify: the first run's `RUN_HEADER` and `RUN_SUMMARY rangeStart=2020-09-01` match the sheet.
-- [ ] 4.2 Run the 9 **1d** runs. After the first run of each instrument, check that `WARMUP_DAILY` skips occur only at the start. Verify: 9 logs are recorded in the sheet, each with `ASSERTIONS PASS`, a header matching its row, and each R0's `fixedUnits` equal to its R1's `MATCHED_SIZE`.
-- [ ] 4.3 Run the 9 **4h** runs under the same rules. Verify: as 4.2.
-- [ ] 4.4 Run the 9 **1h** runs under the same rules. Verify: as 4.2.
-- [ ] 4.5 Validate all 27 logs with the analysis. Verify: `validation_table(REDUCED)` shows every header matching its row, every `rangeStart` 2020-09-01, and `rangeEnd` no later than 2026-09-22. Every R0's `fixedUnits` equals its R1's `MATCHED_SIZE`. `sum(net)` reconciles with `netPnl` on every run. Any issue is either fixed by a rerun or recorded in the sheet's Notes.
+- [x] 4.1 Before run 1, confirm the tester settings (window, Every tick, USD, 50,000, leverage above 20x) and that `git status src/` is clean. Verify: the first run's `RUN_HEADER` and `RUN_SUMMARY rangeStart=2020-09-01` match the sheet.
+- [x] 4.2 Run the 9 **1d** runs. After the first run of each instrument, check that `WARMUP_DAILY` skips occur only at the start. Verify: 9 logs are recorded in the sheet, each with `ASSERTIONS PASS`, a header matching its row, and each R0's `fixedUnits` equal to its R1's `MATCHED_SIZE`.
+- [x] 4.3 Run the 9 **4h** runs under the same rules. Verify: as 4.2.
+- [x] 4.4 Run the 9 **1h** runs under the same rules. Verify: as 4.2.
+- [x] 4.5 Validate all 27 logs with the analysis. Verify: `validation_table(REDUCED)` shows every header matching its row, every `rangeStart` 2020-09-01, and `rangeEnd` no later than 2026-09-22. Every R0's `fixedUnits` equals its R1's `MATCHED_SIZE`. `sum(net)` reconciles with `netPnl` on every run. Any issue is either fixed by a rerun or recorded in the sheet's Notes.
 
 ## 5. Results
 
