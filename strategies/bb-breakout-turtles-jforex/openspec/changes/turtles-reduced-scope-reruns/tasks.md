@@ -26,8 +26,8 @@
 
 ## 5. Results
 
-- [ ] 5.1 Add `notebooks/build_notebook_reduced_scope.py`, producing `notebooks/reduced_scope_analysis.ipynb` with the `REDUCED` study. It has the same sections as the TSR-4 notebook, and its figures and tables go under `outputs/figures/reduced-scope/` and `outputs/metrics/reduced-scope/`. Verify: Restart-and-Run-All completes with no errors and every figure embedded.
-- [ ] 5.2 Deliver the per-combination results table (the successor to TSR-4 task 3.6). It covers:
+- [x] 5.1 Add `notebooks/build_notebook_reduced_scope.py`, producing `notebooks/reduced_scope_analysis.ipynb` with the `REDUCED` study. It has the same sections as the TSR-4 notebook, and its figures and tables go under `outputs/figures/reduced-scope/` and `outputs/metrics/reduced-scope/`. Verify: Restart-and-Run-All completes with no errors and every figure embedded.
+- [x] 5.2 Deliver the per-combination results table (the successor to TSR-4 task 3.6). It covers:
   - R1 − R0 (A: loss dispersion);
   - R2 − R1 (B: summed P&L of added Units);
   - R2 vs R0 net P&L;
@@ -36,4 +36,4 @@
   - both parts of the consistency rule.
 
   Verify: every cell traces to three run rows in the sheet via `falsification.csv`.
-- [ ] 5.3 Write `notebooks/findings_reduced_scope.md` from the tables. State what could not be determined, and do not claim a Bonferroni result. Verify: every number in the findings appears in a notebook table or figure.
+- [x] 5.3 Write `notebooks/findings_reduced_scope.md` from the tables. State what could not be determined, and do not claim a Bonferroni result. Verify: every number in the findings appears in a notebook table or figure.

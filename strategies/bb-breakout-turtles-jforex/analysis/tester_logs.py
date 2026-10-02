@@ -373,7 +373,7 @@ def falsification_table(metrics: pd.DataFrame, study: Study) -> pd.DataFrame:
     rows = []
     for inst in study.instruments:
         for tf in study.timeframes:
-            m = metrics[(metrics["instrument"] == inst) & (metrics["tf"] == tf)].set_index("run")
+            m = metrics[(metrics["instrument"] == inst) & (metrics["tf"] == tf)].reset_index().set_index("run")
             get = lambda run, col: m.at[run, col] if run in m.index else np.nan
             have = set(m.index)
             a = ("holds" if get("R1", "stdev_losses") < get("R0", "stdev_losses") else "falsified") \
@@ -383,6 +383,7 @@ def falsification_table(metrics: pd.DataFrame, study: Study) -> pd.DataFrame:
                 if {"R0", "R2"} <= have else "n/a"
             rows.append(dict(
                 instrument=inst, tf=tf, runs_pass=",".join(sorted(have)) or "-",
+                R0_row=get("R0", "row"), R1_row=get("R1", "row"), R2_row=get("R2", "row"),
                 insufficient=bool(m["insufficient"].any()) if len(m) else np.nan,
                 R0_net=get("R0", "net_pnl"), R1_net=get("R1", "net_pnl"), R2_net=get("R2", "net_pnl"),
                 A_R1_minus_R0_net=get("R1", "net_pnl") - get("R0", "net_pnl"),
@@ -424,6 +425,38 @@ def consistency_table(falsification: pd.DataFrame, study: Study) -> pd.DataFrame
                              related_instrument=rel if rel in sign.index else "n/a",
                              related_sign="n/a" if np.isnan(rel_s) else ("+" if rel_s > 0 else "-"),
                              related_consistent="n/a" if np.isnan(rel_s) else bool(rel_s == s)))
+    return pd.DataFrame(rows)
+
+
+def results_table(falsification: pd.DataFrame, consistency: pd.DataFrame, metrics: pd.DataFrame,
+                  study: Study) -> pd.DataFrame:
+    """One row per instrument x timeframe: the checks, binding rates, data flags and consistency.
+
+    Every number comes from `falsification` (which names the R0/R1/R2 run-sheet rows)
+    or from those rows' `metrics`; consistency cells are `n/a` where no R2 - R1 sign exists.
+    """
+    def at(row, col):
+        return metrics.at[row, col] if row in metrics.index else np.nan
+
+    cons = consistency.set_index(["instrument", "tf"])
+    rows = []
+    for _, f in falsification.iterrows():
+        key = (f["instrument"], f["tf"])
+        c = cons.loc[key] if key in cons.index else None
+        r0, r1, r2 = f["R0_row"], f["R1_row"], f["R2_row"]
+        rows.append(dict(
+            instrument=f["instrument"], tf=f["tf"], rows=f"{r0:.0f}/{r1:.0f}/{r2:.0f}" if not np.isnan([r0, r1, r2]).any() else "-",
+            positions=at(r1, "positions"), insufficient_data=f["insufficient"],
+            A_R1_minus_R0_net=f["A_R1_minus_R0_net"],
+            A_stdev_ratio_R1_R0=f["A_stdev_losses_R1"] / f["A_stdev_losses_R0"], A=f["A"],
+            B_R2_minus_R1_net=f["B_R2_minus_R1_net"], B_added_units_pnl_R2=f["B_added_units_pnl_R2"], B=f["B"],
+            R2_minus_R0_net=f["R2_net"] - f["R0_net"], overall=f["overall"],
+            R2_reach2_pct=at(r2, "reach2_pct"), R2_reach3_pct=at(r2, "reach3_pct"), R2_reach4_pct=at(r2, "reach4_pct"),
+            exit_stop_pct_R0=at(r0, "exit_stop_pct"), exit_stop_pct_R1=at(r1, "exit_stop_pct"),
+            exit_stop_pct_R2=at(r2, "exit_stop_pct"),
+            consistent_adjacent_tf="n/a" if c is None else c["consistent"],
+            consistent_related_instrument="n/a" if c is None else c["related_consistent"],
+            m=study.m))
     return pd.DataFrame(rows)
 
 
