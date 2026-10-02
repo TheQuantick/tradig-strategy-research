@@ -44,7 +44,7 @@
             <map>
               <entry key="id" value="instrument"/>
               <entry key="type" value="com.dukascopy.api.Instrument"/>
-              <entry key="value" value="GBP/USD"/>
+              <entry key="value" value="USD/JPY"/>
             </map>
           </node>
           <node name="parameter@mode">
@@ -58,7 +58,7 @@
             <map>
               <entry key="id" value="period"/>
               <entry key="type" value="com.dukascopy.api.Period"/>
-              <entry key="value" value="Daily"/>
+              <entry key="value" value="Hourly"/>
             </map>
           </node>
           <node name="parameter@riskPerN">
