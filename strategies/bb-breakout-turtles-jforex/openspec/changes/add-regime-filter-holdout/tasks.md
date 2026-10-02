@@ -1,0 +1,44 @@
+## 1. Strategy: regime filter (specs: regime-filter, run-diagnostics; design D1–D4)
+
+- [ ] 1.1 Add `@Configurable("regimeFilter") public boolean regimeFilter = false;` after `exitMode` in `src/BbTurtleBreakout.java`, and the constants `VOL_WINDOW = 500`, `VOL_THRESHOLD = 2.0 / 3.0`, `ATR_PERIOD = 14`, `DAILY_SMA = 50`, `DAILY_RAW_BARS = 80`. Verify: `tester/run.sh`'s `javac` line compiles the file with no errors.
+- [ ] 1.2 Add the pure helpers `TurtleMath.volPct(double[] a)` and `TurtleMath.trendSign(double[] close)` (design D1, D2), and start-up self-checks for both beside the existing ones, named in `SELF_CHECK_NAMES`. They cover a tie with the newest value counting as ≤, exactly 2/3 not passing, and close above, below and equal to the average. Verify: the self-check line lists both. Temporarily flipping `>` to `>=` in the volatility test makes the run stop with a message naming the check (revert afterwards).
+- [ ] 1.3 Implement the volatility measure (design D1): one `indicators.atr` call and one `history.getBars` call over 500 bid bars ending at `t`, with `FILTER`; check lengths and the newest bar time; compute `volPct` and `volPass`. Verify: on 3 logged signals, `volPct` agrees with `analysis/regime_exploration.py`'s value for the same bar to within 0.02.
+- [ ] 1.4 Implement the daily trend (design D2): take the daily bar starting at `history.getPreviousBarStart(DAILY, signalClose)`, fetch 80 raw daily bid bars ending there, `TurtleMath.mergeSundays(...).last(50)`, then `trendSign`. Verify: a trace over one weekend shows no Sunday bar among the 50, `dailyBarTime + 1 day ≤ signalClose` on every line, and the 23:00 1h bar uses the day closing at its own close.
+- [ ] 1.5 Gate entries in `onBar` (design D3, D4): after the warm-up check and before `onEntrySignal`, compute the regime, log `REGIME` (and `REGIME_UNAVAILABLE` when applicable), and with `regimeFilter=true` return when `pass` is false. Verify: a code read shows that with `regimeFilter=false` the path reaches `onEntrySignal` with unchanged arguments, and that no state other than the regime counters changes.
+- [ ] 1.6 Add `regimeFilter=` to `RUN_HEADER` (after `exitMode`) and `RUN_SUMMARY`; the constants to `RUN_PARAMS`; `regimeEvaluated`, `regimeRejected`, `regimeUnavailable` to `RUN_SUMMARY` (reset in `onStart`); and `ASSERT REGIME_AVAILABLE` to `reportDiagnostics`, folded into the `ASSERTIONS` verdict. Verify: field names and order match `specs/run-diagnostics/spec.md`.
+- [ ] 1.7 Compile `src/BbTurtleBreakout.jfx` in JForex from the new source, and record its sha256. Verify: it differs from the TSR-8 build's, and `git status src/` shows only `.java` and `.jfx` changed (revert any `.xml` preset change).
+
+## 2. Analysis support (design D5, D6)
+
+- [ ] 2.1 In `analysis/tester_logs.py`, read `regimeFilter` from `RUN_HEADER` (missing → `false`) and parse `REGIME` lines, attaching `volPct`, `volPass`, `trendPass`, `pass` and `action` to the position opened from that signal. Verify: `validation_table(REDUCED)` and `validation_table(EXIT_INSIDE)` are unchanged (compare to copies taken first), and their positions carry no regime fields.
+- [ ] 2.2 Define `HOLDOUT = Study(name="Regime filter holdout", run_sheet=docs/run-sheet-holdout.md, start="2014-09-01", end="2020-08-31", instruments=(EUR/USD, USD/JPY, GBP/USD), timeframes=(4h, 1h), m=6, messages=outputs/messages-holdout)`, and include `regimeFilter` in its header-vs-sheet validation. Verify: it imports, and the TSR-7 and TSR-8 config hashes are unchanged.
+
+## 3. Regression (design D3)
+
+- [ ] 3.1 Run EUR/USD 4h R1 `MIDDLE_BAND` with `regimeFilter=false` on TSR-7's window and settings, and save the log to `outputs/messages-holdout/regression/`. Verify: `exit_compare.regression_check` against TSR-7 row 10 returns an empty frame (ignoring the new fields), `ASSERTIONS PASS`, and `regimeEvaluated` equals the post-warm-up signal count. If not, stop and diagnose before section 4.
+- [ ] 3.2 On the regression log, check 1.3 and 1.4 against the exploration: `volPct` within 0.02 and the same `trendSign` on at least 3 signals. Verify: recorded in the run sheet's regression table.
+
+## 4. Run sheet (design D6)
+
+- [ ] 4.1 Create `docs/run-sheet-holdout.md` in the TSR-7 10-column format with:
+  - TSR-7's tester settings and the 2014-09-01 → 2020-08-31 window;
+  - the strategy parameters (`mode=UNITS_ONLY`, `exitMode=MIDDLE_BAND`, `riskPerN=0.01`, `fixedUnits=0`, `startingEquity=50000`, `stopNTest=2.0`, traces off);
+  - the `.jfx` sha256 from 1.7;
+  - the log folder `outputs/messages-holdout/`;
+  - the header and `RUN_PARAMS` checks;
+  - the regression run in its own table;
+  - 12 rows (run column `OFF` / `ON`), all `OFF` rows before any `ON` row.
+
+  Verify: `load_run_sheet(HOLDOUT)` returns 12 rows.
+
+## 5. Holdout runs (GUI Historical Tester)
+
+- [ ] 5.1 Run the 6 `regimeFilter=false` cells. Verify: each has `ASSERTIONS PASS` (including `REGIME_AVAILABLE`), a header matching its row, `rangeStart` = 2014-09-01 and `rangeEnd` ≤ 2020-08-31, and `regimeRejected=0`.
+- [ ] 5.2 Run the 6 `regimeFilter=true` cells. Verify: as 5.1, except that `regimeRejected` equals the count of `REGIME` lines with `pass=false`.
+- [ ] 5.3 Validate all 12 logs with `validation_table(HOLDOUT)`. Verify: every row passes. Do not compute any result metric before this passes.
+
+## 6. Analysis and findings (design D5)
+
+- [ ] 6.1 Implement `analysis/regime_holdout.py`: the primary test exactly as in D5, with pooled mean `pnl_n` over the 6 filter-on runs and a one-sided bootstrap stratified by cell, 10,000 resamples, seed 20261002, α = 0.05. Verify: rerunning gives the same p, the statistic matches the pooled mean computed by hand, and position counts equal `positionsClosed` on every run.
+- [ ] 6.2 Produce secondaries a–d from D5 as descriptive tables and figures. Verify: no secondary is labelled significant.
+- [ ] 6.3 Build the notebook from `notebooks/build_notebook_holdout.py`, then write `notebooks/findings_holdout.md`. It must include the decision per D5, the power statement, and the disclosures that the filter was derived on benchmark trades and that the base signal was already studied on 2015–2022 by bb-breakout-standard. Verify: every number in findings appears in a notebook table.
