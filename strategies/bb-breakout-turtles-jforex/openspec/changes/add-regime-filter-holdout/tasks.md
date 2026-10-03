@@ -36,7 +36,7 @@
 
 - [x] 4A.1 Run USD/JPY 4h and 1h with `regimeFilter=true` on TSR-7's window and settings, headless, logs to `outputs/messages-insample/`. Verify: `ASSERTIONS PASS`, header and `RUN_PARAMS` as the run sheet's check (with `regimeFilter=true`), `rangeStart=2020-09-01`, `rangeEnd` ≤ 2026-09-22.
 - [x] 4A.2 Compare each USD/JPY run with its TSR-7 R1 run (positions, mean `pnl_n`, net USD, max drawdown, rejected signals), and run `analysis/regime_crosscheck.py` on the 1h log. Verify: every number traces to a log; no p-values; results reviewed with the user before 4A.3.
-- [ ] 4A.3 Run the other 4 filter-on cells (EUR/USD, GBP/USD × 4h, 1h) and repeat 4A.2 for all 6. Verify: as 4A.1 and 4A.2.
+- [x] 4A.3 Run the other 4 filter-on cells (EUR/USD, GBP/USD × 4h, 1h) and repeat 4A.2 for all 6. Verify: as 4A.1 and 4A.2.
 
 ## 5. Holdout runs (headless, one at a time)
 

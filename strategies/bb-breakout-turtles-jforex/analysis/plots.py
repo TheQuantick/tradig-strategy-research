@@ -294,9 +294,15 @@ FILTER_NAME = {"off": "TSR-7 R1 (filter off)", "on": "filter on"}
 
 def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFrame]], cfg: str) -> plt.Figure:
     """Cumulative net P&L in N per cell, TSR-7 R1 against the filter-on run, one panel per cell."""
-    keys = sorted(pairs, key=lambda k: (k[0], k[1] != "4h"))
-    fig, axes = plt.subplots(1, len(keys), figsize=(6.6 * len(keys), 3.6), squeeze=False)
-    for ax, key in zip(axes[0], keys):
+    instruments = sorted({k[0] for k in pairs})
+    timeframes = sorted({k[1] for k in pairs}, key=lambda tf: tf != "4h")
+    fig, axes = plt.subplots(len(instruments), len(timeframes),
+                             figsize=(6.6 * len(timeframes), 3.3 * len(instruments)), squeeze=False)
+    for (i, j), ax in np.ndenumerate(axes):
+        key = (instruments[i], timeframes[j])
+        if key not in pairs:
+            ax.set_visible(False)
+            continue
         for side, df in zip(("off", "on"), pairs[key]):
             df = df.sort_values("exit_time")
             y = df["pnl_n"].cumsum()
@@ -307,10 +313,11 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
         ax.axhline(0, color=BASELINE, lw=1)
         ax.set_title(f"{key[0]} {key[1]}", loc="left")
         ax.set_ylabel("cumulative net P&L, N")
-    axes[0, 0].legend(loc="upper left", fontsize=8)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", ncol=2, fontsize=9)
     fig.autofmt_xdate()
     fig.suptitle("In-sample 2020-09 → 2026-09: cumulative P&L in N, filter off vs on", x=0.01, ha="left", fontsize=12)
-    fig.tight_layout(rect=(0, 0.03, 0.97, 0.95), w_pad=7)
+    fig.tight_layout(rect=(0, 0.03, 0.97, 0.96), w_pad=7)
     _caption(fig, cfg, "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
                        "descriptive, the window the filter was found on")
     return fig
