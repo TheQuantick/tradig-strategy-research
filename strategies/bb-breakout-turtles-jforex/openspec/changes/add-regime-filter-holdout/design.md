@@ -149,6 +149,14 @@ P&L in N does not depend on equity or the drawdown-scaled Unit size, so filter-o
 - **Analysis:** a `HOLDOUT` `Study` in `analysis/tester_logs.py` (window above, 3 instruments, 4h/1h, `messages=outputs/messages-holdout`), and `analysis/regime_holdout.py` for D5.
 - **Order:** the regression run first, then all filter-off runs before any filter-on run. Results aren't read until all 12 logs pass validation.
 
+### D7. In-sample check on 2020–2026 (descriptive only)
+
+- **Runs:** `regimeFilter=true` on TSR-7's window (2020-09-01 → 2026-09-22) for EUR/USD, GBP/USD and USD/JPY × 4h and 1h, with every other setting as D6. Logs go to `outputs/messages-insample/`. The filter-off counterpart is the TSR-7 R1 run of the same cell, which the D3 regression reproduces headless.
+- **Question:** on the window the filter was found on (with benchmark trades), does it also sort Turtles R1 positions? Per cell: positions, mean `pnl_n`, net USD and max drawdown, filter on vs TSR-7 R1; and from the filter-on runs' `REGIME` lines, how many signals were rejected.
+- **Status:** in-sample and descriptive. No p-value, and it cannot change the frozen filter, the holdout grid or the D5 decision rule. Findings report it in its own section, apart from the holdout test.
+- **Order:** USD/JPY 4h and 1h first, chosen by the user as the best TSR-7/TSR-8 cell; its analysis comes before the other 4 runs. Starting from the best performer is a selection, so a USD/JPY-only reading is not generalised.
+- **Side use:** the 1h filter-on log also serves the 1h cross-check of tasks 1.3/3.2.
+
 ## Risks / Trade-offs
 
 - **[The holdout was already seen for the base signal (bb-breakout-standard IS 2015–2022)]** → Disclosed in findings. The filter itself was not derived from it.

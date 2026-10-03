@@ -46,7 +46,7 @@ The new build with `regimeFilter=false`, EUR/USD 4h R1 `MIDDLE_BAND` on TSR-7's 
 
 | Instrument | TF | regimeFilter | Log file (`outputs/messages-holdout/regression/…log`) | ASSERTIONS | (a) vs headless baseline `50967bd` | (b) vs TSR-7 row 10 (GUI) | 1.3 / 1.4 checks |
 | ---------- | -- | ------------ | ------------------------------------------------------ | ---------- | ---------------------------------- | ------------------------- | ---------------- |
-| EUR/USD    | 4h | false        | `outputs/messages-holdout/regression/EURUSD_FOUR_HOURS_UNITS_ONLY_regression_20261002_151324.log` | PASS | **Identical**: 146/146 `POSITION_CLOSED`, every shared `RUN_SUMMARY` field | **Pass**: no differences in side, cause, units, N, unit size, commission or exit time; P&L differs only on position 146 (exit fill 1 pipette, the accepted difference) | Trend sign agrees with the exploration on all signals; `volPct` pending the 4h bar-grid decision |
+| EUR/USD    | 4h | false        | `outputs/messages-holdout/regression/EURUSD_FOUR_HOURS_UNITS_ONLY_regression_20261002_151324.log` | PASS | **Identical**: 146/146 `POSITION_CLOSED`, every shared `RUN_SUMMARY` field | **Pass**: no differences in side, cause, units, N, unit size, commission or exit time; P&L differs only on position 146 (exit fill 1 pipette, the accepted difference) | Combined decision vs exploration: EUR/USD 4h 140/146 (96%); USD/JPY 4h 148/152 (97.4%), 1h 668/670 (99.7%, `volPct` median diff 0.000: 1h grids coincide), from the D7 in-sample logs. No daily bar ends after its signal close; no Sunday daily bar used; 23:00 1h bars use their own day, except Sunday 23:00 (Friday, by the Sunday merge) |
 
 ## Runs
 

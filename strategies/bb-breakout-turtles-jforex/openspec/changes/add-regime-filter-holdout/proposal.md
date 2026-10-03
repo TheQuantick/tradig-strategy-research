@@ -24,6 +24,7 @@ The filter was found on benchmark trades, not Turtles trades. Both strategies ta
 - **Regime tags on every signal, in both modes:** each entry signal that clears the host warm-up logs a `REGIME` line with `volPct`, `dailyClose`, `dailySma50`, `volPass`, `trendPass` and `pass`. With the filter off, the holdout also tests each filter on its own, using the same runs.
 - **Run header and summary:** `RUN_HEADER` and `RUN_SUMMARY` gain `regimeFilter=`. `RUN_PARAMS` gains the frozen filter constants. `RUN_SUMMARY` gains regime counters, and `ASSERTIONS` gains `REGIME_AVAILABLE`.
 - **Holdout runs:** 12 headless runs through `tester/run.sh` (the JForex tester engine without the GUI), launched by Claude: EUR/USD, GBP/USD and USD/JPY × 4h and 1h × filter off and on, over 2014-09-01 → 2020-08-31. Every run is R1 (`mode=UNITS_ONLY`) with `exitMode=MIDDLE_BAND`, the TSR-7 R1 configuration. One regression run checks that the new build with the filter off reproduces TSR-7 row 10.
+- **In-sample check (design D7, descriptive only):** 6 filter-on runs on TSR-7's window, 2020-09-01 → 2026-09-22, compared with the TSR-7 R1 runs. They show whether the benchmark-derived filter also sorts Turtles positions on the window it was found on. USD/JPY first; the other pairs after its analysis. Not a test and no p-value.
 - **Pre-registered test (design D5):**
   - H0: μ ≤ 0, where μ is the mean P&L in N per position, net of commission, over the 6 filter-on runs pooled.
   - H1: μ > 0.
