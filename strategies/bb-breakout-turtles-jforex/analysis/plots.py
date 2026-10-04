@@ -292,8 +292,13 @@ FILTER_COLOR = {"off": SLOT[0], "on": SLOT[1]}
 FILTER_NAME = {"off": "TSR-7 R1 (filter off)", "on": "filter on"}
 
 
-def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFrame]], cfg: str) -> plt.Figure:
-    """Cumulative net P&L in N per cell, TSR-7 R1 against the filter-on run, one panel per cell."""
+def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFrame]], cfg: str,
+                    title: str = "In-sample 2020-09 → 2026-09: cumulative P&L in N, filter off vs on",
+                    note: str = "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
+                                "descriptive, the window the filter was found on",
+                    off_name: str = FILTER_NAME["off"]) -> plt.Figure:
+    """Cumulative net P&L in N per cell, filter off against filter on, one panel per cell."""
+    names = {"off": off_name, "on": FILTER_NAME["on"]}
     instruments = sorted({k[0] for k in pairs})
     timeframes = sorted({k[1] for k in pairs}, key=lambda tf: tf != "4h")
     fig, axes = plt.subplots(len(instruments), len(timeframes),
@@ -306,7 +311,7 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
         for side, df in zip(("off", "on"), pairs[key]):
             df = df.sort_values("exit_time")
             y = df["pnl_n"].cumsum()
-            ax.step(df["exit_time"], y, where="post", color=FILTER_COLOR[side], label=FILTER_NAME[side])
+            ax.step(df["exit_time"], y, where="post", color=FILTER_COLOR[side], label=names[side])
             ax.annotate(f"{side}: {y.iloc[-1]:+.1f} N · {len(df)}",
                         (df["exit_time"].iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
                         fontsize=8, color=INK_2, va="center")
@@ -316,10 +321,9 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", ncol=2, fontsize=9)
     fig.autofmt_xdate()
-    fig.suptitle("In-sample 2020-09 → 2026-09: cumulative P&L in N, filter off vs on", x=0.01, ha="left", fontsize=12)
+    fig.suptitle(title, x=0.01, ha="left", fontsize=12)
     fig.tight_layout(rect=(0, 0.03, 0.97, 0.96), w_pad=7)
-    _caption(fig, cfg, "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
-                       "descriptive, the window the filter was found on")
+    _caption(fig, cfg, note)
     return fig
 
 
@@ -345,4 +349,54 @@ def insample_split(table: pd.DataFrame, cfg: str) -> plt.Figure:
     ax.set_title("TSR-7 R1 positions split by the filter's decision on their signal bar", loc="left")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     _caption(fig, cfg, "in-sample 2020-09 → 2026-09; descriptive, no test")
+    return fig
+
+
+# --------------------------------------------------------------------------- TSR-9 holdout test (design D5)
+
+
+def holdout_bootstrap(boot: np.ndarray, res: dict, cfg: str) -> plt.Figure:
+    """Resampled pooled means of the filter-on positions, with zero and the observed mean marked."""
+    fig, ax = plt.subplots(figsize=(8.5, 3.6))
+    ax.hist(boot, bins=60, color=SLOT[1], alpha=0.85, edgecolor=SURFACE, linewidth=0.5)
+    ax.axvline(0, color=INK, lw=1.2)
+    ax.axvline(res["mean_pnl_n"], color=INK_2, lw=1.2, ls="--")
+    ax.annotate(f"observed mean {res['mean_pnl_n']:+.4f} N", (res["mean_pnl_n"], ax.get_ylim()[1] * 0.92),
+                xytext=(6, 0), textcoords="offset points", fontsize=8, color=INK_2)
+    ax.text(0.01, 0.95, f"p = share of resampled means ≤ 0 = {res['p']:.4f}\n"
+                        f"95% of resampled means in [{res['ci95_low']:+.3f}, {res['ci95_high']:+.3f}] N",
+            transform=ax.transAxes, fontsize=8, color=INK_2, va="top")
+    ax.set_xlabel("pooled mean net P&L per position, N")
+    ax.set_ylabel("resamples")
+    ax.grid(axis="x", visible=False)
+    ax.set_title(f"Holdout 2014-09 → 2020-08, filter on: {res['n']} positions in {res['cells']} cells · "
+                 f"H0 {'rejected' if res['reject_h0'] else 'not rejected'} at α = {res['alpha']}", loc="left")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    _caption(fig, cfg, f"one-sided bootstrap stratified by cell, {res['n_boot']:,} resamples, seed {res['seed']}")
+    return fig
+
+
+def holdout_cells(table: pd.DataFrame, cfg: str) -> plt.Figure:
+    """Mean P&L in N per cell with ±2 standard errors, filter off and on. `table` has a
+    (cell, side) index with columns mean_pnl_n, se, positions; side is 'off' or 'on'."""
+    t = table.reset_index()
+    cells = list(dict.fromkeys(t["cell"]))
+    y = np.arange(len(cells))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 0.75 * len(cells) + 1.5))
+    ax.axvline(0, color=BASELINE, lw=1)
+    for side, dy in (("on", 0.14), ("off", -0.14)):
+        s = t[t["side"] == side].set_index("cell").loc[cells]
+        ax.hlines(y + dy, s["mean_pnl_n"] - 2 * s["se"], s["mean_pnl_n"] + 2 * s["se"], color=FILTER_COLOR[side], lw=2)
+        ax.scatter(s["mean_pnl_n"], y + dy, color=FILTER_COLOR[side], s=40, zorder=3, edgecolor=SURFACE,
+                   linewidth=1.5, label=f"filter {side}")
+        for yi, (_, r) in zip(y, s.iterrows()):
+            ax.annotate(f"{r['mean_pnl_n']:+.3f} (n={r['positions']:.0f})", (r["mean_pnl_n"] + 2 * r["se"], yi + dy),
+                        xytext=(4, 0), textcoords="offset points", fontsize=8, color=INK_2, va="center")
+    ax.set_yticks(y, cells)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("mean net P&L per position, N (bars: ±2 standard errors)")
+    ax.legend(loc="lower right", fontsize=8)
+    ax.set_title("Holdout 2014-09 → 2020-08: mean P&L per position, filter off vs on", loc="left")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _caption(fig, cfg, "descriptive per cell; the pooled filter-on line is the D5 test")
     return fig

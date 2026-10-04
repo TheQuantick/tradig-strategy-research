@@ -46,6 +46,6 @@
 
 ## 6. Analysis and findings (design D5)
 
-- [ ] 6.1 Implement `analysis/regime_holdout.py`: the primary test exactly as in D5, with pooled mean `pnl_n` over the 6 filter-on runs and a one-sided bootstrap stratified by cell, 10,000 resamples, seed 20261002, α = 0.05. Verify: rerunning gives the same p, the statistic matches the pooled mean computed by hand, and position counts equal `positionsClosed` on every run.
-- [ ] 6.2 Produce secondaries a–d from D5 as descriptive tables and figures. Verify: no secondary is labelled significant.
-- [ ] 6.3 Build the notebook from `notebooks/build_notebook_holdout.py`, then write `notebooks/findings_holdout.md`. It must include the decision per D5, the power statement, and the disclosures listed in design D5 (benchmark-derived filter, base signal studied 2015–2022, 4h bar-grid offset with its measured agreement). Verify: every number in findings appears in a notebook table.
+- [x] 6.1 Implement `analysis/regime_holdout.py`: the primary test exactly as in D5, with pooled mean `pnl_n` over the 6 filter-on runs and a one-sided bootstrap stratified by cell, 10,000 resamples, seed 20261002, α = 0.05. Verify: rerunning gives the same p, the statistic matches the pooled mean computed by hand, and position counts equal `positionsClosed` on every run.
+- [x] 6.2 Produce secondaries a–d from D5 as descriptive tables and figures. Verify: no secondary is labelled significant.
+- [x] 6.3 Build the notebook from `notebooks/build_notebook_holdout.py`, then write `notebooks/findings_holdout.md`. It must include the decision per D5, the power statement, and the disclosures listed in design D5 (benchmark-derived filter, base signal studied 2015–2022, 4h bar-grid offset with its measured agreement). Verify: every number in findings appears in a notebook table.
