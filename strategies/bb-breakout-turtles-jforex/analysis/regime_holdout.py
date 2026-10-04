@@ -37,9 +37,10 @@ def power_z(alpha: float) -> float:
     return round(NormalDist().inv_cdf(1 - alpha) + NormalDist().inv_cdf(POWER), 2)
 
 
-def load_runs(study: Study = HOLDOUT) -> tuple[list[Run], list[Run]]:
-    """(filter-off runs, filter-on runs) from the validated run sheet, in sheet order."""
-    runs = load_pass_runs(study)
+def load_runs(study: Study = HOLDOUT, mode: str | None = None) -> tuple[list[Run], list[Run]]:
+    """(filter-off runs, filter-on runs) from the validated run sheet, in sheet order. With
+    `mode` (`UNITS_ONLY` or `FULL`), only the rows of that mode, for studies that mix modes."""
+    runs = [r for r in load_pass_runs(study) if mode is None or r.sheet_mode == mode]
     return [r for r in runs if r.run == "OFF"], [r for r in runs if r.run == "ON"]
 
 

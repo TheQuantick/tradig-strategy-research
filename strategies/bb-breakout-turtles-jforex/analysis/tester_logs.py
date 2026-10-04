@@ -34,6 +34,7 @@ MESSAGES = ROOT / "outputs" / "messages"
 STARTING_EQUITY = 50_000.0
 RUN_ORDER = ["R0", "R1", "R2"]
 MODE_OF_RUN = {"R0": "FIXED", "R1": "UNITS_ONLY", "R2": "FULL"}
+MODE_NAME = {"UNITS_ONLY": "R1", "FULL": "FULL"}  # in labels of studies that mix modes
 PERIOD_OF_TF = {"1d": "Daily", "4h": "4 Hours", "1h": "Hourly", "15m": "15 Mins", "5m": "5 Mins"}
 # Consistency rule, related-instrument part: both quoted in USD (design D5).
 RELATED_INSTRUMENT = {"EUR/USD": "GBP/USD", "GBP/USD": "EUR/USD"}
@@ -58,8 +59,9 @@ class Study:
     exit_mode: str = "MIDDLE_BAND"
     # Regime-filter study (TSR-9): every run has `mode`, and the sheet's run column is OFF/ON for `regimeFilter`.
     regime_runs: bool = False
-    # Strategy mode every run of a regime study must report (R1 in TSR-9, FULL in its follow-up).
-    mode: str = "UNITS_ONLY"
+    # Strategy mode every run of a regime study must report (R1 in TSR-9, FULL in its follow-up);
+    # None: the study mixes modes and each run must report its sheet row's mode.
+    mode: str | None = "UNITS_ONLY"
 
     @property
     def window(self) -> str:
@@ -89,6 +91,12 @@ HOLDOUT_FULL = Study(name="Regime filter holdout, FULL", run_sheet=ROOT / "docs"
                      instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
                      timeframes=("4h", "1h"), m=6,
                      messages=ROOT / "outputs" / "messages-holdout-full", regime_runs=True, mode="FULL")
+HOLDOUT_NEW_PAIRS = Study(name="Regime filter holdout, new pairs",
+                          run_sheet=ROOT / "docs" / "run-sheet-holdout-new-pairs.md",
+                          start="2014-09-01", end="2020-08-31",
+                          instruments=("AUD/USD", "NZD/USD", "USD/CAD"),
+                          timeframes=("4h", "1h"), m=6,
+                          messages=ROOT / "outputs" / "messages-holdout-new-pairs", regime_runs=True, mode=None)
 
 _KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
 
@@ -158,9 +166,14 @@ class Run:
     open_at_end_pnl: float = 0.0
     tag_counts: dict = field(default_factory=dict)
     sha256: str = ""
+    # The sheet row's mode, and whether the study mixes modes (then the label names the mode).
+    sheet_mode: str = ""
+    mixed_modes: bool = False
 
     @property
     def label(self) -> str:
+        if self.mixed_modes:
+            return f"{self.instrument} {self.tf} {MODE_NAME.get(self.sheet_mode, self.sheet_mode)} {self.run}"
         return f"{self.instrument} {self.tf} {self.run}"
 
     @property
@@ -293,7 +306,8 @@ def load_pass_runs(study: Study, sheet: pd.DataFrame | None = None) -> list[Run]
                   binding=p["binding"], added_units=p["added_units"],
                   pnl_by_units=pd.DataFrame(p["pnl_by_units"]), matched_size=p["matched_size"],
                   assertions=p["assertions"], positions=_positions(p["closes"], p["fills"], p["dv"], p["regime"]),
-                  open_at_end_pnl=p.get("open_at_end", 0.0), tag_counts=p["tags"], sha256=p["sha256"])
+                  open_at_end_pnl=p.get("open_at_end", 0.0), tag_counts=p["tags"], sha256=p["sha256"],
+                  sheet_mode=r["mode"], mixed_modes=study.regime_runs and study.mode is None)
         runs.append(run)
     return runs
 
@@ -315,7 +329,7 @@ def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
             issues.append(f"header instrument {h.get('instrument')}")
         if h.get("period") != PERIOD_OF_TF[r.tf]:
             issues.append(f"header period {h.get('period')}")
-        expected_mode = study.mode if study.regime_runs else MODE_OF_RUN[r.run]
+        expected_mode = (study.mode or r.sheet_mode) if study.regime_runs else MODE_OF_RUN[r.run]
         if h.get("mode") != expected_mode:
             issues.append(f"header mode {h.get('mode')}")
         if study.regime_runs and r.regime_filter != (r.run == "ON"):
