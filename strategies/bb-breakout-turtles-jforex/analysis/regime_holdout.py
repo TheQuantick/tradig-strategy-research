@@ -24,7 +24,7 @@ from statistics import NormalDist
 import numpy as np
 import pandas as pd
 
-from analysis.tester_logs import HOLDOUT, Run, Study, load_pass_runs
+from analysis.tester_logs import HOLDOUT, Run, Study, load_pass_runs, parse_kv
 
 N_BOOT = 10_000
 SEED = 20261002
@@ -174,3 +174,18 @@ def pairing_vs_r1(full_on: list[Run], r1_on: list[Run]) -> tuple[pd.DataFrame, p
         t.loc[cell, "share_with_add"] = (g["units_full"] > 1).mean()
         t.loc[cell, "exit_time_differs"] = int((g["exit_time_full"] != g["exit_time_r1"]).sum())
     return t, m
+
+
+def adds_table(runs: list[Run]) -> pd.DataFrame:
+    """Pyramiding per run: adds submitted and filled, full 4-Unit pyramids, stop moves, positions
+    with at least one add, and adds skipped by the leverage cap (`skipLeverage` on the ASSERTIONS line)."""
+    rows = []
+    for r in runs:
+        s, p = r.summary, r.positions
+        line = next(l for l in r.log.read_text(errors="replace").splitlines()[::-1] if "ASSERTIONS " in l)
+        skip = int(parse_kv(line.split("ASSERTIONS ", 1)[1].split(" ", 1)[1]).get("skipLeverage", 0))
+        rows.append(dict(cell=_cell(r), positions=len(p), with_add=int((p["units"] > 1).sum()),
+                         share_with_add=(p["units"] > 1).mean(), four_units=int((p["units"] == 4).sum()),
+                         addsSubmitted=int(s["addsSubmitted"]), addsFilled=int(s["addsFilled"]),
+                         fullPyramids=int(s["fullPyramids"]), stopMoves=int(s["stopMoves"]), skipLeverage=skip))
+    return pd.DataFrame(rows).set_index("cell")

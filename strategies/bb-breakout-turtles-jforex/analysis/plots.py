@@ -296,9 +296,12 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
                     title: str = "In-sample 2020-09 → 2026-09: cumulative P&L in N, filter off vs on",
                     note: str = "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
                                 "descriptive, the window the filter was found on",
-                    off_name: str = FILTER_NAME["off"]) -> plt.Figure:
-    """Cumulative net P&L in N per cell, filter off against filter on, one panel per cell."""
-    names = {"off": off_name, "on": FILTER_NAME["on"]}
+                    off_name: str = FILTER_NAME["off"], on_name: str = FILTER_NAME["on"],
+                    end_labels: tuple[str, str] = ("off", "on")) -> plt.Figure:
+    """Cumulative net P&L in N per cell, filter off against filter on, one panel per cell.
+    `off_name`/`on_name` and `end_labels` rename the two series (legend and end labels)."""
+    names = {"off": off_name, "on": on_name}
+    short = dict(zip(("off", "on"), end_labels))
     instruments = sorted({k[0] for k in pairs})
     timeframes = sorted({k[1] for k in pairs}, key=lambda tf: tf != "4h")
     fig, axes = plt.subplots(len(instruments), len(timeframes),
@@ -312,7 +315,7 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
             df = df.sort_values("exit_time")
             y = df["pnl_n"].cumsum()
             ax.step(df["exit_time"], y, where="post", color=FILTER_COLOR[side], label=names[side])
-            ax.annotate(f"{side}: {y.iloc[-1]:+.1f} N · {len(df)}",
+            ax.annotate(f"{short[side]}: {y.iloc[-1]:+.1f} N · {len(df)}",
                         (df["exit_time"].iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
                         fontsize=8, color=INK_2, va="center")
         ax.axhline(0, color=BASELINE, lw=1)

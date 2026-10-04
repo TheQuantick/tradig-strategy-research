@@ -52,12 +52,12 @@ The build with `mode=FULL`, `regimeFilter=false`, EUR/USD 4h `MIDDLE_BAND` on TS
 
 | # | Instrument | TF | Run | mode | fixedUnits | Strategy instrument / period | Log file (`outputs/messages-holdout-full/…log`) | ASSERTIONS | Notes |
 | - | ---------- | -- | --- | ---- | ---------- | ---------------------------- | ----------------------------------------------- | ---------- | ----- |
-| 1 | EUR/USD | 4h | **ON** | FULL | 0 | EURUSD / FOUR_HOURS |  |  |  |
-| 2 | USD/JPY | 4h | **ON** | FULL | 0 | USDJPY / FOUR_HOURS |  |  |  |
-| 3 | GBP/USD | 4h | **ON** | FULL | 0 | GBPUSD / FOUR_HOURS |  |  |  |
-| 4 | EUR/USD | 1h | **ON** | FULL | 0 | EURUSD / ONE_HOUR |  |  |  |
-| 5 | USD/JPY | 1h | **ON** | FULL | 0 | USDJPY / ONE_HOUR |  |  |  |
-| 6 | GBP/USD | 1h | **ON** | FULL | 0 | GBPUSD / ONE_HOUR |  |  |  |
+| 1 | EUR/USD | 4h | **ON** | FULL | 0 | EURUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/EURUSD_FOUR_HOURS_FULL_row1-ON_20261004_071222.log | PASS | 1 position open at end (excluded, D3) |
+| 2 | USD/JPY | 4h | **ON** | FULL | 0 | USDJPY / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/USDJPY_FOUR_HOURS_FULL_row2-ON_20261004_072048.log | PASS |  |
+| 3 | GBP/USD | 4h | **ON** | FULL | 0 | GBPUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/GBPUSD_FOUR_HOURS_FULL_row3-ON_20261004_072815.log | PASS |  |
+| 4 | EUR/USD | 1h | **ON** | FULL | 0 | EURUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/EURUSD_ONE_HOUR_FULL_row4-ON_20261004_073702.log | PASS |  |
+| 5 | USD/JPY | 1h | **ON** | FULL | 0 | USDJPY / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/USDJPY_ONE_HOUR_FULL_row5-ON_20261004_080733.log | PASS | first attempt stalled after a data connection reset at 07:47, watchdog restarted it at 08:07 |
+| 6 | GBP/USD | 1h | **ON** | FULL | 0 | GBPUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/GBPUSD_ONE_HOUR_FULL_row6-ON_20261004_081510.log | PASS |  |
 
 ## Commands
 

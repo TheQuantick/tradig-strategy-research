@@ -14,11 +14,11 @@
 
 ## 4. Holdout runs (headless, one at a time)
 
-- [ ] 4.1 Run the 6 rows with the driver under the watchdog (`HOLDOUT_SHEET`, `HOLDOUT_OUT` set). Verify: each row's `ASSERTIONS PASS` (including `REGIME_AVAILABLE` and `FULL_FILL`), header `mode=FULL regimeFilter=true` matching its row, the full window, and `regimeRejected` equal to the `pass=false` `REGIME` lines.
-- [ ] 4.2 Validate all 6 logs with `validation_table(HOLDOUT_FULL)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
+- [x] 4.1 Run the 6 rows with the driver under the watchdog (`HOLDOUT_SHEET`, `HOLDOUT_OUT` set). Verify: each row's `ASSERTIONS PASS` (including `REGIME_AVAILABLE` and `FULL_FILL`), header `mode=FULL regimeFilter=true` matching its row, the full window, and `regimeRejected` equal to the `pass=false` `REGIME` lines.
+- [x] 4.2 Validate all 6 logs with `validation_table(HOLDOUT_FULL)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
 
 ## 5. Test and findings (design D3, D4)
 
-- [ ] 5.1 Run the D3 test on the 6 FULL filter-on runs at α = 0.025. Verify: a rerun gives the same p; the statistic matches the pooled mean computed by hand from the logs; position counts equal `positionsClosed`.
-- [ ] 5.2 Produce the D4 tables: the FULL-vs-R1 pairing (per cell and pooled), per cell and year with the top-5-removed mean, costs, and adds and leverage skips per run. Verify: no table carries a p-value.
-- [ ] 5.3 Build the notebook from `notebooks/build_notebook_holdout_full.py` and write `notebooks/findings_holdout_full.md`. They must include the decision per D3, the power statement, and the disclosures (the R1 result on the same entries was known, α = 0.025 for the second test, plus TSR-9's disclosures). Verify: every number in findings appears in a notebook table.
+- [x] 5.1 Run the D3 test on the 6 FULL filter-on runs at α = 0.025. Verify: a rerun gives the same p; the statistic matches the pooled mean computed by hand from the logs; position counts equal `positionsClosed`.
+- [x] 5.2 Produce the D4 tables: the FULL-vs-R1 pairing (per cell and pooled), per cell and year with the top-5-removed mean, costs, and adds and leverage skips per run. Verify: no table carries a p-value.
+- [x] 5.3 Build the notebook from `notebooks/build_notebook_holdout_full.py` and write `notebooks/findings_holdout_full.md`. They must include the decision per D3, the power statement, and the disclosures (the R1 result on the same entries was known, α = 0.025 for the second test, plus TSR-9's disclosures). Verify: every number in findings appears in a notebook table.
