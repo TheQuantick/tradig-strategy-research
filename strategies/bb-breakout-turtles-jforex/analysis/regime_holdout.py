@@ -10,24 +10,36 @@ and 1h x `regimeFilter` OFF/ON, R1 `UNITS_ONLY`, middle-band exit, 2014-09-01 ->
   cell's positions with replacement at its own size, 10,000 resamples, seed 20261002;
   p = share of resampled pooled means <= 0. alpha = 0.05. No multiplicity correction.
 * **Secondaries a-d:** descriptive tables only; no p-values.
+
+The follow-up change `add-regime-filter-holdout-full` reruns the primary on study
+`HOLDOUT_FULL` (`mode=FULL`, filter-on runs only) at alpha = 0.025 (Bonferroni over the two
+tests on this holdout), and pairs its positions with TSR-9's R1 filter-on positions (its
+design D4, `pairing_vs_r1`). The defaults below are TSR-9's.
 """
 
 from __future__ import annotations
 
+from statistics import NormalDist
+
 import numpy as np
 import pandas as pd
 
-from analysis.tester_logs import HOLDOUT, Run, load_pass_runs
+from analysis.tester_logs import HOLDOUT, Run, Study, load_pass_runs
 
 N_BOOT = 10_000
 SEED = 20261002
 ALPHA = 0.05
-POWER_Z = 2.49  # z_(1-alpha) + z_(power) = 1.645 + 0.842, as in design D5
+POWER = 0.80
 
 
-def load_runs() -> tuple[list[Run], list[Run]]:
+def power_z(alpha: float) -> float:
+    """z_(1-alpha) + z_(power), to 2 decimals: 2.49 at alpha 0.05 (TSR-9 D5), 2.80 at 0.025."""
+    return round(NormalDist().inv_cdf(1 - alpha) + NormalDist().inv_cdf(POWER), 2)
+
+
+def load_runs(study: Study = HOLDOUT) -> tuple[list[Run], list[Run]]:
     """(filter-off runs, filter-on runs) from the validated run sheet, in sheet order."""
-    runs = load_pass_runs(HOLDOUT)
+    runs = load_pass_runs(study)
     return [r for r in runs if r.run == "OFF"], [r for r in runs if r.run == "ON"]
 
 
@@ -38,7 +50,8 @@ def _cell(r: Run) -> str:
 # --------------------------------------------------------------------------- primary (D5)
 
 
-def primary_test(on_runs: list[Run], n_boot: int = N_BOOT, seed: int = SEED) -> tuple[dict, np.ndarray]:
+def primary_test(on_runs: list[Run], alpha: float = ALPHA, n_boot: int = N_BOOT,
+                 seed: int = SEED) -> tuple[dict, np.ndarray]:
     """The D5 decision. Returns the result and the resampled pooled means (for the figure)."""
     rng = np.random.default_rng(seed)
     cells = [r.positions["pnl_n"].to_numpy(dtype=float) for r in on_runs]
@@ -53,9 +66,9 @@ def primary_test(on_runs: list[Run], n_boot: int = N_BOOT, seed: int = SEED) -> 
     lo95, hi95 = np.percentile(boot, [2.5, 97.5])
     result = dict(
         n=len(x), cells=len(cells), mean_pnl_n=float(x.mean()), sd=sd, se=sd / np.sqrt(len(x)),
-        p=p, alpha=ALPHA, reject_h0=p < ALPHA, n_boot=n_boot, seed=seed,
+        p=p, alpha=alpha, reject_h0=p < alpha, n_boot=n_boot, seed=seed,
         ci95_low=float(lo95), ci95_high=float(hi95), one_sided_lower95=float(np.percentile(boot, 5)),
-        mde_80pct=POWER_Z * sd / np.sqrt(len(x)),
+        mde_80pct=power_z(alpha) * sd / np.sqrt(len(x)),
     )
     return result, boot
 
@@ -132,3 +145,32 @@ def secondary_d(off_runs: list[Run], on_runs: list[Run]) -> pd.DataFrame:
                          commission_usd=p["commission"].sum(), net_usd=p["net"].sum(),
                          commission_share_of_abs_gross=p["commission"].sum() / p["pnl"].abs().sum()))
     return pd.DataFrame(rows).set_index(["cell", "regimeFilter"])
+
+
+# --------------------------------------------------------------------------- FULL vs R1 (follow-up D4)
+
+
+def pairing_vs_r1(full_on: list[Run], r1_on: list[Run]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Each FULL filter-on position matched to the R1 filter-on position of the same cell with
+    the same entry (Unit 1 fill) time. `d = pnl_n(FULL) - pnl_n(R1)` is what the added Units
+    contributed. Returns (per cell and pooled summary, matched positions)."""
+    r1 = {_cell(r): r for r in r1_on}
+    matched, rows = [], []
+    for r in full_on:
+        f, o = r.positions, r1[_cell(r)].positions
+        m = f.merge(o, on="entry_time", suffixes=("_full", "_r1"))
+        m.insert(0, "cell", _cell(r))
+        matched.append(m)
+        rows.append(dict(cell=_cell(r), full_positions=len(f), r1_positions=len(o), matched=len(m),
+                         unmatched_full=len(f) - len(m), unmatched_r1=len(o) - len(m)))
+    m = pd.concat(matched, ignore_index=True)
+    m["d"] = m["pnl_n_full"] - m["pnl_n_r1"]
+    t = pd.DataFrame(rows).set_index("cell")
+    t.loc["pooled"] = t.sum()
+    for cell, g in [(c, m[m["cell"] == c]) for c in t.index[:-1]] + [("pooled", m)]:
+        t.loc[cell, "mean_pnl_n_full"] = g["pnl_n_full"].mean()
+        t.loc[cell, "mean_pnl_n_r1"] = g["pnl_n_r1"].mean()
+        t.loc[cell, "mean_d"] = g["d"].mean()
+        t.loc[cell, "share_with_add"] = (g["units_full"] > 1).mean()
+        t.loc[cell, "exit_time_differs"] = int((g["exit_time_full"] != g["exit_time_r1"]).sum())
+    return t, m

@@ -11,11 +11,15 @@
 # `*.partial-stalled-<time>`, and relaunches the driver from that row. At most MAX_RESTARTS
 # per row; after that it stops the grid and says so. It exits when the driver finishes.
 # Run under systemd-inhibit as above, it also holds the sleep block for the whole grid.
+# The sheet and log folder come from HOLDOUT_SHEET and HOLDOUT_OUT, as in run-holdout.sh;
+# relaunched drivers inherit them.
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
-out=outputs/messages-holdout
+sheet="${HOLDOUT_SHEET:-docs/run-sheet-holdout.md}"
+out="${HOLDOUT_OUT:-outputs/messages-holdout}"
+export HOLDOUT_SHEET="$sheet" HOLDOUT_OUT="$out"
 status="$out/driver.status"
 STALL_MIN="${STALL_MIN:-20}"
 MAX_RESTARTS="${MAX_RESTARTS:-3}"
@@ -42,7 +46,7 @@ while true; do
     fi
     row="$(grep -E ' row=[0-9]+ START ' "$status" | tail -1 | sed -E 's/.* row=([0-9]+) START .*/\1/')"
     [[ -z "$row" ]] && continue
-    flag="$(grep -E "^\| $row \| \`tester/run.sh " docs/run-sheet-holdout.md | grep -oE 'tag=row[0-9]+-(ON|OFF)' | cut -d= -f2)"
+    flag="$(grep -E "^\| $row \| \`tester/run.sh " "$sheet" | grep -oE 'tag=row[0-9]+-(ON|OFF)' | cut -d= -f2)"
     slog="$(ls -t "$out"/*_"$flag"_*.log 2>/dev/null | head -1)"
     [[ -z "$slog" || -z "$(java_pids)" ]] && continue
     idle=$(( ( $(date +%s) - $(stat -c %Y "$slog") ) / 60 ))
@@ -62,6 +66,6 @@ while true; do
         log "row=$row gave up after ${MAX_RESTARTS} restarts; grid stopped"
         exit 1
     fi
-    setsid nohup tester/run-holdout.sh "$row" 12 >> "$out/driver.out" 2>&1 < /dev/null &
+    setsid nohup tester/run-holdout.sh "$row" >> "$out/driver.out" 2>&1 < /dev/null &
     log "row=$row relaunched driver from row $row"
 done

@@ -56,8 +56,10 @@ class Study:
     messages: Path = MESSAGES
     # Exit rule every run of the study must report; logs without `exitMode` predate it.
     exit_mode: str = "MIDDLE_BAND"
-    # Regime-filter study (TSR-9): every run is R1, and the sheet's run column is OFF/ON for `regimeFilter`.
+    # Regime-filter study (TSR-9): every run has `mode`, and the sheet's run column is OFF/ON for `regimeFilter`.
     regime_runs: bool = False
+    # Strategy mode every run of a regime study must report (R1 in TSR-9, FULL in its follow-up).
+    mode: str = "UNITS_ONLY"
 
     @property
     def window(self) -> str:
@@ -82,6 +84,11 @@ HOLDOUT = Study(name="Regime filter holdout", run_sheet=ROOT / "docs" / "run-she
                 instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
                 timeframes=("4h", "1h"), m=6,
                 messages=ROOT / "outputs" / "messages-holdout", regime_runs=True)
+HOLDOUT_FULL = Study(name="Regime filter holdout, FULL", run_sheet=ROOT / "docs" / "run-sheet-holdout-full.md",
+                     start="2014-09-01", end="2020-08-31",
+                     instruments=("EUR/USD", "USD/JPY", "GBP/USD"),
+                     timeframes=("4h", "1h"), m=6,
+                     messages=ROOT / "outputs" / "messages-holdout-full", regime_runs=True, mode="FULL")
 
 _KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
 
@@ -308,7 +315,7 @@ def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
             issues.append(f"header instrument {h.get('instrument')}")
         if h.get("period") != PERIOD_OF_TF[r.tf]:
             issues.append(f"header period {h.get('period')}")
-        expected_mode = "UNITS_ONLY" if study.regime_runs else MODE_OF_RUN[r.run]
+        expected_mode = study.mode if study.regime_runs else MODE_OF_RUN[r.run]
         if h.get("mode") != expected_mode:
             issues.append(f"header mode {h.get('mode')}")
         if study.regime_runs and r.regime_filter != (r.run == "ON"):

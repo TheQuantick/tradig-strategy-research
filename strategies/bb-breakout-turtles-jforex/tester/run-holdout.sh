@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Runs the holdout grid of docs/run-sheet-holdout.md, one row at a time, in sheet order.
+# Runs a holdout grid, one row at a time, in sheet order.
 #
 #   setsid nohup tester/run-holdout.sh [first_row] [last_row] > outputs/messages-holdout/driver.out 2>&1 &
+#
+# The sheet and log folder come from HOLDOUT_SHEET and HOLDOUT_OUT, defaulting to TSR-9's
+# docs/run-sheet-holdout.md and outputs/messages-holdout. last_row defaults to the sheet's
+# last command row. Paths below name the defaults.
 #
 # Each row's command is taken verbatim from the sheet's Commands table. Before every row
 # the build is checked (design D6): src/ and tester/ clean in git, and the .java sha256
@@ -11,11 +15,11 @@ set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
-sheet=docs/run-sheet-holdout.md
-out=outputs/messages-holdout
+sheet="${HOLDOUT_SHEET:-docs/run-sheet-holdout.md}"
+out="${HOLDOUT_OUT:-outputs/messages-holdout}"
 status="$out/driver.status"
 first="${1:-1}"
-last="${2:-12}"
+last="${2:-$(grep -cE '^\| [0-9]+ \| `tester/run.sh ' "$sheet")}"
 mkdir -p "$out"
 
 want_sha="$(grep -oE '\| sha256 +\| `[0-9a-f]{64}`' "$sheet" | grep -oE '[0-9a-f]{64}')"
