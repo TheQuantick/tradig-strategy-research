@@ -40,9 +40,9 @@
 
 ## 5. Holdout runs (headless, one at a time)
 
-- [ ] 5.1 Run the 6 `regimeFilter=false` cells. Verify: each has `ASSERTIONS PASS` (including `REGIME_AVAILABLE`), a header matching its row, `rangeStart` = 2014-09-01 and `rangeEnd` ≤ 2020-08-31, and `regimeRejected=0`.
-- [ ] 5.2 Run the 6 `regimeFilter=true` cells. Verify: as 5.1, except that `regimeRejected` equals the count of `REGIME` lines with `pass=false`.
-- [ ] 5.3 Validate all 12 logs with `validation_table(HOLDOUT)`. Verify: every row passes. Do not compute any result metric before this passes.
+- [x] 5.1 Run the 6 `regimeFilter=false` cells. Verify: each has `ASSERTIONS PASS` (including `REGIME_AVAILABLE`), a header matching its row, `rangeStart` = 2014-09-01 and `rangeEnd` ≤ 2020-08-31, and `regimeRejected=0`.
+- [x] 5.2 Run the 6 `regimeFilter=true` cells. Verify: as 5.1, except that `regimeRejected` equals the count of `REGIME` lines with `pass=false`.
+- [x] 5.3 Validate all 12 logs with `validation_table(HOLDOUT)`. Verify: every row passes. Do not compute any result metric before this passes.
 
 ## 6. Analysis and findings (design D5)
 
