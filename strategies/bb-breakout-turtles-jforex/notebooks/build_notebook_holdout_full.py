@@ -154,6 +154,11 @@ md("""
 
 Each FULL filter-on position is matched to TSR-9's R1 filter-on position of the same cell with
 the same entry (Unit 1 fill) time. `d = pnl_n(FULL) − pnl_n(R1)` is what the added Units contributed.
+
+The figure shows each run's realised account equity in USD: its own 50,000 starting equity plus
+cumulative net P&L after commission, stepped at each position's close. A Unit is sized so that a 1 N
+move is 1% of equity; R1 holds one Unit per position, FULL up to four. Positions still open at the end
+are left out, as in the test.
 """)
 code("""
 pairing, matched = rh.pairing_vs_r1(runs, r1_runs)
@@ -161,10 +166,11 @@ save_table(pairing, "pairing_vs_r1")
 save_table(matched[["cell", "entry_time", "units_full", "exit_time_full", "exit_time_r1", "cause_full", "cause_r1",
                     "pnl_n_full", "pnl_n_r1", "d"]], "pairing_positions")
 pairs = {(r.instrument, r.tf): (r1.positions, r.positions) for r, r1 in zip(runs, r1_runs)}
-save_fig(pl.insample_curves(pairs, CFG, title="Holdout 2014-09 → 2020-08, filter on: cumulative P&L in N, R1 vs FULL",
-                            note="middle-band exit; end labels: total N · positions; descriptive",
+save_fig(pl.insample_curves(pairs, CFG, title="Holdout 2014-09 → 2020-08, filter on: account equity, R1 vs FULL",
+                            note="realised equity: 50,000 USD + cumulative net P&L; middle-band exit; "
+                                 "end labels: final equity (change) · positions; descriptive",
                             off_name="R1 (one Unit, TSR-9)", on_name="FULL (pyramiding)",
-                            end_labels=("R1", "FULL")), "curves_r1_vs_full")
+                            end_labels=("R1", "FULL"), equity=True), "equity_r1_vs_full")
 pairing.style.format(precision=3)
 """)
 

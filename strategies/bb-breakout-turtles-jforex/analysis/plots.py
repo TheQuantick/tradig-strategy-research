@@ -297,9 +297,11 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
                     note: str = "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
                                 "descriptive, the window the filter was found on",
                     off_name: str = FILTER_NAME["off"], on_name: str = FILTER_NAME["on"],
-                    end_labels: tuple[str, str] = ("off", "on")) -> plt.Figure:
+                    end_labels: tuple[str, str] = ("off", "on"), equity: bool = False) -> plt.Figure:
     """Cumulative net P&L in N per cell, filter off against filter on, one panel per cell.
-    `off_name`/`on_name` and `end_labels` rename the two series (legend and end labels)."""
+    `off_name`/`on_name` and `end_labels` rename the two series (legend and end labels).
+    With `equity`, each series is instead its run's realised account equity in USD:
+    the starting equity plus cumulative net P&L, as `tester_logs.daily_equity`."""
     names = {"off": off_name, "on": on_name}
     short = dict(zip(("off", "on"), end_labels))
     instruments = sorted({k[0] for k in pairs})
@@ -313,14 +315,22 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
             continue
         for side, df in zip(("off", "on"), pairs[key]):
             df = df.sort_values("exit_time")
-            y = df["pnl_n"].cumsum()
-            ax.step(df["exit_time"], y, where="post", color=FILTER_COLOR[side], label=names[side])
-            ax.annotate(f"{short[side]}: {y.iloc[-1]:+.1f} N · {len(df)}",
-                        (df["exit_time"].iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
+            if equity:
+                # Start the curve at the starting equity on the first entry, before any close.
+                t = pd.concat([pd.Series([df["entry_time"].min()]), df["exit_time"]], ignore_index=True)
+                y = pd.Series(np.r_[tl.STARTING_EQUITY, tl.STARTING_EQUITY + df["net"].cumsum().to_numpy()])
+                label = f"{short[side]}: {y.iloc[-1]:,.0f} USD ({y.iloc[-1] - tl.STARTING_EQUITY:+,.0f}) · {len(df)}"
+            else:
+                t, y = df["exit_time"], df["pnl_n"].cumsum()
+                label = f"{short[side]}: {y.iloc[-1]:+.1f} N · {len(df)}"
+            ax.step(t, y, where="post", color=FILTER_COLOR[side], label=names[side])
+            ax.annotate(label, (t.iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
                         fontsize=8, color=INK_2, va="center")
-        ax.axhline(0, color=BASELINE, lw=1)
+        ax.axhline(tl.STARTING_EQUITY if equity else 0, color=BASELINE, lw=1)
         ax.set_title(f"{key[0]} {key[1]}", loc="left")
-        ax.set_ylabel("cumulative net P&L, N")
+        ax.set_ylabel("account equity, USD" if equity else "cumulative net P&L, N")
+        if equity:
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", ncol=2, fontsize=9)
     fig.autofmt_xdate()
