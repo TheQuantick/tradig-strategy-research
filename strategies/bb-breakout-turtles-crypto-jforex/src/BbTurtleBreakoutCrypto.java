@@ -233,6 +233,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     private Filter filter = Filter.WEEKENDS;
     private double amountStep = LOT_STEP_UNITS;
     private double minAmount = LOT_STEP_UNITS;
+    /* The platform's reported increment, logged for 7DAY only; not in the minimum's unit, so not used (D1). */
+    private double platformIncrement = Double.NaN;
     private final List<Double> matchedDv = new java.util.ArrayList<>();
     private double peakEquity;
     private double maxDrawdown;
@@ -374,7 +376,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " calendar=" + (sevenDay ? "7DAY" : "5DAY")
                 + " amountStep=" + fmtUnits(amountStep)
                 + " minAmount=" + fmtUnits(minAmount)
-                + " amountUnit=" + fmtUnits(AMOUNT_UNIT));
+                + " amountUnit=" + fmtUnits(AMOUNT_UNIT)
+                + (sevenDay ? " platformIncrement=" + platformIncrement : ""));
         if (profileProblem != null) {
             abort("RUN_ABORT instrument profile: " + profileProblem);
             return;
@@ -1864,8 +1867,10 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     /**
      * Instrument profile (specs/instrument-profile - Instrument profile; design.md D1). FX
      * (5DAY) keeps the FX strategy's values exactly: weekend filter, 1,000-unit step. A
-     * 7DAY instrument uses no weekend filter, and its step and minimum come from the
-     * platform after login, in base-currency units (contracts x amount per contract).
+     * 7DAY instrument uses no weekend filter, and its step is the platform's minimum trade
+     * amount after login, in base-currency units (contracts x amount per contract). The
+     * reported increment (1 for BTC/ETH, as for EUR/USD) is not in that unit: it is logged,
+     * not used. max(minimum, increment) gave a 1-coin step that sized every Unit to 0.
      * Returns null, or a description of the missing value.
      */
     private String resolveProfile() {
@@ -1885,7 +1890,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                     + " amountPerContract=" + perContract;
         }
         minAmount = min;
-        amountStep = Math.max(min, increment);
+        amountStep = min;
+        platformIncrement = instrument.getTradeAmountIncrement();
         return null;
     }
 

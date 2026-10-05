@@ -37,7 +37,8 @@
 At `onStart`, after the platform has loaded the instrument, the strategy builds a profile:
 - **Calendar:** `7DAY` for the instruments in an explicit set, `{BTCUSD, ETHUSD}`; `5DAY` for every other instrument.
   - *Why an explicit set rather than inference:* offline metadata has no group, and a calendar inferred from data could flip on a holiday gap. An explicit, logged set is auditable. The smoke run (D4) confirms that crypto weekend bars carry volume.
-- **Amount step `S` and minimum:** from the instrument's minimum trade amount and amount increment, read after login and converted to base-currency units. For FX this gives `S = 1000`.
+- **Amount step `S` and minimum:** `S` is the instrument's **minimum trade amount**, read after login and converted to base-currency units (contracts × amount per contract). For FX `S` stays the FX strategy's 1,000.
+  - *Measured (task 3.1 probes):* after login BTC/USD and ETH/USD both report a minimum of 0.01 and an increment of 1. EUR/USD reports 1,000 and 1. The increment is evidently not in the minimum's unit, so it is logged but not used. The first rule, `max(minimum, increment)`, gave a 1-coin step that sized every Unit to 0; it was replaced by the minimum (user decision, 2026-10-05). The D4 smoke runs confirm that orders of `0.01 × n` fill as requested.
   - If either value is missing, zero or not finite, the run stops (spec `instrument-profile`).
 - **Order-amount unit:** the factor `k` with `order amount = units / k`. FX keeps `k = 1,000,000`. For crypto, `k` is whatever makes an order for `U` coins fill as `U` coins. D4 checks it: the P&L of a filled Unit must equal `U × price change`.
 - **Log:** the profile is written in `RUN_PARAMS` as `calendar=… amountStep=… minAmount=… amountUnit=…`.
@@ -58,7 +59,14 @@ At `onStart`, after the platform has loaded the instrument, the strategy builds 
 
 ### D4. Data, smoke runs and margin (before the grid)
 
-1. **First available data:** headless one-month R1 filter-off runs per pair, stepping a year at a time from 2016, until bars appear. The window starts at the first full month with data. The strategy's own warm-up then delays the first entries (150 days for N; 500 host bars for the volatility rank, which is otherwise reported as unavailable). **The volatility warm-up matters:** a signal before 500 host bars exist gives `REGIME_UNAVAILABLE` and fails `REGIME_AVAILABLE`. So the tester window starts **at least 500 host bars and 150 days after the first data**, and the earlier data serves as history only.
+1. **First available data and the 7-day switch (measured):** June probes per year (task 3.1) found:
+   - BTC/USD: no data in 2016; data from 2017.
+   - ETH/USD: no data in 2016 or 2017; data from 2018.
+   - Both feeds traded **weekdays only** in June 2017 and 2018 (128–130 4h bars a month), and **every day** from June 2019 on (167–179 bars).
+
+   One-week probes per month, July 2018 to May 2019, find the switch month.
+
+   **Window (user decision, 2026-10-05): the 7-day era only.** The tester start is the first day of the first month that begins **at least 150 days after both feeds trade 7 days a week**. Then N's 150 daily bars, the 50-day SMA and the 500-bar volatility rank (about 84 days on 4h, 21 on 1h) all lie wholly in the 7-day era, and no signal can fail `REGIME_AVAILABLE`. The weekday-only years are not used, not even as history.
 2. **Smoke runs:** one R1 and one FULL, filter-off, 4h run per pair over the first full month of the chosen window. Accept them if:
    - `ASSERTIONS PASS` (with `FULL_FILL`), and there are no `ORDER_REJECTED` or margin messages;
    - `RUN_PARAMS` shows `calendar=7DAY` and the platform's crypto step and minimum;

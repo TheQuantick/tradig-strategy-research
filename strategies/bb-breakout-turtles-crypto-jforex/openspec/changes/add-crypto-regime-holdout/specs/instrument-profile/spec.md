@@ -4,7 +4,7 @@
 
 At run start, once the platform has loaded the instrument's trading data, the strategy SHALL determine for its instrument:
 - the **trading calendar**: `5DAY` for instruments that close at weekends (FX), or `7DAY` for instruments that trade every day (BTC/USD, ETH/USD);
-- the **amount step**: the smallest order size the platform accepts and the increment above it, in units of the base currency;
+- the **amount step**: the platform's minimum trade amount, in units of the base currency, also used as the size step;
 - the **order-amount unit**: the factor between a size in base-currency units and the amount the platform's order API expects.
 
 For FX instruments the profile SHALL reproduce the values the FX strategy (`BbTurtleBreakout`) uses: `5DAY`, a 1,000-unit step, and amounts in millions of units. A run SHALL stop at start with a message naming the instrument if the profile cannot be determined.
@@ -17,7 +17,7 @@ For FX instruments the profile SHALL reproduce the values the FX strategy (`BbTu
 #### Scenario: Crypto profile
 
 - **WHEN** a run starts on BTC/USD
-- **THEN** the profile is `7DAY`, with the platform's BTC minimum and increment as the step, and the platform's crypto amount unit
+- **THEN** the profile is `7DAY`, with the platform's BTC minimum trade amount (0.01 BTC) as the step, and the platform's crypto amount unit
 
 #### Scenario: Profile not available
 
