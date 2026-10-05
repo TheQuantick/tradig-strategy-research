@@ -14,8 +14,8 @@
 
 ## 4. Holdout runs (headless, one at a time)
 
-- [ ] 4.1 Commit the tooling and sheet, then run the 24 rows with the driver under the watchdog (`HOLDOUT_SHEET`, `HOLDOUT_OUT` set). Verify per row: `ASSERTIONS PASS` (with `REGIME_AVAILABLE`, and `FULL_FILL` on FULL rows), `HEADLESS_DONE complete=true`, header `mode`/`regimeFilter`/`instrument`/`period` matching its row, the full window, `regimeRejected` equal to the `pass=false` `REGIME` lines on ON rows and 0 on OFF rows.
-- [ ] 4.2 Validate all 24 logs with `validation_table(HOLDOUT_NEW_PAIRS)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
+- [x] 4.1 Commit the tooling and sheet, then run the 24 rows with the driver under the watchdog (`HOLDOUT_SHEET`, `HOLDOUT_OUT` set). Verify per row: `ASSERTIONS PASS` (with `REGIME_AVAILABLE`, and `FULL_FILL` on FULL rows), `HEADLESS_DONE complete=true`, header `mode`/`regimeFilter`/`instrument`/`period` matching its row, the full window, `regimeRejected` equal to the `pass=false` `REGIME` lines on ON rows and 0 on OFF rows.
+- [x] 4.2 Validate all 24 logs with `validation_table(HOLDOUT_NEW_PAIRS)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
 
 ## 5. Tests and findings (design D3, D4)
 

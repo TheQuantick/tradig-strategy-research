@@ -55,30 +55,30 @@ R1, filter off, 4h, 2020-09-01 → 2020-11-30: outside the holdout, not in any r
 
 | # | Instrument | TF | Run | mode | fixedUnits | Strategy instrument / period | Log file (`outputs/messages-holdout-new-pairs/…log`) | ASSERTIONS | Notes |
 | - | ---------- | -- | --- | ---- | ---------- | ---------------------------- | ---------------------------------------------------- | ---------- | ----- |
-| 1 | AUD/USD | 4h | **OFF** | UNITS_ONLY | 0 | AUDUSD / FOUR_HOURS |  |  |  |
-| 2 | NZD/USD | 4h | **OFF** | UNITS_ONLY | 0 | NZDUSD / FOUR_HOURS |  |  |  |
-| 3 | USD/CAD | 4h | **OFF** | UNITS_ONLY | 0 | USDCAD / FOUR_HOURS |  |  |  |
-| 4 | AUD/USD | 1h | **OFF** | UNITS_ONLY | 0 | AUDUSD / ONE_HOUR |  |  |  |
-| 5 | NZD/USD | 1h | **OFF** | UNITS_ONLY | 0 | NZDUSD / ONE_HOUR |  |  |  |
-| 6 | USD/CAD | 1h | **OFF** | UNITS_ONLY | 0 | USDCAD / ONE_HOUR |  |  |  |
-| 7 | AUD/USD | 4h | **ON** | UNITS_ONLY | 0 | AUDUSD / FOUR_HOURS |  |  |  |
-| 8 | NZD/USD | 4h | **ON** | UNITS_ONLY | 0 | NZDUSD / FOUR_HOURS |  |  |  |
-| 9 | USD/CAD | 4h | **ON** | UNITS_ONLY | 0 | USDCAD / FOUR_HOURS |  |  |  |
-| 10 | AUD/USD | 1h | **ON** | UNITS_ONLY | 0 | AUDUSD / ONE_HOUR |  |  |  |
-| 11 | NZD/USD | 1h | **ON** | UNITS_ONLY | 0 | NZDUSD / ONE_HOUR |  |  |  |
-| 12 | USD/CAD | 1h | **ON** | UNITS_ONLY | 0 | USDCAD / ONE_HOUR |  |  |  |
-| 13 | AUD/USD | 4h | **OFF** | FULL | 0 | AUDUSD / FOUR_HOURS |  |  |  |
-| 14 | NZD/USD | 4h | **OFF** | FULL | 0 | NZDUSD / FOUR_HOURS |  |  |  |
-| 15 | USD/CAD | 4h | **OFF** | FULL | 0 | USDCAD / FOUR_HOURS |  |  |  |
-| 16 | AUD/USD | 1h | **OFF** | FULL | 0 | AUDUSD / ONE_HOUR |  |  |  |
-| 17 | NZD/USD | 1h | **OFF** | FULL | 0 | NZDUSD / ONE_HOUR |  |  |  |
-| 18 | USD/CAD | 1h | **OFF** | FULL | 0 | USDCAD / ONE_HOUR |  |  |  |
-| 19 | AUD/USD | 4h | **ON** | FULL | 0 | AUDUSD / FOUR_HOURS |  |  |  |
-| 20 | NZD/USD | 4h | **ON** | FULL | 0 | NZDUSD / FOUR_HOURS |  |  |  |
-| 21 | USD/CAD | 4h | **ON** | FULL | 0 | USDCAD / FOUR_HOURS |  |  |  |
-| 22 | AUD/USD | 1h | **ON** | FULL | 0 | AUDUSD / ONE_HOUR |  |  |  |
-| 23 | NZD/USD | 1h | **ON** | FULL | 0 | NZDUSD / ONE_HOUR |  |  |  |
-| 24 | USD/CAD | 1h | **ON** | FULL | 0 | USDCAD / ONE_HOUR |  |  |  |
+| 1 | AUD/USD | 4h | **OFF** | UNITS_ONLY | 0 | AUDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_FOUR_HOURS_UNITS_ONLY_row1-OFF_20261004_194937.log | PASS |  |
+| 2 | NZD/USD | 4h | **OFF** | UNITS_ONLY | 0 | NZDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_FOUR_HOURS_UNITS_ONLY_row2-OFF_20261005_005957.log | PASS | 1 position open at end (excluded, D3); first attempt stalled after a lost data connection; watchdog restarted it at 00:59 |
+| 3 | USD/CAD | 4h | **OFF** | UNITS_ONLY | 0 | USDCAD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_FOUR_HOURS_UNITS_ONLY_row3-OFF_20261005_043356.log | PASS |  |
+| 4 | AUD/USD | 1h | **OFF** | UNITS_ONLY | 0 | AUDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_ONE_HOUR_UNITS_ONLY_row4-OFF_20261005_085812.log | PASS | 1 position open at end (excluded, D3) |
+| 5 | NZD/USD | 1h | **OFF** | UNITS_ONLY | 0 | NZDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_ONE_HOUR_UNITS_ONLY_row5-OFF_20261005_090342.log | PASS |  |
+| 6 | USD/CAD | 1h | **OFF** | UNITS_ONLY | 0 | USDCAD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_ONE_HOUR_UNITS_ONLY_row6-OFF_20261005_090823.log | PASS | 1 position open at end (excluded, D3) |
+| 7 | AUD/USD | 4h | **ON** | UNITS_ONLY | 0 | AUDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_FOUR_HOURS_UNITS_ONLY_row7-ON_20261005_091454.log | PASS |  |
+| 8 | NZD/USD | 4h | **ON** | UNITS_ONLY | 0 | NZDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_FOUR_HOURS_UNITS_ONLY_row8-ON_20261005_092008.log | PASS |  |
+| 9 | USD/CAD | 4h | **ON** | UNITS_ONLY | 0 | USDCAD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_FOUR_HOURS_UNITS_ONLY_row9-ON_20261005_092439.log | PASS |  |
+| 10 | AUD/USD | 1h | **ON** | UNITS_ONLY | 0 | AUDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_ONE_HOUR_UNITS_ONLY_row10-ON_20261005_093049.log | PASS | 1 position open at end (excluded, D3) |
+| 11 | NZD/USD | 1h | **ON** | UNITS_ONLY | 0 | NZDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_ONE_HOUR_UNITS_ONLY_row11-ON_20261005_093630.log | PASS |  |
+| 12 | USD/CAD | 1h | **ON** | UNITS_ONLY | 0 | USDCAD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_ONE_HOUR_UNITS_ONLY_row12-ON_20261005_094110.log | PASS |  |
+| 13 | AUD/USD | 4h | **OFF** | FULL | 0 | AUDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_FOUR_HOURS_FULL_row13-OFF_20261005_094736.log | PASS |  |
+| 14 | NZD/USD | 4h | **OFF** | FULL | 0 | NZDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_FOUR_HOURS_FULL_row14-OFF_20261005_100019.log | PASS | 1 position open at end (excluded, D3); first attempt cut off by a system crash at ~09:56 on 2026-10-05; resumed from row 14 at 10:00 |
+| 15 | USD/CAD | 4h | **OFF** | FULL | 0 | USDCAD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_FOUR_HOURS_FULL_row15-OFF_20261005_100510.log | PASS |  |
+| 16 | AUD/USD | 1h | **OFF** | FULL | 0 | AUDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_ONE_HOUR_FULL_row16-OFF_20261005_101137.log | PASS | 1 position open at end (excluded, D3) |
+| 17 | NZD/USD | 1h | **OFF** | FULL | 0 | NZDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_ONE_HOUR_FULL_row17-OFF_20261005_101720.log | PASS |  |
+| 18 | USD/CAD | 1h | **OFF** | FULL | 0 | USDCAD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_ONE_HOUR_FULL_row18-OFF_20261005_102208.log | PASS | 1 position open at end (excluded, D3) |
+| 19 | AUD/USD | 4h | **ON** | FULL | 0 | AUDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_FOUR_HOURS_FULL_row19-ON_20261005_102842.log | PASS |  |
+| 20 | NZD/USD | 4h | **ON** | FULL | 0 | NZDUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_FOUR_HOURS_FULL_row20-ON_20261005_103405.log | PASS |  |
+| 21 | USD/CAD | 4h | **ON** | FULL | 0 | USDCAD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_FOUR_HOURS_FULL_row21-ON_20261005_103842.log | PASS |  |
+| 22 | AUD/USD | 1h | **ON** | FULL | 0 | AUDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/AUDUSD_ONE_HOUR_FULL_row22-ON_20261005_104437.log | PASS | 1 position open at end (excluded, D3) |
+| 23 | NZD/USD | 1h | **ON** | FULL | 0 | NZDUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/NZDUSD_ONE_HOUR_FULL_row23-ON_20261005_104952.log | PASS |  |
+| 24 | USD/CAD | 1h | **ON** | FULL | 0 | USDCAD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-new-pairs/USDCAD_ONE_HOUR_FULL_row24-ON_20261005_105424.log | PASS |  |
 
 ## Commands
 
