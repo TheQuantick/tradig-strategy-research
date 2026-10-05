@@ -2,7 +2,7 @@ All paths are under `strategies/bb-breakout-turtles-crypto-jforex/` unless state
 
 ## 0. Port (design D0)
 
-- [ ] 0.1 Copy `strategies/bb-breakout-turtles-jforex/src/BbTurtleBreakout.java` at `876bbe1` to `src/BbTurtleBreakoutCrypto.java`, renaming only the class, its constructor and `STRATEGY_NAME`. Commit the copy alone. Verify: `diff` against the FX source shows only those renames; it compiles with the JForex libraries.
+- [x] 0.1 Copy `strategies/bb-breakout-turtles-jforex/src/BbTurtleBreakout.java` at `876bbe1` to `src/BbTurtleBreakoutCrypto.java`, renaming only the class, its constructor and `STRATEGY_NAME`. Commit the copy alone. Verify: `diff` against the FX source shows only those renames; it compiles with the JForex libraries.
 - [ ] 0.2 Copy the tooling into `tester/`: `HeadlessRunner.java` (pointed at `BbTurtleBreakoutCrypto`), `run.sh`, `run-holdout.sh` and `holdout-watchdog.sh`, with this folder's default sheet and log folder. Make the watchdog's driver and JVM lookup match this folder's path. Verify: `bash -n` passes; `tester/run.sh` compiles the new class; with no grid running, the watchdog's lookups find nothing from the FX folder.
 - [ ] 0.3 Copy `analysis/tester_logs.py`, `regime_holdout.py`, `regime_crosscheck.py` and `plots.py` from the FX strategy into `analysis/`, unchanged. Verify: imports work from this folder.
 
