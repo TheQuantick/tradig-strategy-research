@@ -26,7 +26,7 @@ N SHALL be frozen when the position opens and used for that position's add level
 
 ### Requirement: Unit size
 
-In `UNITS_ONLY` and `FULL` the Unit size SHALL be `U = S * floor(riskPerN * E_s / (S * DV))`, where `E_s` is the sizing equity and `S` is the instrument's amount step in base-currency units (1,000 for FX). When `U = 0` the entry SHALL be skipped and recorded as a `U=0` skip. Every added Unit SHALL use the same `U` as the initial Unit. Sizes MAY be fractional when `S` is below 1.
+In `UNITS_ONLY` and `FULL` the Unit size SHALL be `U = S * floor(riskPerN * E_s / (S * DV))`, where `E_s` is the sizing equity and `S` is the instrument's amount step in base-currency units (1,000 for FX). When `U = 0` the entry SHALL be skipped and recorded as a `U=0` skip. For `7DAY` instruments `U` SHALL then be capped at the backtest engine's largest order (100,000 coins in the JForex tester), and each capped entry SHALL be logged and counted. Every added Unit SHALL use the same `U` as the initial Unit. Sizes MAY be fractional when `S` is below 1.
 
 #### Scenario: Worked example
 
@@ -41,4 +41,4 @@ In `UNITS_ONLY` and `FULL` the Unit size SHALL be `U = S * floor(riskPerN * E_s 
 #### Scenario: Crypto size in the instrument's step
 
 - **WHEN** `E_s = 100,000,000,000` USD, `riskPerN = 0.01`, BTC/USD N = 1,250 USD and the step is 1,000 BTC
-- **THEN** `U = 800,000` BTC
+- **THEN** the sized `U` is 800,000 BTC, capped to `U = 100,000` BTC, and the entry is logged as capped
