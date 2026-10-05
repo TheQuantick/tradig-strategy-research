@@ -40,5 +40,5 @@ In `UNITS_ONLY` and `FULL` the Unit size SHALL be `U = S * floor(riskPerN * E_s 
 
 #### Scenario: Crypto size in the instrument's step
 
-- **WHEN** `E_s = 50,000` USD, `riskPerN = 0.01`, BTC/USD N = 1,250 USD and the step is 0.001 BTC
-- **THEN** `U = 0.400` BTC
+- **WHEN** `E_s = 50,000` USD, `riskPerN = 0.01`, BTC/USD N = 1,250 USD and the step is 0.01 BTC
+- **THEN** `U = 0.40` BTC
