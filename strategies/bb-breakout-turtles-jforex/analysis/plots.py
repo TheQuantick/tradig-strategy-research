@@ -284,3 +284,132 @@ def delta_forest(table: pd.DataFrame, pooled: dict, cfg: str) -> plt.Figure:
     fig.tight_layout(rect=(0, 0.04, 0.78, 1))
     _caption(fig, cfg, f"paired bootstrap, {pooled['n_boot']:,} resamples, seed {pooled['seed']}")
     return fig
+
+
+# --------------------------------------------------------------------------- TSR-9 in-sample check (design D7)
+
+FILTER_COLOR = {"off": SLOT[0], "on": SLOT[1]}
+FILTER_NAME = {"off": "TSR-7 R1 (filter off)", "on": "filter on"}
+
+
+def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFrame]], cfg: str,
+                    title: str = "In-sample 2020-09 → 2026-09: cumulative P&L in N, filter off vs on",
+                    note: str = "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
+                                "descriptive, the window the filter was found on",
+                    off_name: str = FILTER_NAME["off"], on_name: str = FILTER_NAME["on"],
+                    end_labels: tuple[str, str] = ("off", "on"), equity: bool = False) -> plt.Figure:
+    """Cumulative net P&L in N per cell, filter off against filter on, one panel per cell.
+    `off_name`/`on_name` and `end_labels` rename the two series (legend and end labels).
+    With `equity`, each series is instead its run's realised account equity in USD:
+    the starting equity plus cumulative net P&L, as `tester_logs.daily_equity`."""
+    names = {"off": off_name, "on": on_name}
+    short = dict(zip(("off", "on"), end_labels))
+    instruments = sorted({k[0] for k in pairs})
+    timeframes = sorted({k[1] for k in pairs}, key=lambda tf: tf != "4h")
+    fig, axes = plt.subplots(len(instruments), len(timeframes),
+                             figsize=(6.6 * len(timeframes), 3.3 * len(instruments)), squeeze=False)
+    for (i, j), ax in np.ndenumerate(axes):
+        key = (instruments[i], timeframes[j])
+        if key not in pairs:
+            ax.set_visible(False)
+            continue
+        for side, df in zip(("off", "on"), pairs[key]):
+            df = df.sort_values("exit_time")
+            if equity:
+                # Start the curve at the starting equity on the first entry, before any close.
+                t = pd.concat([pd.Series([df["entry_time"].min()]), df["exit_time"]], ignore_index=True)
+                y = pd.Series(np.r_[tl.STARTING_EQUITY, tl.STARTING_EQUITY + df["net"].cumsum().to_numpy()])
+                label = f"{short[side]}: {y.iloc[-1]:,.0f} USD ({y.iloc[-1] - tl.STARTING_EQUITY:+,.0f}) · {len(df)}"
+            else:
+                t, y = df["exit_time"], df["pnl_n"].cumsum()
+                label = f"{short[side]}: {y.iloc[-1]:+.1f} N · {len(df)}"
+            ax.step(t, y, where="post", color=FILTER_COLOR[side], label=names[side])
+            ax.annotate(label, (t.iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
+                        fontsize=8, color=INK_2, va="center")
+        ax.axhline(tl.STARTING_EQUITY if equity else 0, color=BASELINE, lw=1)
+        ax.set_title(f"{key[0]} {key[1]}", loc="left")
+        ax.set_ylabel("account equity, USD" if equity else "cumulative net P&L, N")
+        if equity:
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper right", ncol=2, fontsize=9)
+    fig.autofmt_xdate()
+    fig.suptitle(title, x=0.01, ha="left", fontsize=12)
+    fig.tight_layout(rect=(0, 0.03, 0.97, 0.96), w_pad=7)
+    _caption(fig, cfg, note)
+    return fig
+
+
+def insample_split(table: pd.DataFrame, cfg: str) -> plt.Figure:
+    """Mean P&L in N of TSR-7 R1 positions the filter accepts vs rejects, ±2 standard errors."""
+    t = table.reset_index()
+    cells = list(dict.fromkeys(t["cell"]))
+    y = np.arange(len(cells))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 0.75 * len(cells) + 1.5))
+    ax.axvline(0, color=BASELINE, lw=1)
+    for side, dy, color in (("accepted", 0.14, SLOT[1]), ("rejected", -0.14, SLOT[0])):
+        s = t[t["filter"] == side].set_index("cell").loc[cells]
+        ax.hlines(y + dy, s["mean_pnl_n"] - 2 * s["se"], s["mean_pnl_n"] + 2 * s["se"], color=color, lw=2)
+        ax.scatter(s["mean_pnl_n"], y + dy, color=color, s=40, zorder=3, edgecolor=SURFACE, linewidth=1.5,
+                   label=f"filter {side}")
+        for yi, (_, r) in zip(y, s.iterrows()):
+            ax.annotate(f"{r['mean_pnl_n']:+.3f} (n={r['n']:.0f})", (r["mean_pnl_n"] + 2 * r["se"], yi + dy),
+                        xytext=(4, 0), textcoords="offset points", fontsize=8, color=INK_2, va="center")
+    ax.set_yticks(y, cells)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("mean net P&L per position, N (bars: ±2 standard errors)")
+    ax.legend(loc="lower right", fontsize=8)
+    ax.set_title("TSR-7 R1 positions split by the filter's decision on their signal bar", loc="left")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _caption(fig, cfg, "in-sample 2020-09 → 2026-09; descriptive, no test")
+    return fig
+
+
+# --------------------------------------------------------------------------- TSR-9 holdout test (design D5)
+
+
+def holdout_bootstrap(boot: np.ndarray, res: dict, cfg: str) -> plt.Figure:
+    """Resampled pooled means of the filter-on positions, with zero and the observed mean marked."""
+    fig, ax = plt.subplots(figsize=(8.5, 3.6))
+    ax.hist(boot, bins=60, color=SLOT[1], alpha=0.85, edgecolor=SURFACE, linewidth=0.5)
+    ax.axvline(0, color=INK, lw=1.2)
+    ax.axvline(res["mean_pnl_n"], color=INK_2, lw=1.2, ls="--")
+    ax.annotate(f"observed mean {res['mean_pnl_n']:+.4f} N", (res["mean_pnl_n"], ax.get_ylim()[1] * 0.92),
+                xytext=(6, 0), textcoords="offset points", fontsize=8, color=INK_2)
+    ax.text(0.01, 0.95, f"p = share of resampled means ≤ 0 = {res['p']:.4f}\n"
+                        f"95% of resampled means in [{res['ci95_low']:+.3f}, {res['ci95_high']:+.3f}] N",
+            transform=ax.transAxes, fontsize=8, color=INK_2, va="top")
+    ax.set_xlabel("pooled mean net P&L per position, N")
+    ax.set_ylabel("resamples")
+    ax.grid(axis="x", visible=False)
+    ax.set_title(f"Holdout 2014-09 → 2020-08, filter on: {res['n']} positions in {res['cells']} cells · "
+                 f"H0 {'rejected' if res['reject_h0'] else 'not rejected'} at α = {res['alpha']}", loc="left")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    _caption(fig, cfg, f"one-sided bootstrap stratified by cell, {res['n_boot']:,} resamples, seed {res['seed']}")
+    return fig
+
+
+def holdout_cells(table: pd.DataFrame, cfg: str) -> plt.Figure:
+    """Mean P&L in N per cell with ±2 standard errors, filter off and on. `table` has a
+    (cell, side) index with columns mean_pnl_n, se, positions; side is 'off' or 'on'."""
+    t = table.reset_index()
+    cells = list(dict.fromkeys(t["cell"]))
+    y = np.arange(len(cells))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 0.75 * len(cells) + 1.5))
+    ax.axvline(0, color=BASELINE, lw=1)
+    for side, dy in (("on", 0.14), ("off", -0.14)):
+        s = t[t["side"] == side].set_index("cell").loc[cells]
+        ax.hlines(y + dy, s["mean_pnl_n"] - 2 * s["se"], s["mean_pnl_n"] + 2 * s["se"], color=FILTER_COLOR[side], lw=2)
+        ax.scatter(s["mean_pnl_n"], y + dy, color=FILTER_COLOR[side], s=40, zorder=3, edgecolor=SURFACE,
+                   linewidth=1.5, label=f"filter {side}")
+        for yi, (_, r) in zip(y, s.iterrows()):
+            ax.annotate(f"{r['mean_pnl_n']:+.3f} (n={r['positions']:.0f})", (r["mean_pnl_n"] + 2 * r["se"], yi + dy),
+                        xytext=(4, 0), textcoords="offset points", fontsize=8, color=INK_2, va="center")
+    ax.set_yticks(y, cells)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("mean net P&L per position, N (bars: ±2 standard errors)")
+    ax.legend(loc="lower right", fontsize=8)
+    ax.set_title("Holdout 2014-09 → 2020-08: mean P&L per position, filter off vs on", loc="left")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    _caption(fig, cfg, "descriptive per cell; the pooled filter-on line is the D5 test")
+    return fig

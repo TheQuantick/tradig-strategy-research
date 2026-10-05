@@ -71,6 +71,9 @@ public class BbTurtleBreakout implements IStrategy {
     @Configurable("exitMode")
     public ExitMode exitMode = ExitMode.MIDDLE_BAND;
 
+    @Configurable("regimeFilter")
+    public boolean regimeFilter = false;
+
     @Configurable("riskPerN")
     public double riskPerN = 0.01;
 
@@ -128,6 +131,14 @@ public class BbTurtleBreakout implements IStrategy {
     static final double MAX_LEVERAGE = 20.0;
     static final long LOT_STEP_UNITS = 1000L;
 
+    /* Regime filter, frozen in add-regime-filter-holdout design.md D1-D2; not tuned on holdout data. */
+    static final int VOL_WINDOW = 500;
+    static final double VOL_THRESHOLD = 2.0 / 3.0;
+    static final int ATR_PERIOD = 14;
+    static final int DAILY_SMA = 50;
+    /* Enough raw daily bars for 50 after Sunday merging (about 10 Sundays). */
+    static final int DAILY_RAW_BARS = 80;
+
     /* bbands returns its outputs in the order Upper, Middle, Lower. */
     private static final int UPPER = 0;
     private static final int MIDDLE = 1;
@@ -171,9 +182,18 @@ public class BbTurtleBreakout implements IStrategy {
     private long hostExits;
     private long otherExits;
     private long lookaheadViolations;
+    private long regimeEvaluated;
+    private long regimeRejected;
+    private long regimeUnavailable;
     private final long[] skips = new long[SkipReason.values().length];
     /* Tester deposit at start; the strategy's equity is startingEquity plus the account's change since then. */
     private double accountStartEquity;
+    /*
+     * The headless tester (ITesterClient) reports 0 equity in onStart and fills
+     * the account in later; the GUI tester has it at onStart. Until it is
+     * known, the deposit capture and its check wait for the first host bar.
+     */
+    private boolean accountPending;
     private double anchorEquity;
     /* GMT calendar year of the bar that last set the anchor; 0 until the first eligible host bar. */
     private int anchorYear;
@@ -260,6 +280,9 @@ public class BbTurtleBreakout implements IStrategy {
         hostExits = 0;
         otherExits = 0;
         lookaheadViolations = 0;
+        regimeEvaluated = 0;
+        regimeRejected = 0;
+        regimeUnavailable = 0;
         anchorYear = 0;
         anchorResets = 0;
         java.util.Arrays.fill(skips, 0L);
@@ -286,6 +309,7 @@ public class BbTurtleBreakout implements IStrategy {
         outputMajorLayout = null;
 
         accountStartEquity = account.getEquity();
+        accountPending = !(accountStartEquity > 0.0d);
 
         /*
          * Placeholder until the first eligible host bar sets the anchor from
@@ -306,6 +330,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " riskPerN=" + riskPerN
                 + " fixedUnits=" + fixedUnits
                 + " exitMode=" + exitMode
+                + " regimeFilter=" + regimeFilter
                 + " instrument=" + instrument
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
@@ -326,7 +351,11 @@ public class BbTurtleBreakout implements IStrategy {
                 + " ddStep=" + DD_STEP
                 + " ddCut=" + DD_CUT
                 + " maxLeverage=" + MAX_LEVERAGE
-                + " lotStepUnits=" + LOT_STEP_UNITS);
+                + " lotStepUnits=" + LOT_STEP_UNITS
+                + " volWindow=" + VOL_WINDOW
+                + " volThreshold=" + String.format(java.util.Locale.ROOT, "%.4f", VOL_THRESHOLD)
+                + " dailySma=" + DAILY_SMA
+                + " atrPeriod=" + ATR_PERIOD);
 
         final String invalid = validateParameters();
         if (invalid != null) {
@@ -347,6 +376,9 @@ public class BbTurtleBreakout implements IStrategy {
             throws JFException {
 
         if (halted || !instrument.equals(barInstrument) || !period.equals(barPeriod)) {
+            return;
+        }
+        if (accountPending && !resolveAccount(bidBar.getTime())) {
             return;
         }
         processedBarEnd = bidBar.getTime() + period.getInterval();
@@ -390,7 +422,11 @@ public class BbTurtleBreakout implements IStrategy {
             return;
         }
 
-        onEntrySignal(s == Signal.ENTER_LONG ? 1 : -1, bidBar);
+        final int dir = s == Signal.ENTER_LONG ? 1 : -1;
+        if (!regimeGate(dir, bidBar)) {
+            return;
+        }
+        onEntrySignal(dir, bidBar);
     }
 
     @Override
@@ -419,6 +455,7 @@ public class BbTurtleBreakout implements IStrategy {
                 + " riskPerN=" + riskPerN
                 + " fixedUnits=" + fixedUnits
                 + " exitMode=" + exitMode
+                + " regimeFilter=" + regimeFilter
                 + " instrument=" + instrument
                 + " period=" + period
                 + " accountCurrency=" + account.getAccountCurrency().getCurrencyCode()
@@ -456,6 +493,9 @@ public class BbTurtleBreakout implements IStrategy {
                 + " skipUZero=" + skips[SkipReason.U_ZERO.ordinal()]
                 + " skipLeverage=" + skips[SkipReason.LEVERAGE.ordinal()]
                 + " lookaheadViolations=" + lookaheadViolations
+                + " regimeEvaluated=" + regimeEvaluated
+                + " regimeRejected=" + regimeRejected
+                + " regimeUnavailable=" + regimeUnavailable
                 + " anchorResets=" + anchorResets
                 + " anchor=" + anchorEquity
                 + " bandsLayout=" + (outputMajorLayout == null
@@ -753,6 +793,123 @@ public class BbTurtleBreakout implements IStrategy {
             log("BAR", barTime, bidBar, upper, middle, lower, bandwidth, squeeze);
         }
         return Signal.NONE;
+    }
+
+    /**
+     * Regime gate (specs/regime-filter; add-regime-filter-holdout design.md
+     * D1-D4). Evaluated on every entry signal that cleared the host warm-up,
+     * so only while flat. Logs one REGIME line in both modes and returns
+     * whether onEntrySignal may run: always with regimeFilter=false, only on
+     * pass with regimeFilter=true. Reads history only; changes no state but
+     * the regime counters.
+     */
+    private boolean regimeGate(int dir, IBar bidBar) throws JFException {
+        final long barTime = bidBar.getTime();
+        final long signalClose = barTime + period.getInterval();
+        final String t = stamp.format(new Date(barTime));
+        final String side = dir > 0 ? "LONG" : "SHORT";
+        regimeEvaluated++;
+        boolean available = true;
+
+        /* D1: rank of ATR14/close over the 500 host bars ending at t, t included. */
+        double volPct = Double.NaN;
+        final double[] atr = indicators.atr(instrument, period, SIDE, ATR_PERIOD, FILTER, VOL_WINDOW, barTime, 0);
+        final List<IBar> bars = history.getBars(instrument, period, SIDE, FILTER, VOL_WINDOW, barTime, 0);
+        final int barCount = bars == null ? 0 : bars.size();
+        final int atrCount = atr == null ? 0 : atr.length;
+        if (barCount != VOL_WINDOW || atrCount != VOL_WINDOW || bars.get(barCount - 1).getTime() != barTime) {
+            available = regimeUnavailable(t, side, "volWindow", "bars=" + barCount + " atr=" + atrCount
+                    + " newest=" + (barCount == 0 ? "n/a" : stamp.format(new Date(bars.get(barCount - 1).getTime()))));
+        } else {
+            final double[] a = new double[VOL_WINDOW];
+            for (int k = 0; k < VOL_WINDOW; k++) {
+                a[k] = atr[k] / bars.get(k).getClose();
+            }
+            boolean finite = true;
+            for (double v : a) {
+                finite &= !isNotFinite(v);
+            }
+            if (finite) {
+                volPct = TurtleMath.volPct(a);
+            } else {
+                available = regimeUnavailable(t, side, "nonFinite", "measure=vol");
+            }
+        }
+
+        /*
+         * D2: SMA50 of Sunday-merged daily closes, ending at the last daily bar
+         * completed at or before the close of t (not N's boundary, which is the
+         * start of t).
+         */
+        long dailyBarTime = 0L;
+        double dailyClose = Double.NaN;
+        double dailySma = Double.NaN;
+        int trendSign = 0;
+        final long dayStart = history.getPreviousBarStart(N_DAILY, signalClose);
+        final List<IBar> raw = history.getBars(instrument, N_DAILY, SIDE, FILTER, DAILY_RAW_BARS, dayStart, 0);
+        final int rawCount = raw == null ? 0 : raw.size();
+        final long[] rawTime = new long[rawCount];
+        final double[] rawHigh = new double[rawCount];
+        final double[] rawLow = new double[rawCount];
+        final double[] rawClose = new double[rawCount];
+        for (int i = 0; i < rawCount; i++) {
+            final IBar b = raw.get(i);
+            rawTime[i] = b.getTime();
+            rawHigh[i] = b.getHigh();
+            rawLow[i] = b.getLow();
+            rawClose[i] = b.getClose();
+        }
+        final TurtleMath.DailySeries daily = TurtleMath.mergeSundays(rawTime, rawHigh, rawLow, rawClose)
+                .last(DAILY_SMA);
+        if (daily.size() < DAILY_SMA) {
+            available = regimeUnavailable(t, side, "dailyWindow", "dailyBars=" + daily.size());
+        } else {
+            dailyBarTime = daily.time[daily.size() - 1];
+            dailyClose = daily.close[daily.size() - 1];
+            double sum = 0.0d;
+            for (double c : daily.close) {
+                sum += c;
+            }
+            dailySma = sum / daily.size();
+            if (dailyBarTime + N_DAILY.getInterval() > signalClose) {
+                available = regimeUnavailable(t, side, "dailyLookahead",
+                        "dailyBar=" + stamp.format(new Date(dailyBarTime))
+                                + " signalClose=" + stamp.format(new Date(signalClose)));
+            } else if (isNotFinite(dailySma) || isNotFinite(dailyClose)) {
+                available = regimeUnavailable(t, side, "nonFinite", "measure=trend");
+            } else {
+                trendSign = TurtleMath.trendSign(daily.close);
+            }
+        }
+
+        if (!available) {
+            regimeUnavailable++;
+        }
+        /* Each flag reflects its own measure; a missing measure fails only its own flag and pass. */
+        final boolean volPass = !Double.isNaN(volPct) && TurtleMath.volPass(volPct);
+        final boolean trendPass = trendSign == dir;
+        final boolean pass = available && volPass && trendPass;
+        final boolean accept = !regimeFilter || pass;
+        if (!accept) {
+            regimeRejected++;
+        }
+        out().println("REGIME t=" + t
+                + " side=" + side
+                + " volPct=" + volPct
+                + " dailyBarTime=" + (dailyBarTime == 0L ? "n/a" : stamp.format(new Date(dailyBarTime)))
+                + " dailyClose=" + dailyClose
+                + " dailySma50=" + dailySma
+                + " volPass=" + volPass
+                + " trendPass=" + trendPass
+                + " pass=" + pass
+                + " action=" + (accept ? "ACCEPTED" : "REJECTED"));
+        return accept;
+    }
+
+    /* Logs one missing regime measure (design.md D4) and returns false, for `available = ...`. */
+    private boolean regimeUnavailable(String t, String side, String reason, String detail) {
+        out().println("REGIME_UNAVAILABLE t=" + t + " side=" + side + " reason=" + reason + " " + detail);
+        return false;
     }
 
     /**
@@ -1334,12 +1491,14 @@ public class BbTurtleBreakout implements IStrategy {
         final boolean uZeroOk = uZero == 0;
         final boolean lookOk = lookaheadViolations == 0;
         final boolean fillOk = notFilled == 0;
+        final boolean regimeOk = regimeUnavailable == 0;
         out().println("ASSERT U_ZERO " + (uZeroOk ? "PASS" : "FAIL") + " count=" + uZero);
         out().println("ASSERT LOOKAHEAD " + (lookOk ? "PASS" : "FAIL") + " violations=" + lookaheadViolations);
         out().println("ASSERT FULL_FILL " + (fillOk ? "PASS" : "FAIL")
                 + " mismatches=" + fillMismatches + " entriesAbandoned=" + entriesAbandoned
                 + " addsRejected=" + addsRejected);
-        out().println("ASSERTIONS " + (uZeroOk && lookOk && fillOk ? "PASS" : "FAIL")
+        out().println("ASSERT REGIME_AVAILABLE " + (regimeOk ? "PASS" : "FAIL") + " count=" + regimeUnavailable);
+        out().println("ASSERTIONS " + (uZeroOk && lookOk && fillOk && regimeOk ? "PASS" : "FAIL")
                 + " skipLeverage=" + skips[SkipReason.LEVERAGE.ordinal()]
                 + " skipWarmupHost=" + skips[SkipReason.WARMUP_HOST.ordinal()]
                 + " skipWarmupDaily=" + skips[SkipReason.WARMUP_DAILY.ordinal()]);
@@ -1589,7 +1748,7 @@ public class BbTurtleBreakout implements IStrategy {
         final List<String> invalid = new java.util.ArrayList<>();
         if (isNotFinite(startingEquity) || startingEquity <= 0.0d) {
             invalid.add("startingEquity=" + startingEquity + " must be greater than 0");
-        } else if (startingEquity > accountStartEquity) {
+        } else if (!accountPending && startingEquity > accountStartEquity) {
             invalid.add("startingEquity=" + startingEquity + " exceeds the tester deposit "
                     + accountStartEquity + "; the account could not carry the positions sized from it");
         }
@@ -1650,6 +1809,30 @@ public class BbTurtleBreakout implements IStrategy {
      */
     private double equity() {
         return startingEquity + (account.getEquity() - accountStartEquity);
+    }
+
+    /**
+     * Captures the tester deposit once the account reports it (headless
+     * tester only; see accountPending) and runs the deposit check that
+     * validateParameters skipped. Returns false while the bar must be skipped:
+     * the account is still empty, or the check failed and the run stopped.
+     */
+    private boolean resolveAccount(long barTime) {
+        final double e = account.getEquity();
+        if (!(e > 0.0d)) {
+            out().println("ACCOUNT_PENDING t=" + stamp.format(new Date(barTime)) + " accountEquity=" + e);
+            return false;
+        }
+        accountStartEquity = e;
+        accountPending = false;
+        out().println("ACCOUNT_READY t=" + stamp.format(new Date(barTime)) + " accountEquity=" + e);
+        if (startingEquity > accountStartEquity) {
+            abort("RUN_ABORT invalid parameter: startingEquity=" + startingEquity
+                    + " exceeds the tester deposit " + accountStartEquity
+                    + "; the account could not carry the positions sized from it");
+            return false;
+        }
+        return true;
     }
 
     private void abort(String message) {
@@ -1822,7 +2005,8 @@ public class BbTurtleBreakout implements IStrategy {
 
         static final String SELF_CHECK_NAMES =
                 "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
-                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear,exitInside";
+                        + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear,exitInside,"
+                        + "volPct,trendSign";
 
         /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
         private static final double DD_EPSILON = 1e-9;
@@ -1840,6 +2024,38 @@ public class BbTurtleBreakout implements IStrategy {
          */
         static boolean insideExit(int dir, double close, double band, boolean latched) {
             return latched || (dir > 0 ? close <= band : close >= band);
+        }
+
+        /**
+         * Volatility rank (specs/regime-filter - Volatility regime): the share
+         * of the window, newest value included, that is less than or equal to
+         * the newest value.
+         */
+        static double volPct(double[] a) {
+            final double last = a[a.length - 1];
+            int count = 0;
+            for (double v : a) {
+                count += v <= last ? 1 : 0;
+            }
+            return (double) count / a.length;
+        }
+
+        /* Strict: a rank of exactly 2/3 does not pass. */
+        static boolean volPass(double volPct) {
+            return volPct > VOL_THRESHOLD;
+        }
+
+        /**
+         * Daily trend (specs/regime-filter - Daily trend regime): the sign of
+         * the newest close minus the simple mean of all the closes given.
+         */
+        static int trendSign(double[] close) {
+            double sum = 0.0d;
+            for (double v : close) {
+                sum += v;
+            }
+            final double diff = close[close.length - 1] - sum / close.length;
+            return diff > 0.0d ? 1 : diff < 0.0d ? -1 : 0;
         }
 
         private static final long DAY_MILLIS = 24L * 60L * 60L * 1000L;
@@ -2235,6 +2451,32 @@ public class BbTurtleBreakout implements IStrategy {
             }
             if (insideExit(-1, 1.0990, 1.1000, false) || !insideExit(-1, 1.1005, 1.1000, false)) {
                 return "check=exitInside short expected hold below the lower band and exit above it";
+            }
+
+            /*
+             * Volatility rank: a tie with the newest value counts as <=, and a
+             * rank of exactly 2/3 (4 of 6) does not pass.
+             */
+            final double twoThirds = volPct(new double[] {1, 2, 3, 4, 5, 3});
+            if ((f = near("volPct tie", 4.0d / 6.0d, twoThirds, 0.0d)) != null) {
+                return f;
+            }
+            if (volPass(twoThirds)) {
+                return "check=volPct exactly 2/3 expected volPass=false actual=true";
+            }
+            final double top = volPct(new double[] {1, 2, 3, 4, 5, 5});
+            if ((f = near("volPct top", 1.0d, top, 0.0d)) != null) {
+                return f;
+            }
+            if (!volPass(top) || volPass(volPct(new double[] {5, 4, 3, 2, 1, 1}))) {
+                return "check=volPct expected pass at the top and fail at the bottom";
+            }
+
+            /* Trend sign: above, below and equal to the mean. */
+            if ((f = equal("trendSign above", 1L, trendSign(new double[] {1.0, 1.0, 1.0, 1.0, 2.0}))) != null
+                    || (f = equal("trendSign below", -1L, trendSign(new double[] {2.0, 2.0, 2.0, 2.0, 1.0}))) != null
+                    || (f = equal("trendSign equal", 0L, trendSign(new double[] {1.25, 1.25, 1.25}))) != null) {
+                return f;
             }
 
             return null;
