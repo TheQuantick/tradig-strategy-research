@@ -1867,10 +1867,11 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     /**
      * Instrument profile (specs/instrument-profile - Instrument profile; design.md D1). FX
      * (5DAY) keeps the FX strategy's values exactly: weekend filter, 1,000-unit step. A
-     * 7DAY instrument uses no weekend filter, and its step is the platform's minimum trade
-     * amount after login, in base-currency units (contracts x amount per contract). The
-     * reported increment (1 for BTC/ETH, as for EUR/USD) is not in that unit: it is logged,
-     * not used. max(minimum, increment) gave a 1-coin step that sized every Unit to 0.
+     * 7DAY instrument uses no weekend filter. Its step is the JForex tester's enforced
+     * minimum, 1,000 units of one coin each (task 3.2: orders below 1,000 are rejected, and a
+     * 1,000-unit BTC order's P&L is 1,000 x the price move), so crypto runs use a scaled
+     * account (design D7). The platform's reported minimum (0.01) and increment (1) do not
+     * apply in the tester; they are logged as minAmount and platformIncrement.
      * Returns null, or a description of the missing value.
      */
     private String resolveProfile() {
@@ -1890,7 +1891,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                     + " amountPerContract=" + perContract;
         }
         minAmount = min;
-        amountStep = min;
+        amountStep = LOT_STEP_UNITS;
         platformIncrement = instrument.getTradeAmountIncrement();
         return null;
     }
