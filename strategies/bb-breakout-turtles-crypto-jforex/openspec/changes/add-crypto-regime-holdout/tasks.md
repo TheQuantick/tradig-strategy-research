@@ -1,0 +1,40 @@
+All paths are under `strategies/bb-breakout-turtles-crypto-jforex/` unless stated. Before every commit, `git status strategies/bb-breakout-turtles-jforex` must be empty: the FX strategy is never modified.
+
+## 0. Port (design D0)
+
+- [ ] 0.1 Copy `strategies/bb-breakout-turtles-jforex/src/BbTurtleBreakout.java` at `876bbe1` to `src/BbTurtleBreakoutCrypto.java`, renaming only the class, its constructor and `STRATEGY_NAME`. Commit the copy alone. Verify: `diff` against the FX source shows only those renames; it compiles with the JForex libraries.
+- [ ] 0.2 Copy the tooling into `tester/`: `HeadlessRunner.java` (pointed at `BbTurtleBreakoutCrypto`), `run.sh`, `run-holdout.sh` and `holdout-watchdog.sh`, with this folder's default sheet and log folder. Make the watchdog's driver and JVM lookup match this folder's path. Verify: `bash -n` passes; `tester/run.sh` compiles the new class; with no grid running, the watchdog's lookups find nothing from the FX folder.
+- [ ] 0.3 Copy `analysis/tester_logs.py`, `regime_holdout.py`, `regime_crosscheck.py` and `plots.py` from the FX strategy into `analysis/`, unchanged. Verify: imports work from this folder.
+
+## 1. Strategy: instrument profile and calendar (specs: instrument-profile, turtle-position-management, regime-filter, run-diagnostics; design D1–D3)
+
+- [ ] 1.1 Add the instrument profile to `src/BbTurtleBreakoutCrypto.java` (design D1): calendar from the explicit set `{BTCUSD, ETHUSD}`; amount step and minimum from the instrument after login, in base-currency units; order-amount unit `k` (FX `1,000,000`); stop at start if any value is missing or not finite; write `calendar=… amountStep=… minAmount=… amountUnit=…` to `RUN_PARAMS`. Verify: compiles; a short EUR/USD run logs `calendar=5DAY amountStep=1000` and the FX unit.
+- [ ] 1.2 Make sizes amounts (design D2): `TurtleMath.units` returns `S × floor(riskPerN × E_s / (S × DV))` as a `double`. Orders and fills go through `k`. Integral sizes are logged without a decimal part. Add self-checks: the EUR/USD worked example (153,000), the floor case, and a crypto case (step 0.001 → 0.400). Verify: the self-check line lists the new checks, and flipping `floor` to `round` fails them (revert afterwards).
+- [ ] 1.3 Make the bar filter and the Sunday merge follow the calendar (design D3): `Filter.NO_FILTER` and no merge for `7DAY`; unchanged for `5DAY`. Add a self-check that a `7DAY` daily series passes through unmerged. Verify: the self-check passes, and a code read shows every window (bands, ATR, host bars, daily bars) uses the profile's filter.
+- [ ] 1.4 Commit and record the build's commit and `.java` sha256. Verify: `git status src/ tester/` is clean here, and `git status strategies/bb-breakout-turtles-jforex` is empty.
+
+## 2. Port check on EUR/USD (design D6)
+
+- [ ] 2.1 Run EUR/USD 4h R1, filter off, headless on TSR-7's window with the new strategy. Verify: every `POSITION_CLOSED` field and every shared `RUN_SUMMARY` field except `strategy` equals `strategies/bb-breakout-turtles-jforex/outputs/messages-holdout/regression/EURUSD_FOUR_HOURS_UNITS_ONLY_regression_20261002_151324.log`, byte for byte; only `strategy=` and the new `RUN_PARAMS` profile fields differ. If not, stop and fix.
+- [ ] 2.2 Same for FULL against `strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/regression/EURUSD_FOUR_HOURS_FULL_regression_20261004_070329.log`. Verify: as 2.1, including `addsFilled`, `fullPyramids` and `stopMoves`.
+
+## 3. Crypto data, smoke runs and margin (design D4)
+
+- [ ] 3.1 Find the first available BTC/USD and ETH/USD data with one-month headless R1 filter-off runs from 2016, a year at a time. Fix the tester start at least 500 host bars (1h and 4h) and 150 days after the later pair's first data, common to both pairs. Verify: recorded in the run sheet with the evidence (first bar times).
+- [ ] 3.2 Smoke runs: R1 and FULL, filter off, 4h, one month from the chosen start, per pair. Verify: `ASSERTIONS PASS` (with `FULL_FILL`); no `ORDER_REJECTED` or margin message; `RUN_PARAMS` shows `calendar=7DAY` and the platform's crypto step and minimum; on a closed position `pnl ≈ U × (exit − entry)` within commission; Saturday and Sunday bars present with volume. If margin rejects, raise only the tester leverage argument, record it, and rerun.
+
+## 4. Analysis support and run sheet (design D7)
+
+- [ ] 4.1 In this folder's `analysis/tester_logs.py`, read `unitSize` as a float, and define `HOLDOUT_CRYPTO` (sheet `docs/run-sheet-holdout-crypto.md`, window from 3.1 → 2026-09-22, BTC/USD and ETH/USD, 4h/1h, `messages=outputs/messages-holdout-crypto`, mode per sheet row). Verify: the port-check logs from section 2 parse to the same positions as the FX logs they reproduce.
+- [ ] 4.2 Create `docs/run-sheet-holdout-crypto.md` in the new-pairs format: settings (including any leverage change from 3.2), the build from 1.4, the port-check and smoke tables, 16 rows ordered as design D7, and the commands. Verify: `load_run_sheet(HOLDOUT_CRYPTO)` returns 16 rows, and the driver extracts 16 commands.
+
+## 5. Runs (headless, one at a time)
+
+- [ ] 5.1 Run the 16 rows with this folder's driver under its watchdog. Verify per row: `ASSERTIONS PASS` (with `REGIME_AVAILABLE`, and `FULL_FILL` on FULL rows), `HEADLESS_DONE complete=true`, header mode, filter, instrument and period matching the row, the full window, and rejections equal to the `pass=false` `REGIME` lines on ON rows and 0 on OFF rows.
+- [ ] 5.2 Validate all 16 logs with `validation_table(HOLDOUT_CRYPTO)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
+
+## 6. Tests and findings (design D5, D8)
+
+- [ ] 6.1 Run the two D5 tests at α = 0.025 each, R1 and FULL filter-on. Verify: a rerun gives the same p; each statistic matches the pooled mean computed by hand from the logs; position counts equal `positionsClosed`.
+- [ ] 6.2 Produce the D8 tables a–f. Verify: no table carries a p-value; position counts reconcile with the validation table. The FX context in table f is read from the FX strategy's logs, read-only.
+- [ ] 6.3 Build the notebook from `notebooks/build_notebook_holdout_crypto.py` and write `notebooks/findings_holdout_crypto.md`. They must include both decisions per D5, the power statement with realised MDEs, and the disclosures: the filter was found on FX only; this is its own α family; the port and its check; the window and how it was chosen; any margin or leverage change; run restarts; positions open at the end. Verify: every number in findings appears in a notebook table, and the notebook runs top to bottom without errors.
