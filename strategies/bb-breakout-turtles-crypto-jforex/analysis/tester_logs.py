@@ -62,6 +62,9 @@ class Study:
     # Strategy mode every run of a regime study must report (R1 in TSR-9, FULL in its follow-up);
     # None: the study mixes modes and each run must report its sheet row's mode.
     mode: str | None = "UNITS_ONLY"
+    # Account the runs start from: 50,000 USD for FX; the crypto study uses a scaled account
+    # (add-crypto-regime-holdout design.md D7), so equity curves and checks read it from here.
+    starting_equity: float = STARTING_EQUITY
 
     @property
     def window(self) -> str:
@@ -97,6 +100,15 @@ HOLDOUT_NEW_PAIRS = Study(name="Regime filter holdout, new pairs",
                           instruments=("AUD/USD", "NZD/USD", "USD/CAD"),
                           timeframes=("4h", "1h"), m=6,
                           messages=ROOT / "outputs" / "messages-holdout-new-pairs", regime_runs=True, mode=None)
+# Crypto strategy (TSR-10, add-crypto-regime-holdout): the 7-day era only (design D4), R1 and FULL
+# rows in one sheet (mode from each row), and the scaled 1e11 USD account (design D7).
+HOLDOUT_CRYPTO = Study(name="Regime filter holdout, crypto",
+                       run_sheet=ROOT / "docs" / "run-sheet-holdout-crypto.md",
+                       start="2019-07-01", end="2026-09-22",
+                       instruments=("BTC/USD", "ETH/USD"),
+                       timeframes=("4h", "1h"), m=4,
+                       messages=ROOT / "outputs" / "messages-holdout-crypto", regime_runs=True, mode=None,
+                       starting_equity=100_000_000_000.0)
 
 _KV = re.compile(r"(\w+)=(.*?)(?=\s\w+=|$)")
 
@@ -270,8 +282,10 @@ def _positions(closes: list[dict], fills: dict, dv: dict | None = None,
     if not closes:
         return pd.DataFrame(columns=cols + ["entry_time", "exit_time", "hold_hours", "unitNet", "dv", "pnl_n"])
     df = pd.DataFrame(closes)
-    for c in ["pos", "units", "unitSize"]:
+    for c in ["pos", "units"]:
         df[c] = df[c].astype(int)
+    # A float: crypto Unit sizes are amounts (add-crypto-regime-holdout design D2); FX sizes parse to the same values.
+    df["unitSize"] = df["unitSize"].astype(float)
     for c in ["n", "pnl", "commission", "net", "z", "equityAtEntry", "equity"]:
         df[c] = df[c].astype(float)
     df["unitNet"] = df["unitNet"].map(lambda s: [float(x) for x in s.strip("[]").split(",") if x])
@@ -337,7 +351,7 @@ def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
         if r.exit_mode != study.exit_mode:
             issues.append(f"header exitMode {r.exit_mode}")
         if h.get("riskPerN") != "0.01" or h.get("accountCurrency") != "USD" \
-                or float(h.get("startingEquity", 0)) != STARTING_EQUITY:
+                or float(h.get("startingEquity", 0)) != study.starting_equity:
             issues.append("header riskPerN/currency/equity differ from run sheet")
         if r.run != "R0" and h.get("fixedUnits") != "0":
             issues.append(f"fixedUnits={h.get('fixedUnits')} (ignored outside FIXED)")
@@ -377,10 +391,10 @@ def validation_table(runs: list[Run], study: Study) -> pd.DataFrame:
 def daily_equity(r: Run, study: Study) -> pd.Series:
     """Realised equity on the study window's Monday-Friday grid, forward-filled."""
     grid = pd.bdate_range(study.start, study.end)
-    eq = pd.Series(STARTING_EQUITY + r.positions["net"].cumsum().to_numpy(),
+    eq = pd.Series(study.starting_equity + r.positions["net"].cumsum().to_numpy(),
                    index=r.positions["exit_time"].dt.normalize())
     eq = eq.groupby(level=0).last()
-    return eq.reindex(grid.union(eq.index)).ffill().fillna(STARTING_EQUITY).reindex(grid)
+    return eq.reindex(grid.union(eq.index)).ffill().fillna(study.starting_equity).reindex(grid)
 
 
 def _max_dd(equity: np.ndarray) -> tuple[float, float]:
@@ -394,7 +408,7 @@ def run_metrics(r: Run, study: Study) -> dict:
     p = r.positions
     net, gross = p["net"], p["pnl"]
     wins, losses = net[net > 0], net[net <= 0]
-    realised = np.concatenate([[STARTING_EQUITY], STARTING_EQUITY + net.cumsum().to_numpy()])
+    realised = np.concatenate([[study.starting_equity], study.starting_equity + net.cumsum().to_numpy()])
     dd_usd, dd_pct = _max_dd(realised)
     daily = daily_equity(r, study)
     ret = daily.pct_change().dropna()
@@ -413,7 +427,7 @@ def run_metrics(r: Run, study: Study) -> dict:
         "gross_pnl_before_commission": gross.sum(),
         "commission": p["commission"].sum(),
         "spread_cost_est": d.get("spreadCostEst"),
-        "return_pct": 100 * net.sum() / STARTING_EQUITY,
+        "return_pct": 100 * net.sum() / study.starting_equity,
         "win_rate_pct": 100 * len(wins) / len(p) if len(p) else np.nan,
         "avg_win": wins.mean(),
         "avg_loss": losses.mean(),

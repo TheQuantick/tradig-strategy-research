@@ -106,7 +106,7 @@ def drawdown_curves(runs: list[tl.Run], cfg: str, study: tl.Study) -> plt.Figure
     rows = int(np.ceil(len(runs) / cols))
     fig, axes = plt.subplots(rows, cols, figsize=(13, 2.4 * rows), sharex=True, sharey=True, squeeze=False)
     for ax, r in zip(axes.flat, runs):
-        eq = tl.STARTING_EQUITY + _cum(r, "net", study)
+        eq = study.starting_equity + _cum(r, "net", study)
         dd = eq - eq.cummax()
         ax.fill_between(dd.index, dd.values, 0, step="post", color=SLOT[0], alpha=0.25, lw=0)
         ax.step(dd.index, dd.values, where="post", color=SLOT[0], lw=1.5)
@@ -297,7 +297,8 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
                     note: str = "R1 UNITS_ONLY, middle-band exit; end labels: total N · positions; "
                                 "descriptive, the window the filter was found on",
                     off_name: str = FILTER_NAME["off"], on_name: str = FILTER_NAME["on"],
-                    end_labels: tuple[str, str] = ("off", "on"), equity: bool = False) -> plt.Figure:
+                    end_labels: tuple[str, str] = ("off", "on"), equity: bool = False,
+                    starting_equity: float = tl.STARTING_EQUITY) -> plt.Figure:
     """Cumulative net P&L in N per cell, filter off against filter on, one panel per cell.
     `off_name`/`on_name` and `end_labels` rename the two series (legend and end labels).
     With `equity`, each series is instead its run's realised account equity in USD:
@@ -318,15 +319,15 @@ def insample_curves(pairs: dict[tuple[str, str], tuple[pd.DataFrame, pd.DataFram
             if equity:
                 # Start the curve at the starting equity on the first entry, before any close.
                 t = pd.concat([pd.Series([df["entry_time"].min()]), df["exit_time"]], ignore_index=True)
-                y = pd.Series(np.r_[tl.STARTING_EQUITY, tl.STARTING_EQUITY + df["net"].cumsum().to_numpy()])
-                label = f"{short[side]}: {y.iloc[-1]:,.0f} USD ({y.iloc[-1] - tl.STARTING_EQUITY:+,.0f}) · {len(df)}"
+                y = pd.Series(np.r_[starting_equity, starting_equity + df["net"].cumsum().to_numpy()])
+                label = f"{short[side]}: {y.iloc[-1]:,.0f} USD ({y.iloc[-1] - starting_equity:+,.0f}) · {len(df)}"
             else:
                 t, y = df["exit_time"], df["pnl_n"].cumsum()
                 label = f"{short[side]}: {y.iloc[-1]:+.1f} N · {len(df)}"
             ax.step(t, y, where="post", color=FILTER_COLOR[side], label=names[side])
             ax.annotate(label, (t.iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
                         fontsize=8, color=INK_2, va="center")
-        ax.axhline(tl.STARTING_EQUITY if equity else 0, color=BASELINE, lw=1)
+        ax.axhline(starting_equity if equity else 0, color=BASELINE, lw=1)
         ax.set_title(f"{key[0]} {key[1]}", loc="left")
         ax.set_ylabel("account equity, USD" if equity else "cumulative net P&L, N")
         if equity:

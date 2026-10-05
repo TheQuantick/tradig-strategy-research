@@ -27,7 +27,7 @@ All paths are under `strategies/bb-breakout-turtles-crypto-jforex/` unless state
 ## 4. Analysis support and run sheet (design D7)
 
 - [ ] 4.1 In this folder's `analysis/tester_logs.py`, read `unitSize` as a float, make the starting equity a study setting (default 50,000; 100,000,000,000 for crypto), and define `HOLDOUT_CRYPTO` (sheet `docs/run-sheet-holdout-crypto.md`, window from 3.1 → 2026-09-22, BTC/USD and ETH/USD, 4h/1h, `messages=outputs/messages-holdout-crypto`, mode per sheet row). Verify: the port-check logs from section 2 parse to the same positions as the FX logs they reproduce.
-- [ ] 4.2 Create `docs/run-sheet-holdout-crypto.md` in the new-pairs format: settings (including any leverage change from 3.2), the build from 1.4, the port-check and smoke tables, 16 rows ordered as design D7, and the commands. Verify: `load_run_sheet(HOLDOUT_CRYPTO)` returns 16 rows, and the driver extracts 16 commands.
+- [x] 4.2 Create `docs/run-sheet-holdout-crypto.md` in the new-pairs format: settings (including any leverage change from 3.2), the build from 1.4, the port-check and smoke tables, 16 rows ordered as design D7, and the commands. Verify: `load_run_sheet(HOLDOUT_CRYPTO)` returns 16 rows, and the driver extracts 16 commands.
 
 ## 5. Runs (headless, one at a time)
 
