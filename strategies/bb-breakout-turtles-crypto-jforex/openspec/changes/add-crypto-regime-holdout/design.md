@@ -50,6 +50,9 @@ At `onStart`, after the platform has loaded the instrument, the strategy builds 
 - `TurtleMath.units` returns a `double`: `S × floor(riskPerN × E_s / (S × DV))`. For FX (`S = 1000`) every value is a whole number of units, and identical to today's `long`.
 - **Formatting:** every log field that prints a size (`ENTER units`, `FILL units`, `POSITION_CLOSED unitSize`, `MATCHED_SIZE`, …) prints whole numbers without a decimal part when the size is integral. On FX instruments the new strategy's logs therefore match the FX strategy's byte for byte, which the D6 port check verifies. Fractional sizes print with the step's precision.
 - `fixedUnits` (R0, FX only) keeps its 1,000-unit validation and is not used for crypto.
+- **Cap for 7DAY (task 3.2 finding, user decision 2026-10-05):** the tester also rejects crypto orders above 100,000 coins (`can't be more than maximum allowed: 0.10000000`). So 7DAY Units are capped at 100,000, which is a multiple of the 1,000 step. On the scaled account (D7), almost every Unit is capped, so crypto positions are effectively a fixed 100,000 coins and risk per position is not 1% of equity.
+  - *Why the tests are unaffected:* `pnl_n = net / (unitSize × dv)` divides each position by its own Unit size, so it does not depend on the size. Size feeds only the USD equity path and drawdown scaling, which no test uses.
+  - *Logged:* `ENTER` shows `sizedUnits` and `capped`; `RUN_SUMMARY` counts `unitsCapped`; `RUN_PARAMS` shows `maxUnits`. All three are written for 7DAY instruments only, so FX logs stay byte-identical. Findings disclose the cap.
 - **Leverage cap:** unchanged (20× equity in USD notional). It already handles USD-quoted instruments as `units × price`, which is the crypto case.
 
 ### D3. Calendar-dependent windows

@@ -12,4 +12,4 @@ The `RUN_PARAMS` line SHALL include the instrument profile: `calendar=<5DAY|7DAY
 #### Scenario: Profile recorded for crypto
 
 - **WHEN** a BTC/USD run starts
-- **THEN** its `RUN_PARAMS` contain `calendar=7DAY` and the platform's BTC step, minimum and amount unit
+- **THEN** its `RUN_PARAMS` contain `calendar=7DAY`, the step, the platform's reported minimum and increment, the amount unit and `maxUnits=100000`, and its `RUN_SUMMARY` contains `unitsCapped`

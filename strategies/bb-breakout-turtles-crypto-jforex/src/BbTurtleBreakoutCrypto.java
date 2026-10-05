@@ -111,6 +111,12 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     static final java.util.Set<Instrument> SEVEN_DAY = java.util.Set.of(Instrument.BTCUSD, Instrument.ETHUSD);
     /* Order amounts are in millions of units for every instrument (IEngine.submitOrder). */
     static final double AMOUNT_UNIT = 1_000_000.0d;
+    /*
+     * The JForex tester's largest crypto order: "Order amount ... can't be more than maximum
+     * allowed: 0.10000000" (millions), i.e. 100,000 coins (task 3.2). 7DAY Units are capped
+     * here; P&L in N per position does not depend on the Unit size (design D2).
+     */
+    static final double SEVEN_DAY_MAX_UNITS = 100_000.0d;
 
     /* Frozen Turtle parameters. See docs/turtle-position-sizing-spec.md - Section 9. */
     static final int N_PERIOD = 20;
@@ -191,6 +197,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     private long hostExits;
     private long otherExits;
     private long lookaheadViolations;
+    private long unitsCapped;
     private long regimeEvaluated;
     private long regimeRejected;
     private long regimeUnavailable;
@@ -296,6 +303,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         hostExits = 0;
         otherExits = 0;
         lookaheadViolations = 0;
+        unitsCapped = 0;
         regimeEvaluated = 0;
         regimeRejected = 0;
         regimeUnavailable = 0;
@@ -377,7 +385,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " amountStep=" + fmtUnits(amountStep)
                 + " minAmount=" + fmtUnits(minAmount)
                 + " amountUnit=" + fmtUnits(AMOUNT_UNIT)
-                + (sevenDay ? " platformIncrement=" + platformIncrement : ""));
+                + (sevenDay ? " platformIncrement=" + platformIncrement + " maxUnits=" + fmtUnits(SEVEN_DAY_MAX_UNITS) : ""));
         if (profileProblem != null) {
             abort("RUN_ABORT instrument profile: " + profileProblem);
             return;
@@ -519,6 +527,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " skipUZero=" + skips[SkipReason.U_ZERO.ordinal()]
                 + " skipLeverage=" + skips[SkipReason.LEVERAGE.ordinal()]
                 + " lookaheadViolations=" + lookaheadViolations
+                + (sevenDay ? " unitsCapped=" + unitsCapped : "")
                 + " regimeEvaluated=" + regimeEvaluated
                 + " regimeRejected=" + regimeRejected
                 + " regimeUnavailable=" + regimeUnavailable
@@ -1008,9 +1017,13 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final double sizingEquity = mode == Mode.FIXED
                 ? equity
                 : TurtleMath.sizingEquity(equity, anchorEquity);
-        final double units = mode == Mode.FIXED
+        final double sizedUnits = mode == Mode.FIXED
                 ? fixedUnits
                 : TurtleMath.units(riskPerN, sizingEquity, dv, amountStep);
+        final double units = sevenDay ? TurtleMath.capUnits(sizedUnits, SEVEN_DAY_MAX_UNITS) : sizedUnits;
+        if (units < sizedUnits) {
+            unitsCapped++;
+        }
 
         if (units <= 0.0d) {
             skip(SkipReason.U_ZERO, barTime, "n=" + n + " dv=" + dv + " es=" + sizingEquity);
@@ -1053,7 +1066,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " units=" + fmtUnits(units)
                 + " notional=" + notional
                 + " addLevel=" + TurtleMath.addLevel(bidBar.getClose(), dir, n)
-                + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n, stopNTest));
+                + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n, stopNTest)
+                + (sevenDay ? " sizedUnits=" + fmtUnits(sizedUnits) + " capped=" + (units < sizedUnits) : ""));
 
         /*
          * One line per bar of the exact series N was computed from, oldest
@@ -2082,7 +2096,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         static final String SELF_CHECK_NAMES =
                 "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
                         + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear,exitInside,"
-                        + "volPct,trendSign,unitStep,sevenDayDaily";
+                        + "volPct,trendSign,unitStep,sevenDayDaily,unitCap";
 
         /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
         private static final double DD_EPSILON = 1e-9;
@@ -2288,6 +2302,11 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             return count * step;
         }
 
+        /** A 7DAY Unit capped at the tester's largest order (design D2); unchanged below it. */
+        static double capUnits(double units, double max) {
+            return Math.min(units, max);
+        }
+
         /** k = floor(max(0, (E_anc - E) / E_anc) / ddStep). */
         static int drawdownSteps(double equity, double anchor) {
             if (!(anchor > 0.0d)) {
@@ -2414,6 +2433,12 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             if (!"0.4".equals(fmtUnits(units(0.01, 50000.0d, 1250.0d, 0.001d))) || !"153000".equals(fmtUnits(153000.0d))) {
                 return "check=unitStep format expected 0.4 and 153000 actual=" + fmtUnits(units(0.01, 50000.0d, 1250.0d, 0.001d))
                         + " and " + fmtUnits(153000.0d);
+            }
+
+            /* 7DAY cap: the first scaled BTC entry (1,069,000 coins) becomes 100,000; 5,000 is kept. */
+            if ((f = near("unitCap above", 100000.0d, capUnits(1069000.0d, SEVEN_DAY_MAX_UNITS), 0.0d)) != null
+                    || (f = near("unitCap below", 5000.0d, capUnits(5000.0d, SEVEN_DAY_MAX_UNITS), 0.0d)) != null) {
+                return f;
             }
 
             /* Test 3: add and stop ladder from a 1.09000 long, fills at the triggers. */
