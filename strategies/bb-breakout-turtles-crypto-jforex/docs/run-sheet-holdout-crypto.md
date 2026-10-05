@@ -60,8 +60,8 @@ EUR/USD 4h, filter off, 2020-09-01 → 2026-09-22, deposit and starting equity 5
 
 | mode | Log file (`outputs/port-check/…log`) | ASSERTIONS | Matches FX log |
 | ---- | ------------------------------------ | ---------- | -------------- |
-| UNITS_ONLY |  |  |  |
-| FULL |  |  |  |
+| UNITS_ONLY | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/port-check/EURUSD_FOUR_HOURS_UNITS_ONLY_port-check_20261005_192609.log | PASS | **Yes**: 146/146 `POSITION_CLOSED` and all 48 shared `RUN_SUMMARY` fields identical; `RUN_PARAMS` adds only the 4 profile fields; every trade-path line identical |
+| FULL | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/port-check/EURUSD_FOUR_HOURS_FULL_port-check_20261005_193236.log | PASS | **Yes**: 146/146 `POSITION_CLOSED` and all 48 shared `RUN_SUMMARY` fields identical; `RUN_PARAMS` adds only the 4 profile fields; every trade-path line identical; ADD_FILL, STOP_MOVED identical |
 
 ## Smoke runs (task 3.2)
 
