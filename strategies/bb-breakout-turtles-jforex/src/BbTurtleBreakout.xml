@@ -30,7 +30,7 @@
             <map>
               <entry key="id" value="exitMode"/>
               <entry key="type" value="BbTurtleBreakout$ExitMode"/>
-              <entry key="value" value="FIRST_CLOSE_INSIDE"/>
+              <entry key="value" value="MIDDLE_BAND"/>
             </map>
           </node>
           <node name="parameter@fixedUnits">
@@ -44,21 +44,28 @@
             <map>
               <entry key="id" value="instrument"/>
               <entry key="type" value="com.dukascopy.api.Instrument"/>
-              <entry key="value" value="GBP/USD"/>
+              <entry key="value" value="EUR/USD"/>
             </map>
           </node>
           <node name="parameter@mode">
             <map>
               <entry key="id" value="mode"/>
               <entry key="type" value="BbTurtleBreakout$Mode"/>
-              <entry key="value" value="UNITS_ONLY"/>
+              <entry key="value" value="FULL"/>
             </map>
           </node>
           <node name="parameter@period">
             <map>
               <entry key="id" value="period"/>
               <entry key="type" value="com.dukascopy.api.Period"/>
-              <entry key="value" value="Daily"/>
+              <entry key="value" value="4 Hours"/>
+            </map>
+          </node>
+          <node name="parameter@regimeFilter">
+            <map>
+              <entry key="id" value="regimeFilter"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="true"/>
             </map>
           </node>
           <node name="parameter@riskPerN">

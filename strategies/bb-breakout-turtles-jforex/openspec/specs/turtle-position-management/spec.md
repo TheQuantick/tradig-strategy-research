@@ -12,6 +12,7 @@ The strategy SHALL expose these user-modifiable parameters, in addition to instr
 - `mode`: `FIXED`, `UNITS_ONLY` or `FULL`; default `FULL`.
 - `riskPerN` (rho): default 0.01.
 - `fixedUnits`: default 0.
+- `exitMode`: `MIDDLE_BAND` or `FIRST_CLOSE_INSIDE`; default `MIDDLE_BAND`. It selects the host exit rule (specs/squeeze-breakout-signal - Exit signals) and has the same effect in every `mode`.
 
 All other Turtle parameters SHALL be fixed at the spec's frozen values: nPeriod 20, nWindowDays 150, addStepN 0.5, stopN 2.0, maxUnits 4, ddStep 0.10, ddCut 0.20, maxLeverage 20, lotStepUnits 1000, anchorEquity 0.
 
@@ -35,8 +36,13 @@ The modes SHALL behave as follows:
 
 #### Scenario: Same entries and exits across modes when no add changed the stop
 
-- **WHEN** the three modes are run on the same data and dates, and no add changed a position's stop
+- **WHEN** the three modes are run on the same data, dates and `exitMode`, and no add changed a position's stop
 - **THEN** all three produce the same entry and exit timestamps
+
+#### Scenario: exitMode is independent of mode
+
+- **WHEN** a run uses `mode = UNITS_ONLY` and `exitMode = FIRST_CLOSE_INSIDE`
+- **THEN** the run proceeds, sizing and stops follow `UNITS_ONLY`, and host exits follow the first-close-inside rule
 
 ### Requirement: Parameter validation
 
