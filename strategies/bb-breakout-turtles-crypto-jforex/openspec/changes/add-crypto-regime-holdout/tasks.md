@@ -15,8 +15,8 @@ All paths are under `strategies/bb-breakout-turtles-crypto-jforex/` unless state
 
 ## 2. Port check on EUR/USD (design D6)
 
-- [ ] 2.1 Run EUR/USD 4h R1, filter off, headless on TSR-7's window with the new strategy. Verify: every `POSITION_CLOSED` field and every shared `RUN_SUMMARY` field except `strategy` equals `strategies/bb-breakout-turtles-jforex/outputs/messages-holdout/regression/EURUSD_FOUR_HOURS_UNITS_ONLY_regression_20261002_151324.log`, byte for byte; only `strategy=` and the new `RUN_PARAMS` profile fields differ. If not, stop and fix.
-- [ ] 2.2 Same for FULL against `strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/regression/EURUSD_FOUR_HOURS_FULL_regression_20261004_070329.log`. Verify: as 2.1, including `addsFilled`, `fullPyramids` and `stopMoves`.
+- [x] 2.1 Run EUR/USD 4h R1, filter off, headless on TSR-7's window with the new strategy. Verify: every `POSITION_CLOSED` field and every shared `RUN_SUMMARY` field except `strategy` equals `strategies/bb-breakout-turtles-jforex/outputs/messages-holdout/regression/EURUSD_FOUR_HOURS_UNITS_ONLY_regression_20261002_151324.log`, byte for byte; only `strategy=` and the new `RUN_PARAMS` profile fields differ. If not, stop and fix. _Done: `outputs/port-check/EURUSD_FOUR_HOURS_UNITS_ONLY_port-check_20261005_162316.log` (build `26b58ba`): 146/146 `POSITION_CLOSED` identical, all 48 shared `RUN_SUMMARY` fields identical, `RUN_PARAMS` adds exactly the 4 profile fields; every ENTER, FILL, UNIT_CLOSED, EXIT, REGIME, SKIP, diagnostics and assertion line also identical._
+- [x] 2.2 Same for FULL against `strategies/bb-breakout-turtles-jforex/outputs/messages-holdout-full/regression/EURUSD_FOUR_HOURS_FULL_regression_20261004_070329.log`. Verify: as 2.1, including `addsFilled`, `fullPyramids` and `stopMoves`. _Done: `outputs/port-check/EURUSD_FOUR_HOURS_FULL_port-check_20261005_163003.log`: as 2.1, and every ADD_SUBMITTED, ADD_FILL and STOP_MOVED line identical._
 
 ## 3. Crypto data, smoke runs and margin (design D4)
 
