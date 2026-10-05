@@ -103,7 +103,14 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     private static final int SQUEEZE_WINDOW = 20;
     private static final int WARMUP_BARS = 120;
     private static final OfferSide SIDE = OfferSide.BID;
-    private static final Filter FILTER = Filter.WEEKENDS;
+    /*
+     * Instrument profile (specs/instrument-profile; add-crypto-regime-holdout design.md D1).
+     * Instruments that trade every day; every other instrument is 5-day (FX) and keeps the
+     * FX strategy's weekend filter, Sunday merge and 1,000-unit step.
+     */
+    static final java.util.Set<Instrument> SEVEN_DAY = java.util.Set.of(Instrument.BTCUSD, Instrument.ETHUSD);
+    /* Order amounts are in millions of units for every instrument (IEngine.submitOrder). */
+    static final double AMOUNT_UNIT = 1_000_000.0d;
 
     /* Frozen Turtle parameters. See docs/turtle-position-sizing-spec.md - Section 9. */
     static final int N_PERIOD = 20;
@@ -130,6 +137,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
     static final double DD_CUT = 0.20;
     static final double MAX_LEVERAGE = 20.0;
     static final long LOT_STEP_UNITS = 1000L;
+    /* Below this, a fractional-step size count within 1e-9 of the next integer counts as it (D2). */
+    static final double STEP_EPSILON = 1e-9;
 
     /* Regime filter, frozen in add-regime-filter-holdout design.md D1-D2; not tuned on holdout data. */
     static final int VOL_WINDOW = 500;
@@ -218,7 +227,12 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
 
     /* Stage 3 diagnostics (specs/run-diagnostics): one record per closed position, R0's matched-size inputs, the equity curve's drawdown, and cost totals. */
     private final List<ClosedPosition> closedPositions = new java.util.ArrayList<>();
-    private final List<Long> matchedUnits = new java.util.ArrayList<>();
+    private final List<Double> matchedUnits = new java.util.ArrayList<>();
+    /* The instrument profile, set in onStart by resolveProfile (D1, D3). */
+    private boolean sevenDay;
+    private Filter filter = Filter.WEEKENDS;
+    private double amountStep = LOT_STEP_UNITS;
+    private double minAmount = LOT_STEP_UNITS;
     private final List<Double> matchedDv = new java.util.ArrayList<>();
     private double peakEquity;
     private double maxDrawdown;
@@ -337,12 +351,13 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " startingEquity=" + startingEquity
                 + " accountEquity=" + accountStartEquity
                 + testMarker());
+        final String profileProblem = resolveProfile();
         out().println("RUN_PARAMS"
                 + " bb=" + BB_PERIOD + "/" + BB_DEV + "/SMA"
                 + " squeezeWindow=" + SQUEEZE_WINDOW
                 + " warmupHostBars=" + WARMUP_BARS
                 + " side=" + SIDE
-                + " filter=" + FILTER
+                + " filter=" + filter
                 + " nPeriod=" + N_PERIOD
                 + " nWindowDays=" + N_WINDOW_DAYS
                 + " addStepN=" + ADD_STEP_N
@@ -355,7 +370,15 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " volWindow=" + VOL_WINDOW
                 + " volThreshold=" + String.format(java.util.Locale.ROOT, "%.4f", VOL_THRESHOLD)
                 + " dailySma=" + DAILY_SMA
-                + " atrPeriod=" + ATR_PERIOD);
+                + " atrPeriod=" + ATR_PERIOD
+                + " calendar=" + (sevenDay ? "7DAY" : "5DAY")
+                + " amountStep=" + fmtUnits(amountStep)
+                + " minAmount=" + fmtUnits(minAmount)
+                + " amountUnit=" + fmtUnits(AMOUNT_UNIT));
+        if (profileProblem != null) {
+            abort("RUN_ABORT instrument profile: " + profileProblem);
+            return;
+        }
 
         final String invalid = validateParameters();
         if (invalid != null) {
@@ -612,7 +635,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             return;
         }
         final double equity = equity();
-        final double openNotional = usdNotional((long) p.openUnits * p.unitSize, price);
+        final double openNotional = usdNotional(p.openUnits * p.unitSize, price);
         final double notional = usdNotional(p.unitSize, price);
         if (!TurtleMath.leverageOk(openNotional, notional, equity)) {
             p.addLatched = true;
@@ -625,7 +648,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final int unit = p.unitsFilled + 1;
         final String label = p.unitLabel(unit) + (p.addRejects > 0 ? "_r" + p.addRejects : "");
         final IEngine.OrderCommand command = p.dir > 0 ? IEngine.OrderCommand.BUY : IEngine.OrderCommand.SELL;
-        final IOrder order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
+        final IOrder order = engine.submitOrder(label, instrument, command, p.unitSize / AMOUNT_UNIT);
         p.units.add(order);
         p.unitIndex.put(label, unit);
         p.spreadAtSend[unit] = tick.getAsk() - tick.getBid();
@@ -638,7 +661,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " level=" + p.nextAdd
                 + " price=" + price
                 + " pLast=" + p.pLast
-                + " units=" + p.unitSize
+                + " units=" + fmtUnits(p.unitSize)
                 + " openNotional=" + openNotional
                 + " equity=" + equity);
     }
@@ -704,7 +727,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final double[][] bands = normaliseBands(
                 indicators.bbands(instrument, period, SIDE,
                         IIndicators.AppliedPrice.CLOSE, BB_PERIOD, BB_DEV, BB_DEV,
-                        IIndicators.MaType.SMA, FILTER, WINDOW_BARS, barTime, 0));
+                        IIndicators.MaType.SMA, filter, WINDOW_BARS, barTime, 0));
 
         final double upper = bands[PREV][UPPER];
         final double middle = bands[PREV][MIDDLE];
@@ -813,8 +836,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
 
         /* D1: rank of ATR14/close over the 500 host bars ending at t, t included. */
         double volPct = Double.NaN;
-        final double[] atr = indicators.atr(instrument, period, SIDE, ATR_PERIOD, FILTER, VOL_WINDOW, barTime, 0);
-        final List<IBar> bars = history.getBars(instrument, period, SIDE, FILTER, VOL_WINDOW, barTime, 0);
+        final double[] atr = indicators.atr(instrument, period, SIDE, ATR_PERIOD, filter, VOL_WINDOW, barTime, 0);
+        final List<IBar> bars = history.getBars(instrument, period, SIDE, filter, VOL_WINDOW, barTime, 0);
         final int barCount = bars == null ? 0 : bars.size();
         final int atrCount = atr == null ? 0 : atr.length;
         if (barCount != VOL_WINDOW || atrCount != VOL_WINDOW || bars.get(barCount - 1).getTime() != barTime) {
@@ -846,7 +869,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         double dailySma = Double.NaN;
         int trendSign = 0;
         final long dayStart = history.getPreviousBarStart(N_DAILY, signalClose);
-        final List<IBar> raw = history.getBars(instrument, N_DAILY, SIDE, FILTER, DAILY_RAW_BARS, dayStart, 0);
+        final List<IBar> raw = history.getBars(instrument, N_DAILY, SIDE, filter, DAILY_RAW_BARS, dayStart, 0);
         final int rawCount = raw == null ? 0 : raw.size();
         final long[] rawTime = new long[rawCount];
         final double[] rawHigh = new double[rawCount];
@@ -859,7 +882,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             rawLow[i] = b.getLow();
             rawClose[i] = b.getClose();
         }
-        final TurtleMath.DailySeries daily = TurtleMath.mergeSundays(rawTime, rawHigh, rawLow, rawClose)
+        final TurtleMath.DailySeries daily = (sevenDay ? TurtleMath.DailySeries.unmerged(rawTime, rawHigh, rawLow, rawClose)
+                : TurtleMath.mergeSundays(rawTime, rawHigh, rawLow, rawClose))
                 .last(DAILY_SMA);
         if (daily.size() < DAILY_SMA) {
             available = regimeUnavailable(t, side, "dailyWindow", "dailyBars=" + daily.size());
@@ -928,7 +952,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
          * daily bar that is certainly complete, whatever the host period.
          */
         final long prevDayStart = history.getPreviousBarStart(N_DAILY, barTime);
-        final List<IBar> raw = history.getBars(instrument, N_DAILY, SIDE, FILTER,
+        final List<IBar> raw = history.getBars(instrument, N_DAILY, SIDE, filter,
                 N_FETCH_DAYS, prevDayStart, 0);
         final int rawCount = raw == null ? 0 : raw.size();
         final long[] rawTime = new long[rawCount];
@@ -942,7 +966,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             rawLow[i] = b.getLow();
             rawClose[i] = b.getClose();
         }
-        final TurtleMath.DailySeries daily = TurtleMath.mergeSundays(rawTime, rawHigh, rawLow, rawClose)
+        final TurtleMath.DailySeries daily = (sevenDay ? TurtleMath.DailySeries.unmerged(rawTime, rawHigh, rawLow, rawClose)
+                : TurtleMath.mergeSundays(rawTime, rawHigh, rawLow, rawClose))
                 .last(N_WINDOW_DAYS);
 
         if (daily.size() < N_WINDOW_DAYS) {
@@ -980,11 +1005,11 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final double sizingEquity = mode == Mode.FIXED
                 ? equity
                 : TurtleMath.sizingEquity(equity, anchorEquity);
-        final long units = mode == Mode.FIXED
+        final double units = mode == Mode.FIXED
                 ? fixedUnits
-                : TurtleMath.units(riskPerN, sizingEquity, dv);
+                : TurtleMath.units(riskPerN, sizingEquity, dv, amountStep);
 
-        if (units <= 0L) {
+        if (units <= 0.0d) {
             skip(SkipReason.U_ZERO, barTime, "n=" + n + " dv=" + dv + " es=" + sizingEquity);
             return;
         }
@@ -999,7 +1024,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final double entryPrice = tick == null ? Double.NaN : (dir > 0 ? tick.getAsk() : tick.getBid());
         final double notional = usdNotional(units, entryPrice);
         if (!TurtleMath.leverageOk(0.0d, notional, equity)) {
-            skip(SkipReason.LEVERAGE, barTime, "units=" + units + " notional=" + notional
+            skip(SkipReason.LEVERAGE, barTime, "units=" + fmtUnits(units) + " notional=" + notional
                     + " cap=" + MAX_LEVERAGE * equity);
             return;
         }
@@ -1022,7 +1047,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " anchor=" + anchorEquity
                 + " k=" + k
                 + " es=" + sizingEquity
-                + " units=" + units
+                + " units=" + fmtUnits(units)
                 + " notional=" + notional
                 + " addLevel=" + TurtleMath.addLevel(bidBar.getClose(), dir, n)
                 + " stopAtClose=" + TurtleMath.stopPrice(bidBar.getClose(), dir, n, stopNTest));
@@ -1056,7 +1081,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
      * held and sent on the first tick after the reopen (onTick), which is the
      * next available price the rule asks for.
      */
-    private void submitEntry(int dir, double n, long units, double dv, long barTime, long signalClose,
+    private void submitEntry(int dir, double n, double units, double dv, long barTime, long signalClose,
                              double signalPrice, double equity) throws JFException {
         final Position p = new Position(++positionSeq, dir, n, units, barTime, signalClose,
                 signalPrice, equity);
@@ -1080,7 +1105,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final ITick sendTick = history.getLastTick(instrument);
         final IOrder order;
         try {
-            order = engine.submitOrder(label, instrument, command, p.unitSize / 1_000_000.0d);
+            order = engine.submitOrder(label, instrument, command, p.unitSize / AMOUNT_UNIT);
         } catch (JFException e) {
             /* The platform refused the order outright; handled like a submit rejection. */
             entriesSubmitted++;
@@ -1097,7 +1122,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         entriesSubmitted++;
         out().println("ORDER_SUBMITTED pos=" + p.id + " label=" + label
                 + " side=" + (p.dir > 0 ? "LONG" : "SHORT")
-                + " units=" + p.unitSize
+                + " units=" + fmtUnits(p.unitSize)
                 + " t=" + stamp.format(new Date(p.signalTime))
                 + " sent=" + stamp.format(new Date(time)));
     }
@@ -1119,7 +1144,8 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
 
         final double requested = order.getRequestedAmount();
         final double filled = order.getAmount();
-        if (Math.abs(filled - requested) > 1e-9) {
+        /* FX keeps its absolute tolerance; 7DAY amounts are tiny in millions, so relative (D2). */
+        if (Math.abs(filled - requested) > (sevenDay ? 1e-6 * requested : 1e-9)) {
             fillMismatches++;
             out().println("ORDER_FILL_MISMATCH pos=" + p.id + " label=" + order.getLabel()
                     + " requested=" + requested + " filled=" + filled);
@@ -1150,7 +1176,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " t=" + stamp.format(new Date(fillTime))
                 + " signalBar=" + stamp.format(new Date(p.signalTime))
                 + " fillBar=" + fillBar
-                + " units=" + Math.round(filled * 1_000_000.0d)
+                + " units=" + fmtUnits(filledUnits(filled))
                 + " signalPrice=" + p.signalPrice
                 + " trigger=" + p.signalPrice
                 + " fill=" + fill
@@ -1159,7 +1185,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " stop=" + stop
                 + " stopDistance=" + Math.abs(fill - stop)
                 + " nextAdd=" + (mode == Mode.FULL ? String.valueOf(p.nextAdd) : "n/a")
-                + " u=" + p.unitSize
+                + " u=" + fmtUnits(p.unitSize)
                 + " stopAfter=" + stop
                 + " es=" + fillEs
                 + " k=" + fillK
@@ -1214,7 +1240,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " spacing=" + p.dir * (fill - previousPLast)
                 + " n=" + p.n
                 + " nextAdd=" + (TurtleMath.canAddUnit(p.unitsFilled) ? String.valueOf(p.nextAdd) : "none")
-                + " u=" + p.unitSize
+                + " u=" + fmtUnits(p.unitSize)
                 + " stopAfter=" + (p.closing ? "n/a" : String.valueOf(stop))
                 + " es=" + addEs
                 + " k=" + addK
@@ -1355,7 +1381,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                 + " cause=" + cause
                 + " units=" + p.unitsFilled
                 + " n=" + p.n
-                + " unitSize=" + p.unitSize
+                + " unitSize=" + fmtUnits(p.unitSize)
                 + " pnl=" + p.realizedPnl
                 + " commission=" + round2(p.commission)
                 + " net=" + round2(net)
@@ -1479,7 +1505,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             final long[] us = new long[matchedUnits.size()];
             final double[] dvs = new double[matchedDv.size()];
             for (int i = 0; i < us.length; i++) {
-                us[i] = matchedUnits.get(i);
+                us[i] = Math.round(matchedUnits.get(i));
                 dvs[i] = matchedDv.get(i);
             }
             out().println("MATCHED_SIZE fixedUnits=" + (us.length == 0 ? "n/a" : String.valueOf(TurtleMath.matchedFixedUnits(us, dvs)))
@@ -1633,7 +1659,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
      * reconcile.
      */
     private double unitPnlUsd(int dir, IOrder order) throws JFException {
-        final double units = order.getAmount() * 1_000_000.0d;
+        final double units = order.getAmount() * AMOUNT_UNIT;
         final double quotePnl = dir * units * (order.getClosePrice() - order.getOpenPrice());
         final String accountCode = account.getAccountCurrency().getCurrencyCode();
         if (instrument.getSecondaryJFCurrency().getCurrencyCode().equals(accountCode)) {
@@ -1650,7 +1676,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
      * Leverage cap): the unit count when the base currency is USD, and the
      * unit count x price when the quote currency is USD.
      */
-    private double usdNotional(long units, double price) throws JFException {
+    private double usdNotional(double units, double price) throws JFException {
         final String accountCode = account.getAccountCurrency().getCurrencyCode();
         if (instrument.getPrimaryJFCurrency().getCurrencyCode().equals(accountCode)) {
             return units;
@@ -1670,7 +1696,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         final long id;
         final int dir;
         final double n;
-        final long unitSize;
+        final double unitSize;
         final long signalTime;
         final long signalClose;
         final double signalPrice;
@@ -1706,7 +1732,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         int closeRetries;
         double realizedPnl;
 
-        Position(long id, int dir, double n, long unitSize, long signalTime, long signalClose,
+        Position(long id, int dir, double n, double unitSize, long signalTime, long signalClose,
                  double signalPrice, double entryEquity) {
             this.id = id;
             this.dir = dir;
@@ -1833,6 +1859,49 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Instrument profile (specs/instrument-profile - Instrument profile; design.md D1). FX
+     * (5DAY) keeps the FX strategy's values exactly: weekend filter, 1,000-unit step. A
+     * 7DAY instrument uses no weekend filter, and its step and minimum come from the
+     * platform after login, in base-currency units (contracts x amount per contract).
+     * Returns null, or a description of the missing value.
+     */
+    private String resolveProfile() {
+        sevenDay = SEVEN_DAY.contains(instrument);
+        filter = sevenDay ? Filter.NO_FILTER : Filter.WEEKENDS;
+        if (!sevenDay) {
+            amountStep = LOT_STEP_UNITS;
+            minAmount = LOT_STEP_UNITS;
+            return null;
+        }
+        final double perContract = instrument.getAmountPerContract();
+        final double min = instrument.getMinTradeAmount() * perContract;
+        final double increment = instrument.getTradeAmountIncrement() * perContract;
+        if (isNotFinite(min) || !(min > 0.0d) || isNotFinite(increment) || !(increment > 0.0d)) {
+            return "instrument=" + instrument + " minTradeAmount=" + instrument.getMinTradeAmount()
+                    + " tradeAmountIncrement=" + instrument.getTradeAmountIncrement()
+                    + " amountPerContract=" + perContract;
+        }
+        minAmount = min;
+        amountStep = Math.max(min, increment);
+        return null;
+    }
+
+    /** A size in base-currency units: whole numbers as before (FX logs unchanged), else plain decimals. */
+    static String fmtUnits(double units) {
+        if (units == Math.rint(units) && Math.abs(units) < 9.0e15) {
+            return Long.toString((long) units);
+        }
+        return java.math.BigDecimal.valueOf(units).stripTrailingZeros().toPlainString();
+    }
+
+    /** A filled amount (millions) in base units: rounded to whole units for FX, exact decimal for 7DAY. */
+    private double filledUnits(double filledAmount) {
+        return sevenDay
+                ? java.math.BigDecimal.valueOf(filledAmount).multiply(java.math.BigDecimal.valueOf(AMOUNT_UNIT)).doubleValue()
+                : Math.round(filledAmount * AMOUNT_UNIT);
     }
 
     private void abort(String message) {
@@ -2006,7 +2075,7 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
         static final String SELF_CHECK_NAMES =
                 "nRecursion,unitSize,ladder,lossByUnits,gapRebase,stopMonotonic,unitLimit,leverageCap,"
                         + "drawdownBoundary,matchedSize,sundayMerge,entryStop,anchorYear,exitInside,"
-                        + "volPct,trendSign";
+                        + "volPct,trendSign,unitStep,sevenDayDaily";
 
         /* Absorbs representation error in drawdown / DD_STEP, e.g. 0.3 / 0.1 = 2.9999999999999996. */
         private static final double DD_EPSILON = 1e-9;
@@ -2072,6 +2141,11 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             /* Sunday bars folded into a kept bar within this series. */
             final int sundaysMerged;
             private final boolean[] merged;
+
+            /** A 7DAY instrument's daily bars as fetched: every calendar day, nothing merged (D3). */
+            static DailySeries unmerged(long[] time, double[] high, double[] low, double[] close) {
+                return new DailySeries(time.clone(), high.clone(), low.clone(), close.clone(), new boolean[time.length]);
+            }
 
             DailySeries(long[] time, double[] high, double[] low, double[] close, boolean[] merged) {
                 this.time = time;
@@ -2185,13 +2259,26 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
             return n[n.length - 1];
         }
 
-        /** U = 1000 floor(rho E_s / (1000 DV)); 0 when the size floors away. */
-        static long units(double rho, double sizingEquity, double dollarValueOfN) {
-            if (!(dollarValueOfN > 0.0d) || !(sizingEquity > 0.0d)) {
-                return 0L;
+        /**
+         * U = S floor(rho E_s / (S DV)); 0 when the size floors away (specs/turtle-position-
+         * management - Unit size). With S = 1000 this is the FX strategy's arithmetic, bit for
+         * bit. With a fractional step, a count within STEP_EPSILON of the next integer is that
+         * integer (0.01 x 30,250 / (0.1 x 1.1) evaluates to 2749.9999999999995, not 2750), and the
+         * size is formed in decimal so it prints as the step's multiple (0.4, not 0.4000000002).
+         */
+        static double units(double rho, double sizingEquity, double dollarValueOfN, double step) {
+            if (!(dollarValueOfN > 0.0d) || !(sizingEquity > 0.0d) || !(step > 0.0d)) {
+                return 0.0d;
             }
-            final double raw = rho * sizingEquity / (LOT_STEP_UNITS * dollarValueOfN);
-            return (long) Math.floor(raw) * LOT_STEP_UNITS;
+            final double raw = rho * sizingEquity / (step * dollarValueOfN);
+            double count = Math.floor(raw);
+            if (step < 1.0d) {
+                if (raw - count > 1.0d - STEP_EPSILON) {
+                    count += 1.0d;
+                }
+                return java.math.BigDecimal.valueOf(step).multiply(java.math.BigDecimal.valueOf(count)).doubleValue();
+            }
+            return count * step;
         }
 
         /** k = floor(max(0, (E_anc - E) / E_anc) / ddStep). */
@@ -2295,14 +2382,31 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
 
             /* Test 2: Unit size from the Section 5.1 example and the drawdown case. */
             final double exN = 0.0065;
-            if ((f = equal("unitSize E=100000", 153000L, units(0.01, sizingEquity(100000, 100000), exN))) != null) {
+            if ((f = near("unitSize E=100000", 153000.0d, units(0.01, sizingEquity(100000, 100000), exN, LOT_STEP_UNITS), 0.0d)) != null) {
                 return f;
             }
             if ((f = near("unitSize E_s at E=88000", 80000.0d, sizingEquity(88000, 100000), 1e-6)) != null) {
                 return f;
             }
-            if ((f = equal("unitSize E=88000", 123000L, units(0.01, sizingEquity(88000, 100000), exN))) != null) {
+            if ((f = near("unitSize E=88000", 123000.0d, units(0.01, sizingEquity(88000, 100000), exN, LOT_STEP_UNITS), 0.0d)) != null) {
                 return f;
+            }
+
+            /*
+             * Crypto step (specs/turtle-position-management - Crypto size in the instrument's
+             * step): E_s 50,000, 1% risk, BTC N 1,250 USD, step 0.001 BTC gives 0.400 BTC; N 1,248
+             * floors 400.64 to 0.400. The epsilon case: 0.01 x 30,250 / (0.1 x 1.1) is exactly
+             * 2,750 steps but evaluates to 2749.9999999999995, so a plain floor would give 274.9.
+             */
+            if ((f = near("unitStep exact", 0.4d, units(0.01, 50000.0d, 1250.0d, 0.001d), 0.0d)) != null
+                    || (f = near("unitStep epsilon", 275.0d, units(0.01, 30250.0d, 1.1d, 0.1d), 0.0d)) != null
+                    || (f = near("unitStep floor", 0.4d, units(0.01, 50000.0d, 1248.0d, 0.001d), 0.0d)) != null
+                    || (f = near("unitStep zero", 0.0d, units(0.01, 50000.0d, 600000.0d, 0.001d), 0.0d)) != null) {
+                return f;
+            }
+            if (!"0.4".equals(fmtUnits(units(0.01, 50000.0d, 1250.0d, 0.001d))) || !"153000".equals(fmtUnits(153000.0d))) {
+                return "check=unitStep format expected 0.4 and 153000 actual=" + fmtUnits(units(0.01, 50000.0d, 1250.0d, 0.001d))
+                        + " and " + fmtUnits(153000.0d);
             }
 
             /* Test 3: add and stop ladder from a 1.09000 long, fills at the triggers. */
@@ -2413,6 +2517,20 @@ public class BbTurtleBreakoutCrypto implements IStrategy {
                     || (f = near("sundayMerge monday high", 1.1060, ds.high[2], PRICE_TOLERANCE)) != null
                     || (f = near("sundayMerge monday low", 1.1020, ds.low[2], PRICE_TOLERANCE)) != null
                     || (f = near("sundayMerge monday close", 1.1045, ds.close[2], PRICE_TOLERANCE)) != null) {
+                return f;
+            }
+
+            /* 7DAY daily series: the same bars, Sundays included, pass through unmerged (D3). */
+            final long[] dayTimes = {1786320000000L, 1786406400000L, 1786665600000L, 1786838400000L,
+                    1786924800000L, 1787011200000L, 1787443200000L};
+            final DailySeries seven = DailySeries.unmerged(dayTimes,
+                    new double[] {1.1010, 1.1020, 1.1030, 1.1060, 1.1050, 1.1040, 1.1070},
+                    new double[] {1.0990, 1.1000, 1.1010, 1.1020, 1.1030, 1.1020, 1.1060},
+                    new double[] {1.1000, 1.1010, 1.1020, 1.1040, 1.1045, 1.1030, 1.1065});
+            if ((f = equal("sevenDayDaily bars", 7L, seven.size())) != null
+                    || (f = equal("sevenDayDaily merged", 0L, seven.sundaysMerged)) != null
+                    || (f = equal("sevenDayDaily sunday kept", 1786838400000L, seven.time[3])) != null
+                    || (f = near("sevenDayDaily sunday close", 1.1040, seven.close[3], PRICE_TOLERANCE)) != null) {
                 return f;
             }
 
