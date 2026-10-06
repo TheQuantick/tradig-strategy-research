@@ -72,6 +72,27 @@ BTC/USD 4h is the one place in the whole TSR-9/TSR-10 programme where the filter
 
 It is a candidate for a new pre-registered test, for example BTC/USD 4h only, on data no study has used (a later window, or another BTC venue). It is not a finding of this one.
 
+### Which instruments have an edge? (section 5, exploratory)
+
+Asked after the results were known, so not pre-registered. FX rows cover 2014-09 → 2020-08 and crypto rows 2019-07 → 2026-09.
+
+**No instrument has a detectable edge, in any mode, with the filter off or on.**
+- **Every edge p is 1.000 after Holm**, over the 29 instrument rows and over the 58 cells.
+- **The highest instrument means** are BTC/USD FULL filter on (+0.335 N, 95% interval −0.176 to +0.903, raw p 0.115) and EUR/USD FULL filter on (+0.204 N, −0.171 to +0.665, raw p 0.181). Both turn negative without their 5 best positions (−0.254 and −0.220 N).
+- **The smallest raw p of any cell** is BTC/USD 4h FULL filter on (+2.004 N, 42 positions, raw p 0.021), then BTC/USD 4h R1 filter on (+0.534 N, raw p 0.042). After Holm over 58 cells, both are 1.000.
+
+**Two instruments lose, with the same Holm bar:**
+
+| Instrument | Variant | Positions | Mean, N | 95% interval | Holm p (loss) |
+|---|---|---|---|---|---|
+| ETH/USD | R1, filter off | 1,218 | −0.096 | −0.137 to −0.053 | 0.006 |
+| NZD/USD | FULL, filter on | 125 | −0.366 | −0.494 to −0.244 | 0.000 |
+
+- **ETH/USD:** at cell level, ETH/USD 1h loses with the filter off in both modes (R1 −0.098 N, FULL −0.146 N, 955 positions each).
+- **NZD/USD:** the loss sits in NZD/USD 4h with the filter on, 26 positions (R1 −0.469 N, FULL −1.040 N). That is a small cell.
+- **Everything else is "no detectable edge":** an interval that includes 0 after correction, not evidence of zero.
+- **Gaps and overlap:** FULL filter-off was not run on EUR/USD, USD/JPY and GBP/USD. Filter-on positions are a subset of filter-off ones, so the off and on rows are not independent.
+
 ### The base signal
 
 With the filter off, the squeeze-breakout entry made −0.068 N per position with one Unit (2,415 positions) and −0.071 N with pyramiding (2,416) on crypto over 2019–2026. As on FX, the base signal has no edge.
