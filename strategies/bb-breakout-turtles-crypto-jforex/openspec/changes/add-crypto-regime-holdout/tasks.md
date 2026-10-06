@@ -31,8 +31,8 @@ All paths are under `strategies/bb-breakout-turtles-crypto-jforex/` unless state
 
 ## 5. Runs (headless, one at a time)
 
-- [ ] 5.1 Run the 16 rows with this folder's driver under its watchdog. Verify per row: `ASSERTIONS PASS` (with `REGIME_AVAILABLE`, and `FULL_FILL` on FULL rows), `HEADLESS_DONE complete=true`, header mode, filter, instrument and period matching the row, the full window, and rejections equal to the `pass=false` `REGIME` lines on ON rows and 0 on OFF rows.
-- [ ] 5.2 Validate all 16 logs with `validation_table(HOLDOUT_CRYPTO)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
+- [x] 5.1 Run the 16 rows with this folder's driver under its watchdog. Verify per row: `ASSERTIONS PASS` (with `REGIME_AVAILABLE`, and `FULL_FILL` on FULL rows), `HEADLESS_DONE complete=true`, header mode, filter, instrument and period matching the row, the full window, and rejections equal to the `pass=false` `REGIME` lines on ON rows and 0 on OFF rows.
+- [x] 5.2 Validate all 16 logs with `validation_table(HOLDOUT_CRYPTO)` and record them in the run sheet. Verify: no blocking issue. Do not compute any result metric before this passes.
 
 ## 6. Tests and findings (design D5, D8)
 
