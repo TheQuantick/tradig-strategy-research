@@ -251,7 +251,49 @@ totals = pd.Series({
 save_table(totals, "totals")
 """)
 
-md("## 5. Findings")
+md("""
+## 5. Which instruments have an edge? (exploratory, not pre-registered)
+
+Asked after the D5 results were known. Every instrument tested in TSR-9 and TSR-10, R1 and FULL,
+filter off and on, 4h and 1h pooled (resampled within timeframe), computed in
+`analysis/edge_by_instrument.py`. Each row gets two one-sided bootstrap p-values (10,000
+resamples), one for an edge (mean > 0) and one for a loss (mean < 0), each Holm-adjusted over all
+rows together; **edge** and **loses** need an adjusted p < 0.05. The FX logs are read with the FX
+strategy's own `tester_logs`, read-only.
+
+- **Different windows:** FX is 2014-09 → 2020-08, crypto 2019-07 → 2026-09; the rows are not a like-for-like comparison.
+- **Not run:** TSR-9 ran no FULL filter-off runs on EUR/USD, USD/JPY and GBP/USD.
+- **Overlap:** filter-on positions are a subset of filter-off positions, so the off and on rows are not independent.
+""")
+code("""
+from analysis import edge_by_instrument as eb
+pos = eb.load_positions()
+edge = save_table(eb.by_instrument(pos), "edge_by_instrument")
+edge_cells = save_table(eb.by_cell(pos), "edge_by_cell")
+print(f"{len(pos):,} positions · {edge['verdict'].ne('not run').sum()} instrument rows · {len(edge_cells)} cells")
+save_table(eb.verdict_grid(edge), "edge_verdict_grid")
+""")
+code("""
+save_fig(pl.edge_forest(edge), "edge_by_instrument")
+""")
+code("""
+cols = ["asset", "window", "positions", "mean_pnl_n", "ci95_low", "ci95_high", "mean_without_top5",
+        "p_edge", "p_edge_holm", "p_loss", "p_loss_holm", "verdict"]
+edge[cols].style.format(precision=3, na_rep="")
+""")
+md("""
+### By cell (instrument × timeframe), Holm over all cells
+
+Only the cells with a verdict other than *no detectable edge*, and the five with the smallest raw edge p.
+""")
+code("""
+show = edge_cells[(edge_cells["verdict"] != "no detectable edge")
+                  | edge_cells.index.isin(edge_cells.nsmallest(5, "p_edge").index)]
+print(edge_cells["verdict"].value_counts().to_string())
+show.sort_values("p_edge")[cols[2:]].style.format(precision=3, na_rep="")
+""")
+
+md("## 6. Findings")
 md(FINDINGS.read_text() if FINDINGS.exists() else "*`findings_holdout_crypto.md` not written yet.*")
 
 nb = nbf.v4.new_notebook(cells=cells)

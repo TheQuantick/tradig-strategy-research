@@ -414,3 +414,38 @@ def holdout_cells(table: pd.DataFrame, cfg: str) -> plt.Figure:
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     _caption(fig, cfg, "descriptive per cell; the pooled filter-on line is the D5 test")
     return fig
+
+
+VERDICT_COLOR = {"edge": SLOT[2], "loses": "#e34948", "no detectable edge": MUTED}
+
+
+def edge_forest(table: pd.DataFrame) -> plt.Figure:
+    """Mean P&L in N per instrument with its 95% bootstrap interval, one panel per (mode, filter),
+    coloured by verdict. `table` is `edge_by_instrument.by_instrument`; not-run rows are left out."""
+    variants = [("R1", "off"), ("R1", "on"), ("FULL", "off"), ("FULL", "on")]
+    order = ["EUR/USD", "USD/JPY", "GBP/USD", "AUD/USD", "NZD/USD", "USD/CAD", "BTC/USD", "ETH/USD"]
+    fig, axes = plt.subplots(1, 4, figsize=(15, 4.6), sharey=True)
+    y = np.arange(len(order))[::-1]
+    for ax, (mode, flt) in zip(axes, variants):
+        ax.axvline(0, color=BASELINE, lw=1)
+        for yi, inst in zip(y, order):
+            if (inst, mode, flt) not in table.index or table.loc[(inst, mode, flt), "verdict"] == "not run":
+                ax.text(0, yi, "not run", fontsize=8, color=MUTED, ha="center", va="center", backgroundcolor=SURFACE)
+                continue
+            r = table.loc[(inst, mode, flt)]
+            c = VERDICT_COLOR[r["verdict"]]
+            ax.hlines(yi, r["ci95_low"], r["ci95_high"], color=c, lw=2)
+            ax.scatter(r["mean_pnl_n"], yi, color=c, s=36, zorder=3, edgecolor=SURFACE, linewidth=1.5)
+        ax.axhline(1.5, color=GRID, lw=1)
+        ax.set_title(f"{mode}, filter {flt}", loc="left")
+        ax.set_xlabel("mean net P&L per position, N")
+        ax.grid(axis="y", visible=False)
+    axes[0].set_yticks(y, order)
+    for v, c in VERDICT_COLOR.items():
+        axes[-1].scatter([], [], color=c, s=36, label=v)
+    fig.legend(*axes[-1].get_legend_handles_labels(), loc="upper right", ncol=3, fontsize=8, frameon=False)
+    fig.suptitle("Which instruments have an edge? Exploratory, 95% bootstrap intervals, 4h and 1h pooled", x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.text(0.01, 0.005, "FX 2014-09 → 2020-08 · crypto 2019-07 → 2026-09 · verdicts Holm-adjusted over the 29 rows, "
+             "one-sided, α = 0.05 · not pre-registered", fontsize=8, color=MUTED)
+    return fig
