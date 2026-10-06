@@ -78,22 +78,22 @@ Filter off, 4h, 2019-07-01 → 2019-09-30, scaled account, build above. Outside 
 
 | # | Instrument | TF | Run | mode | fixedUnits | Strategy instrument / period | Log file (`outputs/messages-holdout-crypto/…log`) | ASSERTIONS | Notes |
 | - | ---------- | -- | --- | ---- | ---------- | ---------------------------- | ------------------------------------------------- | ---------- | ----- |
-| 1 | BTC/USD | 4h | **OFF** | UNITS_ONLY | 0 | BTCUSD / FOUR_HOURS |  |  |  |
-| 2 | ETH/USD | 4h | **OFF** | UNITS_ONLY | 0 | ETHUSD / FOUR_HOURS |  |  |  |
-| 3 | BTC/USD | 1h | **OFF** | UNITS_ONLY | 0 | BTCUSD / ONE_HOUR |  |  |  |
-| 4 | ETH/USD | 1h | **OFF** | UNITS_ONLY | 0 | ETHUSD / ONE_HOUR |  |  |  |
-| 5 | BTC/USD | 4h | **ON** | UNITS_ONLY | 0 | BTCUSD / FOUR_HOURS |  |  |  |
-| 6 | ETH/USD | 4h | **ON** | UNITS_ONLY | 0 | ETHUSD / FOUR_HOURS |  |  |  |
-| 7 | BTC/USD | 1h | **ON** | UNITS_ONLY | 0 | BTCUSD / ONE_HOUR |  |  |  |
-| 8 | ETH/USD | 1h | **ON** | UNITS_ONLY | 0 | ETHUSD / ONE_HOUR |  |  |  |
-| 9 | BTC/USD | 4h | **OFF** | FULL | 0 | BTCUSD / FOUR_HOURS |  |  |  |
-| 10 | ETH/USD | 4h | **OFF** | FULL | 0 | ETHUSD / FOUR_HOURS |  |  |  |
-| 11 | BTC/USD | 1h | **OFF** | FULL | 0 | BTCUSD / ONE_HOUR |  |  |  |
-| 12 | ETH/USD | 1h | **OFF** | FULL | 0 | ETHUSD / ONE_HOUR |  |  |  |
-| 13 | BTC/USD | 4h | **ON** | FULL | 0 | BTCUSD / FOUR_HOURS |  |  |  |
-| 14 | ETH/USD | 4h | **ON** | FULL | 0 | ETHUSD / FOUR_HOURS |  |  |  |
-| 15 | BTC/USD | 1h | **ON** | FULL | 0 | BTCUSD / ONE_HOUR |  |  |  |
-| 16 | ETH/USD | 1h | **ON** | FULL | 0 | ETHUSD / ONE_HOUR |  |  |  |
+| 1 | BTC/USD | 4h | **OFF** | UNITS_ONLY | 0 | BTCUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_FOUR_HOURS_UNITS_ONLY_row1-OFF_20261005_194433.log | PASS |  |
+| 2 | ETH/USD | 4h | **OFF** | UNITS_ONLY | 0 | ETHUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_FOUR_HOURS_UNITS_ONLY_row2-OFF_20261006_045506.log | PASS | first attempt stalled after a lost data connection; watchdog restarted it at 04:55 |
+| 3 | BTC/USD | 1h | **OFF** | UNITS_ONLY | 0 | BTCUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_ONE_HOUR_UNITS_ONLY_row3-OFF_20261006_053252.log | PASS |  |
+| 4 | ETH/USD | 1h | **OFF** | UNITS_ONLY | 0 | ETHUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_ONE_HOUR_UNITS_ONLY_row4-OFF_20261006_054946.log | PASS |  |
+| 5 | BTC/USD | 4h | **ON** | UNITS_ONLY | 0 | BTCUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_FOUR_HOURS_UNITS_ONLY_row5-ON_20261006_055918.log | PASS |  |
+| 6 | ETH/USD | 4h | **ON** | UNITS_ONLY | 0 | ETHUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_FOUR_HOURS_UNITS_ONLY_row6-ON_20261006_061559.log | PASS |  |
+| 7 | BTC/USD | 1h | **ON** | UNITS_ONLY | 0 | BTCUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_ONE_HOUR_UNITS_ONLY_row7-ON_20261006_071417.log | PASS | first attempt stalled after a lost data connection (session pings failed 06:38); watchdog restarted it at 07:14 |
+| 8 | ETH/USD | 1h | **ON** | UNITS_ONLY | 0 | ETHUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_ONE_HOUR_UNITS_ONLY_row8-ON_20261006_073115.log | PASS |  |
+| 9 | BTC/USD | 4h | **OFF** | FULL | 0 | BTCUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_FOUR_HOURS_FULL_row9-OFF_20261006_074117.log | PASS |  |
+| 10 | ETH/USD | 4h | **OFF** | FULL | 0 | ETHUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_FOUR_HOURS_FULL_row10-OFF_20261006_080025.log | PASS |  |
+| 11 | BTC/USD | 1h | **OFF** | FULL | 0 | BTCUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_ONE_HOUR_FULL_row11-OFF_20261006_081024.log | PASS |  |
+| 12 | ETH/USD | 1h | **OFF** | FULL | 0 | ETHUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_ONE_HOUR_FULL_row12-OFF_20261006_082742.log | PASS |  |
+| 13 | BTC/USD | 4h | **ON** | FULL | 0 | BTCUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_FOUR_HOURS_FULL_row13-ON_20261006_083736.log | PASS |  |
+| 14 | ETH/USD | 4h | **ON** | FULL | 0 | ETHUSD / FOUR_HOURS | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_FOUR_HOURS_FULL_row14-ON_20261006_085418.log | PASS |  |
+| 15 | BTC/USD | 1h | **ON** | FULL | 0 | BTCUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/BTCUSD_ONE_HOUR_FULL_row15-ON_20261006_090349.log | PASS |  |
+| 16 | ETH/USD | 1h | **ON** | FULL | 0 | ETHUSD / ONE_HOUR | /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/bb-breakout-turtles-crypto-jforex/outputs/messages-holdout-crypto/ETHUSD_ONE_HOUR_FULL_row16-ON_20261006_092040.log | PASS |  |
 
 ## Commands
 
