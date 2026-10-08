@@ -58,3 +58,14 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 - **Size of the approximation:** today's BIS rates give a USD − JPY differential of 3.875 − 1.25 = 2.63%; the tester's current swaps imply 2.83%.
 - Spec `market-data` (swap requirement), design D4 and task 3.3 are updated accordingly. This replaces the "open after the spikes" item above.
 - **Rule readings:** the seven interpretations in `tests/vectors/README.md` were accepted and added to specs `swing-pattern-detection` and `trade-execution`.
+
+## Data (tasks 3.1–3.3)
+
+### 3.1 Export of the eleven pairs (2026-10-08)
+
+- **History API blocked:** exporting July 2013 through `BarExporter` returned no candles. Dukascopy's datafeed answered every request from this machine with "429 Too Many Requests", including 2019 files that had downloaded earlier, most likely after the thousands of tick requests of the failed March 2014 swap runs.
+- **Source used instead:** the user exported 1-minute bid and ask candles for the eleven pairs from JForex, 2013-07-01 00:00 to 2026-09-30 23:59 UTC, into `/media/mchiuminatto/sdisk/dukascopy` (22 CSVs, 4,956,655 minutes each, identical times in all files). The export skips weekends (Friday 17:00 to Sunday 17:00 New York) and market closures (25 December from 03:00 New York, 31 December 17:00 to 1 January 17:00) and keeps zero-volume minutes.
+- **Check against JForex history:** USDJPY March 2019, the 1-minute candles summed per 15-minute slot against `BarExporter`'s 15-minute history candles (2.1): all 2,020 bars with volume identical (open, high, low, close; volume within 2e-12) on both sides. The history's other 956 bars per side are the weekend flat bars, all with zero volume. The source is therefore the same candles as the history API.
+- **Build:** `uv run python -m engine.build_bars /media/mchiuminatto/sdisk/dukascopy` writes `data/bars/{PAIR}_15m.parquet` (11 files, both sides, 330,444 bars each, 2013-07-01 00:00 to 2026-09-30 23:45 UTC) and `data/manifest.json` with the sha256 of the 22 source CSVs and the 11 parquet files. The manifest is committed; the bars are not.
+- **Provisional end date:** 2026-09-30, last complete month. It is fixed at the freeze (8.4).
+- Spec `market-data` (export requirement) and design D3 are updated to this source.
