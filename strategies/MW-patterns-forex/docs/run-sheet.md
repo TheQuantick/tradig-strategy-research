@@ -21,3 +21,30 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 - **Delivered:** 2,975 bars per side, weekend flat bars included.
 - **Against the 2.1 export:** all 2,975 bars have the same open time and identical open, high, low, close and volume, on both sides. The export's one extra bar (31 March 23:45) closes at 1 April 00:00, after the tester window ends, so the tester never delivered it.
 - **Result:** no difference between tester-built bars and history candles in this month. D5 (the Java reference reads history candles) stands as designed. If the two sources diverge elsewhere, that can only show up in the TICKS-mode gap.
+
+### 2.3 Swap probe, USDJPY 2014 and 2023 (2026-10-08)
+
+- **Runs:** `java/tester/run.sh strategy=SwapProbe instrument=USDJPY loading=TICKS_WITH_TIME_INTERVAL tickInterval=60000 p.side={LONG,SHORT}`, 1,000 units, for October 2014 and March 2023.
+- **Month in 2014:** March 2014 was tried first and could not run: its ticks are not in the local cache, and Dukascopy answered every tick request with 202 (primary) and 429 (fallback), so the tester kept stepping back in time without starting. October 2014 is cached and was used instead; the spec asks for a month in 2014.
+- **What the tester applies:** one adjustment per trading day at 17:00 New York (21:00 or 22:00 UTC, following daylight saving), three days' worth on Wednesdays, 23 rollovers per month on each side.
+- **Resolution:** the daily values vary from day to day (22 and 23 distinct values per month), so a 1,000-unit position shows no rounding and the probe size stays at 1,000 units.
+- **Values** (per day of swap, Wednesday rollovers divided by 3; annualised as pips × pip ÷ price × 365):
+
+| Month | Price | Long | Short | (L − S)/2 | −(L + S)/2 |
+|---|---|---|---|---|---|
+| October 2014 | 109.55 | +0.708 pips (+2.358%/yr) | −0.993 pips (−3.308%/yr) | 2.833%/yr | 0.475%/yr |
+| March 2023 | 136.21 | +0.876 pips (+2.347%/yr) | −1.229 pips (−3.293%/yr) | 2.820%/yr | 0.473%/yr |
+
+- **Pass condition (spec `reference-validation`):** historical rates require the long-minus-short adjustment to be near zero in 2014 (US and Japanese policy rates were both about 0.1%) and clearly positive for longs in 2023. The adjustment is the same annual rate in both months, about 2.83% differential and 0.47% markup per side, with longs credited in 2014. The 2014 pips are smaller only because the price is lower.
+- **Result: fail. The tester applies current swap rates, converted at each day's price.** The fallback in spec `market-data` applies: swaps from central-bank policy-rate differentials plus a fixed markup, recorded before the freeze and stated in the report. The markup and the policy-rate source are open (see below).
+
+### 2.4 Commission, one TICKS-mode trade (2026-10-08)
+
+- **Run:** `java/tester/run.sh strategy=CommissionCheck instrument=USDJPY from='2023-03-01 00:00' to='2023-03-01 02:00' loading=ALL_TICKS deposit=50000 leverage=30 p.amountUnits=100000 p.holdMinutes=30`: a 100,000-unit long, opened at 00:00 (136.352) and closed at 00:30 (136.361). 100,000 units rather than 1,000, so that 18 USD per million is 1.80 USD per side and a mismatch would show in cents.
+- **Expected:** USD volume 100,000 on each side (USD-base pair) × 18 / 1,000,000 × 2 = 3.60 USD.
+- **Tester:** `getCommissionInUSD()` = 3.60 USD. P&L 6.59 USD = 900 JPY at 136.361.
+- **Result:** pass, equal to the cent, with the directive's account (USD 50,000, leverage 30); the same at a 100,000 deposit.
+
+### Open after the spikes
+
+- **Swap fallback (2.3):** the markup and the source of historical policy rates must be fixed and recorded here before the freeze.

@@ -11,7 +11,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 - [x] 2.1 Write `java/src/BarExporter.java` (D3) and export one month of USDJPY 15-minute bid and ask candles. Verify: both sides have identical open times; the month matches `data/raw/USDJPY_15 Mins_*_2014.09.01_2026.09.01.parquet` over the overlap, or every difference is listed.
 - [x] 2.2 In the same month, log the 15-minute bars the tester delivers to a strategy and compare them with the exported candles. Verify: the comparison and any differences are recorded in `docs/run-sheet.md`.
 - [ ] 2.3 Write `java/src/SwapProbe.java` (D4) and run it on USDJPY, long and short, for one month in 2014 and one in 2023. Verify: the result (historical rates or not, and whether a 1,000-unit position shows rounding) is recorded with the pass condition from the spec. If rates are current-only, record the fallback markup; if rounding shows, raise the probe size and update the directive.
-- [ ] 2.4 Run one small TICKS-mode USDJPY trade and compare `getCommissionInUSD()` with 18 USD per million per side. Verify: equal to the cent, recorded in the run sheet. If not, stop and report before going further.
+- [x] 2.4 Run one small TICKS-mode USDJPY trade and compare `getCommissionInUSD()` with 18 USD per million per side. Verify: equal to the cent, recorded in the run sheet. If not, stop and report before going further.
 
 ## 3. Data (spec market-data)
 
