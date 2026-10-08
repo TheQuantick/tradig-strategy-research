@@ -21,7 +21,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 4. Test vectors (spec reference-validation; design D2)
 
-- [ ] 4.1 Write the shared JSON vectors in `tests/vectors/`, derived by hand from the specs: one or more per edge case in the "Shared test vectors" requirement, each with its bars and the expected turning points, setup events and trades. Verify: every case in the requirement is covered by a named vector, and each vector's expected values are checked by hand against the directive.
+- [x] 4.1 Write the shared JSON vectors in `tests/vectors/`, derived by hand from the specs: one or more per edge case in the "Shared test vectors" requirement, each with its bars and the expected turning points, setup events and trades. Verify: every case in the requirement is covered by a named vector, and each vector's expected values are checked by hand against the directive.
 
 ## 5. Python engine (specs market-data, swing-pattern-detection, trade-execution; design D6)
 
