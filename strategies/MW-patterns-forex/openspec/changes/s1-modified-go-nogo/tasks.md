@@ -2,9 +2,9 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 1. Setup (design D1)
 
-- [ ] 1.1 Commit the folder as it stands (`docs/`, `openspec/`) on the TSR-12 branch, so the directive has a hash before any code. Verify: `git log -1 -- docs/directive.md` shows the commit.
-- [ ] 1.2 Create the D1 layout (`java/src`, `java/tester`, `engine`, `analysis`, `tests/vectors`, `data`, `outputs`, `notebooks`) and add `strategies/MW-patterns-forex/data/` to `.gitignore`. Verify: the folders exist and `git check-ignore` reports a file placed in `data/`.
-- [ ] 1.3 Copy `HeadlessRunner.java` and `run.sh` from `strategies/bb-breakout-turtles-jforex/tester/` into `java/tester/`, pointed at this folder's classes and outputs. Verify: `java/tester/run.sh` compiles a trivial strategy, and `git status strategies/bb-breakout-turtles-jforex` is empty.
+- [x] 1.1 Commit the folder as it stands (`docs/`, `openspec/`) on the TSR-12 branch, so the directive has a hash before any code. Verify: `git log -1 -- docs/directive.md` shows the commit.
+- [x] 1.2 Create the D1 layout (`java/src`, `java/tester`, `engine`, `analysis`, `tests/vectors`, `data`, `outputs`, `notebooks`) and add `strategies/MW-patterns-forex/data/` to `.gitignore`. Verify: the folders exist and `git check-ignore` reports a file placed in `data/`.
+- [x] 1.3 Copy `HeadlessRunner.java` and `run.sh` from `strategies/bb-breakout-turtles-jforex/tester/` into `java/tester/`, pointed at this folder's classes and outputs. Verify: `java/tester/run.sh` compiles a trivial strategy, and `git status strategies/bb-breakout-turtles-jforex` is empty.
 
 ## 2. Spikes on USDJPY (spec reference-validation; design D3–D5)
 
