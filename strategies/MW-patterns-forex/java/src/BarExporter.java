@@ -35,6 +35,9 @@ import com.dukascopy.api.RequiresFullAccess;
  * The tester only serves history that closed before its simulated clock, so
  * the tester window (runner from=) must start at or after exportTo.
  *
+ * A chunk must hold one candle per 15-minute slot or it is retried; see
+ * fetchComplete.
+ *
  * Times are GMT, "yyyy-MM-dd HH:mm"; exportTo is exclusive.
  */
 @RequiresFullAccess
@@ -43,6 +46,8 @@ public class BarExporter implements IStrategy {
     public String exportFrom = "2019-03-01 00:00";
     public String exportTo = "2019-04-01 00:00";
     public String outDir = "data/export/csv";
+    public int maxRetries = 8;
+    public int retryPauseSeconds = 30;
 
     private static final Period PERIOD = Period.FIFTEEN_MINS;
 
@@ -92,9 +97,7 @@ public class BarExporter implements IStrategy {
             cal.set(Calendar.MILLISECOND, 0);
             cal.add(Calendar.MONTH, 1);
             long chunkEnd = Math.min(cal.getTimeInMillis(), to);
-            // getBars takes bar start times, both inclusive
-            List<IBar> bars = history.getBars(instrument, PERIOD, side, Filter.NO_FILTER, chunkStart,
-                    chunkEnd - PERIOD.getInterval());
+            List<IBar> bars = fetchComplete(history, side, chunkStart, chunkEnd);
             for (IBar b : bars) {
                 long t = b.getTime();
                 if (t < chunkStart || t >= chunkEnd) {
@@ -126,6 +129,33 @@ public class BarExporter implements IStrategy {
             out.close();
         }
         return n;
+    }
+
+    /**
+     * Reads the side's candles of [start, end). With no filter, history has one
+     * candle per 15-minute slot, weekends included, so a complete chunk has
+     * exactly (end - start) / 15 min candles. A short answer (the data server
+     * throttles uncached days) is retried after a growing pause; after the last
+     * retry the export fails rather than write a partial file.
+     */
+    private List<IBar> fetchComplete(IHistory history, OfferSide side, long start, long end) throws Exception {
+        long expected = (end - start) / PERIOD.getInterval();
+        long pause = retryPauseSeconds * 1000L;
+        for (int attempt = 1; ; attempt++) {
+            // getBars takes bar start times, both inclusive
+            List<IBar> bars = history.getBars(instrument, PERIOD, side, Filter.NO_FILTER, start, end - PERIOD.getInterval());
+            if (bars.size() == expected) {
+                return bars;
+            }
+            if (attempt > maxRetries) {
+                throw new IllegalStateException("incomplete chunk " + instrument + " " + side + " from " + start
+                        + ": " + bars.size() + " of " + expected + " bars after " + maxRetries + " retries");
+            }
+            console.getOut().println("EXPORT_RETRY pair=" + instrument.name() + " side=" + side + " from=" + start
+                    + " bars=" + bars.size() + " expected=" + expected + " attempt=" + attempt + " pauseSec=" + pause / 1000);
+            Thread.sleep(pause);
+            pause = Math.min(pause * 2, 15 * 60_000L);
+        }
     }
 
     @Override public void onTick(Instrument instrument, ITick tick) { }
