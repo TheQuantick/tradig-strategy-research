@@ -10,14 +10,14 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 - [x] 2.1 Write `java/src/BarExporter.java` (D3) and export one month of USDJPY 15-minute bid and ask candles. Verify: both sides have identical open times; the month matches `data/raw/USDJPY_15 Mins_*_2014.09.01_2026.09.01.parquet` over the overlap, or every difference is listed.
 - [x] 2.2 In the same month, log the 15-minute bars the tester delivers to a strategy and compare them with the exported candles. Verify: the comparison and any differences are recorded in `docs/run-sheet.md`.
-- [ ] 2.3 Write `java/src/SwapProbe.java` (D4) and run it on USDJPY, long and short, for one month in 2014 and one in 2023. Verify: the result (historical rates or not, and whether a 1,000-unit position shows rounding) is recorded with the pass condition from the spec. If rates are current-only, record the fallback markup; if rounding shows, raise the probe size and update the directive.
+- [x] 2.3 Write `java/src/SwapProbe.java` (D4) and run it on USDJPY, long and short, for one month in 2014 and one in 2023. Verify: the result (historical rates or not, and whether a 1,000-unit position shows rounding) is recorded with the pass condition from the spec. If rates are current-only, record the fallback markup; if rounding shows, raise the probe size and update the directive.
 - [x] 2.4 Run one small TICKS-mode USDJPY trade and compare `getCommissionInUSD()` with 18 USD per million per side. Verify: equal to the cent, recorded in the run sheet. If not, stop and report before going further.
 
 ## 3. Data (spec market-data)
 
 - [ ] 3.1 Export 15-minute bid and ask candles for the eleven pairs from 2013-07-01 to the provisional end date (last complete month), convert to parquet, and write the checksum manifest. Verify: 22 series; the manifest lists every file with its sha256.
 - [ ] 3.2 Implement the data-quality checks and run them on all eleven pairs. Verify: a report per pair in `outputs/data-quality/`, with no strategy output; any failure is resolved and recorded before the pair is used.
-- [ ] 3.3 Run the swap probe on the eleven pairs, long and short (22 runs), and build the swap table (pair, rollover time, long pips, short pips), with NZD rollover times per spec. Verify: one row per rollover per pair; multiple-day rollovers are visible; the USDJPY values match the 2.3 spike months.
+- [ ] 3.3 Run the swap probe on the eleven pairs, long and short (22 runs), over one cached month each, for each pair's markup and triple-swap weekday; download the BIS policy rates (WS_CBPOL) into the manifest; build the swap table per spec `market-data` (BIS rates with the JPY fill, markup, schedule, NZD rollover times). Verify: one row per rollover per pair; triple-swap rollovers visible; USDJPY markup equals the 2.3 value (0.47%/yr); the BIS file's sha256 is in the manifest.
 
 ## 4. Test vectors (spec reference-validation; design D2)
 

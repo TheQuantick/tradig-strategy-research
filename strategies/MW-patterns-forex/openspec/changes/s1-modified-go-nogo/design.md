@@ -61,6 +61,7 @@ The vectors required by spec `reference-validation` are stored once as JSON (bar
 `SwapProbe` holds one position per run (hedging off): 1,000 units long or 1,000 units short. At each daily bar it logs the order's open price; the change in open price across a rollover, in pips and signed for the side, is that rollover's adjustment. 22 runs (11 pairs × 2 sides) from 2013-07-01 to the end date, using the coarsest tick-loading method the tester accepts, since only the daily rollover matters.
 
 - **Spike first (USDJPY):** one month in 2014 and one in 2023, both sides. Pass condition is in spec `reference-validation`. The spike also checks the adjustment's resolution: if a 1,000-unit position shows rounding (identical small values day after day), the probe size is raised and the directive updated before the freeze.
+- **Outcome (2026-10-08, run sheet 2.3):** the tester applies current rates to every year. Swaps are rebuilt from BIS policy rates plus a per-pair markup (spec `market-data`), and the probe shrinks to one cached month per pair, giving each pair's markup and triple-swap weekday. Probing 2013-2026 is neither needed nor feasible: old ticks are not cached and Dukascopy throttles their download.
 - *Why the tester:* Dukascopy publishes only current swap rates. The tester is the only Dukascopy source of historical ones, and it is what the TICKS-mode run will be charged.
 
 ### D5. Java reference reads candles, not tester-built bars
