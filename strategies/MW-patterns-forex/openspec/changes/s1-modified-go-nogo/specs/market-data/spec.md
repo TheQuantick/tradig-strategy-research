@@ -6,11 +6,15 @@ Defines the price bars, costs and per-trade return that every part of the S1-mod
 
 ### Requirement: Fifteen-minute bid/ask export
 
-The study SHALL use 15-minute bid and ask bars exported from JForex for the eleven pairs EURUSD, USDJPY, GBPUSD, EURGBP, EURJPY, AUDUSD, NZDUSD, AUDJPY, NZDJPY, USDCAD and USDCHF, from 2013-07-01 00:00 New York time to the study end date. Each bar SHALL carry its open time in UTC, open, high, low, close and tick volume, separately for bid and ask. The export SHALL be stored once and read by every later step; no later step SHALL fetch bars from another source.
+The study SHALL use 15-minute bid and ask bars for the eleven pairs EURUSD, USDJPY, GBPUSD, EURGBP, EURJPY, AUDUSD, NZDUSD, AUDJPY, NZDJPY, USDCAD and USDCHF, from 2013-07-01 00:00 New York time to the study end date, built from the JForex 1-minute bid and ask candle export (one CSV per pair and side, weekends and market closures skipped, zero-volume minutes kept) by summing each UTC 15-minute slot: first open, maximum high, minimum low, last close, summed volume. Each bar SHALL carry its open time in UTC, open, high, low, close and tick volume, separately for bid and ask. The source CSVs and the 15-minute files SHALL be listed with their sha256 in the data manifest, stored once and read by every later step; no later step SHALL fetch bars from another source.
 
 #### Scenario: Complete export
 - **WHEN** the export finishes
 - **THEN** for each of the eleven pairs there is a bid series and an ask series covering 2013-07-01 to the end date, with identical bar open times on both sides
+
+#### Scenario: Same candles as JForex history
+- **WHEN** a month of the 15-minute bars is compared with JForex's own 15-minute history candles
+- **THEN** every bar with volume is identical on both sides, and the history's other bars are weekend or zero-volume bars
 
 #### Scenario: Other bar sources rejected
 - **WHEN** a run is configured with bars that do not come from this export (for example the older files in `data/raw/`)
