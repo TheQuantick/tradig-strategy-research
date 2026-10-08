@@ -48,3 +48,13 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 ### Open after the spikes
 
 - **Swap fallback (2.3):** the markup and the source of historical policy rates must be fixed and recorded here before the freeze.
+
+### Swap fallback decided (2026-10-08)
+
+- **Markup:** per pair, m = −(L + S)/2 from the tester's current-rate adjustments, measured by the probe on one cached month per pair (task 3.3). USDJPY: 0.47%/yr per side.
+- **Policy rates:** BIS dataset WS_CBPOL, daily, downloaded once and checksummed in the data manifest.
+- **JPY gap:** BIS reports no BoJ policy rate from 2013-04-04 to 2016-09-20. JPY is 0.05% to 2016-02-15 (midpoint of the BoJ's last 0–0.1% overnight guideline), −0.10% from 2016-02-16 (rate on policy-rate balances), BIS from 2016-09-21.
+- **Schedule:** one rollover per trading day, 3 swap days on the pair's triple weekday from the probe, holidays not modelled.
+- **Size of the approximation:** today's BIS rates give a USD − JPY differential of 3.875 − 1.25 = 2.63%; the tester's current swaps imply 2.83%.
+- Spec `market-data` (swap requirement), design D4 and task 3.3 are updated accordingly. This replaces the "open after the spikes" item above.
+- **Rule readings:** the seven interpretations in `tests/vectors/README.md` were accepted and added to specs `swing-pattern-detection` and `trade-execution`.

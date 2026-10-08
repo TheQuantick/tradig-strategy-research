@@ -51,7 +51,7 @@ Bar indices count from 0 over the run's bars; times are UTC. In the vectors the 
 
 ## Interpretations the specs leave open
 
-These are the readings the vectors encode. They are proposed as spec clarifications before the freeze; until then both implementations follow them.
+These are the readings the vectors encode. They were accepted on 2026-10-08 and added to specs `swing-pattern-detection` and `trade-execution`.
 
 1. **Search start under warm-up.** θ_b must exist at the extreme bar, so the detector's running high and low start at the first bar with 100 returns (bar 100 of the data). Earlier bars are never extremes.
 2. **One turning point per bar.** When a swing is confirmed at the close of bar t (extreme bar b), the opposite running extreme is initialised over bars b+1..t, but its confirmation is tested only from bar t+1. In the initial two-sided search, if both would confirm on the same bar, the one whose extreme bar is earlier is taken (the high if both are on the same bar); the other search restarts after it as above.

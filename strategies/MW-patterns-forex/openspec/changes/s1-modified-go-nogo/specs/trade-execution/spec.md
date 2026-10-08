@@ -14,7 +14,7 @@ An entry signal at the close of bar t SHALL fill at the open of bar t + 1: a lon
 
 ### Requirement: One position per pair
 
-Each strategy SHALL hold at most one position per pair and timeframe. A setup that becomes active while a position is open and its exit has not been triggered SHALL be discarded; it SHALL not be kept for later. If two setups give an entry signal on the same bar, the one that became active first SHALL be taken.
+Each strategy SHALL hold at most one position per pair and timeframe. A setup that becomes active while a position is open and its exit has not been triggered SHALL be discarded; it SHALL not be kept for later. If two setups give an entry signal on the same bar, the one that became active first (by the same-bar order of spec `swing-pattern-detection` when they activated on the same bar) SHALL be taken and the other discarded.
 
 #### Scenario: Setup during a trade
 - **WHEN** a long is open and a new long setup becomes active at a bar where no exit is triggered
@@ -22,7 +22,7 @@ Each strategy SHALL hold at most one position per pair and timeframe. A setup th
 
 ### Requirement: Stop
 
-A long's stop SHALL trigger on a bar whose bid low is strictly below the stop level, and SHALL fill at the bid at the lower of the stop level and that bar's bid open. A short's stop SHALL trigger on a bar whose ask high is strictly above the stop level, and SHALL fill at the ask at the higher of the stop level and that bar's ask open. The stop SHALL be active from the entry bar onwards. If the stop triggers on a bar where another exit is also triggered, the stop SHALL take precedence.
+A long's stop SHALL trigger on a bar whose bid low is strictly below the stop level, and SHALL fill at the bid at the lower of the stop level and that bar's bid open. A short's stop SHALL trigger on a bar whose ask high is strictly above the stop level, and SHALL fill at the ask at the higher of the stop level and that bar's ask open. The stop SHALL be active from the entry bar onwards. If the stop triggers on a bar where another exit is also triggered, the stop SHALL take precedence. A stop fill SHALL be timestamped at the open time of the bar in which it triggers, for the rollover rule and the daily series.
 
 #### Scenario: Gap through the stop
 - **WHEN** a long's stop is 1.0812 and the next bar opens at a bid of 1.0790
@@ -58,7 +58,7 @@ A position whose exit is triggered on bar t (an opposite turning point confirmed
 
 ### Requirement: Study window
 
-The detector SHALL run from the first exported bar. No entry SHALL fill before 2014-01-01 00:00 New York time. A trade belongs to the study window if its entry fills on or after that time. A position still open at the last bar of the end date SHALL be closed at that bar's close (bid for longs, ask for shorts), counted, and flagged as closed at end of data.
+The detector SHALL run from the first exported bar. No entry SHALL fill before 2014-01-01 00:00 New York time. A trade belongs to the study window if its entry fills on or after that time. An entry signal whose fill would fall before that time opens no trade and consumes its setup. A position still open at the last bar of the end date, or whose exit would fill at the open after the last bar, SHALL be closed at that bar's close (bid for longs, ask for shorts), counted, and flagged as closed at end of data.
 
 #### Scenario: Warm-up signal
 - **WHEN** a setup gives an entry signal in November 2013
@@ -70,7 +70,7 @@ The detector SHALL run from the first exported bar. No entry SHALL fill before 2
 
 ### Requirement: S3 benchmark
 
-S3 (always-in swing following) SHALL use the same bars, turning points, fill model and costs as S1-modified. At the close of each bar on which a turning point is confirmed, from 2014-01-01 onwards, S3 SHALL target long after a swing low and short after a swing high, filling at the next open and reversing any open position (the exit first). S3 SHALL have no stop, no time stop and no take-profit. Its first position SHALL be at the first turning point confirmed on or after 2014-01-01. Each reversal SHALL count as one closed trade and one new trade.
+S3 (always-in swing following) SHALL use the same bars, turning points, fill model and costs as S1-modified. At the close of each bar on which a turning point is confirmed, from 2014-01-01 onwards, S3 SHALL target long after a swing low and short after a swing high, filling at the next open and reversing any open position (the exit first). S3 SHALL have no stop, no time stop and no take-profit. Its first position SHALL be at the first turning point whose confirmation bar opens on or after 2014-01-01 00:00 New York. Each reversal SHALL count as one closed trade and one new trade.
 
 #### Scenario: Reversal
 - **WHEN** S3 is long and a swing high is confirmed at the close of bar 400
