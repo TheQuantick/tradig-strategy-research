@@ -166,9 +166,9 @@ def write(rep: Report, out_dir: Path) -> Path:
 def cause(pair: str, issue: dict, df_by_t) -> str | None:
     """The diagnosed cause of a bar-level failure, or None if it matches neither."""
     if INCIDENT[0] <= issue["t"] < INCIDENT[1]:
-        return "2024-10-10 incident: JForex 1-minute candles with open or close outside their high-low range, all pairs"
+        return "2024-10-10 incident: JForex candles with open or close outside their high-low range, all pairs"
     if issue["check"] == "ask close below bid close" and pd.Timestamp(issue["t"], unit="ms").strftime("%H:%M") == "23:45":
-        return "close of the slot is the 23:59 UTC minute, stale on one side (no ticks) while the other side moved"
+        return "close of the 23:45 UTC bar stale on one side (no ticks in its last minute) while the other side moved"
     return None
 
 

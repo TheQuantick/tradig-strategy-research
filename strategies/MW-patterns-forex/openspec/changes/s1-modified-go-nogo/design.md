@@ -51,7 +51,7 @@ The vectors required by spec `reference-validation` are stored once as JSON (bar
 
 ### D3. Bar export: a Java exporter on JForex history
 
-**Outcome (2026-10-08, run sheet 3.1):** the history API could not deliver 2013-2014: Dukascopy's datafeed rate-limited this machine's address. The bars were instead built from a JForex 1-minute bid/ask CSV export supplied by the user (`/media/mchiuminatto/sdisk/dukascopy`), summed to 15 minutes by `engine/build_bars.py`; on March 2019 this reproduces `BarExporter`'s 15-minute history candles exactly. `BarExporter` stays as the tool that produced that check. The rest of this section is the original plan.
+**Outcome (2026-10-08, run sheet 3.1):** the history API could not deliver 2013-2014: Dukascopy's datafeed rate-limited this machine's address. The user exported JForex's 15-minute bid/ask candles to CSV (`/media/mchiuminatto/sdisk/dukascopy`), and `engine/build_bars.py` converts them unchanged; the Java reference reads the same CSVs. A 1-minute export summed to 15 minutes was tried first and dropped: minutes without ticks carry the previous price, which JForex's tick-built 15-minute candles ignore. `BarExporter` stays as the tool behind the 2.1 check. The rest of this section is the original plan.
 
 
 `BarExporter` runs as a short headless tester job. In `onStart` it reads 15-minute bid and ask candles through the history API with no filter, month by month, from 2013-07-01 to the end date, and writes one CSV per pair, side and year with UTC open times. A Python step converts them to parquet and writes the checksum manifest. Filtering (weekends, zero volume) is done afterwards by the shared rule in spec `market-data`, so the raw export keeps everything.
