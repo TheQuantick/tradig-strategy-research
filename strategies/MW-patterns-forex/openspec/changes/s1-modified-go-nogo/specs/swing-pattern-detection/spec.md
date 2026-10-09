@@ -22,7 +22,8 @@ Turning points SHALL be detected on bid prices, with extremes taken from bar hig
 - While seeking a swing high, the running high SHALL be the highest bid high since the search started; it SHALL move only when a later bar's high is strictly greater (on equal highs the first bar keeps it). The swing high at price H, set on bar b, SHALL be confirmed at the first bar t ≥ b whose bid close C satisfies ln H − ln C ≥ θ_b, where θ_b is θ at bar b.
 - Swing lows SHALL mirror this: running low from bid lows, moved only by a strictly lower low, confirmed at the first bar t ≥ b with ln C − ln L ≥ θ_b.
 - After a swing high set on bar b is confirmed, the search for the next swing low SHALL start from bar b + 1, and vice versa. Turning points SHALL therefore alternate between highs and lows.
-- At the start of the data, the detector SHALL track both a running high and a running low; whichever is confirmed first SHALL be the first turning point, and the search SHALL then alternate.
+- At the start of the data, the detector SHALL track both a running high and a running low, starting at the first bar on which σ has 100 returns (earlier bars are never extremes); whichever is confirmed first SHALL be the first turning point, and the search SHALL then alternate. If both would be confirmed on the same bar, the one whose extreme bar is earlier SHALL be taken (the high if both extremes are on the same bar).
+- At most one turning point SHALL be confirmed per bar: after a confirmation at the close of bar t with extreme bar b, the next search's running extreme SHALL be initialised over bars b + 1 to t, and its confirmation SHALL be tested from bar t + 1.
 - Each turning point SHALL record its type, price, extreme bar and confirmation bar, and SHALL be usable only from the close of its confirmation bar.
 
 #### Scenario: Confirmation by a later close
@@ -49,6 +50,8 @@ When a turning point is confirmed, the detector SHALL test the latest turning po
 | Inverse head-and-shoulders | P1 low, P2 high, P3 low, P4 high, P5 low | long | P3 < P1 and P3 < P5 (strict) | P4 | P5 |
 
 All necklines are horizontal at the stated price. A setup that matches SHALL become active at the confirmation bar of its last point (P4 or P5).
+
+Setups activated on the same bar SHALL be ordered double top or double bottom before head-and-shoulders. A double bottom and an inverse head-and-shoulders on the same points share neckline and stop, as do a double top and a head-and-shoulders top.
 
 #### Scenario: Double bottom activates
 - **WHEN** the latest turning points are a high at 1.0945, a low at 1.0820, a high at 1.0912 and a low at 1.0812 just confirmed, with θ = 0.006
@@ -80,6 +83,8 @@ Before its entry signal, an active setup SHALL be cancelled at the close of the 
 - the bid close is strictly beyond its stop level (below it for a long setup, above it for a short setup);
 - a new turning point is confirmed after the activation bar;
 - 60 bars have been evaluated, counting the activation bar as the first, without an entry signal.
+
+On a bar where a new turning point is confirmed after the activation bar, the setup SHALL be cancelled even if the same close is beyond its neckline. On the 60th bar, an entry signal SHALL take precedence over expiry. When several causes hold on the same bar, the recorded cause SHALL be the first in the order listed above.
 
 A cancelled setup SHALL never give a signal. The value 60 is frozen and counted in bars of the timeframe.
 
