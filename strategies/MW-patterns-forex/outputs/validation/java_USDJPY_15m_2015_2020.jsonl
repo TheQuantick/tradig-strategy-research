@@ -2447,7 +2447,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 557, "bar": 45677, "t": 1430439300000, "neckline": 119.894, "stop": 119.261}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 557, "bar": 45726, "t": 1430483400000, "neckline": 119.894, "stop": 119.261}
 {"ev": "tp", "type": "H", "price": 120.286, "extreme_bar": 45743, "confirm_bar": 45782, "extreme_t": 1430498700000, "confirm_t": 1430706600000}
-{"ev": "trade", "id": 64, "setup": "IHS", "dir": 1, "signal_bar": 45726, "entry_bar": 45727, "entry_t": 1430484300000, "entry_fill": 119.906, "stop": 119.261, "exit_bar": 45783, "exit_t": 1430707500000, "exit_fill": 120.036, "exit_reason": "opposite_tp", "gross": 0.0010835953082017848, "swap": -2.279147262361935E-5, "ret": 0.0010248038355781654}
+{"ev": "trade", "id": 64, "setup": "IHS", "dir": 1, "signal_bar": 45726, "entry_bar": 45727, "entry_t": 1430484300000, "entry_fill": 119.906, "stop": 119.261, "exit_bar": 45783, "exit_t": 1430707500000, "exit_fill": 120.036, "exit_reason": "opposite_tp", "gross": 0.0010835953082017848, "swap": -1.1395736311809676E-5, "ret": 0.001036199571889975}
 {"ev": "tp", "type": "L", "price": 119.997, "extreme_bar": 45796, "confirm_bar": 45813, "extreme_t": 1430719200000, "confirm_t": 1430734500000}
 {"ev": "tp", "type": "H", "price": 120.275, "extreme_bar": 45818, "confirm_bar": 45851, "extreme_t": 1430739000000, "confirm_t": 1430768700000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 558, "bar": 45851, "t": 1430768700000, "neckline": 119.997, "stop": 120.275}
@@ -2621,7 +2621,7 @@
 {"ev": "tp", "type": "L", "price": 124.226, "extreme_bar": 48051, "confirm_bar": 48101, "extreme_t": 1433442600000, "confirm_t": 1433487600000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 596, "bar": 48101, "t": 1433487600000, "neckline": 124.68, "stop": 124.226}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 596, "bar": 48102, "t": 1433488500000, "neckline": 124.68, "stop": 124.226}
-{"ev": "trade", "id": 81, "setup": "IHS", "dir": 1, "signal_bar": 48102, "entry_bar": 48103, "entry_t": 1433489400000, "entry_fill": 124.703, "stop": 124.226, "exit_bar": 48163, "exit_t": 1433716200000, "exit_fill": 125.621, "exit_reason": "time", "gross": 0.007334527375210764, "swap": -2.2791472623619348E-5, "ret": 0.007275735902587145}
+{"ev": "trade", "id": 81, "setup": "IHS", "dir": 1, "signal_bar": 48102, "entry_bar": 48103, "entry_t": 1433489400000, "entry_fill": 124.703, "stop": 124.226, "exit_bar": 48163, "exit_t": 1433716200000, "exit_fill": 125.621, "exit_reason": "time", "gross": 0.007334527375210764, "swap": -1.1395736311809674E-5, "ret": 0.007287131638898955}
 {"ev": "tp", "type": "H", "price": 125.853, "extreme_bar": 48127, "confirm_bar": 48177, "extreme_t": 1433511000000, "confirm_t": 1433728800000}
 {"ev": "tp", "type": "L", "price": 124.294, "extreme_bar": 48247, "confirm_bar": 48265, "extreme_t": 1433791800000, "confirm_t": 1433808000000}
 {"ev": "tp", "type": "H", "price": 124.738, "extreme_bar": 48266, "confirm_bar": 48287, "extreme_t": 1433808900000, "confirm_t": 1433827800000}
@@ -2707,7 +2707,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 615, "bar": 49539, "t": 1435300200000, "neckline": 123.761, "stop": 123.225}
 {"ev": "trade", "id": 90, "setup": "HS", "dir": -1, "signal_bar": 49522, "entry_bar": 49523, "entry_t": 1435285800000, "entry_fill": 123.292, "stop": 123.761, "exit_bar": 49540, "exit_t": 1435301100000, "exit_fill": 123.472, "exit_reason": "opposite_tp", "gross": -0.0014588840505513052, "swap": 0.0, "ret": -0.0014948840505513053}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 615, "bar": 49564, "t": 1435322700000, "neckline": 123.761, "stop": 123.225}
-{"ev": "trade", "id": 91, "setup": "DB", "dir": 1, "signal_bar": 49564, "entry_bar": 49565, "entry_t": 1435323600000, "entry_fill": 123.807, "stop": 123.225, "exit_bar": 49597, "exit_t": 1435525200000, "exit_fill": 122.68, "exit_reason": "stop", "gross": -0.009144562216945854, "swap": -2.279147262361935E-5, "ret": -0.009203353689569472}
+{"ev": "trade", "id": 91, "setup": "DB", "dir": 1, "signal_bar": 49564, "entry_bar": 49565, "entry_t": 1435323600000, "entry_fill": 123.807, "stop": 123.225, "exit_bar": 49597, "exit_t": 1435525200000, "exit_fill": 122.68, "exit_reason": "stop", "gross": -0.009144562216945854, "swap": -1.1395736311809676E-5, "ret": -0.009191957953257663}
 {"ev": "tp", "type": "H", "price": 123.99, "extreme_bar": 49573, "confirm_bar": 49597, "extreme_t": 1435330800000, "confirm_t": 1435525200000}
 {"ev": "tp", "type": "L", "price": 122.107, "extreme_bar": 49601, "confirm_bar": 49609, "extreme_t": 1435528800000, "confirm_t": 1435536000000}
 {"ev": "tp", "type": "H", "price": 123.192, "extreme_bar": 49615, "confirm_bar": 49632, "extreme_t": 1435541400000, "confirm_t": 1435556700000}
@@ -2937,7 +2937,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 661, "bar": 53895, "t": 1440775800000, "neckline": 121.308, "stop": 120.65}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 661, "bar": 53896, "t": 1440776700000, "neckline": 121.308, "stop": 120.65}
 {"ev": "tp", "type": "H", "price": 121.739, "extreme_bar": 53916, "confirm_bar": 53922, "extreme_t": 1440794700000, "confirm_t": 1440972900000}
-{"ev": "trade", "id": 108, "setup": "DB", "dir": 1, "signal_bar": 53896, "entry_bar": 53897, "entry_t": 1440777600000, "entry_fill": 121.33, "stop": 120.65, "exit_bar": 53923, "exit_t": 1440973800000, "exit_fill": 121.387, "exit_reason": "opposite_tp", "gross": 4.696828079438909E-4, "swap": -2.2791472623619354E-5, "ret": 4.1089133532027153E-4}
+{"ev": "trade", "id": 108, "setup": "DB", "dir": 1, "signal_bar": 53896, "entry_bar": 53897, "entry_t": 1440777600000, "entry_fill": 121.33, "stop": 120.65, "exit_bar": 53923, "exit_t": 1440973800000, "exit_fill": 121.387, "exit_reason": "opposite_tp", "gross": 4.696828079438909E-4, "swap": -1.1395736311809677E-5, "ret": 4.222870716320812E-4}
 {"ev": "tp", "type": "L", "price": 120.879, "extreme_bar": 53947, "confirm_bar": 53963, "extreme_t": 1440995400000, "confirm_t": 1441009800000}
 {"ev": "tp", "type": "H", "price": 121.416, "extreme_bar": 53988, "confirm_bar": 54025, "extreme_t": 1441032300000, "confirm_t": 1441065600000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 662, "bar": 54025, "t": 1441065600000, "neckline": 120.879, "stop": 121.416}
@@ -3179,7 +3179,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 713, "bar": 57718, "t": 1445598900000, "neckline": 120.985, "stop": 120.227}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 713, "bar": 57724, "t": 1445604300000, "neckline": 120.985, "stop": 120.227}
 {"ev": "tp", "type": "H", "price": 121.501, "extreme_bar": 57760, "confirm_bar": 57770, "extreme_t": 1445809500000, "confirm_t": 1445818500000}
-{"ev": "trade", "id": 130, "setup": "IHS", "dir": 1, "signal_bar": 57724, "entry_bar": 57725, "entry_t": 1445605200000, "entry_fill": 120.996, "stop": 120.227, "exit_bar": 57771, "exit_t": 1445819400000, "exit_fill": 121.102, "exit_reason": "opposite_tp", "gross": 8.756785002232933E-4, "swap": -2.279147262361935E-5, "ret": 8.168870275996739E-4}
+{"ev": "trade", "id": 130, "setup": "IHS", "dir": 1, "signal_bar": 57724, "entry_bar": 57725, "entry_t": 1445605200000, "entry_fill": 120.996, "stop": 120.227, "exit_bar": 57771, "exit_t": 1445819400000, "exit_fill": 121.102, "exit_reason": "opposite_tp", "gross": 8.756785002232933E-4, "swap": -1.1395736311809676E-5, "ret": 8.282827639114836E-4}
 {"ev": "tp", "type": "L", "price": 120.78, "extreme_bar": 57803, "confirm_bar": 57806, "extreme_t": 1445848200000, "confirm_t": 1445850900000}
 {"ev": "tp", "type": "H", "price": 121.149, "extreme_bar": 57806, "confirm_bar": 57824, "extreme_t": 1445850900000, "confirm_t": 1445867100000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 714, "bar": 57824, "t": 1445867100000, "neckline": 120.78, "stop": 121.149}
@@ -3401,7 +3401,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 758, "bar": 61096, "t": 1449852300000, "neckline": 120.832, "stop": 121.31}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 758, "bar": 61098, "t": 1449854100000, "neckline": 120.832, "stop": 121.31}
 {"ev": "tp", "type": "L", "price": 120.581, "extreme_bar": 61098, "confirm_bar": 61116, "extreme_t": 1449854100000, "confirm_t": 1449870300000}
-{"ev": "trade", "id": 151, "setup": "HS", "dir": -1, "signal_bar": 61098, "entry_bar": 61099, "entry_t": 1449855000000, "entry_fill": 120.639, "stop": 121.31, "exit_bar": 61117, "exit_t": 1450044000000, "exit_fill": 121.167, "exit_reason": "opposite_tp", "gross": -0.0043671442326946135, "swap": -3.1010650705811136E-5, "ret": -0.004434154883400424}
+{"ev": "trade", "id": 151, "setup": "HS", "dir": -1, "signal_bar": 61098, "entry_bar": 61099, "entry_t": 1449855000000, "entry_fill": 120.639, "stop": 121.31, "exit_bar": 61117, "exit_t": 1450044000000, "exit_fill": 121.167, "exit_reason": "opposite_tp", "gross": -0.0043671442326946135, "swap": -1.5505325352905568E-5, "ret": -0.004418649558047519}
 {"ev": "tp", "type": "H", "price": 121.353, "extreme_bar": 61154, "confirm_bar": 61170, "extreme_t": 1450077300000, "confirm_t": 1450091700000}
 {"ev": "tp", "type": "L", "price": 120.343, "extreme_bar": 61191, "confirm_bar": 61200, "extreme_t": 1450110600000, "confirm_t": 1450118700000}
 {"ev": "tp", "type": "H", "price": 121.181, "extreme_bar": 61225, "confirm_bar": 61243, "extreme_t": 1450141200000, "confirm_t": 1450157400000}
@@ -3600,7 +3600,7 @@
 {"ev": "tp", "type": "L", "price": 119.128, "extreme_bar": 64254, "confirm_bar": 64259, "extreme_t": 1454040900000, "confirm_t": 1454045400000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 799, "bar": 64259, "t": 1454045400000, "neckline": 121.181, "stop": 119.128}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 799, "bar": 64291, "t": 1454074200000, "neckline": 121.181, "stop": 119.128}
-{"ev": "trade", "id": 168, "setup": "IHS", "dir": 1, "signal_bar": 64291, "entry_bar": 64292, "entry_t": 1454075100000, "entry_fill": 121.284, "stop": 119.128, "exit_bar": 64352, "exit_t": 1454301900000, "exit_fill": 121.242, "exit_reason": "time", "gross": -3.463546211117144E-4, "swap": -9.09284248663305E-6, "ret": -3.914474635983475E-4}
+{"ev": "trade", "id": 168, "setup": "IHS", "dir": 1, "signal_bar": 64291, "entry_bar": 64292, "entry_t": 1454075100000, "entry_fill": 121.284, "stop": 119.128, "exit_bar": 64352, "exit_t": 1454301900000, "exit_fill": 121.242, "exit_reason": "time", "gross": -3.463546211117144E-4, "swap": -4.546421243316525E-6, "ret": -3.8690104235503093E-4}
 {"ev": "tp", "type": "H", "price": 121.686, "extreme_bar": 64296, "confirm_bar": 64490, "extreme_t": 1454078700000, "confirm_t": 1454426100000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 800, "bar": 64490, "t": 1454426100000, "neckline": 119.128, "stop": 121.686}
 {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 800, "bar": 64549, "t": 1454479200000, "neckline": 119.128, "stop": 121.686, "cause": "expiry"}
@@ -3663,7 +3663,7 @@
 {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 813, "bar": 65245, "t": 1455278400000, "neckline": 111.573, "stop": 113.012, "cause": "new_tp"}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 814, "bar": 65245, "t": 1455278400000, "neckline": 113.012, "stop": 111.657}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 814, "bar": 65266, "t": 1455297300000, "neckline": 113.012, "stop": 111.657}
-{"ev": "trade", "id": 173, "setup": "DB", "dir": 1, "signal_bar": 65266, "entry_bar": 65267, "entry_t": 1455298200000, "entry_fill": 113.108, "stop": 111.657, "exit_bar": 65327, "exit_t": 1455525000000, "exit_fill": 113.784, "exit_reason": "time", "gross": 0.005958799783536588, "swap": -9.09284248663305E-6, "ret": 0.005913706941049955}
+{"ev": "trade", "id": 173, "setup": "DB", "dir": 1, "signal_bar": 65266, "entry_bar": 65267, "entry_t": 1455298200000, "entry_fill": 113.108, "stop": 111.657, "exit_bar": 65327, "exit_t": 1455525000000, "exit_fill": 113.784, "exit_reason": "time", "gross": 0.005958799783536588, "swap": -4.546421243316525E-6, "ret": 0.005918253362293272}
 {"ev": "tp", "type": "H", "price": 114.729, "extreme_bar": 65373, "confirm_bar": 65388, "extreme_t": 1455566400000, "confirm_t": 1455579900000}
 {"ev": "tp", "type": "L", "price": 114.293, "extreme_bar": 65389, "confirm_bar": 65392, "extreme_t": 1455580800000, "confirm_t": 1455583500000}
 {"ev": "tp", "type": "H", "price": 114.876, "extreme_bar": 65405, "confirm_bar": 65412, "extreme_t": 1455595200000, "confirm_t": 1455601500000}
@@ -3952,7 +3952,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 876, "bar": 70540, "t": 1461941100000, "neckline": 106.901, "stop": 107.414}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 876, "bar": 70542, "t": 1461942900000, "neckline": 106.901, "stop": 107.414}
 {"ev": "tp", "type": "L", "price": 106.2, "extreme_bar": 70565, "confirm_bar": 70569, "extreme_t": 1462136400000, "confirm_t": 1462140000000}
-{"ev": "trade", "id": 196, "setup": "HS", "dir": -1, "signal_bar": 70542, "entry_bar": 70543, "entry_t": 1461943800000, "entry_fill": 106.854, "stop": 107.414, "exit_bar": 70570, "exit_t": 1462140900000, "exit_fill": 106.711, "exit_reason": "opposite_tp", "gross": 0.001339170944406594, "swap": -5.2928458924989216E-5, "ret": 0.0012502424854816047}
+{"ev": "trade", "id": 196, "setup": "HS", "dir": -1, "signal_bar": 70542, "entry_bar": 70543, "entry_t": 1461943800000, "entry_fill": 106.854, "stop": 107.414, "exit_bar": 70570, "exit_t": 1462140900000, "exit_fill": 106.711, "exit_reason": "opposite_tp", "gross": 0.001339170944406594, "swap": -2.6464229462494608E-5, "ret": 0.0012767067149440992}
 {"ev": "tp", "type": "H", "price": 106.724, "extreme_bar": 70572, "confirm_bar": 70579, "extreme_t": 1462142700000, "confirm_t": 1462149000000}
 {"ev": "tp", "type": "L", "price": 106.138, "extreme_bar": 70579, "confirm_bar": 70590, "extreme_t": 1462149000000, "confirm_t": 1462158900000}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 877, "bar": 70590, "t": 1462158900000, "neckline": 106.724, "stop": 106.138}
@@ -3988,7 +3988,7 @@
 {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 885, "bar": 71034, "t": 1462558500000, "neckline": 106.975, "stop": 106.55, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 884, "bar": 71034, "t": 1462558500000, "neckline": 106.975, "stop": 106.55}
 {"ev": "tp", "type": "H", "price": 107.629, "extreme_bar": 71059, "confirm_bar": 71064, "extreme_t": 1462753800000, "confirm_t": 1462758300000}
-{"ev": "trade", "id": 199, "setup": "DB", "dir": 1, "signal_bar": 71034, "entry_bar": 71035, "entry_t": 1462559400000, "entry_fill": 107.095, "stop": 106.55, "exit_bar": 71065, "exit_t": 1462759200000, "exit_fill": 107.276, "exit_reason": "opposite_tp", "gross": 0.0016886616474363894, "swap": -8.736644044412713E-7, "ret": 0.001651787983031948}
+{"ev": "trade", "id": 199, "setup": "DB", "dir": 1, "signal_bar": 71034, "entry_bar": 71035, "entry_t": 1462559400000, "entry_fill": 107.095, "stop": 106.55, "exit_bar": 71065, "exit_t": 1462759200000, "exit_fill": 107.276, "exit_reason": "opposite_tp", "gross": 0.0016886616474363894, "swap": -4.3683220222063564E-7, "ret": 0.0016522248152341687}
 {"ev": "tp", "type": "L", "price": 107.231, "extreme_bar": 71064, "confirm_bar": 71079, "extreme_t": 1462758300000, "confirm_t": 1462771800000}
 {"ev": "tp", "type": "H", "price": 109.372, "extreme_bar": 71239, "confirm_bar": 71250, "extreme_t": 1462915800000, "confirm_t": 1462925700000}
 {"ev": "tp", "type": "L", "price": 108.227, "extreme_bar": 71346, "confirm_bar": 71356, "extreme_t": 1463012100000, "confirm_t": 1463021100000}
@@ -4061,7 +4061,7 @@
 {"ev": "tp", "type": "L", "price": 109.474, "extreme_bar": 72452, "confirm_bar": 72455, "extreme_t": 1464353100000, "confirm_t": 1464355800000}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 901, "bar": 72455, "t": 1464355800000, "neckline": 110.002, "stop": 109.474}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 901, "bar": 72471, "t": 1464370200000, "neckline": 110.002, "stop": 109.474}
-{"ev": "trade", "id": 209, "setup": "DB", "dir": 1, "signal_bar": 72471, "entry_bar": 72472, "entry_t": 1464371100000, "entry_fill": 110.05, "stop": 109.474, "exit_bar": 72532, "exit_t": 1464597900000, "exit_fill": 111.284, "exit_reason": "time", "gross": 0.011150684359745871, "swap": -8.736644044412713E-7, "ret": 0.01111381069534143}
+{"ev": "trade", "id": 209, "setup": "DB", "dir": 1, "signal_bar": 72471, "entry_bar": 72472, "entry_t": 1464371100000, "entry_fill": 110.05, "stop": 109.474, "exit_bar": 72532, "exit_t": 1464597900000, "exit_fill": 111.284, "exit_reason": "time", "gross": 0.011150684359745871, "swap": -4.3683220222063564E-7, "ret": 0.011114247527543652}
 {"ev": "tp", "type": "H", "price": 111.446, "extreme_bar": 72527, "confirm_bar": 72532, "extreme_t": 1464593400000, "confirm_t": 1464597900000}
 {"ev": "tp", "type": "L", "price": 110.796, "extreme_bar": 72593, "confirm_bar": 72598, "extreme_t": 1464652800000, "confirm_t": 1464657300000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 902, "bar": 72598, "t": 1464657300000, "neckline": 111.446, "stop": 110.796}
@@ -4259,7 +4259,7 @@
 {"ev": "setup", "kind": "discard", "setup": "HS", "id": 944, "bar": 75826, "t": 1468599300000, "neckline": 105.409, "stop": 106.143, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 943, "bar": 75826, "t": 1468599300000, "neckline": 105.409, "stop": 106.143}
 {"ev": "tp", "type": "L", "price": 104.629, "extreme_bar": 75843, "confirm_bar": 75845, "extreme_t": 1468614600000, "confirm_t": 1468789200000}
-{"ev": "trade", "id": 225, "setup": "DT", "dir": -1, "signal_bar": 75826, "entry_bar": 75827, "entry_t": 1468600200000, "entry_fill": 105.346, "stop": 106.143, "exit_bar": 75846, "exit_t": 1468790100000, "exit_fill": 105.408, "exit_reason": "opposite_tp", "gross": -5.883637016479634E-4, "swap": -5.2928458924989216E-5, "ret": -6.772921605729526E-4}
+{"ev": "trade", "id": 225, "setup": "DT", "dir": -1, "signal_bar": 75826, "entry_bar": 75827, "entry_t": 1468600200000, "entry_fill": 105.346, "stop": 106.143, "exit_bar": 75846, "exit_t": 1468790100000, "exit_fill": 105.408, "exit_reason": "opposite_tp", "gross": -5.883637016479634E-4, "swap": -2.6464229462494608E-5, "ret": -6.50827931110458E-4}
 {"ev": "tp", "type": "H", "price": 106.015, "extreme_bar": 75850, "confirm_bar": 75911, "extreme_t": 1468793700000, "confirm_t": 1468848600000}
 {"ev": "tp", "type": "L", "price": 105.27, "extreme_bar": 75911, "confirm_bar": 75916, "extreme_t": 1468848600000, "confirm_t": 1468853100000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 945, "bar": 75916, "t": 1468853100000, "neckline": 106.015, "stop": 105.27}
@@ -4329,7 +4329,7 @@
 {"ev": "tp", "type": "H", "price": 103.97, "extreme_bar": 76754, "confirm_bar": 76771, "extreme_t": 1469780100000, "confirm_t": 1469795400000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 960, "bar": 76771, "t": 1469795400000, "neckline": 102.923, "stop": 103.97}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 960, "bar": 76771, "t": 1469795400000, "neckline": 102.923, "stop": 103.97}
-{"ev": "trade", "id": 232, "setup": "DT", "dir": -1, "signal_bar": 76771, "entry_bar": 76772, "entry_t": 1469796300000, "entry_fill": 102.91, "stop": 103.97, "exit_bar": 76832, "exit_t": 1470023100000, "exit_fill": 102.546, "exit_reason": "time", "gross": 0.003543341453576993, "swap": -5.2928458924989216E-5, "ret": 0.0034544129946520036}
+{"ev": "trade", "id": 232, "setup": "DT", "dir": -1, "signal_bar": 76771, "entry_bar": 76772, "entry_t": 1469796300000, "entry_fill": 102.91, "stop": 103.97, "exit_bar": 76832, "exit_t": 1470023100000, "exit_fill": 102.546, "exit_reason": "time", "gross": 0.003543341453576993, "swap": -2.6464229462494608E-5, "ret": 0.0034808772241144985}
 {"ev": "tp", "type": "L", "price": 100.679, "extreme_bar": 76981, "confirm_bar": 77006, "extreme_t": 1470157200000, "confirm_t": 1470179700000}
 {"ev": "tp", "type": "H", "price": 101.346, "extreme_bar": 77015, "confirm_bar": 77024, "extreme_t": 1470187800000, "confirm_t": 1470195900000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 961, "bar": 77024, "t": 1470195900000, "neckline": 100.679, "stop": 101.346}
@@ -4546,7 +4546,7 @@
 {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 1009, "bar": 80132, "t": 1474029900000, "neckline": 102.132, "stop": 101.773, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1008, "bar": 80132, "t": 1474029900000, "neckline": 102.132, "stop": 101.773}
 {"ev": "tp", "type": "H", "price": 102.461, "extreme_bar": 80155, "confirm_bar": 80184, "extreme_t": 1474050600000, "confirm_t": 1474249500000}
-{"ev": "trade", "id": 253, "setup": "DB", "dir": 1, "signal_bar": 80132, "entry_bar": 80133, "entry_t": 1474030800000, "entry_fill": 102.164, "stop": 101.773, "exit_bar": 80185, "exit_t": 1474250400000, "exit_fill": 102.113, "exit_reason": "opposite_tp", "gross": -4.9932200942466E-4, "swap": -8.736644044412715E-7, "ret": -5.361956738291013E-4}
+{"ev": "trade", "id": 253, "setup": "DB", "dir": 1, "signal_bar": 80132, "entry_bar": 80133, "entry_t": 1474030800000, "entry_fill": 102.164, "stop": 101.773, "exit_bar": 80185, "exit_t": 1474250400000, "exit_fill": 102.113, "exit_reason": "opposite_tp", "gross": -4.9932200942466E-4, "swap": -4.3683220222063575E-7, "ret": -5.357588416268807E-4}
 {"ev": "tp", "type": "L", "price": 101.581, "extreme_bar": 80231, "confirm_bar": 80258, "extreme_t": 1474291800000, "confirm_t": 1474316100000}
 {"ev": "tp", "type": "H", "price": 102.062, "extreme_bar": 80281, "confirm_bar": 80292, "extreme_t": 1474336800000, "confirm_t": 1474346700000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1010, "bar": 80292, "t": 1474346700000, "neckline": 101.581, "stop": 102.062}
@@ -4584,7 +4584,7 @@
 {"ev": "trade", "id": 256, "setup": "DT", "dir": -1, "signal_bar": 80603, "entry_bar": 80604, "entry_t": 1474627500000, "entry_fill": 100.741, "stop": 101.109, "exit_bar": 80614, "exit_t": 1474636500000, "exit_fill": 101.035, "exit_reason": "opposite_tp", "gross": -0.0029141246536454096, "swap": 0.0, "ret": -0.0029501246536454096}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1018, "bar": 80637, "t": 1474657200000, "neckline": 101.109, "stop": 100.674}
 {"ev": "tp", "type": "H", "price": 101.163, "extreme_bar": 80637, "confirm_bar": 80657, "extreme_t": 1474657200000, "confirm_t": 1474848000000}
-{"ev": "trade", "id": 257, "setup": "DB", "dir": 1, "signal_bar": 80637, "entry_bar": 80638, "entry_t": 1474658100000, "entry_fill": 101.163, "stop": 100.674, "exit_bar": 80658, "exit_t": 1474848900000, "exit_fill": 100.817, "exit_reason": "opposite_tp", "gross": -0.0034260851415715944, "swap": -8.736644044412713E-7, "ret": -0.003462958805976036}
+{"ev": "trade", "id": 257, "setup": "DB", "dir": 1, "signal_bar": 80637, "entry_bar": 80638, "entry_t": 1474658100000, "entry_fill": 101.163, "stop": 100.674, "exit_bar": 80658, "exit_t": 1474848900000, "exit_fill": 100.817, "exit_reason": "opposite_tp", "gross": -0.0034260851415715944, "swap": -4.3683220222063564E-7, "ret": -0.003462521973773815}
 {"ev": "tp", "type": "L", "price": 100.706, "extreme_bar": 80659, "confirm_bar": 80676, "extreme_t": 1474849800000, "confirm_t": 1474865100000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1019, "bar": 80676, "t": 1474865100000, "neckline": 101.163, "stop": 100.706}
 {"ev": "tp", "type": "H", "price": 101.079, "extreme_bar": 80677, "confirm_bar": 80685, "extreme_t": 1474866000000, "confirm_t": 1474873200000}
@@ -4857,7 +4857,7 @@
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1077, "bar": 84945, "t": 1480093200000, "neckline": 113.202, "stop": 112.565}
 {"ev": "tp", "type": "H", "price": 113.303, "extreme_bar": 84945, "confirm_bar": 84972, "extreme_t": 1480093200000, "confirm_t": 1480290300000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1079, "bar": 84972, "t": 1480290300000, "neckline": 112.565, "stop": 113.303}
-{"ev": "trade", "id": 287, "setup": "DB", "dir": 1, "signal_bar": 84945, "entry_bar": 84946, "entry_t": 1480094100000, "entry_fill": 113.205, "stop": 112.565, "exit_bar": 84973, "exit_t": 1480291200000, "exit_fill": 112.654, "exit_reason": "opposite_tp", "gross": -0.0048791599458157505, "swap": -8.736644044412713E-7, "ret": -0.004916033610220191}
+{"ev": "trade", "id": 287, "setup": "DB", "dir": 1, "signal_bar": 84945, "entry_bar": 84946, "entry_t": 1480094100000, "entry_fill": 113.205, "stop": 112.565, "exit_bar": 84973, "exit_t": 1480291200000, "exit_fill": 112.654, "exit_reason": "opposite_tp", "gross": -0.0048791599458157505, "swap": -4.3683220222063564E-7, "ret": -0.004915596778017971}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1079, "bar": 84974, "t": 1480292100000, "neckline": 112.565, "stop": 113.303}
 {"ev": "tp", "type": "L", "price": 111.359, "extreme_bar": 84983, "confirm_bar": 84986, "extreme_t": 1480300200000, "confirm_t": 1480302900000}
 {"ev": "trade", "id": 288, "setup": "DT", "dir": -1, "signal_bar": 84974, "entry_bar": 84975, "entry_t": 1480293000000, "entry_fill": 112.565, "stop": 113.303, "exit_bar": 84987, "exit_t": 1480303800000, "exit_fill": 111.912, "exit_reason": "opposite_tp", "gross": 0.0058179843988076735, "swap": 0.0, "ret": 0.005781984398807674}
@@ -4951,7 +4951,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1099, "bar": 86820, "t": 1482471900000, "neckline": 117.268, "stop": 117.692}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1099, "bar": 86858, "t": 1482506100000, "neckline": 117.268, "stop": 117.692}
 {"ev": "tp", "type": "L", "price": 117.12, "extreme_bar": 86887, "confirm_bar": 86890, "extreme_t": 1482705000000, "confirm_t": 1482707700000}
-{"ev": "trade", "id": 295, "setup": "HS", "dir": -1, "signal_bar": 86858, "entry_bar": 86859, "entry_t": 1482507000000, "entry_fill": 117.227, "stop": 117.692, "exit_bar": 86891, "exit_t": 1482708600000, "exit_fill": 117.3, "exit_reason": "opposite_tp", "gross": -6.225296222399781E-4, "swap": -6.662708906197552E-5, "ret": -7.251567113019537E-4}
+{"ev": "trade", "id": 295, "setup": "HS", "dir": -1, "signal_bar": 86858, "entry_bar": 86859, "entry_t": 1482507000000, "entry_fill": 117.227, "stop": 117.692, "exit_bar": 86891, "exit_t": 1482708600000, "exit_fill": 117.3, "exit_reason": "opposite_tp", "gross": -6.225296222399781E-4, "swap": -3.331354453098776E-5, "ret": -6.918431667709659E-4}
 {"ev": "tp", "type": "H", "price": 117.37, "extreme_bar": 86891, "confirm_bar": 86895, "extreme_t": 1482708600000, "confirm_t": 1482712200000}
 {"ev": "tp", "type": "L", "price": 117.001, "extreme_bar": 86934, "confirm_bar": 86985, "extreme_t": 1482747300000, "confirm_t": 1482793200000}
 {"ev": "tp", "type": "H", "price": 117.458, "extreme_bar": 86995, "confirm_bar": 87022, "extreme_t": 1482802200000, "confirm_t": 1482826500000}
@@ -5002,7 +5002,7 @@
 {"ev": "tp", "type": "L", "price": 115.734, "extreme_bar": 87809, "confirm_bar": 87809, "extreme_t": 1483709400000, "confirm_t": 1483709400000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1107, "bar": 87809, "t": 1483709400000, "neckline": 116.392, "stop": 115.734}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 1107, "bar": 87810, "t": 1483710300000, "neckline": 116.392, "stop": 115.734}
-{"ev": "trade", "id": 302, "setup": "IHS", "dir": 1, "signal_bar": 87810, "entry_bar": 87811, "entry_t": 1483711200000, "entry_fill": 116.583, "stop": 115.734, "exit_bar": 87871, "exit_t": 1483938000000, "exit_fill": 117.496, "exit_reason": "time", "gross": 0.007800824763300168, "swap": 1.2824965732545027E-5, "ret": 0.007777649729032714}
+{"ev": "trade", "id": 302, "setup": "IHS", "dir": 1, "signal_bar": 87810, "entry_bar": 87811, "entry_t": 1483711200000, "entry_fill": 116.583, "stop": 115.734, "exit_bar": 87871, "exit_t": 1483938000000, "exit_fill": 117.496, "exit_reason": "time", "gross": 0.007800824763300168, "swap": 6.412482866272514E-6, "ret": 0.007771237246166442}
 {"ev": "tp", "type": "H", "price": 117.532, "extreme_bar": 87874, "confirm_bar": 87888, "extreme_t": 1483940700000, "confirm_t": 1483953300000}
 {"ev": "tp", "type": "L", "price": 115.649, "extreme_bar": 87939, "confirm_bar": 87954, "extreme_t": 1483999200000, "confirm_t": 1484012700000}
 {"ev": "tp", "type": "H", "price": 116.21, "extreme_bar": 87955, "confirm_bar": 87957, "extreme_t": 1484013600000, "confirm_t": 1484015400000}
@@ -5053,7 +5053,7 @@
 {"ev": "tp", "type": "H", "price": 115.384, "extreme_bar": 88761, "confirm_bar": 88770, "extreme_t": 1484911800000, "confirm_t": 1484919900000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1117, "bar": 88770, "t": 1484919900000, "neckline": 114.533, "stop": 115.384}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1117, "bar": 88792, "t": 1484939700000, "neckline": 114.533, "stop": 115.384}
-{"ev": "trade", "id": 308, "setup": "HS", "dir": -1, "signal_bar": 88792, "entry_bar": 88793, "entry_t": 1484940600000, "entry_fill": 114.383, "stop": 115.384, "exit_bar": 88853, "exit_t": 1485167400000, "exit_fill": 113.504, "exit_reason": "time", "gross": 0.007714387913602904, "swap": -6.662708906197554E-5, "ret": 0.007611760824540929}
+{"ev": "trade", "id": 308, "setup": "HS", "dir": -1, "signal_bar": 88792, "entry_bar": 88793, "entry_t": 1484940600000, "entry_fill": 114.383, "stop": 115.384, "exit_bar": 88853, "exit_t": 1485167400000, "exit_fill": 113.504, "exit_reason": "time", "gross": 0.007714387913602904, "swap": -3.331354453098777E-5, "ret": 0.007645074369071916}
 {"ev": "tp", "type": "L", "price": 113.168, "extreme_bar": 88837, "confirm_bar": 88856, "extreme_t": 1485153000000, "confirm_t": 1485170100000}
 {"ev": "tp", "type": "H", "price": 114.075, "extreme_bar": 88869, "confirm_bar": 88872, "extreme_t": 1485181800000, "confirm_t": 1485184500000}
 {"ev": "tp", "type": "L", "price": 112.523, "extreme_bar": 88904, "confirm_bar": 88912, "extreme_t": 1485213300000, "confirm_t": 1485220500000}
@@ -5235,7 +5235,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1152, "bar": 91670, "t": 1488566700000, "neckline": 114.159, "stop": 114.607}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1152, "bar": 91672, "t": 1488568500000, "neckline": 114.159, "stop": 114.607}
 {"ev": "tp", "type": "L", "price": 113.81, "extreme_bar": 91679, "confirm_bar": 91686, "extreme_t": 1488574800000, "confirm_t": 1488753900000}
-{"ev": "trade", "id": 327, "setup": "HS", "dir": -1, "signal_bar": 91672, "entry_bar": 91673, "entry_t": 1488569400000, "entry_fill": 114.08, "stop": 114.607, "exit_bar": 91687, "exit_t": 1488754800000, "exit_fill": 114.098, "exit_reason": "opposite_tp", "gross": -1.577715646322629E-4, "swap": -6.662708906197552E-5, "ret": -2.603986536942384E-4}
+{"ev": "trade", "id": 327, "setup": "HS", "dir": -1, "signal_bar": 91672, "entry_bar": 91673, "entry_t": 1488569400000, "entry_fill": 114.08, "stop": 114.607, "exit_bar": 91687, "exit_t": 1488754800000, "exit_fill": 114.098, "exit_reason": "opposite_tp", "gross": -1.577715646322629E-4, "swap": -3.331354453098776E-5, "ret": -2.2708510916325068E-4}
 {"ev": "tp", "type": "H", "price": 114.133, "extreme_bar": 91686, "confirm_bar": 91690, "extreme_t": 1488753900000, "confirm_t": 1488757500000}
 {"ev": "tp", "type": "L", "price": 113.559, "extreme_bar": 91728, "confirm_bar": 91738, "extreme_t": 1488791700000, "confirm_t": 1488800700000}
 {"ev": "tp", "type": "H", "price": 114.101, "extreme_bar": 91764, "confirm_bar": 91817, "extreme_t": 1488824100000, "confirm_t": 1488871800000}
@@ -5290,7 +5290,7 @@
 {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 1162, "bar": 92604, "t": 1489749300000, "neckline": 113.539, "stop": 112.969, "cause": "new_tp"}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1163, "bar": 92604, "t": 1489749300000, "neckline": 112.969, "stop": 113.494}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1163, "bar": 92615, "t": 1489759200000, "neckline": 112.969, "stop": 113.494}
-{"ev": "trade", "id": 333, "setup": "DT", "dir": -1, "signal_bar": 92615, "entry_bar": 92616, "entry_t": 1489760100000, "entry_fill": 112.823, "stop": 113.494, "exit_bar": 92676, "exit_t": 1489986900000, "exit_fill": 112.512, "exit_reason": "time", "gross": 0.002760336365596869, "swap": -8.032571919896182E-5, "ret": 0.0026440106463979074}
+{"ev": "trade", "id": 333, "setup": "DT", "dir": -1, "signal_bar": 92615, "entry_bar": 92616, "entry_t": 1489760100000, "entry_fill": 112.823, "stop": 113.494, "exit_bar": 92676, "exit_t": 1489986900000, "exit_fill": 112.512, "exit_reason": "time", "gross": 0.002760336365596869, "swap": -4.016285959948091E-5, "ret": 0.0026841735059973883}
 {"ev": "tp", "type": "L", "price": 112.459, "extreme_bar": 92684, "confirm_bar": 92687, "extreme_t": 1489994100000, "confirm_t": 1489996800000}
 {"ev": "tp", "type": "H", "price": 112.898, "extreme_bar": 92700, "confirm_bar": 92709, "extreme_t": 1490008500000, "confirm_t": 1490016600000}
 {"ev": "tp", "type": "L", "price": 112.268, "extreme_bar": 92752, "confirm_bar": 92756, "extreme_t": 1490055300000, "confirm_t": 1490058900000}
@@ -5360,7 +5360,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 1177, "bar": 94014, "t": 1491536700000, "neckline": 111.141, "stop": 110.133}
 {"ev": "trade", "id": 341, "setup": "HS", "dir": -1, "signal_bar": 94007, "entry_bar": 94008, "entry_t": 1491531300000, "entry_fill": 110.196, "stop": 111.141, "exit_bar": 94015, "exit_t": 1491537600000, "exit_fill": 110.53, "exit_reason": "opposite_tp", "gross": -0.0030263789034786297, "swap": 0.0, "ret": -0.0030623789034786297}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1177, "bar": 94066, "t": 1491583500000, "neckline": 111.141, "stop": 110.133}
-{"ev": "trade", "id": 342, "setup": "DB", "dir": 1, "signal_bar": 94066, "entry_bar": 94067, "entry_t": 1491584400000, "entry_fill": 111.153, "stop": 110.133, "exit_bar": 94127, "exit_t": 1491811200000, "exit_fill": 111.326, "exit_reason": "time", "gross": 0.0015552032764348373, "swap": 2.6523595869531333E-5, "ret": 0.0015457268723043686}
+{"ev": "trade", "id": 342, "setup": "DB", "dir": 1, "signal_bar": 94066, "entry_bar": 94067, "entry_t": 1491584400000, "entry_fill": 111.153, "stop": 110.133, "exit_bar": 94127, "exit_t": 1491811200000, "exit_fill": 111.326, "exit_reason": "time", "gross": 0.0015552032764348373, "swap": 1.3261797934765666E-5, "ret": 0.001532465074369603}
 {"ev": "tp", "type": "H", "price": 111.58, "extreme_bar": 94099, "confirm_bar": 94157, "extreme_t": 1491786000000, "confirm_t": 1491838200000}
 {"ev": "tp", "type": "L", "price": 109.348, "extreme_bar": 94290, "confirm_bar": 94315, "extreme_t": 1491957900000, "confirm_t": 1491980400000}
 {"ev": "tp", "type": "H", "price": 109.867, "extreme_bar": 94358, "confirm_bar": 94363, "extreme_t": 1492019100000, "confirm_t": 1492023600000}
@@ -5376,7 +5376,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1180, "bar": 94451, "t": 1492102800000, "neckline": 108.9, "stop": 109.394}
 {"ev": "trade", "id": 344, "setup": "IHS", "dir": 1, "signal_bar": 94437, "entry_bar": 94438, "entry_t": 1492091100000, "entry_fill": 109.337, "stop": 108.9, "exit_bar": 94452, "exit_t": 1492103700000, "exit_fill": 108.995, "exit_reason": "opposite_tp", "gross": -0.0031328461216826985, "swap": 0.0, "ret": -0.0031688461216826985}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1180, "bar": 94502, "t": 1492148700000, "neckline": 108.9, "stop": 109.394}
-{"ev": "trade", "id": 345, "setup": "DT", "dir": -1, "signal_bar": 94502, "entry_bar": 94503, "entry_t": 1492149600000, "entry_fill": 108.86, "stop": 109.394, "exit_bar": 94563, "exit_t": 1492376400000, "exit_fill": 108.77, "exit_reason": "time", "gross": 8.270919002951239E-4, "swap": -8.032571919896182E-5, "ret": 7.107661810961621E-4}
+{"ev": "trade", "id": 345, "setup": "DT", "dir": -1, "signal_bar": 94502, "entry_bar": 94503, "entry_t": 1492149600000, "entry_fill": 108.86, "stop": 109.394, "exit_bar": 94563, "exit_t": 1492376400000, "exit_fill": 108.77, "exit_reason": "time", "gross": 8.270919002951239E-4, "swap": -4.016285959948091E-5, "ret": 7.509290406956429E-4}
 {"ev": "tp", "type": "L", "price": 108.548, "extreme_bar": 94556, "confirm_bar": 94563, "extreme_t": 1492197300000, "confirm_t": 1492376400000}
 {"ev": "tp", "type": "H", "price": 108.814, "extreme_bar": 94567, "confirm_bar": 94570, "extreme_t": 1492380000000, "confirm_t": 1492382700000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1181, "bar": 94570, "t": 1492382700000, "neckline": 108.548, "stop": 108.814}
@@ -5492,7 +5492,7 @@
 {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 1203, "bar": 96449, "t": 1494592200000, "neckline": 114.024, "stop": 113.549, "cause": "stop_close"}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1204, "bar": 96449, "t": 1494592200000, "neckline": 113.549, "stop": 113.918}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1204, "bar": 96449, "t": 1494592200000, "neckline": 113.549, "stop": 113.918}
-{"ev": "trade", "id": 357, "setup": "DT", "dir": -1, "signal_bar": 96449, "entry_bar": 96450, "entry_t": 1494593100000, "entry_fill": 113.391, "stop": 113.918, "exit_bar": 96510, "exit_t": 1494819900000, "exit_fill": 113.392, "exit_reason": "time", "gross": -8.819003187980062E-6, "swap": -8.032571919896182E-5, "ret": -1.2514472238694187E-4}
+{"ev": "trade", "id": 357, "setup": "DT", "dir": -1, "signal_bar": 96449, "entry_bar": 96450, "entry_t": 1494593100000, "entry_fill": 113.391, "stop": 113.918, "exit_bar": 96510, "exit_t": 1494819900000, "exit_fill": 113.392, "exit_reason": "time", "gross": -8.819003187980062E-6, "swap": -4.016285959948091E-5, "ret": -8.498186278746097E-5}
 {"ev": "tp", "type": "L", "price": 113.123, "extreme_bar": 96483, "confirm_bar": 96519, "extreme_t": 1494795600000, "confirm_t": 1494828000000}
 {"ev": "tp", "type": "H", "price": 113.728, "extreme_bar": 96525, "confirm_bar": 96545, "extreme_t": 1494833400000, "confirm_t": 1494851400000}
 {"ev": "tp", "type": "L", "price": 113.258, "extreme_bar": 96545, "confirm_bar": 96549, "extreme_t": 1494851400000, "confirm_t": 1494855000000}
@@ -5661,7 +5661,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 1240, "bar": 99809, "t": 1498825800000, "neckline": 112.174, "stop": 111.733}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1240, "bar": 99809, "t": 1498825800000, "neckline": 112.174, "stop": 111.733}
 {"ev": "tp", "type": "H", "price": 112.606, "extreme_bar": 99834, "confirm_bar": 99843, "extreme_t": 1498848300000, "confirm_t": 1499029200000}
-{"ev": "trade", "id": 374, "setup": "DB", "dir": 1, "signal_bar": 99809, "entry_bar": 99810, "entry_t": 1498826700000, "entry_fill": 112.186, "stop": 111.733, "exit_bar": 99844, "exit_t": 1499030100000, "exit_fill": 112.174, "exit_reason": "opposite_tp", "gross": -1.0697093966338221E-4, "swap": 4.0222226006517634E-5, "ret": -1.0274871365686456E-4}
+{"ev": "trade", "id": 374, "setup": "DB", "dir": 1, "signal_bar": 99809, "entry_bar": 99810, "entry_t": 1498826700000, "entry_fill": 112.186, "stop": 111.733, "exit_bar": 99844, "exit_t": 1499030100000, "exit_fill": 112.174, "exit_reason": "opposite_tp", "gross": -1.0697093966338221E-4, "swap": 2.0111113003258817E-5, "ret": -1.228598266601234E-4}
 {"ev": "tp", "type": "L", "price": 112.058, "extreme_bar": 99843, "confirm_bar": 99866, "extreme_t": 1499029200000, "confirm_t": 1499049900000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1241, "bar": 99866, "t": 1499049900000, "neckline": 112.606, "stop": 112.058}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 1241, "bar": 99884, "t": 1499066100000, "neckline": 112.606, "stop": 112.058}
@@ -5745,7 +5745,7 @@
 {"ev": "tp", "type": "H", "price": 112.077, "extreme_bar": 101215, "confirm_bar": 101233, "extreme_t": 1500609600000, "confirm_t": 1500625800000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1259, "bar": 101233, "t": 1500625800000, "neckline": 111.477, "stop": 112.077}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1259, "bar": 101242, "t": 1500633900000, "neckline": 111.477, "stop": 112.077}
-{"ev": "trade", "id": 386, "setup": "HS", "dir": -1, "signal_bar": 101242, "entry_bar": 101243, "entry_t": 1500634800000, "entry_fill": 111.47, "stop": 112.077, "exit_bar": 101303, "exit_t": 1500861600000, "exit_fill": 110.939, "exit_reason": "time", "gross": 0.004774995696446325, "swap": -9.402434933594811E-5, "ret": 0.004644971347110377}
+{"ev": "trade", "id": 386, "setup": "HS", "dir": -1, "signal_bar": 101242, "entry_bar": 101243, "entry_t": 1500634800000, "entry_fill": 111.47, "stop": 112.077, "exit_bar": 101303, "exit_t": 1500861600000, "exit_fill": 110.939, "exit_reason": "time", "gross": 0.004774995696446325, "swap": -4.701217466797406E-5, "ret": 0.004691983521778351}
 {"ev": "tp", "type": "L", "price": 110.768, "extreme_bar": 101296, "confirm_bar": 101304, "extreme_t": 1500855300000, "confirm_t": 1500862500000}
 {"ev": "tp", "type": "H", "price": 111.176, "extreme_bar": 101320, "confirm_bar": 101323, "extreme_t": 1500876900000, "confirm_t": 1500879600000}
 {"ev": "tp", "type": "L", "price": 110.622, "extreme_bar": 101333, "confirm_bar": 101348, "extreme_t": 1500888600000, "confirm_t": 1500902100000}
@@ -6095,7 +6095,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1331, "bar": 107492, "t": 1508505300000, "neckline": 113.469, "stop": 113.067}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 1331, "bar": 107494, "t": 1508507100000, "neckline": 113.469, "stop": 113.067}
 {"ev": "tp", "type": "H", "price": 114.099, "extreme_bar": 107534, "confirm_bar": 107544, "extreme_t": 1508715900000, "confirm_t": 1508724900000}
-{"ev": "trade", "id": 424, "setup": "IHS", "dir": 1, "signal_bar": 107494, "entry_bar": 107495, "entry_t": 1508508000000, "entry_fill": 113.488, "stop": 113.067, "exit_bar": 107545, "exit_t": 1508725800000, "exit_fill": 113.739, "exit_reason": "opposite_tp", "gross": 0.0022092453985604436, "swap": 4.0222226006517634E-5, "ret": 0.0022134676245669613}
+{"ev": "trade", "id": 424, "setup": "IHS", "dir": 1, "signal_bar": 107494, "entry_bar": 107495, "entry_t": 1508508000000, "entry_fill": 113.488, "stop": 113.067, "exit_bar": 107545, "exit_t": 1508725800000, "exit_fill": 113.739, "exit_reason": "opposite_tp", "gross": 0.0022092453985604436, "swap": 2.0111113003258817E-5, "ret": 0.0021933565115637025}
 {"ev": "tp", "type": "L", "price": 113.619, "extreme_bar": 107559, "confirm_bar": 107574, "extreme_t": 1508738400000, "confirm_t": 1508751900000}
 {"ev": "tp", "type": "H", "price": 113.969, "extreme_bar": 107576, "confirm_bar": 107598, "extreme_t": 1508753700000, "confirm_t": 1508773500000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1332, "bar": 107598, "t": 1508773500000, "neckline": 113.619, "stop": 113.969}
@@ -6224,7 +6224,7 @@
 {"ev": "trade", "id": 438, "setup": "DT", "dir": -1, "signal_bar": 109887, "entry_bar": 109888, "entry_t": 1511529300000, "entry_fill": 111.334, "stop": 111.533, "exit_bar": 109897, "exit_t": 1511537400000, "exit_fill": 111.46, "exit_reason": "opposite_tp", "gross": -0.0011310898267755767, "swap": 0.0, "ret": -0.0011670898267755767}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1358, "bar": 109900, "t": 1511540100000, "neckline": 111.533, "stop": 111.296}
 {"ev": "tp", "type": "H", "price": 111.692, "extreme_bar": 109930, "confirm_bar": 109936, "extreme_t": 1511739900000, "confirm_t": 1511745300000}
-{"ev": "trade", "id": 439, "setup": "DB", "dir": 1, "signal_bar": 109900, "entry_bar": 109901, "entry_t": 1511541000000, "entry_fill": 111.564, "stop": 111.296, "exit_bar": 109937, "exit_t": 1511746200000, "exit_fill": 111.511, "exit_reason": "opposite_tp", "gross": -4.7517651908327143E-4, "swap": 4.0222226006517634E-5, "ret": -4.709542930767538E-4}
+{"ev": "trade", "id": 439, "setup": "DB", "dir": 1, "signal_bar": 109900, "entry_bar": 109901, "entry_t": 1511541000000, "entry_fill": 111.564, "stop": 111.296, "exit_bar": 109937, "exit_t": 1511746200000, "exit_fill": 111.511, "exit_reason": "opposite_tp", "gross": -4.7517651908327143E-4, "swap": 2.0111113003258817E-5, "ret": -4.910654060800126E-4}
 {"ev": "tp", "type": "L", "price": 110.88, "extreme_bar": 109989, "confirm_bar": 109989, "extreme_t": 1511793000000, "confirm_t": 1511793000000}
 {"ev": "tp", "type": "H", "price": 111.251, "extreme_bar": 109992, "confirm_bar": 109995, "extreme_t": 1511795700000, "confirm_t": 1511798400000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1359, "bar": 109995, "t": 1511798400000, "neckline": 110.88, "stop": 111.251}
@@ -6303,7 +6303,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 1373, "bar": 111332, "t": 1513347300000, "neckline": 112.389, "stop": 112.03}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1373, "bar": 111334, "t": 1513349100000, "neckline": 112.389, "stop": 112.03}
 {"ev": "tp", "type": "H", "price": 112.829, "extreme_bar": 111374, "confirm_bar": 111379, "extreme_t": 1513557900000, "confirm_t": 1513562400000}
-{"ev": "trade", "id": 446, "setup": "DB", "dir": 1, "signal_bar": 111334, "entry_bar": 111335, "entry_t": 1513350000000, "entry_fill": 112.45, "stop": 112.03, "exit_bar": 111380, "exit_t": 1513563300000, "exit_fill": 112.61, "exit_reason": "opposite_tp", "gross": 0.0014218433036095374, "swap": 5.3920856143503936E-5, "ret": 0.0014397641597530414}
+{"ev": "trade", "id": 446, "setup": "DB", "dir": 1, "signal_bar": 111334, "entry_bar": 111335, "entry_t": 1513350000000, "entry_fill": 112.45, "stop": 112.03, "exit_bar": 111380, "exit_t": 1513563300000, "exit_fill": 112.61, "exit_reason": "opposite_tp", "gross": 0.0014218433036095374, "swap": 2.6960428071751968E-5, "ret": 0.0014128037316812894}
 {"ev": "tp", "type": "L", "price": 112.309, "extreme_bar": 111435, "confirm_bar": 111446, "extreme_t": 1513612800000, "confirm_t": 1513622700000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1374, "bar": 111446, "t": 1513622700000, "neckline": 112.829, "stop": 112.309}
 {"ev": "tp", "type": "H", "price": 112.665, "extreme_bar": 111474, "confirm_bar": 111498, "extreme_t": 1513647900000, "confirm_t": 1513669500000}
@@ -6475,7 +6475,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1408, "bar": 114054, "t": 1516976100000, "neckline": 108.909, "stop": 109.59}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1408, "bar": 114056, "t": 1516977900000, "neckline": 108.909, "stop": 109.59}
 {"ev": "tp", "type": "L", "price": 108.283, "extreme_bar": 114066, "confirm_bar": 114101, "extreme_t": 1516986900000, "confirm_t": 1517191200000}
-{"ev": "trade", "id": 463, "setup": "HS", "dir": -1, "signal_bar": 114056, "entry_bar": 114057, "entry_t": 1516978800000, "entry_fill": 108.703, "stop": 109.59, "exit_bar": 114102, "exit_t": 1517192100000, "exit_fill": 108.957, "exit_reason": "opposite_tp", "gross": -0.002333916340148051, "swap": -1.0772297947293442E-4, "ret": -0.0024776393196209853}
+{"ev": "trade", "id": 463, "setup": "HS", "dir": -1, "signal_bar": 114056, "entry_bar": 114057, "entry_t": 1516978800000, "entry_fill": 108.703, "stop": 109.59, "exit_bar": 114102, "exit_t": 1517192100000, "exit_fill": 108.957, "exit_reason": "opposite_tp", "gross": -0.002333916340148051, "swap": -5.386148973646721E-5, "ret": -0.002423777829884518}
 {"ev": "tp", "type": "H", "price": 109.202, "extreme_bar": 114160, "confirm_bar": 114195, "extreme_t": 1517244300000, "confirm_t": 1517275800000}
 {"ev": "tp", "type": "L", "price": 108.779, "extreme_bar": 114195, "confirm_bar": 114198, "extreme_t": 1517275800000, "confirm_t": 1517278500000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1409, "bar": 114198, "t": 1517278500000, "neckline": 109.202, "stop": 108.779}
@@ -6816,7 +6816,7 @@
 {"ev": "setup", "kind": "discard", "setup": "HS", "id": 1484, "bar": 118872, "t": 1523036700000, "neckline": 106.994, "stop": 107.46, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1483, "bar": 118872, "t": 1523036700000, "neckline": 106.994, "stop": 107.46}
 {"ev": "tp", "type": "L", "price": 106.775, "extreme_bar": 118877, "confirm_bar": 118912, "extreme_t": 1523041200000, "confirm_t": 1523245500000}
-{"ev": "trade", "id": 500, "setup": "DT", "dir": -1, "signal_bar": 118872, "entry_bar": 118873, "entry_t": 1523037600000, "entry_fill": 106.851, "stop": 107.46, "exit_bar": 118913, "exit_t": 1523246400000, "exit_fill": 107.039, "exit_reason": "opposite_tp", "gross": -0.0017579133986074635, "swap": -1.2142160960992072E-4, "ret": -0.0019153350082173842}
+{"ev": "trade", "id": 500, "setup": "DT", "dir": -1, "signal_bar": 118872, "entry_bar": 118873, "entry_t": 1523037600000, "entry_fill": 106.851, "stop": 107.46, "exit_bar": 118913, "exit_t": 1523246400000, "exit_fill": 107.039, "exit_reason": "opposite_tp", "gross": -0.0017579133986074635, "swap": -6.071080480496036E-5, "ret": -0.0018546242034124239}
 {"ev": "tp", "type": "H", "price": 107.203, "extreme_bar": 118937, "confirm_bar": 118947, "extreme_t": 1523268000000, "confirm_t": 1523277000000}
 {"ev": "tp", "type": "L", "price": 106.616, "extreme_bar": 118976, "confirm_bar": 118998, "extreme_t": 1523303100000, "confirm_t": 1523322900000}
 {"ev": "tp", "type": "H", "price": 107.242, "extreme_bar": 119002, "confirm_bar": 119023, "extreme_t": 1523326500000, "confirm_t": 1523345400000}
@@ -6912,7 +6912,7 @@
 {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 1502, "bar": 120292, "t": 1524833100000, "neckline": 109.502, "stop": 109.256, "cause": "new_tp"}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1503, "bar": 120292, "t": 1524833100000, "neckline": 109.256, "stop": 109.536}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1503, "bar": 120295, "t": 1524835800000, "neckline": 109.256, "stop": 109.536}
-{"ev": "trade", "id": 509, "setup": "DT", "dir": -1, "signal_bar": 120295, "entry_bar": 120296, "entry_t": 1524836700000, "entry_fill": 109.159, "stop": 109.536, "exit_bar": 120356, "exit_t": 1525063500000, "exit_fill": 109.145, "exit_reason": "time", "gross": 1.282615070654546E-4, "swap": -1.2142160960992072E-4, "ret": -2.9160102544466122E-5}
+{"ev": "trade", "id": 509, "setup": "DT", "dir": -1, "signal_bar": 120295, "entry_bar": 120296, "entry_t": 1524836700000, "entry_fill": 109.159, "stop": 109.536, "exit_bar": 120356, "exit_t": 1525063500000, "exit_fill": 109.145, "exit_reason": "time", "gross": 1.282615070654546E-4, "swap": -6.071080480496036E-5, "ret": 3.155070226049424E-5}
 {"ev": "tp", "type": "L", "price": 108.964, "extreme_bar": 120299, "confirm_bar": 120361, "extreme_t": 1524839400000, "confirm_t": 1525068000000}
 {"ev": "tp", "type": "H", "price": 109.452, "extreme_bar": 120396, "confirm_bar": 120400, "extreme_t": 1525099500000, "confirm_t": 1525103100000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1504, "bar": 120400, "t": 1525103100000, "neckline": 108.964, "stop": 109.452}
@@ -7219,7 +7219,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1567, "bar": 125580, "t": 1531493100000, "neckline": 112.418, "stop": 112.642}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1567, "bar": 125580, "t": 1531493100000, "neckline": 112.418, "stop": 112.642}
 {"ev": "tp", "type": "L", "price": 112.196, "extreme_bar": 125605, "confirm_bar": 125610, "extreme_t": 1531688400000, "confirm_t": 1531692900000}
-{"ev": "trade", "id": 539, "setup": "HS", "dir": -1, "signal_bar": 125580, "entry_bar": 125581, "entry_t": 1531494000000, "entry_fill": 112.4, "stop": 112.642, "exit_bar": 125611, "exit_t": 1531693800000, "exit_fill": 112.392, "exit_reason": "opposite_tp", "gross": 7.117691024043692E-5, "swap": -1.35120239746907E-4, "ret": -9.994332950647008E-5}
+{"ev": "trade", "id": 539, "setup": "HS", "dir": -1, "signal_bar": 125580, "entry_bar": 125581, "entry_t": 1531494000000, "entry_fill": 112.4, "stop": 112.642, "exit_bar": 125611, "exit_t": 1531693800000, "exit_fill": 112.392, "exit_reason": "opposite_tp", "gross": 7.117691024043692E-5, "swap": -6.75601198734535E-5, "ret": -3.238320963301658E-5}
 {"ev": "tp", "type": "H", "price": 112.562, "extreme_bar": 125623, "confirm_bar": 125643, "extreme_t": 1531704600000, "confirm_t": 1531722600000}
 {"ev": "tp", "type": "L", "price": 112.228, "extreme_bar": 125675, "confirm_bar": 125713, "extreme_t": 1531751400000, "confirm_t": 1531785600000}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 1568, "bar": 125713, "t": 1531785600000, "neckline": 112.562, "stop": 112.228}
@@ -7242,7 +7242,7 @@
 {"ev": "tp", "type": "H", "price": 112.621, "extreme_bar": 126006, "confirm_bar": 126020, "extreme_t": 1532049300000, "confirm_t": 1532061900000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1573, "bar": 126020, "t": 1532061900000, "neckline": 112.051, "stop": 112.621}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1573, "bar": 126051, "t": 1532089800000, "neckline": 112.051, "stop": 112.621}
-{"ev": "trade", "id": 541, "setup": "HS", "dir": -1, "signal_bar": 126051, "entry_bar": 126052, "entry_t": 1532090700000, "entry_fill": 111.99, "stop": 112.621, "exit_bar": 126112, "exit_t": 1532317500000, "exit_fill": 110.9, "exit_reason": "time", "gross": 0.009780687238280688, "swap": -1.3512023974690703E-4, "ret": 0.009609566998533782}
+{"ev": "trade", "id": 541, "setup": "HS", "dir": -1, "signal_bar": 126051, "entry_bar": 126052, "entry_t": 1532090700000, "entry_fill": 111.99, "stop": 112.621, "exit_bar": 126112, "exit_t": 1532317500000, "exit_fill": 110.9, "exit_reason": "time", "gross": 0.009780687238280688, "swap": -6.756011987345351E-5, "ret": 0.009677127118407236}
 {"ev": "tp", "type": "L", "price": 110.75, "extreme_bar": 126103, "confirm_bar": 126132, "extreme_t": 1532309400000, "confirm_t": 1532335500000}
 {"ev": "tp", "type": "H", "price": 111.543, "extreme_bar": 126168, "confirm_bar": 126196, "extreme_t": 1532367900000, "confirm_t": 1532393100000}
 {"ev": "tp", "type": "L", "price": 111.058, "extreme_bar": 126198, "confirm_bar": 126211, "extreme_t": 1532394900000, "confirm_t": 1532406600000}
@@ -7378,7 +7378,7 @@
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1602, "bar": 127995, "t": 1534530600000, "neckline": 110.593, "stop": 110.329}
 {"ev": "tp", "type": "H", "price": 110.66, "extreme_bar": 127996, "confirm_bar": 128016, "extreme_t": 1534531500000, "confirm_t": 1534722300000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1604, "bar": 128016, "t": 1534722300000, "neckline": 110.329, "stop": 110.66}
-{"ev": "trade", "id": 552, "setup": "DB", "dir": 1, "signal_bar": 127995, "entry_bar": 127996, "entry_t": 1534531500000, "entry_fill": 110.615, "stop": 110.329, "exit_bar": 128017, "exit_t": 1534723200000, "exit_fill": 110.483, "exit_reason": "opposite_tp", "gross": -0.0011940407935219178, "swap": 8.131811641747654E-5, "ret": -0.0011487226771044413}
+{"ev": "trade", "id": 552, "setup": "DB", "dir": 1, "signal_bar": 127995, "entry_bar": 127996, "entry_t": 1534531500000, "entry_fill": 110.615, "stop": 110.329, "exit_bar": 128017, "exit_t": 1534723200000, "exit_fill": 110.483, "exit_reason": "opposite_tp", "gross": -0.0011940407935219178, "swap": 4.065905820873827E-5, "ret": -0.0011893817353131795}
 {"ev": "tp", "type": "L", "price": 110.413, "extreme_bar": 128017, "confirm_bar": 128036, "extreme_t": 1534723200000, "confirm_t": 1534740300000}
 {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 1604, "bar": 128036, "t": 1534740300000, "neckline": 110.329, "stop": 110.66, "cause": "new_tp"}
 {"ev": "tp", "type": "H", "price": 110.684, "extreme_bar": 128045, "confirm_bar": 128068, "extreme_t": 1534748400000, "confirm_t": 1534769100000}
@@ -7721,7 +7721,7 @@
 {"ev": "tp", "type": "L", "price": 112.719, "extreme_bar": 133239, "confirm_bar": 133252, "extreme_t": 1541151000000, "confirm_t": 1541162700000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1676, "bar": 133252, "t": 1541162700000, "neckline": 113.103, "stop": 112.719}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 1676, "bar": 133265, "t": 1541174400000, "neckline": 113.103, "stop": 112.719}
-{"ev": "trade", "id": 587, "setup": "IHS", "dir": 1, "signal_bar": 133265, "entry_bar": 133266, "entry_t": 1541175300000, "entry_fill": 113.219, "stop": 112.719, "exit_bar": 133326, "exit_t": 1541405700000, "exit_fill": 113.189, "exit_reason": "time", "gross": -2.6500830514444455E-4, "swap": 9.501674655446283E-5, "ret": -2.059915585899817E-4}
+{"ev": "trade", "id": 587, "setup": "IHS", "dir": 1, "signal_bar": 133265, "entry_bar": 133266, "entry_t": 1541175300000, "entry_fill": 113.219, "stop": 112.719, "exit_bar": 133326, "exit_t": 1541405700000, "exit_fill": 113.189, "exit_reason": "time", "gross": -2.6500830514444455E-4, "swap": 4.750837327723142E-5, "ret": -2.5349993186721313E-4}
 {"ev": "tp", "type": "H", "price": 113.447, "extreme_bar": 133417, "confirm_bar": 133421, "extreme_t": 1541487600000, "confirm_t": 1541491200000}
 {"ev": "tp", "type": "L", "price": 113.101, "extreme_bar": 133430, "confirm_bar": 133446, "extreme_t": 1541499300000, "confirm_t": 1541513700000}
 {"ev": "tp", "type": "H", "price": 113.504, "extreme_bar": 133464, "confirm_bar": 133466, "extreme_t": 1541529900000, "confirm_t": 1541531700000}
@@ -8060,7 +8060,7 @@
 {"ev": "setup", "kind": "discard", "setup": "HS", "id": 1748, "bar": 138888, "t": 1548449100000, "neckline": 109.531, "stop": 109.91, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 1747, "bar": 138888, "t": 1548449100000, "neckline": 109.531, "stop": 109.91}
 {"ev": "tp", "type": "L", "price": 109.264, "extreme_bar": 138904, "confirm_bar": 138948, "extreme_t": 1548636300000, "confirm_t": 1548675900000}
-{"ev": "trade", "id": 620, "setup": "DT", "dir": -1, "signal_bar": 138888, "entry_bar": 138889, "entry_t": 1548450000000, "entry_fill": 109.518, "stop": 109.91, "exit_bar": 138949, "exit_t": 1548676800000, "exit_fill": 109.494, "exit_reason": "opposite_tp", "gross": 2.1916607396918448E-4, "swap": -1.6251750002087962E-4, "ret": 2.0648573948304854E-5}
+{"ev": "trade", "id": 620, "setup": "DT", "dir": -1, "signal_bar": 138888, "entry_bar": 138889, "entry_t": 1548450000000, "entry_fill": 109.518, "stop": 109.91, "exit_bar": 138949, "exit_t": 1548676800000, "exit_fill": 109.494, "exit_reason": "opposite_tp", "gross": 2.1916607396918448E-4, "swap": -8.125875001043981E-5, "ret": 1.0190732395874466E-4}
 {"ev": "tp", "type": "H", "price": 109.525, "extreme_bar": 138949, "confirm_bar": 138959, "extreme_t": 1548676800000, "confirm_t": 1548685800000}
 {"ev": "tp", "type": "L", "price": 109.16, "extreme_bar": 138967, "confirm_bar": 138981, "extreme_t": 1548693000000, "confirm_t": 1548705600000}
 {"ev": "tp", "type": "H", "price": 109.398, "extreme_bar": 138982, "confirm_bar": 138999, "extreme_t": 1548706500000, "confirm_t": 1548721800000}
@@ -8685,7 +8685,7 @@
 {"ev": "tp", "type": "L", "price": 108.158, "extreme_bar": 148439, "confirm_bar": 148459, "extreme_t": 1560497400000, "confirm_t": 1560515400000}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 1891, "bar": 148459, "t": 1560515400000, "neckline": 108.535, "stop": 108.158}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1891, "bar": 148474, "t": 1560528900000, "neckline": 108.535, "stop": 108.158}
-{"ev": "trade", "id": 677, "setup": "DB", "dir": 1, "signal_bar": 148474, "entry_bar": 148475, "entry_t": 1560529800000, "entry_fill": 108.542, "stop": 108.158, "exit_bar": 148535, "exit_t": 1560756600000, "exit_fill": 108.58, "exit_reason": "time", "gross": 3.5003362522448175E-4, "swap": 1.0871537669144917E-4, "ret": 4.227490019159309E-4}
+{"ev": "trade", "id": 677, "setup": "DB", "dir": 1, "signal_bar": 148474, "entry_bar": 148475, "entry_t": 1560529800000, "entry_fill": 108.542, "stop": 108.158, "exit_bar": 148535, "exit_t": 1560756600000, "exit_fill": 108.58, "exit_reason": "time", "gross": 3.5003362522448175E-4, "swap": 5.4357688345724585E-5, "ret": 3.6839131357020634E-4}
 {"ev": "tp", "type": "H", "price": 108.724, "extreme_bar": 148550, "confirm_bar": 148556, "extreme_t": 1560770100000, "confirm_t": 1560775500000}
 {"ev": "tp", "type": "L", "price": 108.524, "extreme_bar": 148559, "confirm_bar": 148564, "extreme_t": 1560778200000, "confirm_t": 1560782700000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 1892, "bar": 148564, "t": 1560782700000, "neckline": 108.724, "stop": 108.524}
@@ -8887,7 +8887,7 @@
 {"ev": "tp", "type": "H", "price": 107.282, "extreme_bar": 151821, "confirm_bar": 151822, "extreme_t": 1564750800000, "confirm_t": 1564751700000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 1937, "bar": 151822, "t": 1564751700000, "neckline": 106.607, "stop": 107.282}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 1937, "bar": 151828, "t": 1564757100000, "neckline": 106.607, "stop": 107.282}
-{"ev": "trade", "id": 694, "setup": "HS", "dir": -1, "signal_bar": 151828, "entry_bar": 151829, "entry_t": 1564758000000, "entry_fill": 106.545, "stop": 107.282, "exit_bar": 151889, "exit_t": 1564984800000, "exit_fill": 105.973, "exit_reason": "time", "gross": 0.005383086432827943, "swap": -1.4881886988389332E-4, "ret": 0.00519826756294405}
+{"ev": "trade", "id": 694, "setup": "HS", "dir": -1, "signal_bar": 151828, "entry_bar": 151829, "entry_t": 1564758000000, "entry_fill": 106.545, "stop": 107.282, "exit_bar": 151889, "exit_t": 1564984800000, "exit_fill": 105.973, "exit_reason": "time", "gross": 0.005383086432827943, "swap": -7.440943494194666E-5, "ret": 0.005272676997885997}
 {"ev": "tp", "type": "L", "price": 105.785, "extreme_bar": 151878, "confirm_bar": 151902, "extreme_t": 1564974900000, "confirm_t": 1564996500000}
 {"ev": "tp", "type": "H", "price": 106.351, "extreme_bar": 151903, "confirm_bar": 151932, "extreme_t": 1564997400000, "confirm_t": 1565023500000}
 {"ev": "tp", "type": "L", "price": 105.519, "extreme_bar": 151953, "confirm_bar": 151966, "extreme_t": 1565042400000, "confirm_t": 1565054100000}
@@ -8930,7 +8930,7 @@
 {"ev": "tp", "type": "L", "price": 105.801, "extreme_bar": 152704, "confirm_bar": 152738, "extreme_t": 1565891100000, "confirm_t": 1565921700000}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 1946, "bar": 152738, "t": 1565921700000, "neckline": 106.348, "stop": 105.801}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 1946, "bar": 152765, "t": 1565946000000, "neckline": 106.348, "stop": 105.801}
-{"ev": "trade", "id": 698, "setup": "DB", "dir": 1, "signal_bar": 152765, "entry_bar": 152766, "entry_t": 1565946900000, "entry_fill": 106.464, "stop": 105.801, "exit_bar": 152826, "exit_t": 1566173700000, "exit_fill": 106.373, "exit_reason": "time", "gross": -8.551145293823888E-4, "swap": 9.501674655446283E-5, "ret": -7.960977828279259E-4}
+{"ev": "trade", "id": 698, "setup": "DB", "dir": 1, "signal_bar": 152765, "entry_bar": 152766, "entry_t": 1565946900000, "entry_fill": 106.464, "stop": 105.801, "exit_bar": 152826, "exit_t": 1566173700000, "exit_fill": 106.373, "exit_reason": "time", "gross": -8.551145293823888E-4, "swap": 4.750837327723142E-5, "ret": -8.436061561051573E-4}
 {"ev": "tp", "type": "H", "price": 106.696, "extreme_bar": 152871, "confirm_bar": 152881, "extreme_t": 1566214200000, "confirm_t": 1566223200000}
 {"ev": "tp", "type": "L", "price": 106.457, "extreme_bar": 152884, "confirm_bar": 152901, "extreme_t": 1566225900000, "confirm_t": 1566241200000}
 {"ev": "tp", "type": "H", "price": 106.691, "extreme_bar": 152923, "confirm_bar": 152933, "extreme_t": 1566261000000, "confirm_t": 1566270000000}
@@ -9232,7 +9232,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 2012, "bar": 157586, "t": 1572012900000, "neckline": 108.706, "stop": 108.51}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 2012, "bar": 157592, "t": 1572018300000, "neckline": 108.706, "stop": 108.51}
 {"ev": "tp", "type": "H", "price": 108.773, "extreme_bar": 157596, "confirm_bar": 157612, "extreme_t": 1572021900000, "confirm_t": 1572036300000}
-{"ev": "trade", "id": 731, "setup": "DB", "dir": 1, "signal_bar": 157592, "entry_bar": 157593, "entry_t": 1572019200000, "entry_fill": 108.749, "stop": 108.51, "exit_bar": 157613, "exit_t": 1572210000000, "exit_fill": 108.74, "exit_reason": "opposite_tp", "gross": -8.276280644202472E-5, "swap": 8.131811641747654E-5, "ret": -3.744469002454818E-5}
+{"ev": "trade", "id": 731, "setup": "DB", "dir": 1, "signal_bar": 157592, "entry_bar": 157593, "entry_t": 1572019200000, "entry_fill": 108.749, "stop": 108.51, "exit_bar": 157613, "exit_t": 1572210000000, "exit_fill": 108.74, "exit_reason": "opposite_tp", "gross": -8.276280644202472E-5, "swap": 4.065905820873827E-5, "ret": -7.810374823328644E-5}
 {"ev": "tp", "type": "L", "price": 108.654, "extreme_bar": 157612, "confirm_bar": 157628, "extreme_t": 1572036300000, "confirm_t": 1572223500000}
 {"ev": "tp", "type": "H", "price": 108.792, "extreme_bar": 157635, "confirm_bar": 157660, "extreme_t": 1572229800000, "confirm_t": 1572252300000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2013, "bar": 157660, "t": 1572252300000, "neckline": 108.654, "stop": 108.792}
@@ -9263,7 +9263,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2019, "bar": 158072, "t": 1572623100000, "neckline": 108.26, "stop": 107.918}
 {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 2019, "bar": 158077, "t": 1572627600000, "neckline": 108.26, "stop": 107.918, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 2018, "bar": 158077, "t": 1572627600000, "neckline": 108.26, "stop": 107.918}
-{"ev": "trade", "id": 733, "setup": "DB", "dir": 1, "signal_bar": 158077, "entry_bar": 158078, "entry_t": 1572628500000, "entry_fill": 108.29, "stop": 107.918, "exit_bar": 158138, "exit_t": 1572858900000, "exit_fill": 108.361, "exit_reason": "time", "gross": 6.554320316246334E-4, "swap": 6.761948628049024E-5, "ret": 6.870515179051237E-4}
+{"ev": "trade", "id": 733, "setup": "DB", "dir": 1, "signal_bar": 158077, "entry_bar": 158078, "entry_t": 1572628500000, "entry_fill": 108.29, "stop": 107.918, "exit_bar": 158138, "exit_t": 1572858900000, "exit_fill": 108.361, "exit_reason": "time", "gross": 6.554320316246334E-4, "swap": 3.380974314024512E-5, "ret": 6.532417747648785E-4}
 {"ev": "tp", "type": "H", "price": 109.242, "extreme_bar": 158277, "confirm_bar": 158296, "extreme_t": 1572984000000, "confirm_t": 1573001100000}
 {"ev": "tp", "type": "L", "price": 108.906, "extreme_bar": 158321, "confirm_bar": 158358, "extreme_t": 1573023600000, "confirm_t": 1573056900000}
 {"ev": "tp", "type": "H", "price": 109.136, "extreme_bar": 158359, "confirm_bar": 158359, "extreme_t": 1573057800000, "confirm_t": 1573057800000}
@@ -9458,7 +9458,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2060, "bar": 161396, "t": 1576827900000, "neckline": 109.404, "stop": 109.256}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 2060, "bar": 161428, "t": 1576856700000, "neckline": 109.404, "stop": 109.256}
 {"ev": "tp", "type": "H", "price": 109.538, "extreme_bar": 161459, "confirm_bar": 161465, "extreme_t": 1577057400000, "confirm_t": 1577062800000}
-{"ev": "trade", "id": 751, "setup": "IHS", "dir": 1, "signal_bar": 161428, "entry_bar": 161429, "entry_t": 1576857600000, "entry_fill": 109.45, "stop": 109.256, "exit_bar": 161466, "exit_t": 1577063700000, "exit_fill": 109.425, "exit_reason": "opposite_tp", "gross": -2.284408919130084E-4, "swap": 6.761948628049024E-5, "ret": -1.9682140563251815E-4}
+{"ev": "trade", "id": 751, "setup": "IHS", "dir": 1, "signal_bar": 161428, "entry_bar": 161429, "entry_t": 1576857600000, "entry_fill": 109.45, "stop": 109.256, "exit_bar": 161466, "exit_t": 1577063700000, "exit_fill": 109.425, "exit_reason": "opposite_tp", "gross": -2.284408919130084E-4, "swap": 3.380974314024512E-5, "ret": -2.3063114877276328E-4}
 {"ev": "tp", "type": "L", "price": 109.325, "extreme_bar": 161620, "confirm_bar": 161628, "extreme_t": 1577202300000, "confirm_t": 1577209500000}
 {"ev": "tp", "type": "H", "price": 109.424, "extreme_bar": 161644, "confirm_bar": 161670, "extreme_t": 1577223900000, "confirm_t": 1577250900000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 2061, "bar": 161670, "t": 1577250900000, "neckline": 109.325, "stop": 109.424}
@@ -9479,7 +9479,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2065, "bar": 161850, "t": 1577463300000, "neckline": 109.443, "stop": 109.591}
 {"ev": "trade", "id": 753, "setup": "DB", "dir": 1, "signal_bar": 161848, "entry_bar": 161849, "entry_t": 1577462400000, "entry_fill": 109.586, "stop": 109.443, "exit_bar": 161851, "exit_t": 1577464200000, "exit_fill": 109.479, "exit_reason": "opposite_tp", "gross": -9.768790861991723E-4, "swap": 0.0, "ret": -0.0010128790861991723}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 2065, "bar": 161862, "t": 1577474100000, "neckline": 109.443, "stop": 109.591}
-{"ev": "trade", "id": 754, "setup": "DT", "dir": -1, "signal_bar": 161862, "entry_bar": 161863, "entry_t": 1577475000000, "entry_fill": 109.435, "stop": 109.591, "exit_bar": 161923, "exit_t": 1577701800000, "exit_fill": 109.129, "exit_reason": "time", "gross": 0.0028000969961551403, "swap": -1.2142160960992072E-4, "ret": 0.0026426753865452196}
+{"ev": "trade", "id": 754, "setup": "DT", "dir": -1, "signal_bar": 161862, "entry_bar": 161863, "entry_t": 1577475000000, "entry_fill": 109.435, "stop": 109.591, "exit_bar": 161923, "exit_t": 1577701800000, "exit_fill": 109.129, "exit_reason": "time", "gross": 0.0028000969961551403, "swap": -6.071080480496036E-5, "ret": 0.00270338619135018}
 {"ev": "tp", "type": "L", "price": 109.066, "extreme_bar": 161894, "confirm_bar": 161934, "extreme_t": 1577675700000, "confirm_t": 1577711700000}
 {"ev": "tp", "type": "H", "price": 109.228, "extreme_bar": 161935, "confirm_bar": 161937, "extreme_t": 1577712600000, "confirm_t": 1577714400000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 2066, "bar": 161937, "t": 1577714400000, "neckline": 109.066, "stop": 109.228}
@@ -9524,7 +9524,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2073, "bar": 162707, "t": 1578666600000, "neckline": 109.495, "stop": 109.689}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 2073, "bar": 162714, "t": 1578672900000, "neckline": 109.495, "stop": 109.689}
 {"ev": "tp", "type": "L", "price": 109.432, "extreme_bar": 162718, "confirm_bar": 162742, "extreme_t": 1578676500000, "confirm_t": 1578870900000}
-{"ev": "trade", "id": 760, "setup": "DT", "dir": -1, "signal_bar": 162714, "entry_bar": 162715, "entry_t": 1578673800000, "entry_fill": 109.475, "stop": 109.689, "exit_bar": 162743, "exit_t": 1578871800000, "exit_fill": 109.586, "exit_reason": "opposite_tp", "gross": -0.0010134164410815726, "swap": -1.2142160960992072E-4, "ret": -0.0011708380506914933}
+{"ev": "trade", "id": 760, "setup": "DT", "dir": -1, "signal_bar": 162714, "entry_bar": 162715, "entry_t": 1578673800000, "entry_fill": 109.475, "stop": 109.689, "exit_bar": 162743, "exit_t": 1578871800000, "exit_fill": 109.586, "exit_reason": "opposite_tp", "gross": -0.0010134164410815726, "swap": -6.071080480496036E-5, "ret": -0.001110127245886533}
 {"ev": "tp", "type": "H", "price": 110.212, "extreme_bar": 162844, "confirm_bar": 162847, "extreme_t": 1578962700000, "confirm_t": 1578965400000}
 {"ev": "tp", "type": "L", "price": 109.885, "extreme_bar": 162874, "confirm_bar": 162879, "extreme_t": 1578989700000, "confirm_t": 1578994200000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2074, "bar": 162879, "t": 1578994200000, "neckline": 110.212, "stop": 109.885}
@@ -9816,7 +9816,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2138, "bar": 166991, "t": 1584073800000, "neckline": 106.099, "stop": 104.502}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 2138, "bar": 167012, "t": 1584092700000, "neckline": 106.099, "stop": 104.502}
 {"ev": "tp", "type": "H", "price": 108.501, "extreme_bar": 167052, "confirm_bar": 167057, "extreme_t": 1584128700000, "confirm_t": 1584306000000}
-{"ev": "trade", "id": 793, "setup": "IHS", "dir": 1, "signal_bar": 167012, "entry_bar": 167013, "entry_t": 1584093600000, "entry_fill": 106.268, "stop": 104.502, "exit_bar": 167058, "exit_t": 1584306900000, "exit_fill": 106.742, "exit_reason": "opposite_tp", "gross": 0.0044505026278128575, "swap": 4.0222226006517634E-5, "ret": 0.004454724853819376}
+{"ev": "trade", "id": 793, "setup": "IHS", "dir": 1, "signal_bar": 167012, "entry_bar": 167013, "entry_t": 1584093600000, "entry_fill": 106.268, "stop": 104.502, "exit_bar": 167058, "exit_t": 1584306900000, "exit_fill": 106.742, "exit_reason": "opposite_tp", "gross": 0.0044505026278128575, "swap": 2.0111113003258817E-5, "ret": 0.004434613740816116}
 {"ev": "tp", "type": "L", "price": 105.727, "extreme_bar": 167066, "confirm_bar": 167070, "extreme_t": 1584314100000, "confirm_t": 1584317700000}
 {"ev": "tp", "type": "H", "price": 107.567, "extreme_bar": 167077, "confirm_bar": 167092, "extreme_t": 1584324000000, "confirm_t": 1584337500000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 2139, "bar": 167092, "t": 1584337500000, "neckline": 105.727, "stop": 107.567}
@@ -9984,7 +9984,7 @@
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 2171, "bar": 169931, "t": 1587756600000, "neckline": 107.401, "stop": 107.759}
 {"ev": "tp", "type": "L", "price": 107.368, "extreme_bar": 169933, "confirm_bar": 169937, "extreme_t": 1587758400000, "confirm_t": 1587934800000}
 {"ev": "setup", "kind": "activate", "setup": "DB", "id": 2172, "bar": 169937, "t": 1587934800000, "neckline": 107.759, "stop": 107.368}
-{"ev": "trade", "id": 809, "setup": "HS", "dir": -1, "signal_bar": 169931, "entry_bar": 169932, "entry_t": 1587757500000, "entry_fill": 107.397, "stop": 107.759, "exit_bar": 169938, "exit_t": 1587935700000, "exit_fill": 107.623, "exit_reason": "opposite_tp", "gross": -0.0021021308085166887, "swap": -3.9229828788002915E-5, "ret": -0.002177360637304692}
+{"ev": "trade", "id": 809, "setup": "HS", "dir": -1, "signal_bar": 169931, "entry_bar": 169932, "entry_t": 1587757500000, "entry_fill": 107.397, "stop": 107.759, "exit_bar": 169938, "exit_t": 1587935700000, "exit_fill": 107.623, "exit_reason": "opposite_tp", "gross": -0.0021021308085166887, "swap": -1.9614914394001457E-5, "ret": -0.00215774572291069}
 {"ev": "tp", "type": "H", "price": 107.603, "extreme_bar": 169937, "confirm_bar": 169943, "extreme_t": 1587934800000, "confirm_t": 1587940200000}
 {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 2172, "bar": 169943, "t": 1587940200000, "neckline": 107.759, "stop": 107.368, "cause": "new_tp"}
 {"ev": "tp", "type": "L", "price": 107.405, "extreme_bar": 169945, "confirm_bar": 169949, "extreme_t": 1587942000000, "confirm_t": 1587945600000}
@@ -10148,7 +10148,7 @@
 {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 2206, "bar": 172305, "t": 1590757200000, "neckline": 107.316, "stop": 107.083, "cause": "not_taken"}
 {"ev": "setup", "kind": "signal", "setup": "DB", "id": 2205, "bar": 172305, "t": 1590757200000, "neckline": 107.316, "stop": 107.083}
 {"ev": "tp", "type": "H", "price": 107.894, "extreme_bar": 172335, "confirm_bar": 172363, "extreme_t": 1590784200000, "confirm_t": 1590982200000}
-{"ev": "trade", "id": 829, "setup": "DB", "dir": 1, "signal_bar": 172305, "entry_bar": 172306, "entry_t": 1590758100000, "entry_fill": 107.335, "stop": 107.083, "exit_bar": 172364, "exit_t": 1590983100000, "exit_fill": 107.633, "exit_reason": "opposite_tp", "gross": 0.00277250745123731, "swap": -1.4572294541427573E-5, "ret": 0.0027219351566958824}
+{"ev": "trade", "id": 829, "setup": "DB", "dir": 1, "signal_bar": 172305, "entry_bar": 172306, "entry_t": 1590758100000, "entry_fill": 107.335, "stop": 107.083, "exit_bar": 172364, "exit_t": 1590983100000, "exit_fill": 107.633, "exit_reason": "opposite_tp", "gross": 0.00277250745123731, "swap": -7.286147270713786E-6, "ret": 0.0027292213039665962}
 {"ev": "tp", "type": "L", "price": 107.376, "extreme_bar": 172381, "confirm_bar": 172389, "extreme_t": 1590998400000, "confirm_t": 1591005600000}
 {"ev": "tp", "type": "H", "price": 108.848, "extreme_bar": 172541, "confirm_bar": 172545, "extreme_t": 1591142400000, "confirm_t": 1591146000000}
 {"ev": "tp", "type": "L", "price": 108.422, "extreme_bar": 172548, "confirm_bar": 172571, "extreme_t": 1591148700000, "confirm_t": 1591169400000}
@@ -10364,7 +10364,7 @@
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 2252, "bar": 175671, "t": 1594996200000, "neckline": 107.097, "stop": 107.279}
 {"ev": "setup", "kind": "signal", "setup": "HS", "id": 2252, "bar": 175675, "t": 1594999800000, "neckline": 107.097, "stop": 107.279}
 {"ev": "tp", "type": "L", "price": 106.939, "extreme_bar": 175693, "confirm_bar": 175700, "extreme_t": 1595016000000, "confirm_t": 1595195100000}
-{"ev": "trade", "id": 850, "setup": "HS", "dir": -1, "signal_bar": 175675, "entry_bar": 175676, "entry_t": 1595000700000, "entry_fill": 107.08, "stop": 107.279, "exit_bar": 175701, "exit_t": 1595196000000, "exit_fill": 107.099, "exit_reason": "opposite_tp", "gross": -1.7742168980014147E-4, "swap": -3.922982878800292E-5, "ret": -2.526515185881444E-4}
+{"ev": "trade", "id": 850, "setup": "HS", "dir": -1, "signal_bar": 175675, "entry_bar": 175676, "entry_t": 1595000700000, "entry_fill": 107.08, "stop": 107.279, "exit_bar": 175701, "exit_t": 1595196000000, "exit_fill": 107.099, "exit_reason": "opposite_tp", "gross": -1.7742168980014147E-4, "swap": -1.961491439400146E-5, "ret": -2.3303660419414293E-4}
 {"ev": "tp", "type": "H", "price": 107.538, "extreme_bar": 175712, "confirm_bar": 175712, "extreme_t": 1595205900000, "confirm_t": 1595205900000}
 {"ev": "tp", "type": "L", "price": 107.035, "extreme_bar": 175767, "confirm_bar": 175769, "extreme_t": 1595255400000, "confirm_t": 1595257200000}
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2253, "bar": 175769, "t": 1595257200000, "neckline": 107.538, "stop": 107.035}
@@ -10418,7 +10418,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2263, "bar": 176617, "t": 1596193200000, "neckline": 104.86, "stop": 104.546}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 2263, "bar": 176619, "t": 1596195000000, "neckline": 104.86, "stop": 104.546}
 {"ev": "tp", "type": "H", "price": 106.431, "extreme_bar": 176671, "confirm_bar": 176673, "extreme_t": 1596414600000, "confirm_t": 1596416400000}
-{"ev": "trade", "id": 855, "setup": "IHS", "dir": 1, "signal_bar": 176619, "entry_bar": 176620, "entry_t": 1596195900000, "entry_fill": 104.955, "stop": 104.546, "exit_bar": 176674, "exit_t": 1596417300000, "exit_fill": 105.994, "exit_reason": "opposite_tp", "gross": 0.009850801870458555, "swap": -1.4572294541427571E-5, "ret": 0.009800229575917129}
+{"ev": "trade", "id": 855, "setup": "IHS", "dir": 1, "signal_bar": 176619, "entry_bar": 176620, "entry_t": 1596195900000, "entry_fill": 104.955, "stop": 104.546, "exit_bar": 176674, "exit_t": 1596417300000, "exit_fill": 105.994, "exit_reason": "opposite_tp", "gross": 0.009850801870458555, "swap": -7.2861472707137855E-6, "ret": 0.009807515723187842}
 {"ev": "tp", "type": "L", "price": 105.58, "extreme_bar": 176704, "confirm_bar": 176711, "extreme_t": 1596444300000, "confirm_t": 1596450600000}
 {"ev": "tp", "type": "H", "price": 106.471, "extreme_bar": 176724, "confirm_bar": 176737, "extreme_t": 1596462300000, "confirm_t": 1596474000000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2264, "bar": 176737, "t": 1596474000000, "neckline": 105.58, "stop": 106.471}
@@ -10612,7 +10612,7 @@
 {"ev": "tp", "type": "H", "price": 106.264, "extreme_bar": 179482, "confirm_bar": 179501, "extreme_t": 1599808500000, "confirm_t": 1599825600000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2305, "bar": 179501, "t": 1599825600000, "neckline": 106.078, "stop": 106.264}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 2305, "bar": 179525, "t": 1599847200000, "neckline": 106.078, "stop": 106.264}
-{"ev": "trade", "id": 873, "setup": "DT", "dir": -1, "signal_bar": 179525, "entry_bar": 179526, "entry_t": 1599848100000, "entry_fill": 106.056, "stop": 106.264, "exit_bar": 179586, "exit_t": 1600074900000, "exit_fill": 106.0, "exit_reason": "time", "gross": 5.281623844813117E-4, "swap": -3.9229828788002915E-5, "ret": 4.5293255569330877E-4}
+{"ev": "trade", "id": 873, "setup": "DT", "dir": -1, "signal_bar": 179525, "entry_bar": 179526, "entry_t": 1599848100000, "entry_fill": 106.056, "stop": 106.264, "exit_bar": 179586, "exit_t": 1600074900000, "exit_fill": 106.0, "exit_reason": "time", "gross": 5.281623844813117E-4, "swap": -1.9614914394001457E-5, "ret": 4.725474700873102E-4}
 {"ev": "tp", "type": "L", "price": 105.909, "extreme_bar": 179583, "confirm_bar": 179586, "extreme_t": 1600072200000, "confirm_t": 1600074900000}
 {"ev": "tp", "type": "H", "price": 106.049, "extreme_bar": 179588, "confirm_bar": 179591, "extreme_t": 1600076700000, "confirm_t": 1600079400000}
 {"ev": "setup", "kind": "activate", "setup": "HS", "id": 2306, "bar": 179591, "t": 1600079400000, "neckline": 105.909, "stop": 106.049}
@@ -10683,7 +10683,7 @@
 {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2321, "bar": 180444, "t": 1601019900000, "neckline": 105.543, "stop": 105.239}
 {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 2321, "bar": 180467, "t": 1601040600000, "neckline": 105.543, "stop": 105.239}
 {"ev": "tp", "type": "H", "price": 105.7, "extreme_bar": 180470, "confirm_bar": 180496, "extreme_t": 1601043300000, "confirm_t": 1601066700000}
-{"ev": "trade", "id": 882, "setup": "IHS", "dir": 1, "signal_bar": 180467, "entry_bar": 180468, "entry_t": 1601041500000, "entry_fill": 105.552, "stop": 105.239, "exit_bar": 180497, "exit_t": 1601240400000, "exit_fill": 105.448, "exit_reason": "opposite_tp", "gross": -9.85782070350581E-4, "swap": -1.4572294541427571E-5, "ret": -0.0010363543648920085}
+{"ev": "trade", "id": 882, "setup": "IHS", "dir": 1, "signal_bar": 180467, "entry_bar": 180468, "entry_t": 1601041500000, "entry_fill": 105.552, "stop": 105.239, "exit_bar": 180497, "exit_t": 1601240400000, "exit_fill": 105.448, "exit_reason": "opposite_tp", "gross": -9.85782070350581E-4, "swap": -7.2861472707137855E-6, "ret": -0.0010290682176212949}
 {"ev": "tp", "type": "L", "price": 105.448, "extreme_bar": 180497, "confirm_bar": 180497, "extreme_t": 1601240400000, "confirm_t": 1601240400000}
 {"ev": "tp", "type": "H", "price": 105.691, "extreme_bar": 180501, "confirm_bar": 180509, "extreme_t": 1601244000000, "confirm_t": 1601251200000}
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2322, "bar": 180509, "t": 1601251200000, "neckline": 105.448, "stop": 105.691}
@@ -10767,7 +10767,7 @@
 {"ev": "setup", "kind": "activate", "setup": "DT", "id": 2343, "bar": 181426, "t": 1602249300000, "neckline": 105.825, "stop": 105.949}
 {"ev": "setup", "kind": "signal", "setup": "DT", "id": 2343, "bar": 181427, "t": 1602250200000, "neckline": 105.825, "stop": 105.949}
 {"ev": "tp", "type": "L", "price": 105.579, "extreme_bar": 181451, "confirm_bar": 181457, "extreme_t": 1602271800000, "confirm_t": 1602450000000}
-{"ev": "trade", "id": 891, "setup": "DT", "dir": -1, "signal_bar": 181427, "entry_bar": 181428, "entry_t": 1602251100000, "entry_fill": 105.812, "stop": 105.949, "exit_bar": 181458, "exit_t": 1602450900000, "exit_fill": 105.833, "exit_reason": "opposite_tp", "gross": -1.984455108215628E-4, "swap": -3.922982878800291E-5, "ret": -2.7367533960956575E-4}
+{"ev": "trade", "id": 891, "setup": "DT", "dir": -1, "signal_bar": 181427, "entry_bar": 181428, "entry_t": 1602251100000, "entry_fill": 105.812, "stop": 105.949, "exit_bar": 181458, "exit_t": 1602450900000, "exit_fill": 105.833, "exit_reason": "opposite_tp", "gross": -1.984455108215628E-4, "swap": -1.9614914394001454E-5, "ret": -2.540604252155643E-4}
 {"ev": "tp", "type": "H", "price": 105.798, "extreme_bar": 181459, "confirm_bar": 181463, "extreme_t": 1602451800000, "confirm_t": 1602455400000}
 {"ev": "tp", "type": "L", "price": 105.432, "extreme_bar": 181486, "confirm_bar": 181501, "extreme_t": 1602476100000, "confirm_t": 1602489600000}
 {"ev": "tp", "type": "H", "price": 105.615, "extreme_bar": 181503, "confirm_bar": 181513, "extreme_t": 1602491400000, "confirm_t": 1602500400000}
