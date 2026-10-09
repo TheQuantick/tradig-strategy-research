@@ -26,7 +26,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 ## 5. Python engine (specs market-data, swing-pattern-detection, trade-execution; design D6)
 
 - [x] 5.1 `engine/bars.py`: load the parquet bars, filter weekends and zero-volume bars on both sides, aggregate 1h, 4h and 1d anchored at 17:00 New York. Verify: tests for a normal Tuesday (six 4h bars), a daylight-saving day, a Sunday open and a holiday flat bar.
-- [ ] 5.2 `engine/costs.py`: trade return, commission, swaps (held through R when entry < R ≤ exit) and the daily marked-to-market series. Verify: tests that daily returns sum to the trade return within 1e-12, and the entry-at-rollover and exit-at-rollover cases.
+- [x] 5.2 `engine/costs.py`: trade return, commission, swaps (held through R when entry < R ≤ exit) and the daily marked-to-market series. Verify: tests that daily returns sum to the trade return within 1e-12, and the entry-at-rollover and exit-at-rollover cases.
 - [ ] 5.3 `engine/swings.py`: σ, θ and confirmed turning points. Verify: the swing vectors pass; no turning point is visible before its confirmation bar (a test that truncates the data at each bar and compares).
 - [ ] 5.4 `engine/setups.py`: the four setups, entry signals and cancellation. Verify: the setup vectors pass, including the activation-bar signal, each cancellation cause and the strict H&S head.
 - [ ] 5.5 `engine/execution.py`: fills, stop sides, exits, one position per pair, the same-bar exit and entry, the study window and the end-of-data close; event logs in the shared format. Verify: all trade vectors pass.
