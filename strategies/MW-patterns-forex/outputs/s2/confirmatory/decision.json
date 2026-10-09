@@ -1,0 +1,62 @@
+{
+ "freeze_tag": "mw-s2-freeze",
+ "freeze_hash": "bcb80797e16b00604638f14a5084134113b3eff5",
+ "head": "bcb80797e16b00604638f14a5084134113b3eff5",
+ "pairs": [
+  "EURUSD",
+  "GBPUSD",
+  "EURGBP",
+  "EURJPY",
+  "AUDUSD",
+  "NZDUSD",
+  "AUDJPY",
+  "NZDJPY",
+  "USDCAD",
+  "USDCHF"
+ ],
+ "study_start_ny": "2014-01-01T00:00",
+ "end_ny": "2026-09-30T17:00",
+ "n_rep": 10000,
+ "note": "S2-A on 15m, 1h and 4h decides; 1d and S2-B are extra results.",
+ "decision": {
+  "15m": {
+   "p": 0.42145785421457854,
+   "rank": 2,
+   "threshold": 0.025,
+   "passed": false,
+   "mean": -0.00026084996231427775,
+   "go": false,
+   "power": {
+    "se": 0.30904262323717147,
+    "mde_at_strictest": 0.917753515335366,
+    "mde_at_threshold": 0.8658092450281147
+   }
+  },
+  "1h": {
+   "p": 0.537046295370463,
+   "rank": 3,
+   "threshold": 0.05,
+   "passed": false,
+   "mean": -0.00034823263690661254,
+   "go": false,
+   "power": {
+    "se": 0.25875863989198217,
+    "mde_at_strictest": 0.7684268561298607,
+    "mde_at_threshold": 0.6433968530348961
+   }
+  },
+  "4h": {
+   "p": 0.07729227077292271,
+   "rank": 1,
+   "threshold": 0.016666666666666666,
+   "passed": false,
+   "mean": 0.00012382104650096864,
+   "go": false,
+   "power": {
+    "se": 0.24595526314799226,
+    "mde_at_strictest": 0.7304050975391626,
+    "mde_at_threshold": 0.7304050975391626
+   }
+  }
+ }
+}

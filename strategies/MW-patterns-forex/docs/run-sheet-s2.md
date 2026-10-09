@@ -67,3 +67,25 @@ No timeframe has a breakout on the last bar.
 - **Seeds:** base 20261009. Timeframe k of (15m, 1h, 4h, 1d) uses base + 100k for the bootstrap, + 1 for S2-A's random filters and + 2 for S2-B's. The per-pair tests add 10 + the pair's index.
 - **Before the freeze, S2 code ran on USDJPY only.** The guard in `analysis/s2_study.py` refuses any other pair until the tag exists.
 - The tag's hash is recorded below after tagging, and in every output of the confirmatory run.
+- **Freeze hash: `bcb80797e16b00604638f14a5084134113b3eff5`** (tag `mw-s2-freeze`).
+
+## Confirmatory run (task 8.2)
+
+- **Dirty-tree check (2026-10-09):** with a scratch change in `engine/__init__.py`, `analysis/s2_confirmatory.py` stopped with "REFUSED: uncommitted changes in the strategy folder" before reading any pooled bars, and wrote no output. The change was reverted.
+- **Run (2026-10-09, 17:48-17:52 UTC):** `uv run python -m analysis.s2_confirmatory`, run once from the freeze commit (HEAD = tag), 3 minutes 15 seconds.
+  - **Outputs** are in `outputs/s2/confirmatory/`: `decision.json`, and per timeframe `tests.json`, `trades.csv` and `daily.csv`. Every output carries the freeze hash. The 15m trade list (15 MB) is not committed; it is regenerated exactly from the freeze.
+  - **Reproducibility:** a rerun with the same seeds gave identical decision, test files and trade lists. For the rerun, the outputs were moved aside so the tree was clean, and it wrote into a scratch folder.
+  - **Deviations:** no problem occurred, nothing was re-run for a fix, and `docs/deviations-s2.md` has no post-freeze entry.
+- **Note on one warning:** the run printed a "invalid value" warning during 1d. It comes from three per-pair 1d tests (EURUSD, USDCAD, USDCHF), where S2-A took only 4-5 trades. In 2 to 5 of the 10,000 bootstrap resamples, no resampled day held one of those trades, so the series was all zeros and its Sharpe undefined. Such resamples count as "not better", which raises those per-pair p-values by at most 0.0005. The pooled tests have no undefined values, and 1d is an extra result.
+
+### Result: S2-A is NO-GO on 15m, 1h and 4h
+
+| Timeframe | S2-A trades (share of crossovers) | S2-A net mean per trade | S2-0 net mean per trade | p_sharpe | p_rf | p | Holm threshold | Result |
+|---|---|---|---|---|---|---|---|---|
+| 15m | 6,889 (9.5%) | −0.02608% | −0.02199% | 0.0000 | 0.4215 | 0.4215 | 0.0250 | NO-GO |
+| 1h | 1,717 (9.7%) | −0.03482% | −0.02608% | 0.0763 | 0.5370 | 0.5370 | 0.0500 | NO-GO |
+| 4h | 469 (10.3%) | +0.01238% | −0.07596% | 0.0041 | 0.0773 | 0.0773 | 0.0167 | NO-GO |
+
+- **15m and 1h:** S2-A loses money per trade, so check 1 fails. On 15m it beats S2-0 on Sharpe (p_sharpe 0.0000) only because it trades less in a losing strategy; random filters with the same counts do as well (p_rf 0.4215).
+- **4h:** S2-A's net mean per trade is positive (+0.01238%), and it beats S2-0 on Sharpe (0.039 against −0.621, p_sharpe 0.0041). But random filters with the same long and short counts reach that Sharpe 7.7% of the time (p_rf 0.0773), so p = 0.0773 does not pass its Holm threshold of 0.0167.
+- **Power:** the smallest Sharpe improvement over S2-0 detectable 80% of the time at the strictest threshold (0.0167) is 0.92 (15m), 0.77 (1h) and 0.73 (4h). The observed 4h improvement is 0.66.

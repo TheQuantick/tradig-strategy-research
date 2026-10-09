@@ -44,8 +44,8 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 8. Freeze and confirmatory run (spec s2-reference-validation, s2-go-decision; design D9)
 
-- [ ] 8.1 Freeze: write the end date 2026-09-30 into `docs/run-sheet-s2.md`, commit everything listed in D9, tag `mw-s2-freeze`, and record the hash. Verify: `git status` is clean, the tag exists, the data manifest matches the files on disk, and the frozen-S1 diff is empty.
-- [ ] 8.2 `analysis/s2_confirmatory.py`: refuse a dirty tree, record the freeze hash in every output, run the three versions on the ten pooled pairs × four timeframes, then the controls, the bootstrap, the decision for S2-A on 15m, 1h and 4h, and the extra results. Run it once. Verify: on a dirty tree it stops before reading pooled bars (test with a scratch change, then revert); every output carries the freeze hash; a rerun with the same seeds gives identical p-values; any problem is logged in `docs/deviations-s2.md` before anything is re-run.
+- [x] 8.1 Freeze: write the end date 2026-09-30 into `docs/run-sheet-s2.md`, commit everything listed in D9, tag `mw-s2-freeze`, and record the hash. Verify: `git status` is clean, the tag exists, the data manifest matches the files on disk, and the frozen-S1 diff is empty.
+- [x] 8.2 `analysis/s2_confirmatory.py`: refuse a dirty tree, record the freeze hash in every output, run the three versions on the ten pooled pairs × four timeframes, then the controls, the bootstrap, the decision for S2-A on 15m, 1h and 4h, and the extra results. Run it once. Verify: on a dirty tree it stops before reading pooled bars (test with a scratch change, then revert); every output carries the freeze hash; a rerun with the same seeds gives identical p-values; any problem is logged in `docs/deviations-s2.md` before anything is re-run.
 
 ## 9. Report (design D10)
 
