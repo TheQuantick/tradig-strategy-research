@@ -6,8 +6,8 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 1. Setup (design D1)
 
-- [ ] 1.1 Commit `docs/directive-s2.md`, the two S2 idea notes and this change on a new branch, so the directive has a hash before any S2 code. Verify: `git log -1 -- docs/directive-s2.md` shows the commit.
-- [ ] 1.2 Create the empty S2 files and folders of D1 (`tests/vectors/s2/`, `outputs/s2/`, `docs/run-sheet-s2.md`, `docs/deviations-s2.md`). Verify: the paths exist, and the frozen-file diff in the header is empty.
+- [x] 1.1 Commit `docs/directive-s2.md`, the two S2 idea notes and this change on a new branch, so the directive has a hash before any S2 code. Verify: `git log -1 -- docs/directive-s2.md` shows the commit.
+- [x] 1.2 Create the empty S2 files and folders of D1 (`tests/vectors/s2/`, `outputs/s2/`, `docs/run-sheet-s2.md`, `docs/deviations-s2.md`). Verify: the paths exist, and the frozen-file diff in the header is empty.
 
 ## 2. Test vectors (spec s2-reference-validation; design D7, D8)
 
