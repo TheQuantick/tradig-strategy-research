@@ -119,7 +119,10 @@ def rollover_times(pair: str, sessions: pd.DatetimeIndex) -> np.ndarray:
 def build_table(pair: str, bars15: pd.DataFrame, rates: pd.DataFrame, probe: ProbeResult) -> pd.DataFrame:
     """One row per trading session with bars: rollover time, swap days, long/short pips, ref_bid."""
     t = bars15["time_ms"].to_numpy(dtype="int64")
-    sessions = pd.DatetimeIndex(np.unique(session_date(t)))
+    # sessions of the bars: a bar opening at 17:00 New York starts the next session (not session_date,
+    # which is for instants such as rollovers)
+    ny = pd.DatetimeIndex(pd.to_datetime(t, unit="ms", utc=True)).tz_convert(NY)
+    sessions = pd.DatetimeIndex(np.unique((ny + pd.Timedelta(hours=7)).tz_localize(None).normalize()))
     r = rollover_times(pair, sessions)
     # ref_bid: bid close of the last 15-minute bar that ends at or before the rollover
     idx = np.searchsorted(t + SLOT_MS, r, side="right") - 1
