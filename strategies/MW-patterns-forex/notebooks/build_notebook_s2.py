@@ -67,6 +67,14 @@ decision_file = json.loads((CONF / "decision.json").read_text())
 tests = {tf: json.loads((CONF / tf / "tests.json").read_text()) for tf in TFS}
 dev = {tf: json.loads((DEV / tf / "tests.json").read_text()) for tf in TFS}
 pct = lambda x: None if x is None else round(100 * x, 5)
+# Categorical slots 1-3 of the reference palette, validated on the light surface (S2-B's aqua is below 3:1,
+# so it is also dashed, and every figure has a legend and a table of final values).
+VERS = ("S2-0", "S2-A", "S2-B")
+STYLE = {"S2-0": {"color": "#2a78d6", "lw": 1.3, "ls": "-"}, "S2-A": {"color": "#eb6834", "lw": 1.3, "ls": "-"},
+         "S2-B": {"color": "#1baf7a", "lw": 1.3, "ls": (0, (4, 2))}}
+INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+FIG = ROOT / "outputs/figures/s2"
+FIG.mkdir(parents=True, exist_ok=True)
 pd.set_option("display.width", 200)
 """)
 
@@ -191,12 +199,63 @@ code("""
 fig, axes = plt.subplots(2, 2, figsize=(12, 7), sharex=True)
 for ax, tf in zip(axes.ravel(), TFS):
     d = pd.read_csv(CONF / tf / "daily.csv", index_col=0, parse_dates=True)
-    for v, c in (("S2-0", "#898781"), ("S2-A", "#1f6feb"), ("S2-B", "#d29922")):
-        ax.plot(d.index, 100 * d[v].cumsum(), label=v, color=c, lw=1.2)
+    for v in VERS:
+        ax.plot(d.index, 100 * d[v].cumsum(), label=v, **STYLE[v])
     ax.axhline(0, color="#52514e", lw=0.6)
     ax.set_title(tf); ax.set_ylabel("cumulative %")
 axes[0, 0].legend(frameon=False)
 fig.tight_layout()
+""")
+
+md("""
+### Cumulative net P&L per instrument and timeframe
+
+Each panel is one instrument: the ten pooled pairs, then USDJPY, the development pair (from its own run, never in
+the decision). The lines are the running sum of the daily marked-to-market net returns, in % of the 100,000 USD
+notional, after spread, commission and swaps. Each panel has its own vertical scale, so compare shapes within a
+panel, and use the table below for levels across panels. Figures are saved to `outputs/figures/s2/`.
+""")
+code("""
+def instrument_daily(tf):
+    conf = pd.read_csv(CONF / tf / "daily.csv", index_col=0, parse_dates=True)
+    dev_d = pd.read_csv(DEV / tf / "daily.csv", index_col=0, parse_dates=True)
+    pairs = decision_file["pairs"]
+    out = {p: conf[[f"{p}_{v}" for v in VERS]].set_axis(VERS, axis=1) for p in pairs}
+    out["USDJPY"] = dev_d[[f"USDJPY_{v}" for v in VERS]].set_axis(VERS, axis=1)
+    return out
+
+final_rows = []
+for tf in TFS:
+    data = instrument_daily(tf)
+    fig, axes = plt.subplots(3, 4, figsize=(15, 9.5), sharex=True)
+    for ax, (pair, d) in zip(axes.ravel(), data.items()):
+        cum = 100 * d.cumsum()
+        for v in VERS:
+            ax.plot(cum.index, cum[v], label=v, **STYLE[v])
+        ax.axhline(0, color=INK_2, lw=0.6)
+        ax.grid(axis="y", color=GRID, lw=0.6)
+        ax.set_title(pair + (" (development pair)" if pair == "USDJPY" else ""), fontsize=10, color=INK, loc="left")
+        ax.tick_params(labelsize=8, colors=INK_2)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        final_rows.append({"timeframe": tf, "instrument": pair, **{f"{v} %": round(cum[v].iloc[-1], 2) for v in VERS}})
+    axes[1, 3].tick_params(labelbottom=True)  # the panel below it holds the legend
+    legend_ax = axes.ravel()[-1]
+    legend_ax.axis("off")
+    legend_ax.legend(*axes.ravel()[0].get_legend_handles_labels(), loc="center", frameon=False, fontsize=11,
+                     title=f"{tf} bars, cumulative net P&L, % of notional")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("%", fontsize=9, color=INK_2)
+    fig.suptitle(f"S2 cumulative net P&L per instrument, {tf}, 2014-01 to 2026-09", fontsize=13, color=INK, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / f"cum_pnl_per_instrument_{tf}.png", dpi=130)
+    plt.show()
+""")
+md("**Final cumulative net P&L (% of notional) per instrument and timeframe**, the values each panel ends at:")
+code("""
+final = pd.DataFrame(final_rows)
+final.to_csv(FIG / "cum_pnl_final_per_instrument.csv", index=False)
+final.pivot(index="instrument", columns="timeframe", values=[f"{v} %" for v in VERS]).reindex(columns=TFS, level=1)
 """)
 
 md("## USDJPY, the development pair (never in the decision)")
