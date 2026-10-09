@@ -34,7 +34,7 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 ## 6. Validation (spec s2-reference-validation; design D7)
 
 - [x] 6.1 Run Python and Java in BARS mode on USDJPY 15m, 1h and 4h, 2015-2020, and compare. Verify: the same breakouts, counted crossovers, re-crosses, filter decisions and trades for all three versions; fills within 0.1 pip and returns within 1e-8; every listed edge case present, extending the sample a year earlier at a time if not. Results go to `outputs/s2/validation/`.
-- [ ] 6.2 Run the Java reference in TICKS mode on the same sample, 4h and 1h. Verify: the per-trade return gap against BARS mode is recorded per timeframe in `outputs/s2/validation/`.
+- [x] 6.2 Run the Java reference in TICKS mode on the same sample, 4h and 1h. Verify: the per-trade return gap against BARS mode is recorded per timeframe in `outputs/s2/validation/`.
 
 ## 7. Controls, statistics and the USDJPY run (spec s2-go-decision; design D5)
 
