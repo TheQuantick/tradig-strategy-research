@@ -53,3 +53,17 @@ No timeframe has a breakout on the last bar.
 | 4h | 449 | 44 (9.8%) | 446 | 0.2877 | 0.3982 | 0.3982 |
 | 1d | 73 | 6 (8.2%) | 71 | 0.7325 | 0.4618 | 0.7325 |
 - **6.2 (2026-10-09):** TICKS mode on USDJPY 4h and 1h, 2015-2020, for each version. The tester's orders reproduce the BARS trades in count and direction: 4h 212 / 23 / 210, 1h 874 / 90 / 868 (S2-0 / S2-A / S2-B). Every BARS stop is a tester stop. Mean return gap is about −1e-5 per trade (about −0.1 pip). All non-zero gaps are stop fills, the largest 3.9 pips on 4h and 10.1 pips on 1h. Details in `outputs/s2/validation/README.md`.
+
+## Freeze (task 8.1)
+
+- **Date:** 2026-10-09. **End date: 2026-09-30**, the same as S1. The last bar is the one ending 2026-09-30 17:00 New York, and the bars already end there.
+- **Frozen commit:** tagged `mw-s2-freeze`. It holds:
+  - `docs/directive-s2.md` and the OpenSpec change `s2-trend-pattern-filter-go-nogo` (proposal, four specs, design, tasks);
+  - the S2 Python code: `engine/s2.py`, `engine/s2_signals.py`, `engine/s2_daily.py`, and `analysis/s2_controls.py`, `s2_decision.py`, `s2_study.py`, `s2_validation.py`, `s2_breakout_check.py`, `s2_confirmatory.py`;
+  - the frozen S1 code it imports, unchanged since `mw-s1-freeze`;
+  - the Java reference `java/src/MwS2Reference.java`, the S2 test vectors (`tests/vectors/s2/`) and the tests;
+  - the data manifest (all 34 entries checked against the files on disk on 2026-10-09);
+  - the validation evidence (`outputs/s2/validation/`) and the USDJPY development run (`outputs/s2/usdjpy/`).
+- **Seeds:** base 20261009. Timeframe k of (15m, 1h, 4h, 1d) uses base + 100k for the bootstrap, + 1 for S2-A's random filters and + 2 for S2-B's. The per-pair tests add 10 + the pair's index.
+- **Before the freeze, S2 code ran on USDJPY only.** The guard in `analysis/s2_study.py` refuses any other pair until the tag exists.
+- The tag's hash is recorded below after tagging, and in every output of the confirmatory run.
