@@ -248,6 +248,50 @@
   "swaps/USDCHF_swaps.parquet": {
    "sha256": "86f340ed88b28d6bee19b1ef8503cc318e71a9f693c23709d3b60adec4fdbb02",
    "rows": 4129
+  },
+  "swaps/EURUSD_swaps.csv": {
+   "sha256": "4a3e9eca7cbfec96dd9c65e4948e918f7174da34a932dda7d7201631dcc472fc",
+   "rows": 4144
+  },
+  "swaps/USDJPY_swaps.csv": {
+   "sha256": "693453813e44e7d0092dcb7291567e8f81dcfcedcbde369d95f6dc44f19fcbf2",
+   "rows": 4142
+  },
+  "swaps/GBPUSD_swaps.csv": {
+   "sha256": "87ea0ba8a9a907d20e33053c7e0fdf5ded9ce09a290ca0f464178ab66f5855e0",
+   "rows": 4141
+  },
+  "swaps/EURGBP_swaps.csv": {
+   "sha256": "aff74620a5dfbe6c3478c6bac0e18e55bdb09c95d3821d1acc20ffec427032e6",
+   "rows": 4143
+  },
+  "swaps/EURJPY_swaps.csv": {
+   "sha256": "e0732a4162579ecaaef5e513560e6ee3dd8597f338e1f3a4e0ef0d0efe1990c2",
+   "rows": 4132
+  },
+  "swaps/AUDUSD_swaps.csv": {
+   "sha256": "a3a9d5a2e617552871e304592c0aa1554d540cad0b2302195b99a5a13f38da21",
+   "rows": 4143
+  },
+  "swaps/NZDUSD_swaps.csv": {
+   "sha256": "0cf26929548d2de3e64f48b6d2a221d1dd549cd6ee9c02fb9e761744ae1d607c",
+   "rows": 4141
+  },
+  "swaps/AUDJPY_swaps.csv": {
+   "sha256": "964e062d7a750dfa66e8871d1900c13620cb38371368f6bc0a283c4629307de7",
+   "rows": 4134
+  },
+  "swaps/NZDJPY_swaps.csv": {
+   "sha256": "ccbec0f10a5db7ab929401dc58c68179f66d5bea7f7c95c4a83c806d30fc72e6",
+   "rows": 4130
+  },
+  "swaps/USDCAD_swaps.csv": {
+   "sha256": "2c6190861693678d70c8c229bc412c74ba960671c6d5a9fd950ec4d1b9a0158e",
+   "rows": 4141
+  },
+  "swaps/USDCHF_swaps.csv": {
+   "sha256": "9183e07d904ce7fb6055f3236032eb5d65dd21cb6b8aa55995c7b5959cd43fb8",
+   "rows": 4129
   }
  },
  "swap_probe": {

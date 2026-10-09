@@ -34,7 +34,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 6. Java reference (spec reference-validation; design D5)
 
-- [ ] 6.1 Write `java/src/MwS1Reference.java` from the specs, independently of the Python code: candles via history, filter, aggregation, swings, setups and the BARS-mode ledger, with logs in the shared format. Verify: a self-check reading `tests/vectors/` passes every vector at start-up.
+- [x] 6.1 Write `java/src/MwS1Reference.java` from the specs, independently of the Python code: candles via history, filter, aggregation, swings, setups and the BARS-mode ledger, with logs in the shared format. Verify: a self-check reading `tests/vectors/` passes every vector at start-up.
 - [ ] 6.2 Add TICKS mode: market orders at the next open and stop-loss orders at the stop level. Verify: on one USDJPY week, the tester's orders match the reference's own trade log in count and direction.
 
 ## 7. Validation (spec reference-validation; design D8)

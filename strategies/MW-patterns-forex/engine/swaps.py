@@ -13,7 +13,7 @@ swaps are rebuilt:
   s_short = (r_quote - r_base - m) / 100 x n / 365, stored in pips with ref_bid,
   the bid close of the last 15-minute bar before the rollover.
 
-Run: uv run python -m engine.swaps        (all eleven pairs -> data/swaps/{PAIR}_swaps.parquet)
+Run: uv run python -m engine.swaps        (all eleven pairs -> data/swaps/{PAIR}_swaps.parquet and .csv)
 """
 
 from __future__ import annotations
@@ -161,7 +161,10 @@ def main(argv=None):
         table = build_table(pair, filter_15m(load_15m(pair, args.data)), rates, probe)
         path = out_dir / f"{pair}_swaps.parquet"
         table.to_parquet(path, index=False)
-        manifest["files"][str(path.relative_to(args.data))] = {"sha256": sha256(path), "rows": len(table)}
+        csv_path = out_dir / f"{pair}_swaps.csv"  # the same table for the Java reference
+        table.to_csv(csv_path, index=False, float_format="%.17g")
+        for f in (path, csv_path):
+            manifest["files"][str(f.relative_to(args.data))] = {"sha256": sha256(f), "rows": len(table)}
         probes[pair] = probe.__dict__ | {"rollover_utc_times": list(probe.rollover_utc_times)}
         print(f"{pair}: markup {probe.markup_pct:.3f}%/yr, triple on weekday {probe.triple_weekday}, "
               f"probe times {probe.rollover_utc_times}, {len(table)} rollovers")
