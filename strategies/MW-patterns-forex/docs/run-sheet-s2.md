@@ -35,3 +35,20 @@ No timeframe has a breakout on the last bar.
 ## Validation (tasks 6.1, 6.2)
 
 - **6.1 (2026-10-09):** BARS-mode match on USDJPY 15m, 1h and 4h, 2015-01-01 to 2020-12-31, the S1 sample. Python and Java agree on every breakout, crossover, filter decision and trade of S2-0, S2-A and S2-B. Every edge case the spec lists is in the sample, so it is not extended. Details and logs in `outputs/s2/validation/README.md`.
+
+## Controls, statistics and the development run (tasks 7.1-7.3)
+
+- **7.1, 7.2 (2026-10-09):** `analysis/s2_controls.py` (random filter, matched momentum control) and `analysis/s2_decision.py` (paired bootstrap, p = max(p_sharpe, p_rf), Holm over 15m, 1h and 4h, power). Tests check:
+  - every random draw keeps each pair's long and short counts;
+  - five random filters re-simulated from the trades with the frozen `daily_series` give the same Sharpe on USDJPY 4h;
+  - the momentum tie rule, and the spec's Holm scenarios;
+  - reproducibility with a fixed seed;
+  - p_sharpe averages 0.5 when S2-A and S2-0 have the same distribution.
+- **7.3 USDJPY, development pair (2026-10-09):** `uv run python -m analysis.s2_study usdjpy`, outputs in `outputs/s2/usdjpy/`. The pre-freeze guard refuses EURUSD. USDJPY never enters the decision.
+
+| Timeframe | S2-0 trades | S2-A trades (share) | S2-B trades | p_sharpe | p_rf | p |
+|---|---|---|---|---|---|---|
+| 15m | 6,980 | 684 (9.8%) | 6,909 | 0.9490 | 0.7565 | 0.9490 |
+| 1h | 1,752 | 174 (9.9%) | 1,735 | 0.4337 | 0.0975 | 0.4337 |
+| 4h | 449 | 44 (9.8%) | 446 | 0.2877 | 0.3982 | 0.3982 |
+| 1d | 73 | 6 (8.2%) | 71 | 0.7325 | 0.4618 | 0.7325 |
