@@ -114,3 +114,18 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 - **7.1 (2026-10-08):** Python and Java aggregated USDJPY bars identical over the whole window: 1h 82,609 bars, 4h 20,659, 1d 3,449. Details in `outputs/validation/README.md`.
 - **7.2 (2026-10-08):** BARS-mode trade-by-trade match on USDJPY 15m, 1h and 4h. The 2019-2020 sample matched but had no stop filled on a gap; by the D8 rule it was extended a year earlier at a time, and 2015-01-01 to 2020-12-31 is the final sample: 922, 229 and 62 trades, all matching, with every edge case present. **Python results may now be used for decisions.** Details and logs in `outputs/validation/`.
 - **Swap-table bug found and fixed (2026-10-08):** `engine/swaps.py` derived the trading sessions from bar open times with the rule for instants (17:00 ends a session), so the bar opening at Sunday 17:00 created a Sunday session and a rollover at the week's open: every position held over a weekend paid one extra day of swap. Both engines read the same table, so the 7.2 match could not catch it; the daily series did (no bars on a Sunday session). Fixed to the bar rule (a bar opening at 17:00 starts the next session): USDJPY now has 3,449 rollovers, Monday to Friday, one per daily bar. Tables rebuilt, tests pass (new test), and the 7.2 comparison rerun on 2015-2020: still a match on 15m, 1h and 4h.
+
+## Development pair (task 8.3)
+
+### 8.3 USDJPY, all four timeframes (2026-10-08)
+
+- **Run:** `uv run python -m analysis.study usdjpy`; entries 2014-01-01 to 2026-09-30 (end date), 10,000 random-direction replications and 10,000 bootstrap resamples per timeframe, seeds from base 20261007 (timeframe k: base + 100k for method B, +1 method A, +2 bootstrap). Outputs in `outputs/usdjpy/{tf}/` (S1 and S3 trades, daily series, tests.json). No pooled pair was run.
+- **Fix found on the way:** an S3 or S1 position closed at the last bar's close (17:00 New York on the end date) was filed under the next session in the daily series; an exit filled at a bar's close now belongs to the session it ends (`engine/costs.py`, new test). Daily series sum to the trade returns for S1 and S3 on every timeframe.
+- **Results (development pair, reported on its own, not part of the GO rule):**
+
+| TF | S1 trades | S1 net mean/trade | S3 net mean/trade | p_rd | p_A | p_S3mean | p_S3sharpe | p_TF |
+|---|---|---|---|---|---|---|---|---|
+| 15m | 1,970 | −0.009% | −0.005% | 0.612 | 0.801 | 0.743 | 0.480 | 0.743 |
+| 1h | 501 | +0.006% | +0.003% | 0.338 | 0.349 | 0.454 | 0.503 | 0.503 |
+| 4h | 126 | −0.056% | +0.014% | 0.602 | 0.720 | 0.758 | 0.773 | 0.773 |
+| 1d | 28 | +0.487% | +0.148% | 0.374 | 0.173 | 0.221 | 0.331 | 0.374 |
