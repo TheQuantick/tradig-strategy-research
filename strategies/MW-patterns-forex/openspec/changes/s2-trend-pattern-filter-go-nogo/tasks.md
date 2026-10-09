@@ -28,7 +28,7 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 5. Java reference (spec s2-reference-validation; design D6)
 
-- [ ] 5.1 Write `java/src/MwS2Reference.java` from the specs, independently of the Python S2 code, reusing the frozen `MwS1Reference` classes for bars, θ and breakouts. It has its own bar-by-bar ledger for the three versions and logs in the shared format. Verify: a self-check reading `tests/vectors/s2/` passes every vector at start-up, and `git diff mw-s1-freeze -- java/src/MwS1Reference.java` is empty.
+- [x] 5.1 Write `java/src/MwS2Reference.java` from the specs, independently of the Python S2 code, reusing the frozen `MwS1Reference` classes for bars, θ and breakouts. It has its own bar-by-bar ledger for the three versions and logs in the shared format. Verify: a self-check reading `tests/vectors/s2/` passes every vector at start-up, and `git diff mw-s1-freeze -- java/src/MwS1Reference.java` is empty.
 - [ ] 5.2 Add TICKS mode: market orders at the next open and stop-loss orders at the stop level. Verify: on one USDJPY week, the tester's orders match the reference's own trade log in count and direction for each version.
 
 ## 6. Validation (spec s2-reference-validation; design D7)
