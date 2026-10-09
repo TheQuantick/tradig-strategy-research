@@ -20,11 +20,11 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 4. Python engine (spec s2-trade-execution; design D3, D4, D8)
 
-- [ ] 4.1 `engine/s2.py`, signals pass: integer closes, the 50 × S20 vs 20 × S50 comparison, counted crossovers and re-crosses, and Wilder's ATR with the bar-14 seed. Verify: the tie, re-cross and ATR vectors pass.
-- [ ] 4.2 `engine/s2.py`, filters: the 20-bar window and the S2-0, S2-A and S2-B decisions. Verify: the window-edge, crossover-bar breakout and S2-B veto vectors pass.
-- [ ] 4.3 `engine/s2.py`, trade pass: one trade per counted crossover in the study window, with entry fill, fixed stop, stop trigger and fill, exit at the next counted crossover's open, and the end-of-data close; versions as masks. Verify: all trade vectors pass for all three versions.
-- [ ] 4.4 A test-only bar-by-bar state machine for one version at a time. Verify: on every vector and on USDJPY 15m, 1h and 4h (2014-2026), it gives exactly the same trades as the mask approach of 4.3 for S2-0, S2-A and S2-B.
-- [ ] 4.5 Per-trade daily triples (D4) from the frozen `engine/costs.py` helpers, and a pooled daily series for any mask. Verify: each trade's daily values sum to its trade return within 1e-12, and the series for the all-true mask equals `daily_series` on S2-0's trades.
+- [x] 4.1 `engine/s2.py`, signals pass: integer closes, the 50 × S20 vs 20 × S50 comparison, counted crossovers and re-crosses, and Wilder's ATR with the bar-14 seed. Verify: the tie, re-cross and ATR vectors pass.
+- [x] 4.2 `engine/s2.py`, filters: the 20-bar window and the S2-0, S2-A and S2-B decisions. Verify: the window-edge, crossover-bar breakout and S2-B veto vectors pass.
+- [x] 4.3 `engine/s2.py`, trade pass: one trade per counted crossover in the study window, with entry fill, fixed stop, stop trigger and fill, exit at the next counted crossover's open, and the end-of-data close; versions as masks. Verify: all trade vectors pass for all three versions.
+- [x] 4.4 A test-only bar-by-bar state machine for one version at a time. Verify: on every vector and on USDJPY 15m, 1h and 4h (2014-2026), it gives exactly the same trades as the mask approach of 4.3 for S2-0, S2-A and S2-B.
+- [x] 4.5 Per-trade daily triples (D4) from the frozen `engine/costs.py` helpers, and a pooled daily series for any mask. Verify: each trade's daily values sum to its trade return within 1e-12, and the series for the all-true mask equals `daily_series` on S2-0's trades.
 
 ## 5. Java reference (spec s2-reference-validation; design D6)
 
