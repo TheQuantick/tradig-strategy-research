@@ -85,8 +85,7 @@ public class MwS1Reference implements IStrategy {
                         + " tf=" + timeframe + " trades=" + r.trades.size() + " tps=" + r.tps.size() + " out=" + out);
                 context.stop();
             } else {
-                console.getErr().println("TICKS mode not implemented yet");
-                context.stop();
+                startTicks(console);
             }
         } catch (Exception e) {
             console.getErr().println("REFERENCE_FAILED " + e);
@@ -95,11 +94,166 @@ public class MwS1Reference implements IStrategy {
         }
     }
 
-    @Override public void onTick(Instrument instrument, ITick tick) { }
+    // ------------------------------------------------------------------ TICKS mode
+    /*
+     * Entries depend only on bid closes, never on fills, so TICKS mode replays the BARS-mode trades of the
+     * window with real tester orders: a market order at the first tick at or after the entry bar's open,
+     * carrying a stop-loss order at the stop level (JForex checks a buy's stop against the bid and a sell's
+     * against the ask); an opposite-turning-point or time exit closes the order at the first tick at or after
+     * its exit bar's open; a stop is left to the tester. If a BARS stop has not triggered in the tester by the
+     * end of the BARS stop bar, the order is closed at the first tick after it. Fill prices are captured
+     * when the fill is confirmed, because the tester later shifts an order's open price to apply swaps. Orders still open at the end of the
+     * window are closed on the last tick. Each order is logged with its fills, commission and USD P&L.
+     */
+    public double notionalUsd = 100_000;
+
+    private final List<long[]> schedule = new ArrayList<>(); // {time, kind (0 entry, 1 exit), trade index}
+    private List<Map<String, Object>> barsTrades;
+    private final Map<Integer, com.dukascopy.api.IOrder> orders = new LinkedHashMap<>();
+    private final List<Map<String, Object>> tickLog = new ArrayList<>();
+    private final Map<Integer, Double> fills = new LinkedHashMap<>();
+    private int nextEvent;
+    private long lastTick;
+
+    private void startTicks(IConsole console) throws IOException {
+        String pair = instrument.name().replace("/", "");
+        Result r = runFromCsv(csvDir, pair, timeframe, swapsCsv, studyStartNy, endNy, out.replace(".jsonl", "_bars.jsonl"));
+        barsTrades = r.trades;
+        for (int k = 0; k < barsTrades.size(); k++) {
+            Map<String, Object> tr = barsTrades.get(k);
+            schedule.add(new long[] {((Number) tr.get("entry_t")).longValue(), 0, k});
+            String reason = (String) tr.get("exit_reason");
+            long exitT = ((Number) tr.get("exit_t")).longValue();
+            if ("stop".equals(reason)) {
+                // the tester's own stop acts inside the bar; close only if it has not by the bar's end
+                schedule.add(new long[] {exitT + Bars.barMs(timeframe), 1, k});
+            } else if (!"end_of_data".equals(reason)) {
+                schedule.add(new long[] {exitT, 1, k});
+            }
+        }
+        // at the same time an exit goes before an entry
+        schedule.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(b[1], a[1]));
+        console.getOut().println("TICKS_SCHEDULE trades=" + barsTrades.size() + " events=" + schedule.size());
+    }
+
+    private double units(double price) {
+        String base = instrument.getPrimaryJFCurrency().getCurrencyCode();
+        double u = base.equals("USD") ? notionalUsd : notionalUsd / price;
+        return Math.max(1000, Math.round(u / 1000.0) * 1000.0);
+    }
+
+    @Override
+    public void onTick(Instrument instrument, ITick tick) throws com.dukascopy.api.JFException {
+        if (fillMode != FillMode.TICKS || instrument != this.instrument || barsTrades == null) {
+            return;
+        }
+        lastTick = tick.getTime();
+        while (nextEvent < schedule.size() && schedule.get(nextEvent)[0] <= tick.getTime()) {
+            long[] ev = schedule.get(nextEvent++);
+            int k = (int) ev[2];
+            Map<String, Object> tr = barsTrades.get(k);
+            if (ev[1] == 0) {
+                int dir = ((Number) tr.get("dir")).intValue();
+                double stop = ((Number) tr.get("stop")).doubleValue();
+                double amount = units(dir == 1 ? tick.getAsk() : tick.getBid()) / 1_000_000.0;
+                com.dukascopy.api.IEngine.OrderCommand cmd = dir == 1 ? com.dukascopy.api.IEngine.OrderCommand.BUY
+                        : com.dukascopy.api.IEngine.OrderCommand.SELL;
+                orders.put(k, context.getEngine().submitOrder("s1t" + (k + 1), instrument, cmd, amount, 0, 5, stop, 0));
+            } else {
+                com.dukascopy.api.IOrder o = orders.get(k);
+                if (o != null && o.getState() == com.dukascopy.api.IOrder.State.FILLED) {
+                    o.close();
+                }
+            }
+        }
+    }
+
     @Override public void onBar(Instrument instrument, Period period, IBar askBar, IBar bidBar) { }
-    @Override public void onMessage(IMessage message) { }
+
+    @Override
+    public void onMessage(IMessage message) {
+        if (fillMode != FillMode.TICKS || message.getOrder() == null) {
+            return;
+        }
+        com.dukascopy.api.IOrder o = message.getOrder();
+        Integer k = null;
+        for (Map.Entry<Integer, com.dukascopy.api.IOrder> e : orders.entrySet()) {
+            if (e.getValue() == o) {
+                k = e.getKey();
+            }
+        }
+        if (k == null) {
+            return;
+        }
+        if (message.getType() == IMessage.Type.ORDER_FILL_OK) {
+            fills.put(k, o.getOpenPrice());
+            return;
+        }
+        if (message.getType() != IMessage.Type.ORDER_CLOSE_OK) {
+            return;
+        }
+        logOrder(k, o, message.getReasons().contains(IMessage.Reason.ORDER_CLOSED_BY_SL) ? "stop" : "closed");
+    }
+
+    private void logOrder(int k, com.dukascopy.api.IOrder o, String how) {
+        Map<String, Object> tr = barsTrades.get(k);
+        Map<String, Object> e = new LinkedHashMap<>();
+        e.put("ev", "tick_trade");
+        e.put("id", k + 1);
+        e.put("dir", tr.get("dir"));
+        e.put("bars_entry_fill", tr.get("entry_fill"));
+        e.put("bars_exit_fill", tr.get("exit_fill"));
+        e.put("bars_exit_reason", tr.get("exit_reason"));
+        e.put("bars_ret", tr.get("ret"));
+        e.put("bars_swap", tr.get("swap"));
+        e.put("units", o.getAmount() * 1_000_000.0);
+        e.put("fill_time", o.getFillTime());
+        double fill = fills.getOrDefault(k, o.getOpenPrice());
+        e.put("entry_fill", fill);
+        e.put("open_price_after_swaps", o.getOpenPrice());
+        e.put("close_time", o.getCloseTime());
+        e.put("exit_fill", o.getClosePrice());
+        e.put("closed_by", how);
+        e.put("commission_usd", o.getCommissionInUSD());
+        e.put("pnl_usd", o.getProfitLossInUSD());
+        int dir = ((Number) tr.get("dir")).intValue();
+        double gross = dir * Math.log(o.getClosePrice() / fill);
+        e.put("gross", gross);
+        e.put("ret_without_swap", gross - COMMISSION);
+        tickLog.add(e);
+    }
+
     @Override public void onAccount(IAccount account) { }
-    @Override public void onStop() { }
+
+    @Override
+    public void onStop() {
+        if (fillMode != FillMode.TICKS || context == null) {
+            return;
+        }
+        try {
+            for (Map.Entry<Integer, com.dukascopy.api.IOrder> e : orders.entrySet()) {
+                com.dukascopy.api.IOrder o = e.getValue();
+                if (o.getState() == com.dukascopy.api.IOrder.State.FILLED) {
+                    o.close();
+                    logOrder(e.getKey(), o, "end_of_window");
+                }
+            }
+            try (PrintWriter w = writer(out)) {
+                for (Map<String, Object> e : tickLog) {
+                    w.println(Json.write(e));
+                }
+            }
+            int opened = 0;
+            for (com.dukascopy.api.IOrder o : orders.values()) {
+                if (o.getFillTime() > 0) opened++;
+            }
+            context.getConsole().getOut().println("RUN_SUMMARY strategy=MwS1Reference mode=TICKS pair=" + instrument.name()
+                    + " tf=" + timeframe + " bars_trades=" + barsTrades.size() + " orders=" + orders.size()
+                    + " filled=" + opened + " logged=" + tickLog.size() + " out=" + out);
+        } catch (Exception ex) {
+            context.getConsole().getErr().println("TICKS_STOP_FAILED " + ex);
+        }
+    }
 
     // ------------------------------------------------------------------ command line
     public static void main(String[] args) throws Exception {
