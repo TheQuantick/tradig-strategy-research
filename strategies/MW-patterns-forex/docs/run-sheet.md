@@ -129,3 +129,4 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 | 1h | 501 | +0.006% | +0.003% | 0.338 | 0.349 | 0.454 | 0.503 | 0.503 |
 | 4h | 126 | −0.056% | +0.014% | 0.602 | 0.720 | 0.758 | 0.773 | 0.773 |
 | 1d | 28 | +0.487% | +0.148% | 0.374 | 0.173 | 0.221 | 0.331 | 0.374 |
+- **7.3 (2026-10-08):** TICKS mode on USDJPY 4h and 1h, 2015-2020: the tester's orders reproduce the BARS trades (62 and 229), with zero return gap on all but two 1h stops slipped 0.2 and 3.9 pips. Commission follows Dukascopy's equity tier (18 USD per million while equity is at least 50,000 USD, 25 below). The tester's USD P&L is not reproducible to the cent (up to 4.15 USD per trade). Details in `outputs/validation/README.md`.
