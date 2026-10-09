@@ -59,7 +59,8 @@ These are the readings the vectors encode. They were accepted on 2026-10-08 and 
 4. **Cancellation before signal.** On a bar where a new turning point is confirmed after activation, an earlier setup is cancelled even if the same close is beyond its neckline. On the 60th bar, a signal comes first and expiry only applies without one. When several cancellation causes hold, `cause` is the first in the order stop_close, new_tp, expiry.
 5. **Stop fill time.** A stop fill is timestamped at the open of the bar in which it triggers, for the rollover rule and the daily series. With 17:00 New York rollovers on bar boundaries this charges exactly the rollovers the position was held across; for an NZD rollover inside a 4h or 1d bar, a stop in that bar does not pay it.
 6. **Entries before the study start.** A signal whose fill would be before 2014-01-01 00:00 New York is logged with `cause: before_study`, opens no trade, and consumes the setup. An S3 position starts at the first turning point whose confirmation bar opens on or after the study start.
-7. **Exit on the last bar.** A position whose exit would fill at the open after the last bar is closed at the last bar's close and flagged `end_of_data`.
+7. **Exit reasons on one bar.** When a time stop and an opposite turning point fall due at the same open, the fill is the same and the reason logged is `opposite_tp`; a stop in the bar takes precedence over both (spec `trade-execution`).
+8. **Exit on the last bar.** A position whose exit would fill at the open after the last bar is closed at the last bar's close and flagged `end_of_data`.
 
 ## Cases the rules make unreachable
 
