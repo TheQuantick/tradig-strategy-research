@@ -57,5 +57,5 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 10. Report (design D10)
 
-- [ ] 10.1 Build the report notebook from the confirmatory outputs: the GO table per timeframe, all p-values, the power statement, long/short and per-pair secondaries with Holm across pairs, USDJPY, the TICKS-mode gap, trades closed at end of data, and every deviation. Verify: the notebook runs top to bottom from the outputs alone, and each GO/NO-GO matches `analysis/decision.py`.
-- [ ] 10.2 Write `docs/findings.md`: the verdict per timeframe, what it does and does not support (directive naming), the power caveat and the deviations. Verify: every number in it appears in the notebook.
+- [x] 10.1 Build the report notebook from the confirmatory outputs: the GO table per timeframe, all p-values, the power statement, long/short and per-pair secondaries with Holm across pairs, USDJPY, the TICKS-mode gap, trades closed at end of data, and every deviation. Verify: the notebook runs top to bottom from the outputs alone, and each GO/NO-GO matches `analysis/decision.py`.
+- [x] 10.2 Write `docs/findings.md`: the verdict per timeframe, what it does and does not support (directive naming), the power caveat and the deviations. Verify: every number in it appears in the notebook.
