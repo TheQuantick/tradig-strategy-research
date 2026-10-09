@@ -11,7 +11,7 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 2. Test vectors (spec s2-reference-validation; design D7, D8)
 
-- [ ] 2.1 Write the S2 vectors in `tests/vectors/s2/`, derived by hand from the specs: one or more per case in the "Shared test vectors" requirement, each with its bars (or given breakouts) and the expected crossovers, filter decisions per version and trades. Verify: every case in the requirement is covered by a named vector, and each expected value is checked by hand against `docs/directive-s2.md`.
+- [x] 2.1 Write the S2 vectors in `tests/vectors/s2/`, derived by hand from the specs: one or more per case in the "Shared test vectors" requirement, each with its bars (or given breakouts) and the expected crossovers, filter decisions per version and trades. Verify: every case in the requirement is covered by a named vector, and each expected value is checked by hand against `docs/directive-s2.md`.
 
 ## 3. Python breakouts (spec s2-pattern-signals; design D2)
 
