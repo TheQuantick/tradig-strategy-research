@@ -51,6 +51,9 @@ The vectors required by spec `reference-validation` are stored once as JSON (bar
 
 ### D3. Bar export: a Java exporter on JForex history
 
+**Outcome (2026-10-08, run sheet 3.1):** the history API could not deliver 2013-2014: Dukascopy's datafeed rate-limited this machine's address. The user exported JForex's 15-minute bid/ask candles to CSV (`/media/mchiuminatto/sdisk/dukascopy`), and `engine/build_bars.py` converts them unchanged; the Java reference reads the same CSVs. A 1-minute export summed to 15 minutes was tried first and dropped: minutes without ticks carry the previous price, which JForex's tick-built 15-minute candles ignore. `BarExporter` stays as the tool behind the 2.1 check. The rest of this section is the original plan.
+
+
 `BarExporter` runs as a short headless tester job. In `onStart` it reads 15-minute bid and ask candles through the history API with no filter, month by month, from 2013-07-01 to the end date, and writes one CSV per pair, side and year with UTC open times. A Python step converts them to parquet and writes the checksum manifest. Filtering (weekends, zero volume) is done afterwards by the shared rule in spec `market-data`, so the raw export keeps everything.
 
 - *Why history candles rather than tester-built bars:* the candles are the same source the Java reference will read (D5), and fetching history needs no tick download for the whole range.
@@ -61,6 +64,7 @@ The vectors required by spec `reference-validation` are stored once as JSON (bar
 `SwapProbe` holds one position per run (hedging off): 1,000 units long or 1,000 units short. At each daily bar it logs the order's open price; the change in open price across a rollover, in pips and signed for the side, is that rollover's adjustment. 22 runs (11 pairs × 2 sides) from 2013-07-01 to the end date, using the coarsest tick-loading method the tester accepts, since only the daily rollover matters.
 
 - **Spike first (USDJPY):** one month in 2014 and one in 2023, both sides. Pass condition is in spec `reference-validation`. The spike also checks the adjustment's resolution: if a 1,000-unit position shows rounding (identical small values day after day), the probe size is raised and the directive updated before the freeze.
+- **Outcome (2026-10-08, run sheet 2.3):** the tester applies current rates to every year. Swaps are rebuilt from BIS policy rates plus a per-pair markup (spec `market-data`), and the probe shrinks to one cached month per pair, giving each pair's markup and triple-swap weekday. Probing 2013-2026 is neither needed nor feasible: old ticks are not cached and Dukascopy throttles their download.
 - *Why the tester:* Dukascopy publishes only current swap rates. The tester is the only Dukascopy source of historical ones, and it is what the TICKS-mode run will be charged.
 
 ### D5. Java reference reads candles, not tester-built bars

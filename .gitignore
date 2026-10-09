@@ -227,3 +227,10 @@ data/raw/
 /strategies/bb-breakout-turtles-jforex/outputs.tar.gz
 /strategies/bb-breakout-turtles-crypto-jforex/outputs
 /data/
+/strategies/MW-patterns-forex/data/*
+!/strategies/MW-patterns-forex/data/manifest.json
+/strategies/MW-patterns-forex/outputs/headless/
+/strategies/MW-patterns-forex/outputs/validation/java_bars_*.csv
+/strategies/MW-patterns-forex/outputs/confirmatory/*/s3_trades.csv
+/strategies/MW-patterns-forex/outputs/figures/
+/strategies/MW-patterns-forex/outputs/metrics/

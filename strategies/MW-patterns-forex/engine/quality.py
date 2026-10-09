@@ -1,0 +1,217 @@
+"""Data-quality checks on the 15-minute bars (spec market-data, task 3.2).
+
+Checks, on the raw 15-minute bars of a pair (before filtering):
+- open times strictly increasing, no duplicates;
+- high >= max(open, close) and low <= min(open, close), each side;
+- ask close >= bid close on every bar;
+- no gap longer than 4 hours outside weekends and the listed holidays: for each
+  gap between consecutive bars, the missing time that falls outside the weekend
+  (Friday 17:00 to Sunday 17:00 New York) and the holiday windows must be at most
+  4 hours.
+
+The reports state data properties only, never strategy results. A pair with a
+failed check is blocked until the failure is resolved and recorded. Bar-level
+failures that were reviewed and accepted (decision of 2026-10-08: the bars are
+kept exactly as exported) are listed in docs/data-quality-exceptions.csv; a pair
+passes when every failing bar is on that list with its check.
+
+Run: uv run python -m engine.quality                      (all eleven pairs)
+     uv run python -m engine.quality --write-exceptions   (list the current bar-level
+        failures, each matched to a diagnosed cause; refuses any it cannot match)
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from engine.bars import NY, is_weekend, load_15m
+from engine.build_bars import PAIRS
+
+SLOT_MS = 15 * 60_000
+EXCEPTIONS = Path("docs/data-quality-exceptions.csv")
+INCIDENT = (pd.Timestamp("2024-10-09 22:00", tz="UTC").value // 1_000_000, pd.Timestamp("2024-10-11 00:00", tz="UTC").value // 1_000_000)
+MAX_GAP_MS = 4 * 3_600_000
+
+# Market closures seen in the JForex export, New York time: (month, day, hour) start -> (month, day, hour) end,
+# the end in the following year when the end month is earlier than the start month.
+HOLIDAYS = (
+    ("Christmas", (12, 24, 17), (12, 25, 17)),
+    ("New Year", (12, 31, 17), (1, 1, 17)),
+)
+
+
+@dataclass
+class Report:
+    pair: str
+    rows: int
+    first_utc: str
+    last_utc: str
+    failures: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    accepted: list[dict] = field(default_factory=list)
+    issues: list[dict] = field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return not self.failures
+
+
+def holiday_windows(years) -> list[tuple[str, int, int]]:
+    out = []
+    for y in years:
+        for name, (m0, d0, h0), (m1, d1, h1) in HOLIDAYS:
+            y1 = y + 1 if m1 < m0 else y
+            start = pd.Timestamp(year=y, month=m0, day=d0, hour=h0, tz=NY)
+            end = pd.Timestamp(year=y1, month=m1, day=d1, hour=h1, tz=NY)
+            out.append((f"{name} {y}", start.value // 1_000_000, end.value // 1_000_000))
+    return out
+
+
+def excused_ms(start: int, end: int, holidays) -> int:
+    """Milliseconds of [start, end) inside a weekend or a holiday window, on the 15-minute grid."""
+    slots = np.arange(start, end, SLOT_MS, dtype="int64")
+    if len(slots) == 0:
+        return 0
+    ok = is_weekend(slots)
+    for _, h0, h1 in holidays:
+        ok |= (slots >= h0) & (slots < h1)
+    return int(ok.sum()) * SLOT_MS
+
+
+def check(df: pd.DataFrame, pair: str, accepted: frozenset = frozenset()) -> Report:
+    t = df["time_ms"].to_numpy(dtype="int64")
+    fmt = lambda ms: pd.Timestamp(int(ms), unit="ms", tz="UTC").strftime("%Y-%m-%d %H:%M UTC")
+    rep = Report(pair, len(df), fmt(t[0]), fmt(t[-1]))
+
+    d = np.diff(t)
+    if (d <= 0).any():
+        bad = t[1:][d <= 0]
+        rep.failures.append(f"open times not strictly increasing at {len(bad)} bars, first {fmt(bad[0])}")
+
+    pip = 0.01 if pair.endswith("JPY") else 0.0001
+    for s in ("bid", "ask"):
+        o, h, l, c = (df[f"{s}_{k}"].to_numpy() for k in ("open", "high", "low", "close"))
+        for name, size in ((f"{s} high below max(open, close)", np.maximum(o, c) - h),
+                           (f"{s} low above min(open, close)", l - np.minimum(o, c))):
+            for i in np.flatnonzero(size > 0):
+                rep.issues.append({"check": name, "t": int(t[i]), "size_pips": round(float(size[i]) / pip, 2)})
+    cross = df["bid_close"].to_numpy() - df["ask_close"].to_numpy()
+    for i in np.flatnonzero(cross > 0):
+        rep.issues.append({"check": "ask close below bid close", "t": int(t[i]), "size_pips": round(float(cross[i]) / pip, 2)})
+
+    by_check: dict[str, list[dict]] = {}
+    for issue in rep.issues:
+        if (pair, fmt(issue["t"]), issue["check"]) in accepted:
+            rep.accepted.append(issue)
+        else:
+            by_check.setdefault(issue["check"], []).append(issue)
+    for name, items in by_check.items():
+        times = ", ".join(fmt(x["t"]) for x in items[:5])
+        rep.failures.append(f"{name} at {len(items)} bars (max {max(x['size_pips'] for x in items)} pips): {times}")
+
+    years = range(pd.Timestamp(int(t[0]), unit="ms").year - 1, pd.Timestamp(int(t[-1]), unit="ms").year + 1)
+    holidays = holiday_windows(years)
+    excused_gaps = 0
+    for i in np.flatnonzero(d > SLOT_MS):
+        start, end = int(t[i]) + SLOT_MS, int(t[i + 1])
+        unexcused = (end - start) - excused_ms(start, end, holidays)
+        if unexcused > MAX_GAP_MS:
+            rep.failures.append(f"gap of {(end - start) / 3.6e6:.2f} h from {fmt(start)} to {fmt(end)}, "
+                                f"{unexcused / 3.6e6:.2f} h outside weekends and holidays")
+        elif unexcused > 0 or end - start > MAX_GAP_MS:
+            if unexcused > 0:
+                rep.notes.append(f"gap {fmt(start)} to {fmt(end)}: {unexcused / 3.6e6:.2f} h outside weekends and holidays")
+            excused_gaps += 1
+    zero = int(((df["bid_volume"] == 0) | (df["ask_volume"] == 0)).sum())
+    wk = int(is_weekend(t).sum())
+    rep.notes.insert(0, f"{excused_gaps} gaps longer than one bar, within the weekend and holiday windows or under 4 h outside them")
+    rep.notes.insert(1, f"{zero} bars with zero volume on a side (dropped by the filter); {wk} bars opening in the weekend window")
+    return rep
+
+
+def write(rep: Report, out_dir: Path) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lines = [
+        f"# Data quality: {rep.pair}",
+        "",
+        f"- **Bars:** {rep.rows} 15-minute bars, {rep.first_utc} to {rep.last_utc}",
+        f"- **Result:** {'pass' if rep.passed else 'FAIL'}",
+        "- **Holiday windows (New York):** " + "; ".join(f"{n} {a[0]:02d}-{a[1]:02d} {a[2]:02d}:00 to {b[0]:02d}-{b[1]:02d} {b[2]:02d}:00" for n, a, b in HOLIDAYS),
+        "",
+        "## Failures",
+        "",
+        *([f"- {f}" for f in rep.failures] or ["None."]),
+        "",
+        "## Accepted exceptions",
+        "",
+        f"{len(rep.accepted)} bar-level failures listed in `{EXCEPTIONS}` and accepted (bars kept as exported)"
+        + (f", largest {max(x['size_pips'] for x in rep.accepted)} pips." if rep.accepted else "."),
+        "",
+        "## Notes",
+        "",
+        *[f"- {n}" for n in rep.notes],
+        "",
+    ]
+    path = out_dir / f"{rep.pair}.md"
+    path.write_text("\n".join(lines))
+    return path
+
+
+def cause(pair: str, issue: dict, df_by_t) -> str | None:
+    """The diagnosed cause of a bar-level failure, or None if it matches neither."""
+    if INCIDENT[0] <= issue["t"] < INCIDENT[1]:
+        return "2024-10-10 incident: JForex candles with open or close outside their high-low range, all pairs"
+    if issue["check"] == "ask close below bid close" and pd.Timestamp(issue["t"], unit="ms").strftime("%H:%M") == "23:45":
+        return "close of the 23:45 UTC bar stale on one side (no ticks in its last minute) while the other side moved"
+    return None
+
+
+def load_accepted(path: Path = EXCEPTIONS) -> frozenset:
+    if not path.exists():
+        return frozenset()
+    with open(path) as f:
+        return frozenset((r["pair"], r["time_utc"], r["check"]) for r in csv.DictReader(f))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Data-quality checks on the 15-minute bars")
+    ap.add_argument("pairs", nargs="*", default=list(PAIRS))
+    ap.add_argument("--data", type=Path, default=Path("data"))
+    ap.add_argument("--out", type=Path, default=Path("outputs/data-quality"))
+    ap.add_argument("--write-exceptions", action="store_true")
+    args = ap.parse_args(argv)
+    accepted = frozenset() if args.write_exceptions else load_accepted()
+    rows, unmatched = [], []
+    fmt = lambda ms: pd.Timestamp(int(ms), unit="ms", tz="UTC").strftime("%Y-%m-%d %H:%M UTC")
+    for pair in args.pairs:
+        df = load_15m(pair, args.data)
+        rep = check(df, pair, accepted)
+        if args.write_exceptions:
+            by_t = df.set_index("time_ms")
+            for issue in rep.issues:
+                c = cause(pair, issue, by_t)
+                (rows if c else unmatched).append({"pair": pair, "time_utc": fmt(issue["t"]), "check": issue["check"],
+                                                   "size_pips": issue["size_pips"], "cause": c})
+            continue
+        path = write(rep, args.out)
+        print(f"{pair}: {'pass' if rep.passed else 'FAIL'} ({len(rep.failures)} failures, {len(rep.accepted)} accepted) -> {path}")
+        for f in rep.failures[:5]:
+            print(f"   {f}")
+    if args.write_exceptions:
+        if unmatched:
+            raise SystemExit(f"{len(unmatched)} failures match no diagnosed cause, first: {unmatched[:3]}")
+        with open(EXCEPTIONS, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["pair", "time_utc", "check", "size_pips", "cause"])
+            w.writeheader()
+            w.writerows(rows)
+        print(f"wrote {len(rows)} accepted exceptions to {EXCEPTIONS}")
+
+
+if __name__ == "__main__":
+    main()
