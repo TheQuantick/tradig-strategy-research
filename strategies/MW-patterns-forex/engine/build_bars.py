@@ -1,19 +1,18 @@
-"""Build the study's 15-minute bars from the JForex 1-minute bid/ask export (task 3.1).
+"""Convert the JForex 15-minute bid/ask export into the study's bar files (task 3.1).
 
 Input: one CSV per pair and side, as exported by JForex, named
-`{PAIR}_1 Min_{Bid|Ask}_{from}_{to}.csv`, with columns
+`{PAIR}_15 Mins_{Bid|Ask}_{from}_{to}.csv`, with columns
 `Time (UTC),Open,High,Low,Close,Volume`. The export skips weekends and market
-closures and keeps zero-volume minutes.
+closures and keeps zero-volume bars.
 
 Output, under data/:
-- bars/{PAIR}_15m.parquet: time_ms and {bid,ask}_{open,high,low,close,volume},
-  one row per UTC 15-minute slot that has at least one minute (first open,
-  max high, min low, last close, summed volume, each side separately);
+- bars/{PAIR}_15m.parquet: time_ms and {bid,ask}_{open,high,low,close,volume};
 - manifest.json: sha256 of every source CSV and every parquet file.
 
-Summing JForex 1-minute candles reproduces its 15-minute history candles
-exactly (run sheet, task 3.1). Filtering and aggregation to larger bars happen
-later, in engine/bars.py.
+The bars are JForex's own 15-minute candles, unchanged. (Summing the 1-minute
+export does not reproduce them: a minute without ticks carries the previous
+price, which JForex's tick-built candles ignore; run sheet, task 3.1.)
+Filtering and aggregation to larger bars happen later, in engine/bars.py.
 
 Run: uv run python -m engine.build_bars /media/mchiuminatto/sdisk/dukascopy
 """
@@ -32,7 +31,7 @@ import pandas as pd
 from engine.bars import COLUMNS, sha256
 
 PAIRS = ("EURUSD", "USDJPY", "GBPUSD", "EURGBP", "EURJPY", "AUDUSD", "NZDUSD", "AUDJPY", "NZDJPY", "USDCAD", "USDCHF")
-NAME = re.compile(r"^(?P<pair>[A-Z]{6})_1 Min_(?P<side>Bid|Ask)_(?P<start>\d{4}\.\d{2}\.\d{2})_(?P<end>\d{4}\.\d{2}\.\d{2})\.csv$")
+NAME = re.compile(r"^(?P<pair>[A-Z]{6})_15 Mins_(?P<side>Bid|Ask)_(?P<start>\d{4}\.\d{2}\.\d{2})_(?P<end>\d{4}\.\d{2}\.\d{2})\.csv$")
 SLOT_MS = 15 * 60_000
 
 
@@ -50,25 +49,22 @@ def read_side(path: Path) -> pd.DataFrame:
     return out
 
 
-def to_15m(side: pd.DataFrame, prefix: str) -> pd.DataFrame:
-    key = side["time_ms"].to_numpy() - side["time_ms"].to_numpy() % SLOT_MS
-    g = side.groupby(key, sort=True).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"),
-                                         close=("close", "last"), volume=("volume", "sum"))
-    return g.add_prefix(f"{prefix}_")
-
-
 def build_pair(pair: str, bid_csv: Path, ask_csv: Path) -> pd.DataFrame:
     bid, ask = read_side(bid_csv), read_side(ask_csv)
     if not np.array_equal(bid["time_ms"].to_numpy(), ask["time_ms"].to_numpy()):
-        raise ValueError(f"{pair}: bid and ask minutes differ")
-    out = to_15m(bid, "bid").join(to_15m(ask, "ask"), how="inner")
-    out.insert(0, "time_ms", out.index.astype("int64"))
-    return out.reset_index(drop=True)[COLUMNS]
+        raise ValueError(f"{pair}: bid and ask bar times differ")
+    if (bid["time_ms"].to_numpy() % SLOT_MS).any():
+        raise ValueError(f"{pair}: bar times not on the 15-minute grid")
+    out = pd.DataFrame({"time_ms": bid["time_ms"].to_numpy()})
+    for side, d in (("bid", bid), ("ask", ask)):
+        for k in ("open", "high", "low", "close", "volume"):
+            out[f"{side}_{k}"] = d[k].to_numpy()
+    return out[COLUMNS]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("source", type=Path, help="folder with the 22 JForex 1-minute CSVs")
+    ap.add_argument("source", type=Path, help="folder with the 22 JForex 15-minute CSVs")
     ap.add_argument("--data", type=Path, default=Path("data"))
     args = ap.parse_args(argv)
 

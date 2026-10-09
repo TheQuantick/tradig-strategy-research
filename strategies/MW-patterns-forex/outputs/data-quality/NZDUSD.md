@@ -10,7 +10,7 @@ None.
 
 ## Accepted exceptions
 
-15 bar-level failures listed in `docs/data-quality-exceptions.csv` and accepted (bars kept as exported), largest 0.5 pips.
+16 bar-level failures listed in `docs/data-quality-exceptions.csv` and accepted (bars kept as exported), largest 0.5 pips.
 
 ## Notes
 
