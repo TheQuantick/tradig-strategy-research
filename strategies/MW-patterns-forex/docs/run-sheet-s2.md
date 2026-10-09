@@ -52,3 +52,4 @@ No timeframe has a breakout on the last bar.
 | 1h | 1,752 | 174 (9.9%) | 1,735 | 0.4337 | 0.0975 | 0.4337 |
 | 4h | 449 | 44 (9.8%) | 446 | 0.2877 | 0.3982 | 0.3982 |
 | 1d | 73 | 6 (8.2%) | 71 | 0.7325 | 0.4618 | 0.7325 |
+- **6.2 (2026-10-09):** TICKS mode on USDJPY 4h and 1h, 2015-2020, for each version. The tester's orders reproduce the BARS trades in count and direction: 4h 212 / 23 / 210, 1h 874 / 90 / 868 (S2-0 / S2-A / S2-B). Every BARS stop is a tester stop. Mean return gap is about −1e-5 per trade (about −0.1 pip). All non-zero gaps are stop fills, the largest 3.9 pips on 4h and 10.1 pips on 1h. Details in `outputs/s2/validation/README.md`.

@@ -45,3 +45,28 @@ uv run python -m analysis.s2_validation trades USDJPY <tf> 2015-01-01T00:00 2020
 | Same-direction re-cross | 3 | 0 | 0 |
 
 Every case the spec lists is present, so the sample is not extended. **Python results may now be used for decisions.**
+
+## 6.2 TICKS mode, USDJPY 4h and 1h, 2015-2020 (2026-10-09)
+
+The Java reference replays each version's BARS trades with real tester orders, one tester run per version and timeframe, all ticks:
+
+```
+java/tester/run.sh strategy=MwS2Reference instrument=USDJPY period=<FOUR_HOURS|ONE_HOUR> loading=ALL_TICKS from='2015-01-01 05:00' to='2020-12-31 22:00' p.fillMode=TICKS p.timeframe=<tf> p.version=<v> p.studyStartNy=2015-01-01T00:00 p.endNy=2020-12-31T17:00 p.out=outputs/s2/validation/ticks_USDJPY_<tf>_<v>_2015_2020.jsonl
+uv run python -m analysis.s2_validation ticks outputs/s2/validation/ticks_USDJPY_*_2015_2020.jsonl
+```
+
+The gap is the per-trade return in TICKS mode minus BARS mode, both without swaps (the tester's own swaps are not used).
+
+| Timeframe | Version | Orders = BARS trades | BARS stops (all tester stops) | Zero gap | Mean gap | SD of gap | Largest gap |
+|---|---|---|---|---|---|---|---|
+| 4h | S2-0 | 212 | 83 | 129 | −1.01e-5 | 3.45e-5 | 3.27e-4 |
+| 4h | S2-A | 23 | 5 | 18 | −4.73e-6 | 1.38e-5 | 5.33e-5 |
+| 4h | S2-B | 210 | 82 | 128 | −9.96e-6 | 3.45e-5 | 3.27e-4 |
+| 1h | S2-0 | 874 | 341 | 533 | −1.13e-5 | 5.49e-5 | 8.79e-4 |
+| 1h | S2-A | 90 | 34 | 56 | −9.75e-6 | 2.75e-5 | 1.62e-4 |
+| 1h | S2-B | 868 | 340 | 528 | −1.14e-5 | 5.51e-5 | 8.79e-4 |
+
+- **Entries:** every order fills at its BARS entry price.
+- **Where the gaps come from:** all non-zero gaps are stop exits. Each tester stop is placed at the BARS stop rounded to 0.1 pip, and the tester fills it at the tick that crosses it, while the bar model fills at the stop level (or the open on a gap).
+- **Size:** the mean gap is about −0.1 pip per trade. The largest stop gaps are 3.9 pips (4h) and 10.1 and −9.2 pips (1h), on fast moves.
+- **Decision:** the gaps are reported and do not enter the decision.
