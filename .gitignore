@@ -232,3 +232,5 @@ data/raw/
 /strategies/MW-patterns-forex/outputs/headless/
 /strategies/MW-patterns-forex/outputs/validation/java_bars_*.csv
 /strategies/MW-patterns-forex/outputs/confirmatory/*/s3_trades.csv
+/strategies/MW-patterns-forex/outputs/figures/
+/strategies/MW-patterns-forex/outputs/metrics/
