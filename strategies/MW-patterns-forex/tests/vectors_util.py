@@ -25,3 +25,24 @@ def vector_theta(v, close):
     from engine.swings import theta_series
     p = v["params"]
     return theta_series(close, theta=p["theta"], series=p["theta_series"], window=p["sigma_window"], mult=p["theta_mult"])
+
+
+S2_VECTOR_DIR = VECTOR_DIR / "s2"
+
+
+def s2_vectors():
+    return [json.loads(p.read_text()) for p in sorted(S2_VECTOR_DIR.glob("*.json"))]
+
+
+def s2_params(v):
+    from engine.s2 import Params
+    p = v["params"]
+    return Params(sma_fast=p["sma_fast"], sma_slow=p["sma_slow"], price_scale=p["price_scale"], window=p["window"],
+                  atr_period=p["atr_period"], stop_atr_mult=p["stop_atr_mult"], study_start_ny=p["study_start_ny"])
+
+
+def s2_breakouts(v):
+    brk = np.zeros(len(v["bars"]), dtype=np.int8)
+    for b in v["breakouts"]:
+        brk[b["bar"]] = b["dir"]
+    return brk

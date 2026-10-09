@@ -1,0 +1,111 @@
+{
+ "note": "USDJPY is the development pair, reported on its own; it never enters the GO decision.",
+ "study_start_ny": "2014-01-01T00:00",
+ "end_ny": "2026-09-30T17:00",
+ "timeframe": "1d",
+ "pairs": [
+  "USDJPY"
+ ],
+ "seeds": {
+  "bootstrap": 20261309,
+  "random_filter_S2-A": 20261310,
+  "random_filter_S2-B": 20261311
+ },
+ "n_days": 3316,
+ "annualisation": 16.132036047006483,
+ "versions": {
+  "S2-0": {
+   "n": 73,
+   "mean": 0.0032739806625583217,
+   "sharpe": 0.21408986282034856,
+   "share_accepted": 1.0,
+   "mean_rejected": null,
+   "n_rejected": 0,
+   "time_in_market": 0.9529553679131484,
+   "long": {
+    "n": 36,
+    "mean": 0.012610915475868833
+   },
+   "short": {
+    "n": 37,
+    "mean": -0.005810604561203255
+   }
+  },
+  "S2-A": {
+   "n": 6,
+   "mean": 0.002048292290578404,
+   "sharpe": 0.03704774304507107,
+   "share_accepted": 0.0821917808219178,
+   "mean_rejected": 0.003383743800347567,
+   "n_rejected": 67,
+   "time_in_market": 0.11278648974668275,
+   "long": {
+    "n": 3,
+    "mean": 0.00383166744673868
+   },
+   "short": {
+    "n": 3,
+    "mean": 0.00026491713441812934
+   }
+  },
+  "S2-B": {
+   "n": 71,
+   "mean": 0.003806188808844875,
+   "sharpe": 0.2443779005269426,
+   "share_accepted": 0.9726027397260274,
+   "mean_rejected": -0.015619408530614302,
+   "n_rejected": 2,
+   "time_in_market": 0.9387816646562123,
+   "long": {
+    "n": 35,
+    "mean": 0.012888281114283015
+   },
+   "short": {
+    "n": 36,
+    "mean": -0.005023623154775541
+   }
+  }
+ },
+ "S2-A": {
+  "p_sharpe": 0.7325,
+  "observed_sharpe_diff": -0.17704211977527748,
+  "se": 0.30626496199111086,
+  "mean_block_days": 60.0,
+  "p_rf": 0.4617538246175382,
+  "rf_null_mean": 0.008177012153020885,
+  "rf_null_sd": 0.26715895859244326,
+  "p": 0.7325
+ },
+ "S2-B": {
+  "p_sharpe": 0.2445,
+  "observed_sharpe_diff": 0.03028803770659405,
+  "se": 0.033824859736944234,
+  "mean_block_days": 60.0,
+  "p_rf": 0.19098090190980901,
+  "rf_null_mean": 0.21066459916431332,
+  "rf_null_sd": 0.04386706252004142,
+  "p": 0.2445
+ },
+ "momentum_control": {
+  "sharpe": 0.10319153157640314,
+  "mean": 0.006943828121041586,
+  "n": 6,
+  "version_sharpe": 0.03704774304507107,
+  "version_mean": 0.002048292290578404,
+  "common": 3,
+  "common_share": 0.5,
+  "s2a_beats_control": false
+ },
+ "closed_at_end": {
+  "S2-0": 1,
+  "S2-A": 0,
+  "S2-B": 1
+ },
+ "counts": {
+  "USDJPY": {
+   "breakouts": 28,
+   "counted_crossovers": 73,
+   "recrosses": 0
+  }
+ }
+}
