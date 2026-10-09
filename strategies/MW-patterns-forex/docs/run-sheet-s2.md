@@ -31,3 +31,7 @@ No timeframe has a breakout on the last bar.
     1. The tester accepts stop-loss prices only in 0.1-pip steps, so the order's stop is the BARS stop rounded to the nearest 0.1 pip, at most 0.05 pip away. Both are logged (`bars_stop`, `order_stop`). Without this, 3 of the 4 S2-A orders were rejected ("Invalid price format").
     2. A trade closed at the end of data in BARS mode is closed in the window's last minute. Closing it in `onStop` logged no close price.
   - **Note:** the first attempt failed because the CSV disk (`/media/mchiuminatto/sdisk`) was not mounted. The HTTP 429 messages in the tester log are Dukascopy rate-limiting candle downloads; they are not fatal, because the week's ticks are cached.
+
+## Validation (tasks 6.1, 6.2)
+
+- **6.1 (2026-10-09):** BARS-mode match on USDJPY 15m, 1h and 4h, 2015-01-01 to 2020-12-31, the S1 sample. Python and Java agree on every breakout, crossover, filter decision and trade of S2-0, S2-A and S2-B. Every edge case the spec lists is in the sample, so it is not extended. Details and logs in `outputs/s2/validation/README.md`.
