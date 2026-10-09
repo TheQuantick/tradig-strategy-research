@@ -66,7 +66,7 @@ The USDJPY spike (spec `reference-validation`, run sheet 2.3) showed that the JF
 
 - **Rates:** daily central-bank policy rates from the BIS dataset WS_CBPOL (one download, its sha256 in the data manifest), for USD (US), JPY (JP), EUR (XM), GBP (GB), AUD (AU), NZD (NZ), CAD (CA) and CHF (CH), the last published value carried forward over days without one. BIS reports no BoJ policy rate from 2013-04-04 to 2016-09-20; JPY SHALL be 0.05% until 2016-02-15 (midpoint of the BoJ's last 0–0.1% overnight guideline) and −0.10% from 2016-02-16 (the rate the BoJ charged on policy-rate balances), and BIS from 2016-09-21.
 - **Markup:** for each pair, a swap probe in the JForex tester (hedging off, 1,000 units long and 1,000 units short, one month of cached ticks) SHALL record the tester's current adjustments. The pair's markup is m = −(L + S) / 2, with L and S the long and short adjustments per day of swap, annualised as pips × pip size ÷ price × 365. It is constant over the study.
-- **Schedule:** one rollover per trading day. The number of swap days per rollover SHALL be 3 on the weekday on which the pair's probe shows a triple adjustment and 1 on other days; holiday extensions are not modelled. Rollover SHALL be taken at 17:00 New York time for all pairs except NZDUSD and NZDJPY, whose rollover is at 19:00 GMT in summer and 18:00 GMT in winter.
+- **Schedule:** one rollover per trading day. The number of swap days per rollover SHALL be 3 on the weekday on which the pair's probe shows a triple adjustment and 1 on other days; holiday extensions are not modelled. Rollover SHALL be taken at 17:00 New York time for every pair, NZDUSD and NZDJPY included: the probe shows the tester rolls the NZD pairs at 17:00 New York, so the directive's 19:00/18:00 GMT is not used (a logged deviation).
 - **Adjustment:** for a pair BASE/QUOTE at rollover R with n swap days, the swap added to a trade's return is s_long = (r_BASE − r_QUOTE − m) / 100 × n / 365 for a long and s_short = (r_QUOTE − r_BASE − m) / 100 × n / 365 for a short, with the policy rates (per cent) in effect on R's New York date. The table SHALL store, per pair and rollover: time, swap days, long and short adjustments in pips (s × ref_bid ÷ pip size) and ref_bid, the bid close of the last 15-minute bar before R, so that the Trade return requirement gives back s.
 
 #### Scenario: Multiple-day rollover
@@ -75,7 +75,7 @@ The USDJPY spike (spec `reference-validation`, run sheet 2.3) showed that the JF
 
 #### Scenario: NZD rollover time
 - **WHEN** the table is built for NZDJPY
-- **THEN** its rollover times are at 19:00 GMT in summer and 18:00 GMT in winter
+- **THEN** its rollover times are at 17:00 New York, like every other pair
 
 #### Scenario: Japan's no-policy-rate period
 - **WHEN** the table is built for a JPY pair on 2015-06-10

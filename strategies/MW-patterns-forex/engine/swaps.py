@@ -6,9 +6,9 @@ swaps are rebuilt:
   days without a value; JPY filled for the BoJ's no-policy-rate period;
 - markup: per pair, m = -(L + S) / 2 from the tester's adjustments recorded by
   the swap probe (per day of swap, annualised as pips x pip / price x 365);
-- schedule: one rollover per trading session, at 17:00 New York, or 07:00
-  Auckland for NZD pairs (19:00 GMT in the northern summer, 18:00 GMT in winter);
-  3 swap days on the pair's triple weekday from the probe, 1 otherwise;
+- schedule: one rollover per trading session, at 17:00 New York for every pair
+  (the tester rolls the NZD pairs at 17:00 New York too, so the directive's
+  19:00/18:00 GMT is not used); 3 swap days on the pair's triple weekday from the probe, 1 otherwise;
 - adjustment: s_long = (r_base - r_quote - m) / 100 x n / 365,
   s_short = (r_quote - r_base - m) / 100 x n / 365, stored in pips with ref_bid,
   the bid close of the last 15-minute bar before the rollover.
@@ -110,11 +110,9 @@ def read_probe(pair: str, probe_dir: Path = Path("data/swaps/probe")) -> ProbeRe
 
 
 def rollover_times(pair: str, sessions: pd.DatetimeIndex) -> np.ndarray:
-    """UTC ms of each session's rollover: 17:00 New York, or 07:00 Auckland the next calendar day for NZD pairs."""
-    if pair.startswith("NZD"):
-        local = (sessions + pd.Timedelta(days=1, hours=7)).tz_localize("Pacific/Auckland")
-    else:
-        local = (sessions + pd.Timedelta(hours=17)).tz_localize(NY)
+    """UTC ms of each session's rollover: 17:00 New York for every pair, NZD pairs included, as the JForex
+    tester applies it (probe, run sheet 3.3; decision of 2026-10-08)."""
+    local = (sessions + pd.Timedelta(hours=17)).tz_localize(NY)
     return local.tz_convert("UTC").as_unit("ms").asi8
 
 

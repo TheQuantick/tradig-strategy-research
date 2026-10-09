@@ -202,3 +202,42 @@ def run_s1(bars: Bars, theta: np.ndarray, swaps: SwapTable | None = None, bar_ms
         fill = bid[last, 3] if pos.direction == 1 else ask[last, 3]
         close_trade(last, float(fill), "end_of_data", int(t[last]) + bar_ms)
     return res
+
+
+def tp_types(tps: list[TurningPoint], n: int) -> np.ndarray:
+    """Per bar: 1 if a swing high is confirmed at its close, -1 for a swing low, 0 otherwise."""
+    out = np.zeros(n, dtype=np.int8)
+    for tp in tps:
+        out[tp.confirm_bar] = 1 if tp.type == "H" else -1
+    return out
+
+
+def simulate_trade(bars: Bars, confirmed: np.ndarray, entry_bar: int, direction: int, stop: float,
+                   swaps: SwapTable | None = None, bar_ms: int = 0, time_stop_bars: int = TIME_STOP_BARS) -> dict:
+    """One trade entered at the open of entry_bar, managed by S1-modified's exit rules (stop, opposite
+    turning point, time stop, end of data). Used for the random-direction controls; on S1's own entries
+    it reproduces run_s1's trades. free_from is the first bar at which another entry may fill."""
+    swaps = swaps or SwapTable.empty()
+    bid, ask, t = bars.bid, bars.ask, bars.t
+    n = len(t)
+    fill = float(ask[entry_bar, 0] if direction == 1 else bid[entry_bar, 0])
+    opposite = 1 if direction == 1 else -1  # a swing high closes a long, a swing low a short
+    for i in range(entry_bar, n):
+        if direction == 1 and bid[i, 2] < stop:
+            x, reason, xt, free = float(min(stop, bid[i, 0])), "stop", int(t[i]), i + 1
+            break
+        if direction == -1 and ask[i, 1] > stop:
+            x, reason, xt, free = float(max(stop, ask[i, 0])), "stop", int(t[i]), i + 1
+            break
+        due = "opposite_tp" if confirmed[i] == opposite else ("time" if i == entry_bar + time_stop_bars - 1 else None)
+        if due and i + 1 < n:
+            o = i + 1
+            x, reason, xt, free, i = float(bid[o, 0] if direction == 1 else ask[o, 0]), due, int(t[o]), o, o
+            break
+    else:
+        i = n - 1
+        x, reason, xt, free = float(bid[i, 3] if direction == 1 else ask[i, 3]), "end_of_data", int(t[i]) + bar_ms, n
+    swap = swaps.total(direction, int(t[entry_bar]), xt)
+    return {"dir": direction, "entry_bar": entry_bar, "entry_fill": fill, "stop": stop, "exit_bar": i, "exit_t": xt,
+            "exit_fill": x, "exit_reason": reason, "swap": swap, "gross": direction * float(np.log(x / fill)),
+            "ret": trade_return(direction, fill, x, swap), "free_from": free}
