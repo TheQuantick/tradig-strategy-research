@@ -113,3 +113,46 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
+EDGE_CASES = ("weekend_gap", "rollover_spread_spike", "entry_on_activation_bar", "setup_cancellation", "time_stop", "stop_on_gap")
+
+
+def edge_cases(events: list[dict], bars: Bars, start_ms: int, spike_factor: float = 3.0) -> dict[str, list]:
+    """Occurrences of the validation edge cases (spec reference-validation) in one run's log.
+
+    - weekend_gap: a trade held from before a Friday 17:00 New York close to after the Sunday open;
+    - rollover_spread_spike: a trade filled or stopped on a bar opening at 17:00 New York whose opening
+      spread (ask open - bid open) is at least spike_factor x the median opening spread of the run;
+    - entry_on_activation_bar: a signal on the setup's activation bar;
+    - setup_cancellation: any cancel event;
+    - time_stop: a trade closed by the time stop;
+    - stop_on_gap: a stop filled at the bar's open, beyond the stop level.
+    Only events on bars opening at or after start_ms count (the detector runs from the first bar).
+    """
+    trades = [e for e in events if e["ev"] == "trade" and e["entry_t"] >= start_ms]
+    setups = [e for e in events if e["ev"] == "setup" and e["t"] >= start_ms]
+    spread = bars.ask[:, 0] - bars.bid[:, 0]
+    med = float(np.median(spread))
+    ny = pd.DatetimeIndex(pd.to_datetime(bars.t, unit="ms", utc=True)).tz_convert(NY)
+    at17 = (ny.hour == 17) & (ny.minute == 0)
+    out = {k: [] for k in EDGE_CASES}
+    activated = {e["id"]: e["bar"] for e in setups if e["kind"] == "activate"}
+    for e in setups:
+        if e["kind"] == "signal" and "cause" not in e and activated.get(e["id"]) == e["bar"]:
+            out["entry_on_activation_bar"].append(e["bar"])
+        if e["kind"] == "cancel":
+            out["setup_cancellation"].append((e["bar"], e.get("cause")))
+    for tr in trades:
+        e_bar, x_bar = tr["entry_bar"], tr["exit_bar"]
+        if x_bar > e_bar and any(((ny[i].dayofweek == 6) and (ny[i - 1].dayofweek == 4)) for i in range(e_bar + 1, x_bar + 1)):
+            out["weekend_gap"].append(tr["entry_bar"])
+        for b in (e_bar, x_bar):
+            if at17[b] and spread[b] >= spike_factor * med:
+                out["rollover_spread_spike"].append((tr["entry_bar"], b, round(float(spread[b] / med), 1)))
+                break
+        if tr["exit_reason"] == "time":
+            out["time_stop"].append(tr["entry_bar"])
+        if tr["exit_reason"] == "stop" and tr["exit_fill"] != tr["stop"]:
+            out["stop_on_gap"].append(tr["entry_bar"])
+    return out

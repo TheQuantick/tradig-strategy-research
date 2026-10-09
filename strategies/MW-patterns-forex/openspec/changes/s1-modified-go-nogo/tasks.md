@@ -39,8 +39,8 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 7. Validation (spec reference-validation; design D8)
 
-- [ ] 7.1 Compare the Python and Java aggregated 1h, 4h and 1d USDJPY bars over the whole window. Verify: identical, or the run stops.
-- [ ] 7.2 Run both implementations in BARS mode on USDJPY 15m, 1h and 4h, 2019-01-01 to 2020-12-31, and compare trade by trade. Verify: the same trades, bars and exit reasons, fills within 0.1 pip, returns within 1e-8; every edge case present, extending the sample a year earlier at a time if not (D8 rule).
+- [x] 7.1 Compare the Python and Java aggregated 1h, 4h and 1d USDJPY bars over the whole window. Verify: identical, or the run stops.
+- [x] 7.2 Run both implementations in BARS mode on USDJPY 15m, 1h and 4h, 2019-01-01 to 2020-12-31, and compare trade by trade. Verify: the same trades, bars and exit reasons, fills within 0.1 pip, returns within 1e-8; every edge case present, extending the sample a year earlier at a time if not (D8 rule).
 - [ ] 7.3 Run the Java reference in TICKS mode on the same sample, 4h and 1h. Verify: the per-trade return gap against BARS mode, the commission check and USD P&L to the cent are recorded in `outputs/validation/`.
 
 ## 8. Controls, statistics and freeze (spec go-decision; design D7, D9)
