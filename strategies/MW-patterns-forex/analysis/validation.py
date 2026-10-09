@@ -3,6 +3,7 @@
 Run:
   uv run python -m analysis.validation trades USDJPY 4h 2019-01-01T00:00 2020-12-31T17:00 outputs/validation/java.jsonl
   uv run python -m analysis.validation bars USDJPY 4h outputs/validation/java_bars_4h.csv
+  uv run python -m analysis.validation ticks outputs/validation/ticks_USDJPY_4h_2015_2020.jsonl
 
 `trades` runs the Python engine on the same window and compares the turning points, setup events and
 trades with the Java log: identical bars, kinds, reasons and ids; fill prices within 0.1 pip; returns
@@ -84,6 +85,30 @@ def compare_bars(pair: str, tf: str, java_csv: Path, data: Path = Path("data")) 
     return problems
 
 
+def ticks_report(path: Path, usd_per_million: float = 18.0) -> dict:
+    """TICKS against BARS for one TICKS-mode log (task 7.3): per-trade return gap (swaps excluded on both
+    sides, since the tester applies its own current-rate swaps), commission against usd_per_million per side,
+    and USD P&L recomputed to the cent from the fills and the tester's swap-shifted open price."""
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    d = pd.DataFrame(rows)
+    gap = d["ret_without_swap"] - (d["bars_ret"] - d["bars_swap"])
+    usd_volume = d["units"]  # USD-base pair: USD volume = units on each side
+    expected_comm = (2 * usd_volume * usd_per_million / 1e6).round(2)
+    pnl = (d["dir"] * d["units"] * (d["exit_fill"] - d["open_price_after_swaps"]) / d["exit_fill"]).round(2)
+    year = pd.to_datetime(d["fill_time"], unit="ms", utc=True).dt.year
+    per_million = d["commission_usd"] / (2 * usd_volume) * 1e6
+    return {
+        "log": str(path), "trades": len(d),
+        "gap_mean": float(gap.mean()), "gap_sd": float(gap.std(ddof=1)) if len(d) > 1 else 0.0,
+        "gap_min": float(gap.min()), "gap_max": float(gap.max()), "gap_zero": int((gap.abs() < 1e-12).sum()),
+        "stops_bars": int((d["bars_exit_reason"] == "stop").sum()), "stops_ticks": int((d["closed_by"] == "stop").sum()),
+        "commission_match_18": int((d["commission_usd"].round(2) == expected_comm).sum()),
+        "commission_per_million_by_year": {int(y): sorted(set(np.round(v, 2))) for y, v in per_million.groupby(year)},
+        "pnl_match_cent": int((pnl == d["pnl_usd"].round(2)).sum()),
+        "pnl_max_diff": float((pnl - d["pnl_usd"]).abs().max()),
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -94,7 +119,12 @@ def main(argv=None):
     b = sub.add_parser("bars")
     for a in ("pair", "tf", "java_csv"):
         b.add_argument(a)
+    k = sub.add_parser("ticks")
+    k.add_argument("log")
     args = ap.parse_args(argv)
+    if args.cmd == "ticks":
+        print(json.dumps(ticks_report(Path(args.log)), indent=1))
+        return
     if args.cmd == "trades":
         res = python_run(args.pair, args.tf, args.study_start_ny, args.end_ny)
         if args.python_log:
