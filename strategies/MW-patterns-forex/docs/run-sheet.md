@@ -137,3 +137,24 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 - **Frozen commit:** tagged `mw-s1-freeze`. It holds the directive, the specs (with the readings and deviations decided before the freeze), the Python engine and analysis code including `analysis/confirmatory.py`, the Java reference, the data manifest (sha256 of the 22 source CSVs, the 11 bar files, the BIS rates and the 22 swap tables; all checked against the files on disk), the validation evidence (`outputs/validation/`) and the data-quality reports (`outputs/data-quality/`, `docs/data-quality-exceptions.csv`).
 - **Seeds:** base 20261007; timeframe k of (15m, 1h, 4h, 1d): method B base + 100k, method A + 1, bootstrap + 2; per-pair secondaries + 1000 + pair index.
 - Its hash is recorded below after tagging (a commit cannot contain its own hash), and in every output of the confirmatory run.
+- **Freeze hash: `036d25afabbbeae31d4c65e5993f67e8f4daded3`** (tag `mw-s1-freeze`).
+
+## Confirmatory run (tasks 9.1, 9.2)
+
+- **9.1 (2026-10-08):** `analysis/confirmatory.py` (written before the freeze so it is part of the frozen code). Check: with a scratch change in `engine/__init__.py` it stopped with "REFUSED: uncommitted changes in the strategy folder" before reading any pooled bars and wrote no output; the change was reverted.
+- **9.2 (2026-10-08, 22:22-22:26):** `uv run python -m analysis.confirmatory`, run once from the freeze commit (HEAD = tag), 3.5 minutes. Outputs in `outputs/confirmatory/` (decision.json; per timeframe tests.json, S1 trades, daily series; the S3 trade lists are not committed because of their size and are regenerated exactly from the freeze). Every output carries the freeze hash. A rerun with the same seeds (outputs moved aside so the tree was clean, rerun into a scratch folder) gave identical p-values, per-pair p-values and decision. No problem occurred; nothing was re-run for a fix, and `docs/deviations.md` has no post-freeze entry.
+
+### Result: NO-GO on all four timeframes
+
+| TF | S1 trades | S1 net mean/trade | S3 net mean/trade | p_rd | p_S3mean | p_S3sharpe | p_TF | Holm threshold | GO |
+|---|---|---|---|---|---|---|---|---|---|
+| 15m | 19,570 | −0.022% | −0.025% | 0.841 | 0.116 | 0.000 | 0.841 | 0.025 | NO-GO |
+| 1h | 5,072 | −0.032% | −0.022% | 0.741 | 0.824 | 0.294 | 0.824 | 0.0167 | NO-GO |
+| 4h | 1,362 | −0.081% | −0.042% | 0.881 | 0.890 | 0.628 | 0.890 | 0.05 | NO-GO |
+| 1d | 244 | −0.008% | −0.226% | 0.466 | 0.190 | 0.089 | 0.466 | 0.0125 | NO-GO |
+
+- **Net mean per trade is negative on every timeframe**, so condition 1 of the GO rule fails everywhere; no p_TF is anywhere near its Holm threshold.
+- **Sign flip (method A, reported only):** p_A = 1.000, 0.998, 0.985, 0.403; it never rejects where random direction does not, so there is no sign of an edge from the exit rules either.
+- **Power (minimum detectable net mean per trade at 80% power, at each timeframe's Holm threshold):** 15m 0.006%, 1h 0.026%, 4h 0.080%, 1d 0.60%. All are below the reference note's +1.50% per trade, so these NO-GOs do rule out an edge of that size, including on 1d.
+- **Secondaries:** long and short both negative on 15m, 1h and 4h (1d: long −0.027%, short +0.009%). Per pair: no pair passes Holm across the ten on any timeframe; the best per-pair p-values are 0.030 (AUDJPY 15m), 0.031 (USDCHF 1h), 0.263 (EURJPY 4h) and 0.087 (GBPUSD 1d), against 0.005 for the best pair. Trades closed at end of data: 1, 1, 2, 1.
+- On 15m, S1-modified's Sharpe beats S3's (p_S3sharpe < 0.0001) only because S3 trades 92,000 times and loses more to costs; S1-modified's own net mean is negative and its direction is no better than random (p_rd 0.84).

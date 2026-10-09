@@ -1,0 +1,88 @@
+{
+ "freeze_tag": "mw-s1-freeze",
+ "freeze_hash": "036d25afabbbeae31d4c65e5993f67e8f4daded3",
+ "head": "036d25afabbbeae31d4c65e5993f67e8f4daded3",
+ "study_start_ny": "2014-01-01T00:00",
+ "end_ny": "2026-09-30T17:00",
+ "pairs": [
+  "EURUSD",
+  "GBPUSD",
+  "EURGBP",
+  "EURJPY",
+  "AUDUSD",
+  "NZDUSD",
+  "AUDJPY",
+  "NZDJPY",
+  "USDCAD",
+  "USDCHF"
+ ],
+ "base_seed": 20261007,
+ "n_replications": 10000,
+ "n_resamples": 10000,
+ "decision": {
+  "15m": {
+   "p": 0.8409159084091591,
+   "rank": 3,
+   "threshold": 0.025,
+   "passed": false,
+   "mean": -0.0002208832301863054,
+   "go": false
+  },
+  "1h": {
+   "p": 0.8235,
+   "rank": 2,
+   "threshold": 0.016666666666666666,
+   "passed": false,
+   "mean": -0.00031492602589130986,
+   "go": false
+  },
+  "4h": {
+   "p": 0.8895,
+   "rank": 4,
+   "threshold": 0.05,
+   "passed": false,
+   "mean": -0.0008124095340719972,
+   "go": false
+  },
+  "1d": {
+   "p": 0.46565343465653436,
+   "rank": 1,
+   "threshold": 0.0125,
+   "passed": false,
+   "mean": -8.187104685981121e-05,
+   "go": false
+  }
+ },
+ "power": {
+  "15m": {
+   "n": 19570,
+   "sd": 0.0031620627168109957,
+   "mde_at_threshold": 6.332554031233336e-05,
+   "mde_at_strictest": 6.968703178301318e-05
+  },
+  "1h": {
+   "n": 5072,
+   "sd": 0.006275369246287162,
+   "mde_at_threshold": 0.00026167205057023215,
+   "mde_at_strictest": 0.00027166054189501666
+  },
+  "4h": {
+   "n": 1362,
+   "sd": 0.011874930282774077,
+   "mde_at_threshold": 0.0008000674233801377,
+   "mde_at_strictest": 0.0009920176857603927
+  },
+  "1d": {
+   "n": 244,
+   "sd": 0.030374372507237186,
+   "mde_at_threshold": 0.005995001576865947,
+   "mde_at_strictest": 0.005995001576865947
+  }
+ },
+ "sign_flip_rejects_but_random_direction_does_not": {
+  "15m": false,
+  "1h": false,
+  "4h": false,
+  "1d": false
+ }
+}

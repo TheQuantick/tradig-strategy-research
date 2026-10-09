@@ -52,8 +52,8 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 9. Confirmatory run (spec go-decision; design D9)
 
-- [ ] 9.1 Write the confirmatory script: refuse a dirty tree, record the freeze hash in every output, run S1-modified and S3 on the ten pooled pairs × four timeframes, then the controls, the bootstrap and the decision. Verify: on a dirty tree it stops before reading pooled bars (test with a scratch change, then revert).
-- [ ] 9.2 Run it once. Verify: every output carries the freeze hash; a rerun with the same seed gives identical p-values; any problem is logged in `docs/deviations.md` before anything is re-run.
+- [x] 9.1 Write the confirmatory script: refuse a dirty tree, record the freeze hash in every output, run S1-modified and S3 on the ten pooled pairs × four timeframes, then the controls, the bootstrap and the decision. Verify: on a dirty tree it stops before reading pooled bars (test with a scratch change, then revert).
+- [x] 9.2 Run it once. Verify: every output carries the freeze hash; a rerun with the same seed gives identical p-values; any problem is logged in `docs/deviations.md` before anything is re-run.
 
 ## 10. Report (design D10)
 
