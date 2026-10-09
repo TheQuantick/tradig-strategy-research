@@ -1,0 +1,261 @@
+{
+ "freeze_tag": "mw-s2-freeze",
+ "freeze_hash": "bcb80797e16b00604638f14a5084134113b3eff5",
+ "head": "bcb80797e16b00604638f14a5084134113b3eff5",
+ "pairs": [
+  "EURUSD",
+  "GBPUSD",
+  "EURGBP",
+  "EURJPY",
+  "AUDUSD",
+  "NZDUSD",
+  "AUDJPY",
+  "NZDJPY",
+  "USDCAD",
+  "USDCHF"
+ ],
+ "study_start_ny": "2014-01-01T00:00",
+ "end_ny": "2026-09-30T17:00",
+ "n_rep": 10000,
+ "note": "S2-A on 15m, 1h and 4h decides; 1d and S2-B are extra results.",
+ "timeframe": "15m",
+ "seeds": {
+  "bootstrap": 20261009,
+  "random_filter_S2-A": 20261010,
+  "random_filter_S2-B": 20261011
+ },
+ "n_days": 3316,
+ "annualisation": 16.132036047006483,
+ "versions": {
+  "S2-0": {
+   "n": 72659,
+   "mean": -0.00021989920037545342,
+   "sharpe": -3.021007313111596,
+   "share_accepted": 1.0,
+   "mean_rejected": null,
+   "n_rejected": 0,
+   "time_in_market": 0.9931845597104946,
+   "long": {
+    "n": 36328,
+    "mean": -0.00020505744782578183
+   },
+   "short": {
+    "n": 36331,
+    "mean": -0.00023473972738061348
+   }
+  },
+  "S2-A": {
+   "n": 6889,
+   "mean": -0.00026084996231427775,
+   "sharpe": -1.368632707742448,
+   "share_accepted": 0.09481275547420141,
+   "mean_rejected": -0.00021560986178648336,
+   "n_rejected": 65770,
+   "time_in_market": 0.28929433051869724,
+   "long": {
+    "n": 3488,
+    "mean": -0.0002602640780229575
+   },
+   "short": {
+    "n": 3401,
+    "mean": -0.0002614508339426591
+   }
+  },
+  "S2-B": {
+   "n": 71773,
+   "mean": -0.00022202767715177486,
+   "sharpe": -3.047348699179874,
+   "share_accepted": 0.9878060529321901,
+   "mean_rejected": -4.747576508548069e-05,
+   "n_rejected": 886,
+   "time_in_market": 0.9917068757539204,
+   "long": {
+    "n": 35925,
+    "mean": -0.00020880838077398057
+   },
+   "short": {
+    "n": 35848,
+    "mean": -0.00023527536802357417
+   }
+  }
+ },
+ "S2-A": {
+  "p_sharpe": 0.0,
+  "observed_sharpe_diff": 1.6523746053691482,
+  "se": 0.30904262323717147,
+  "mean_block_days": 20,
+  "p_rf": 0.42145785421457854,
+  "rf_null_mean": -1.4250171857550202,
+  "rf_null_sd": 0.27263817674129504,
+  "p": 0.42145785421457854
+ },
+ "S2-B": {
+  "p_sharpe": 0.8842,
+  "observed_sharpe_diff": -0.02634138606827774,
+  "se": 0.022362732977940905,
+  "mean_block_days": 20,
+  "p_rf": 0.9319068093190681,
+  "rf_null_mean": -3.0133778108344353,
+  "rf_null_sd": 0.02236452416391611,
+  "p": 0.9319068093190681
+ },
+ "momentum_control": {
+  "sharpe": -0.9258368164449402,
+  "mean": -0.00023000530174303434,
+  "n": 6889,
+  "version_sharpe": -1.368632707742448,
+  "version_mean": -0.00026084996231427775,
+  "common": 2110,
+  "common_share": 0.30628538249383075,
+  "s2a_beats_control": false
+ },
+ "closed_at_end": {
+  "S2-0": 9,
+  "S2-A": 1,
+  "S2-B": 9
+ },
+ "counts": {
+  "EURUSD": {
+   "breakouts": 1900,
+   "counted_crossovers": 7278,
+   "recrosses": 4
+  },
+  "GBPUSD": {
+   "breakouts": 1907,
+   "counted_crossovers": 7425,
+   "recrosses": 1
+  },
+  "EURGBP": {
+   "breakouts": 2009,
+   "counted_crossovers": 7620,
+   "recrosses": 4
+  },
+  "EURJPY": {
+   "breakouts": 2059,
+   "counted_crossovers": 7220,
+   "recrosses": 1
+  },
+  "AUDUSD": {
+   "breakouts": 2084,
+   "counted_crossovers": 7072,
+   "recrosses": 1
+  },
+  "NZDUSD": {
+   "breakouts": 2120,
+   "counted_crossovers": 7093,
+   "recrosses": 3
+  },
+  "AUDJPY": {
+   "breakouts": 2043,
+   "counted_crossovers": 7203,
+   "recrosses": 1
+  },
+  "NZDJPY": {
+   "breakouts": 2149,
+   "counted_crossovers": 7123,
+   "recrosses": 4
+  },
+  "USDCAD": {
+   "breakouts": 1988,
+   "counted_crossovers": 7325,
+   "recrosses": 2
+  },
+  "USDCHF": {
+   "breakouts": 2037,
+   "counted_crossovers": 7300,
+   "recrosses": 2
+  }
+ },
+ "per_pair": {
+  "EURUSD": {
+   "p_sharpe": 0.0919,
+   "p_rf": 0.8127187281271873,
+   "p": 0.8127187281271873,
+   "n": 665,
+   "mean": -0.0002190014543454037,
+   "holm_threshold": 0.025,
+   "holm_passed": false
+  },
+  "GBPUSD": {
+   "p_sharpe": 0.0221,
+   "p_rf": 0.44095590440955906,
+   "p": 0.44095590440955906,
+   "n": 652,
+   "mean": -0.00012537546042839802,
+   "holm_threshold": 0.00625,
+   "holm_passed": false
+  },
+  "EURGBP": {
+   "p_sharpe": 0.0001,
+   "p_rf": 0.48975102489751027,
+   "p": 0.48975102489751027,
+   "n": 683,
+   "mean": -0.00023867754285859105,
+   "holm_threshold": 0.0071428571428571435,
+   "holm_passed": false
+  },
+  "EURJPY": {
+   "p_sharpe": 0.0069,
+   "p_rf": 0.2913708629137086,
+   "p": 0.2913708629137086,
+   "n": 689,
+   "mean": -0.00010204141729014835,
+   "holm_threshold": 0.005555555555555556,
+   "holm_passed": false
+  },
+  "AUDUSD": {
+   "p_sharpe": 0.0112,
+   "p_rf": 0.8780121987801219,
+   "p": 0.8780121987801219,
+   "n": 720,
+   "mean": -0.00044474612653524527,
+   "holm_threshold": 0.05,
+   "holm_passed": false
+  },
+  "NZDUSD": {
+   "p_sharpe": 0.0038,
+   "p_rf": 0.6594340565943405,
+   "p": 0.6594340565943405,
+   "n": 694,
+   "mean": -0.0003525481023446146,
+   "holm_threshold": 0.016666666666666666,
+   "holm_passed": false
+  },
+  "AUDJPY": {
+   "p_sharpe": 0.0014,
+   "p_rf": 0.2176782321767823,
+   "p": 0.2176782321767823,
+   "n": 705,
+   "mean": -9.241615513385967e-05,
+   "holm_threshold": 0.005,
+   "holm_passed": false
+  },
+  "NZDJPY": {
+   "p_sharpe": 0.0004,
+   "p_rf": 0.5257474252574742,
+   "p": 0.5257474252574742,
+   "n": 685,
+   "mean": -0.00038138658350277604,
+   "holm_threshold": 0.008333333333333333,
+   "holm_passed": false
+  },
+  "USDCAD": {
+   "p_sharpe": 0.0002,
+   "p_rf": 0.6228377162283771,
+   "p": 0.6228377162283771,
+   "n": 693,
+   "mean": -0.00026005878234734253,
+   "holm_threshold": 0.0125,
+   "holm_passed": false
+  },
+  "USDCHF": {
+   "p_sharpe": 0.0,
+   "p_rf": 0.5355464453554645,
+   "p": 0.5355464453554645,
+   "n": 703,
+   "mean": -0.0003766455126468002,
+   "holm_threshold": 0.01,
+   "holm_passed": false
+  }
+ }
+}
