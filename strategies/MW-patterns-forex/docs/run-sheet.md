@@ -130,3 +130,10 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 | 4h | 126 | −0.056% | +0.014% | 0.602 | 0.720 | 0.758 | 0.773 | 0.773 |
 | 1d | 28 | +0.487% | +0.148% | 0.374 | 0.173 | 0.221 | 0.331 | 0.374 |
 - **7.3 (2026-10-08):** TICKS mode on USDJPY 4h and 1h, 2015-2020: the tester's orders reproduce the BARS trades (62 and 229), with zero return gap on all but two 1h stops slipped 0.2 and 3.9 pips. Commission follows Dukascopy's equity tier (18 USD per million while equity is at least 50,000 USD, 25 below). The tester's USD P&L is not reproducible to the cent (up to 4.15 USD per trade). Details in `outputs/validation/README.md`.
+
+## Freeze (task 8.4)
+
+- **Date:** 2026-10-08. **End date: 2026-09-30** (last complete month before the freeze; the last bar is the one ending 2026-09-30 17:00 New York). The bars already end there, so nothing was re-exported or trimmed.
+- **Frozen commit:** tagged `mw-s1-freeze`. It holds the directive, the specs (with the readings and deviations decided before the freeze), the Python engine and analysis code including `analysis/confirmatory.py`, the Java reference, the data manifest (sha256 of the 22 source CSVs, the 11 bar files, the BIS rates and the 22 swap tables; all checked against the files on disk), the validation evidence (`outputs/validation/`) and the data-quality reports (`outputs/data-quality/`, `docs/data-quality-exceptions.csv`).
+- **Seeds:** base 20261007; timeframe k of (15m, 1h, 4h, 1d): method B base + 100k, method A + 1, bootstrap + 2; per-pair secondaries + 1000 + pair index.
+- Its hash is recorded below after tagging (a commit cannot contain its own hash), and in every output of the confirmatory run.

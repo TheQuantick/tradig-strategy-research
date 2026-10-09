@@ -48,7 +48,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 - [x] 8.1 `analysis/controls.py`: random-direction method B from pre-computed long and short outcomes, and sign-flip method A. Verify: a direct re-simulation of five replications gives the same statistics as the array version; on synthetic driftless data with random entries, p_rd is roughly uniform over 200 runs.
 - [x] 8.2 `analysis/bootstrap.py` and `analysis/decision.py`: paired stationary bootstrap, p_TF, Holm across timeframes, power and secondaries. Verify: the Holm scenarios from the spec give the stated GO/NO-GO; the bootstrap is reproducible with a fixed seed; on a synthetic case where S1 equals S3, p_S3 is near 0.5.
 - [x] 8.3 Run S1-modified, S3 and the controls on USDJPY, all four timeframes (development pair, reported on its own). Verify: the outputs are complete and readable by the report; no pooled pair has been run.
-- [ ] 8.4 Freeze (D9): set the end date, re-export or trim to it if needed, commit everything listed in D9, tag `mw-s1-freeze`, and record the end date and hash in `docs/run-sheet.md`. Verify: `git status` is clean, the tag exists, and the data manifest matches the files on disk.
+- [x] 8.4 Freeze (D9): set the end date, re-export or trim to it if needed, commit everything listed in D9, tag `mw-s1-freeze`, and record the end date and hash in `docs/run-sheet.md`. Verify: `git status` is clean, the tag exists, and the data manifest matches the files on disk.
 
 ## 9. Confirmatory run (spec go-decision; design D9)
 
