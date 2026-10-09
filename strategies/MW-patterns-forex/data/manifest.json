@@ -200,6 +200,177 @@
     "USDCHF_1 Min_Bid_2013.07.01_2026.09.30.csv",
     "USDCHF_1 Min_Ask_2013.07.01_2026.09.30.csv"
    ]
+  },
+  "rates/WS_CBPOL_csv_flat.zip": {
+   "sha256": "6a616df4397881703cfe2a13cb9e1460b2defd3a26aceb14613fd6da1f3bb773",
+   "bytes": 4147958
+  },
+  "swaps/EURUSD_swaps.parquet": {
+   "sha256": "4b4cba2d8924cc3d32ed4136f51fb0e60c2e6e0bb36a8d74b1a404e172f316c8",
+   "rows": 4144
+  },
+  "swaps/USDJPY_swaps.parquet": {
+   "sha256": "f2a097ac19d792f46737f1b038bf445bce14ad98843a9e7ef2e8ecc135192e83",
+   "rows": 4142
+  },
+  "swaps/GBPUSD_swaps.parquet": {
+   "sha256": "28880f0b0b4e6367f00ef9dddba004acefea5d783dc28f051fb2194d27267227",
+   "rows": 4141
+  },
+  "swaps/EURGBP_swaps.parquet": {
+   "sha256": "f6c59eeb7c063681a19ff3a08c56cd79aa0b5b7bf318f782f6ce7a444b1837aa",
+   "rows": 4143
+  },
+  "swaps/EURJPY_swaps.parquet": {
+   "sha256": "bb55c4b800a526d6a7421df73849ceec9a0e02f5561187fb0b5d3ef2fc7d218d",
+   "rows": 4132
+  },
+  "swaps/AUDUSD_swaps.parquet": {
+   "sha256": "b2e27f2eea31c366a3162549524c910815f4875e073f83911e3b5fd3f43f2372",
+   "rows": 4143
+  },
+  "swaps/NZDUSD_swaps.parquet": {
+   "sha256": "55fc009ccfd5aed1c5fd78209f113ef8213d4aa6b07079a981a30ffbc91e3f88",
+   "rows": 4141
+  },
+  "swaps/AUDJPY_swaps.parquet": {
+   "sha256": "edd35ee40da92bd229f547404c9144531acd071dbcf05f7feba347af0ee56e71",
+   "rows": 4134
+  },
+  "swaps/NZDJPY_swaps.parquet": {
+   "sha256": "13e9a0f668e7dbf92002bc6863d48b9f7f2335e8784f69f07c46f0166300b3ec",
+   "rows": 4130
+  },
+  "swaps/USDCAD_swaps.parquet": {
+   "sha256": "ac742be378aa03d0bc9adb97a4cfa80c6fb48b71b0bf1ea34c50220f40f83e86",
+   "rows": 4141
+  },
+  "swaps/USDCHF_swaps.parquet": {
+   "sha256": "86f340ed88b28d6bee19b1ef8503cc318e71a9f693c23709d3b60adec4fdbb02",
+   "rows": 4129
+  }
+ },
+ "swap_probe": {
+  "EURUSD": {
+   "pair": "EURUSD",
+   "markup_pct": 0.4833054034039643,
+   "triple_weekday": 2,
+   "long_pct": -1.9207826215184385,
+   "short_pct": 0.9541718147105099,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "USDJPY": {
+   "pair": "USDJPY",
+   "markup_pct": 0.4909443753810532,
+   "triple_weekday": 2,
+   "long_pct": 2.436836563837906,
+   "short_pct": -3.4187253146000125,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "GBPUSD": {
+   "pair": "GBPUSD",
+   "markup_pct": 0.5274493914586638,
+   "triple_weekday": 2,
+   "long_pct": -0.664846018556754,
+   "short_pct": -0.3900527643605735,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "EURGBP": {
+   "pair": "EURGBP",
+   "markup_pct": 0.5252205943277429,
+   "triple_weekday": 2,
+   "long_pct": -1.8218334642780545,
+   "short_pct": 0.7713922756225686,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "EURJPY": {
+   "pair": "EURJPY",
+   "markup_pct": 0.47643029890184346,
+   "triple_weekday": 2,
+   "long_pct": 0.9481858598690837,
+   "short_pct": -1.9010464576727706,
+   "rollovers": 3,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "AUDUSD": {
+   "pair": "AUDUSD",
+   "markup_pct": 0.6621518007274234,
+   "triple_weekday": 2,
+   "long_pct": -0.22095033077980636,
+   "short_pct": -1.1033532706750404,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "NZDUSD": {
+   "pair": "NZDUSD",
+   "markup_pct": 0.7980977149307393,
+   "triple_weekday": 2,
+   "long_pct": -1.9959902476167612,
+   "short_pct": 0.3997948177552826,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "22:01"
+   ]
+  },
+  "AUDJPY": {
+   "pair": "AUDJPY",
+   "markup_pct": 0.6751830208281855,
+   "triple_weekday": 2,
+   "long_pct": 2.7276738904033815,
+   "short_pct": -4.0780399320597525,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "NZDJPY": {
+   "pair": "NZDJPY",
+   "markup_pct": 0.7532367763845209,
+   "triple_weekday": 2,
+   "long_pct": 0.9408868845722002,
+   "short_pct": -2.447360437341242,
+   "rollovers": 3,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "USDCAD": {
+   "pair": "USDCAD",
+   "markup_pct": 0.6518055370780291,
+   "triple_weekday": 3,
+   "long_pct": 0.9268698613122591,
+   "short_pct": -2.2304809354683175,
+   "rollovers": 21,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  },
+  "USDCHF": {
+   "pair": "USDCHF",
+   "markup_pct": 0.510469224434942,
+   "triple_weekday": 2,
+   "long_pct": 3.6098578498195715,
+   "short_pct": -4.6307962986894555,
+   "rollovers": 20,
+   "rollover_utc_times": [
+    "21:01"
+   ]
   }
  }
 }

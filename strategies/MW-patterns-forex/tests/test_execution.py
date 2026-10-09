@@ -68,3 +68,17 @@ def test_s3_one_reversal_per_turning_point_with_commission_both_sides():
     assert all(a["exit_bar"] == b["entry_bar"] for a, b in zip(trades, trades[1:]))
     for tr in trades:
         assert tr["ret"] == pytest.approx(tr["gross"] - COMMISSION, abs=1e-15)
+
+
+@pytest.mark.parametrize("v", VECTORS, ids=[v["name"] for v in VECTORS])
+def test_simulate_trade_reproduces_s1_trades(v):
+    from engine.execution import simulate_trade, tp_types
+    res = run_vector(v)
+    bars = vector_bars(v)
+    conf = tp_types(res.turning_points, len(bars))
+    for tr in res.trades:
+        sim = simulate_trade(bars, conf, tr["entry_bar"], tr["dir"], tr["stop"], bar_ms=4 * 3_600_000,
+                             time_stop_bars=v["params"]["time_stop_bars"])
+        for k in ("entry_fill", "exit_bar", "exit_fill", "exit_reason"):
+            assert sim[k] == tr[k], (k, sim[k], tr[k])
+        assert sim["ret"] == pytest.approx(tr["ret"] - tr["swap"], abs=1e-15)  # no swap table passed here

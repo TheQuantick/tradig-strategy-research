@@ -26,14 +26,12 @@ def test_session_date():
     assert list(s.strftime("%Y-%m-%d")) == ["2019-01-15", "2019-01-15", "2019-01-16"]
 
 
-def test_rollover_times_new_york_and_nzd():
+def test_rollover_times_17h_new_york_for_all_pairs():
     sessions = pd.DatetimeIndex(["2019-01-15", "2019-07-16"])
-    ny = rollover_times("USDJPY", sessions)
-    assert [pd.Timestamp(x, unit="ms").strftime("%H:%M") for x in ny] == ["22:00", "21:00"]
-    nz = rollover_times("NZDUSD", sessions)
-    # 07:00 Auckland: 18:00 GMT in January (NZ summer), 19:00 GMT in July (NZ winter), within the session
-    assert [pd.Timestamp(x, unit="ms").strftime("%Y-%m-%d %H:%M") for x in nz] == ["2019-01-15 18:00", "2019-07-16 19:00"]
-    assert list(session_date(nz).strftime("%Y-%m-%d")) == ["2019-01-15", "2019-07-16"]
+    for pair in ("USDJPY", "NZDUSD", "NZDJPY"):
+        r = rollover_times(pair, sessions)
+        assert [pd.Timestamp(x, unit="ms").strftime("%H:%M") for x in r] == ["22:00", "21:00"]
+        assert list(session_date(r).strftime("%Y-%m-%d")) == ["2019-01-15", "2019-07-16"]
 
 
 @needs_rates

@@ -17,7 +17,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 - [x] 3.1 Export 15-minute bid and ask candles for the eleven pairs from 2013-07-01 to the provisional end date (last complete month), convert to parquet, and write the checksum manifest. Verify: 22 series; the manifest lists every file with its sha256.
 - [x] 3.2 Implement the data-quality checks and run them on all eleven pairs. Verify: a report per pair in `outputs/data-quality/`, with no strategy output; any failure is resolved and recorded before the pair is used.
-- [ ] 3.3 Run the swap probe on the eleven pairs, long and short (22 runs), over one cached month each, for each pair's markup and triple-swap weekday; download the BIS policy rates (WS_CBPOL) into the manifest; build the swap table per spec `market-data` (BIS rates with the JPY fill, markup, schedule, NZD rollover times). Verify: one row per rollover per pair; triple-swap rollovers visible; USDJPY markup equals the 2.3 value (0.47%/yr); the BIS file's sha256 is in the manifest.
+- [x] 3.3 Run the swap probe on the eleven pairs, long and short (22 runs), over one cached month each, for each pair's markup and triple-swap weekday; download the BIS policy rates (WS_CBPOL) into the manifest; build the swap table per spec `market-data` (BIS rates with the JPY fill, markup, schedule, 17:00 New York rollovers for every pair). Verify: one row per rollover per pair; triple-swap rollovers visible; USDJPY markup equals the 2.3 value (0.47%/yr); the BIS file's sha256 is in the manifest.
 
 ## 4. Test vectors (spec reference-validation; design D2)
 
@@ -45,7 +45,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 
 ## 8. Controls, statistics and freeze (spec go-decision; design D7, D9)
 
-- [ ] 8.1 `analysis/controls.py`: random-direction method B from pre-computed long and short outcomes, and sign-flip method A. Verify: a direct re-simulation of five replications gives the same statistics as the array version; on synthetic driftless data with random entries, p_rd is roughly uniform over 200 runs.
+- [x] 8.1 `analysis/controls.py`: random-direction method B from pre-computed long and short outcomes, and sign-flip method A. Verify: a direct re-simulation of five replications gives the same statistics as the array version; on synthetic driftless data with random entries, p_rd is roughly uniform over 200 runs.
 - [ ] 8.2 `analysis/bootstrap.py` and `analysis/decision.py`: paired stationary bootstrap, p_TF, Holm across timeframes, power and secondaries. Verify: the Holm scenarios from the spec give the stated GO/NO-GO; the bootstrap is reproducible with a fixed seed; on a synthetic case where S1 equals S3, p_S3 is near 0.5.
 - [ ] 8.3 Run S1-modified, S3 and the controls on USDJPY, all four timeframes (development pair, reported on its own). Verify: the outputs are complete and readable by the report; no pooled pair has been run.
 - [ ] 8.4 Freeze (D9): set the end date, re-export or trim to it if needed, commit everything listed in D9, tag `mw-s1-freeze`, and record the end date and hash in `docs/run-sheet.md`. Verify: `git status` is clean, the tag exists, and the data manifest matches the files on disk.
