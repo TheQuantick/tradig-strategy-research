@@ -69,3 +69,13 @@ Record of the runs, checks and decisions of OpenSpec change `s1-modified-go-nogo
 - **Build:** `uv run python -m engine.build_bars /media/mchiuminatto/sdisk/dukascopy` writes `data/bars/{PAIR}_15m.parquet` (11 files, both sides, 330,444 bars each, 2013-07-01 00:00 to 2026-09-30 23:45 UTC) and `data/manifest.json` with the sha256 of the 22 source CSVs and the 11 parquet files. The manifest is committed; the bars are not.
 - **Provisional end date:** 2026-09-30, last complete month. It is fixed at the freeze (8.4).
 - Spec `market-data` (export requirement) and design D3 are updated to this source.
+
+### 3.2 Data-quality checks (2026-10-08)
+
+- **Run:** `uv run python -m engine.quality`, on the raw 15-minute bars of all eleven pairs. Reports in `outputs/data-quality/{PAIR}.md`; they state data properties only.
+- **Gaps:** none longer than 4 hours outside the weekend window and the holiday windows (Christmas 24 Dec 17:00 to 25 Dec 17:00, New Year 31 Dec 17:00 to 1 Jan 17:00, New York). 705 gaps per pair are weekends and closures.
+- **Failures found (128 bars over the eleven pairs, all accepted):**
+  - **10 October 2024 incident (121 bars):** from about 23:07 UTC on 9 October to 23:59 UTC on 10 October, the JForex 1-minute candles of all eleven pairs have opens or closes slightly outside their high-low range (at most 0.3 pips on the 15-minute bars), and on EURUSD some ask closes below the bid close (at most 0.1 pip).
+  - **Stale 23:59 UTC minutes (7 bars; EURUSD 3, USDJPY, AUDUSD, NZDUSD, NZDJPY 1 each, July-September 2026):** the 15-minute bar's close is the 23:59 UTC minute, in which one side had no ticks and kept its old price while the other moved: ask close 0.3 to 1.4 pips below the bid close.
+- **Resolution (user decision, 2026-10-08):** the bars are kept exactly as exported. Every affected bar is listed with its check, size and cause in `docs/data-quality-exceptions.csv`, built by `engine.quality --write-exceptions`, which refuses any failure that matches neither cause. A pair passes when every failing bar is on that list.
+- **Result:** all eleven pairs pass.
