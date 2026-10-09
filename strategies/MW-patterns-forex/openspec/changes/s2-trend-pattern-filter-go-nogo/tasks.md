@@ -15,8 +15,8 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 3. Python breakouts (spec s2-pattern-signals; design D2)
 
-- [ ] 3.1 `engine/s2_signals.py`: run the frozen `run_s1`, keep its signal events, reduce them to one entry per bar and direction, and apply the two guard assertions. Verify: tests for twin setups on one bar, a warm-up breakout kept, and each assertion tripping on a doctored event list.
-- [ ] 3.2 Check the breakout list against the frozen S1 run on USDJPY, all four timeframes, whole window. Verify: it equals S1's signal events reduced per bar, with zero "position_open" discards; the counts are recorded in `docs/run-sheet-s2.md`.
+- [x] 3.1 `engine/s2_signals.py`: run the frozen `run_s1`, keep its signal events, reduce them to one entry per bar and direction, and apply the two guard assertions. Verify: tests for twin setups on one bar, a warm-up breakout kept, and each assertion tripping on a doctored event list.
+- [x] 3.2 Check the breakout list against the frozen S1 run on USDJPY, all four timeframes, whole window. Verify: it equals S1's signal events reduced per bar, with zero "position_open" discards; the counts are recorded in `docs/run-sheet-s2.md`.
 
 ## 4. Python engine (spec s2-trade-execution; design D3, D4, D8)
 

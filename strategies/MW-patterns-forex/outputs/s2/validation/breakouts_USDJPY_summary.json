@@ -1,0 +1,46 @@
+[
+ {
+  "timeframe": "15m",
+  "bars": 330403,
+  "breakouts": 2047,
+  "long": 1032,
+  "short": 1015,
+  "before_study": 77,
+  "on_last_bar": 0,
+  "s1_trades_matched": 1970,
+  "position_open_discards": 0
+ },
+ {
+  "timeframe": "1h",
+  "bars": 82606,
+  "breakouts": 520,
+  "long": 272,
+  "short": 248,
+  "before_study": 19,
+  "on_last_bar": 0,
+  "s1_trades_matched": 501,
+  "position_open_discards": 0
+ },
+ {
+  "timeframe": "4h",
+  "bars": 20658,
+  "breakouts": 131,
+  "long": 76,
+  "short": 55,
+  "before_study": 5,
+  "on_last_bar": 0,
+  "s1_trades_matched": 126,
+  "position_open_discards": 0
+ },
+ {
+  "timeframe": "1d",
+  "bars": 3448,
+  "breakouts": 28,
+  "long": 16,
+  "short": 12,
+  "before_study": 0,
+  "on_last_bar": 0,
+  "s1_trades_matched": 28,
+  "position_open_discards": 0
+ }
+]
