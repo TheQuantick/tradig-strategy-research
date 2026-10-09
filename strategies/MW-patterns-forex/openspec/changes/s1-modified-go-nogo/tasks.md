@@ -16,7 +16,7 @@ All paths are under `strategies/MW-patterns-forex/` unless stated. Before every 
 ## 3. Data (spec market-data)
 
 - [x] 3.1 Export 15-minute bid and ask candles for the eleven pairs from 2013-07-01 to the provisional end date (last complete month), convert to parquet, and write the checksum manifest. Verify: 22 series; the manifest lists every file with its sha256.
-- [ ] 3.2 Implement the data-quality checks and run them on all eleven pairs. Verify: a report per pair in `outputs/data-quality/`, with no strategy output; any failure is resolved and recorded before the pair is used.
+- [x] 3.2 Implement the data-quality checks and run them on all eleven pairs. Verify: a report per pair in `outputs/data-quality/`, with no strategy output; any failure is resolved and recorded before the pair is used.
 - [ ] 3.3 Run the swap probe on the eleven pairs, long and short (22 runs), over one cached month each, for each pair's markup and triple-swap weekday; download the BIS policy rates (WS_CBPOL) into the manifest; build the swap table per spec `market-data` (BIS rates with the JPY fill, markup, schedule, NZD rollover times). Verify: one row per rollover per pair; triple-swap rollovers visible; USDJPY markup equals the 2.3 value (0.47%/yr); the BIS file's sha256 is in the manifest.
 
 ## 4. Test vectors (spec reference-validation; design D2)
