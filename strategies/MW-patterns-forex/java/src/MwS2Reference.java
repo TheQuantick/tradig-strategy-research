@@ -93,7 +93,7 @@ public class MwS2Reference implements IStrategy {
      * tester orders: a market order at the first tick at or after the entry bar's open, carrying a stop-loss order at
      * the stop level; a crossover exit closes the order at the first tick at or after its exit bar's open, before any
      * entry at the same time; a stop is left to the tester, and the order is closed after the BARS stop bar if the
-     * tester has not stopped it. Orders still open at the end are closed on the last tick.
+     * tester has not stopped it. A trade closed at the end of data in BARS mode is closed in the window's last minute.
      */
     private final List<long[]> schedule = new ArrayList<>(); // {time, kind (0 entry, 1 exit), trade index}
     private List<Map<String, Object>> barsTrades;
@@ -115,10 +115,20 @@ public class MwS2Reference implements IStrategy {
                 schedule.add(new long[] {exitT + barMs, 1, k});
             } else if ("crossover".equals(reason)) {
                 schedule.add(new long[] {exitT, 1, k});
+            } else {
+                // end of data: close in the window's last minute, so the tester reports the close price
+                schedule.add(new long[] {MwS1Reference.nyMillis(endNy) - 60_000, 1, k});
             }
         }
         schedule.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(b[1], a[1]));
         console.getOut().println("TICKS_SCHEDULE version=" + version + " trades=" + barsTrades.size() + " events=" + schedule.size());
+    }
+
+    /** The tester accepts stop-loss prices in 0.1-pip steps only: the order's stop is the BARS stop rounded to the
+     *  nearest 0.1 pip (at most 0.05 pip away). BARS-mode stops stay exact. */
+    private double orderStop(double stop) {
+        int decimals = instrument.getPipScale() + 1;
+        return new java.math.BigDecimal(stop).setScale(decimals, java.math.RoundingMode.HALF_UP).doubleValue();
     }
 
     private double units(double price) {
@@ -138,7 +148,7 @@ public class MwS2Reference implements IStrategy {
             Map<String, Object> tr = barsTrades.get(k);
             if (ev[1] == 0) {
                 int dir = ((Number) tr.get("dir")).intValue();
-                double stop = ((Number) tr.get("stop")).doubleValue();
+                double stop = orderStop(((Number) tr.get("stop")).doubleValue());
                 double amount = units(dir == 1 ? tick.getAsk() : tick.getBid()) / 1_000_000.0;
                 com.dukascopy.api.IEngine.OrderCommand cmd = dir == 1 ? com.dukascopy.api.IEngine.OrderCommand.BUY
                         : com.dukascopy.api.IEngine.OrderCommand.SELL;
@@ -189,6 +199,8 @@ public class MwS2Reference implements IStrategy {
         e.put("bars_exit_reason", tr.get("exit_reason"));
         e.put("bars_ret", tr.get("ret"));
         e.put("bars_swap", tr.get("swap"));
+        e.put("bars_stop", tr.get("stop"));
+        e.put("order_stop", orderStop(((Number) tr.get("stop")).doubleValue()));
         e.put("units", o.getAmount() * 1_000_000.0);
         e.put("fill_time", o.getFillTime());
         double fill = fills.getOrDefault(k, o.getOpenPrice());

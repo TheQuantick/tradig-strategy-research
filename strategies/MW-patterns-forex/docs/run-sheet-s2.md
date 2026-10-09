@@ -20,3 +20,14 @@ Record of the runs, checks and decisions of OpenSpec change `s2-trend-pattern-fi
 | 1d | 3,448 | 28 | 16 | 12 | 0 | 28 |
 
 No timeframe has a breakout on the last bar.
+
+## Java reference (tasks 5.1, 5.2)
+
+- **5.1 (2026-10-09):** `java/src/MwS2Reference.java` written from the S2 specs. It calls the frozen `MwS1Reference` classes for bars, θ and breakouts, unchanged. Self-check: all 15 vectors in `tests/vectors/s2/` pass (`java/tester/ref-s2.sh selfcheck tests/vectors/s2`, and at start-up in the tester).
+- **5.2 TICKS mode (2026-10-09):** USDJPY 15m, week of 2019-02-03 17:00 to 2019-02-08 17:00 New York, all ticks, one tester run per version (`java/tester/run.sh strategy=MwS2Reference ... p.fillMode=TICKS p.version=<v>`). The week was chosen for its 4 S2-A trades.
+  - **Orders:** S2-0 15, S2-A 4, S2-B 15. They match the reference's own BARS trades in count and direction, and every BARS stop exit is a tester stop.
+  - **Fill gaps:** entry gap 0 on every order. Exit gaps are at most 0.18 pip (stop fills), and 0 on crossover and end-of-week closes.
+  - **Two TICKS-only adjustments** (they don't touch BARS mode or the decision):
+    1. The tester accepts stop-loss prices only in 0.1-pip steps, so the order's stop is the BARS stop rounded to the nearest 0.1 pip, at most 0.05 pip away. Both are logged (`bars_stop`, `order_stop`). Without this, 3 of the 4 S2-A orders were rejected ("Invalid price format").
+    2. A trade closed at the end of data in BARS mode is closed in the window's last minute. Closing it in `onStop` logged no close price.
+  - **Note:** the first attempt failed because the CSV disk (`/media/mchiuminatto/sdisk`) was not mounted. The HTTP 429 messages in the tester log are Dukascopy rate-limiting candle downloads; they are not fatal, because the week's ticks are cached.
