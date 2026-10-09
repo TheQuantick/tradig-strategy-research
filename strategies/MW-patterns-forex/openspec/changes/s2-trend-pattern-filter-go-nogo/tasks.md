@@ -38,9 +38,9 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 7. Controls, statistics and the USDJPY run (spec s2-go-decision; design D5)
 
-- [ ] 7.1 `analysis/s2_controls.py`: the random-filter control, with the same long and short counts per pair, and the matched momentum control, with its score, top-k per direction and the earlier-first tie rule. Verify: tests that every replication keeps the counts; a direct re-simulation of five replications gives the same Sharpe as the mask version; the momentum tie vector picks the earlier crossover.
-- [ ] 7.2 `analysis/s2_decision.py`: the paired bootstrap Sharpe difference with the frozen `stationary_indices`, p = max(p_sharpe, p_rf), Holm over three timeframes, the power statement, and the per-pair tests. Verify: the Holm scenarios of the spec give the stated GO/NO-GO; results are identical on a rerun with the same seed; on a synthetic case where S2-A equals S2-0, p_sharpe is near 0.5.
-- [ ] 7.3 `analysis/s2_study.py`: one pair × timeframe end to end, with the pre-freeze guard. Run S2-0, S2-A, S2-B, the controls and the statistics on USDJPY, all four timeframes. Verify: the outputs in `outputs/s2/usdjpy/` are complete and readable by the report builder; pointing the script at EURUSD refuses to run.
+- [x] 7.1 `analysis/s2_controls.py`: the random-filter control, with the same long and short counts per pair, and the matched momentum control, with its score, top-k per direction and the earlier-first tie rule. Verify: tests that every replication keeps the counts; a direct re-simulation of five replications gives the same Sharpe as the mask version; the momentum tie vector picks the earlier crossover.
+- [x] 7.2 `analysis/s2_decision.py`: the paired bootstrap Sharpe difference with the frozen `stationary_indices`, p = max(p_sharpe, p_rf), Holm over three timeframes, the power statement, and the per-pair tests. Verify: the Holm scenarios of the spec give the stated GO/NO-GO; results are identical on a rerun with the same seed; on a synthetic case where S2-A equals S2-0, p_sharpe is near 0.5.
+- [x] 7.3 `analysis/s2_study.py`: one pair × timeframe end to end, with the pre-freeze guard. Run S2-0, S2-A, S2-B, the controls and the statistics on USDJPY, all four timeframes. Verify: the outputs in `outputs/s2/usdjpy/` are complete and readable by the report builder; pointing the script at EURUSD refuses to run.
 
 ## 8. Freeze and confirmatory run (spec s2-reference-validation, s2-go-decision; design D9)
 
