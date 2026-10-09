@@ -1,0 +1,39 @@
+{
+ "note": "USDJPY is the development pair, reported on its own; it never enters the GO decision.",
+ "study_start_ny": "2014-01-01T00:00",
+ "end_ny": "2026-09-30T17:00",
+ "timeframe": "1d",
+ "pairs": [
+  "USDJPY"
+ ],
+ "seeds": {
+  "method_b": 20261307,
+  "method_a": 20261308,
+  "bootstrap": 20261309
+ },
+ "n_s1": 28,
+ "n_s3": 108,
+ "mean_s1": 0.0048662411435290475,
+ "mean_s3": 0.001476262229620602,
+ "sd_s1": 0.02287412805826967,
+ "p_rd": 0.37366263373662634,
+ "rd_null_mean": 0.0028648151290575708,
+ "p_A": 0.17318268173182683,
+ "p_S3mean": 0.2212,
+ "p_S3sharpe": 0.3305,
+ "p_TF": 0.37366263373662634,
+ "sharpe_diff": 0.1273346774288239,
+ "mean_diff": 0.003389978913908445,
+ "mean_block_days": 60.0,
+ "annualisation": 16.132036047006483,
+ "n_days": 3316,
+ "long": {
+  "n": 16,
+  "mean": 0.010052644220620377
+ },
+ "short": {
+  "n": 12,
+  "mean": -0.0020489629592593934
+ },
+ "closed_at_end": 0
+}

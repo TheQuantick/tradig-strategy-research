@@ -83,9 +83,11 @@ def session_marks(bars15: pd.DataFrame) -> pd.DataFrame:
 
 
 def trade_daily(direction: int, entry_t: int, entry_fill: float, exit_t: int, exit_fill: float,
-                marks: pd.DataFrame, swaps: SwapTable) -> pd.Series:
-    """Daily returns of one trade over the sessions it spans (index: session dates)."""
-    d0, d1 = bar_session([entry_t])[0], bar_session([exit_t])[0]
+                marks: pd.DataFrame, swaps: SwapTable, exit_at_close: bool = False) -> pd.Series:
+    """Daily returns of one trade over the sessions it spans (index: session dates). exit_at_close marks an
+    exit filled at a bar's close (end of data): its time ends the bar's session instead of opening the next."""
+    d0 = bar_session([entry_t])[0]
+    d1 = (instant_session if exit_at_close else bar_session)([exit_t])[0]
     days = marks.index[(marks.index >= pd.Timestamp(d0)) & (marks.index <= pd.Timestamp(d1))]
     if len(days) == 0 or days[0] != pd.Timestamp(d0) or days[-1] != pd.Timestamp(d1):
         raise ValueError("entry or exit session has no bars")
@@ -109,10 +111,11 @@ def trade_daily(direction: int, entry_t: int, entry_fill: float, exit_t: int, ex
 def daily_series(trades, marks: pd.DataFrame, swaps: SwapTable) -> pd.Series:
     """Sum of the trades' daily returns on every trading session in marks (0 on sessions with no position).
 
-    trades: iterable of mappings with dir, entry_t, entry_fill, exit_t, exit_fill.
+    trades: iterable of mappings with dir, entry_t, entry_fill, exit_t, exit_fill (and exit_reason).
     """
     out = pd.Series(0.0, index=marks.index)
     for tr in trades:
-        d = trade_daily(tr["dir"], tr["entry_t"], tr["entry_fill"], tr["exit_t"], tr["exit_fill"], marks, swaps)
+        d = trade_daily(tr["dir"], tr["entry_t"], tr["entry_fill"], tr["exit_t"], tr["exit_fill"], marks, swaps,
+                        exit_at_close=tr.get("exit_reason") == "end_of_data")
         out.loc[d.index] += d.to_numpy()
     return out

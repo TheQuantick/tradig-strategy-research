@@ -69,3 +69,16 @@ def test_daily_series_flat_days_and_session_of_17h_entry():
     # Tuesday's rollover (17:00 Tuesday) is booked on Tuesday's session
     tue_close = marks.loc["2019-01-15", "bid_close"]
     assert s["2019-01-15"] == pytest.approx(np.log(tue_close / 1.08) - COMMISSION / 2 + 0.5 * 0.0001 / 1.08, abs=1e-15)
+
+
+def test_end_of_data_exit_at_17h_close_belongs_to_the_ending_session():
+    b = bars15("2019-01-13 17:00", "2019-01-16 17:00")  # sessions Monday to Wednesday
+    marks = session_marks(b)
+    swaps = swap_table(ROLL[:3], [0.5] * 3, [-1.0] * 3, [1.08] * 3)
+    tr = {"dir": 1, "entry_t": ny_ms("2019-01-15 10:00"), "entry_fill": 1.08, "exit_t": ny_ms("2019-01-16 17:00"),
+          "exit_fill": marks.loc["2019-01-16", "bid_close"], "exit_reason": "end_of_data"}
+    s = daily_series([tr], marks, swaps)
+    assert s.index[-1] == pd.Timestamp("2019-01-16") and s["2019-01-16"] != 0.0
+    total = trade_return(1, tr["entry_fill"], tr["exit_fill"], swaps.total(1, tr["entry_t"], tr["exit_t"]))
+    assert s.sum() == pytest.approx(total, abs=1e-12)
+    assert swaps.held(1, tr["entry_t"], tr["exit_t"])[0].size == 2  # Tuesday and Wednesday 17:00
