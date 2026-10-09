@@ -49,5 +49,5 @@ No S2 result on the ten pooled pairs (all except USDJPY) may exist before task 8
 
 ## 9. Report (design D10)
 
-- [ ] 9.1 Build `notebooks/s2_report.ipynb` with `notebooks/build_notebook_s2.py` from the confirmatory outputs. It must show the GO table, p_sharpe, p_rf and p, the power statement, the matched momentum control, every extra result of the spec, USDJPY, the TICKS gap, trades closed at end of data, and every deviation. Verify: the notebook runs top to bottom from the outputs alone, and each GO/NO-GO matches `analysis/s2_decision.py`.
-- [ ] 9.2 Write `docs/findings-s2.md`: the verdict per timeframe, what it does and does not support (the directive's naming), the power caveat, the momentum-control reading, the data-honesty statement and the deviations. Verify: every number in it appears in the notebook.
+- [x] 9.1 Build `notebooks/s2_report.ipynb` with `notebooks/build_notebook_s2.py` from the confirmatory outputs. It must show the GO table, p_sharpe, p_rf and p, the power statement, the matched momentum control, every extra result of the spec, USDJPY, the TICKS gap, trades closed at end of data, and every deviation. Verify: the notebook runs top to bottom from the outputs alone, and each GO/NO-GO matches `analysis/s2_decision.py`.
+- [x] 9.2 Write `docs/findings-s2.md`: the verdict per timeframe, what it does and does not support (the directive's naming), the power caveat, the momentum-control reading, the data-honesty statement and the deviations. Verify: every number in it appears in the notebook.
