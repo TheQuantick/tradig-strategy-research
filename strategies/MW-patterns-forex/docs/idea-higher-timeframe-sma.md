@@ -55,7 +55,8 @@ The higher-timeframe SMAs only change when a higher-timeframe bar closes.
 - **Timeframes and versions** to include, and whether 4h with daily SMAs counts in the verdict, decided before the first run.
 - **Count each test in the multiple-testing family**, with a Holm correction, together with any other ideas tested on the same data.
 - **Freeze before the first run** on the new data, with a deviations log, as in S1 and S2.
-- **Python and JForex must agree.** In `MwS0Native` the higher-timeframe SMAs can come from JForex's own candles for that period. The cross-check against `MwS2Strategy` should include a case where a crossover lands on a higher-timeframe close, to confirm both use only completed bars.
+- **Python and JForex must agree.** The cross-check against `MwS2Strategy` should include a case where a crossover lands on a higher-timeframe close, to confirm both use only completed bars.
+- **Careful with JForex's own higher-timeframe candles.** JForex 4h candles start at 00:00 GMT, not at 17:00 New York like the study's bars. In the manual run, this alone made native S2-0 on 4h match none of `MwS2Strategy`'s trades (`docs/findings-manual-run-usdjpy.md`). So the 4h and 1d SMAs should be built from the study's bars, as `MwS2Strategy` does. If `MwS0Native` uses JForex's candles instead, its 1h → 4h and 4h → 1d results are on a different bar grid and will not match.
 
 ## What to report
 
