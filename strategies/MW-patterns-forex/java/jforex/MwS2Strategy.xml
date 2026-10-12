@@ -58,7 +58,7 @@
             <map>
               <entry key="id" value="version"/>
               <entry key="type" value="MwS2Strategy$Version"/>
-              <entry key="value" value="S2_A"/>
+              <entry key="value" value="S2_B"/>
             </map>
           </node>
           <node name="parameter@warmupBars">
