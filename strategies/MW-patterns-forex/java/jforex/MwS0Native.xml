@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd">
+<preferences EXTERNAL_XML_VERSION="1.0">
+  <root type="user">
+    <map/>
+    <node name="strat_pref_node">
+      <map/>
+      <node name="presets">
+        <map/>
+        <node name="preset@Custom Preset">
+          <map>
+            <entry key="id" value="Custom Preset"/>
+            <entry key="name" value="Custom Preset"/>
+          </map>
+          <node name="parameter@atrPeriod">
+            <map>
+              <entry key="id" value="atrPeriod"/>
+              <entry key="type" value="int"/>
+              <entry key="value" value="14"/>
+            </map>
+          </node>
+          <node name="parameter@closeOnStop">
+            <map>
+              <entry key="id" value="closeOnStop"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="true"/>
+            </map>
+          </node>
+          <node name="parameter@filter">
+            <map>
+              <entry key="id" value="filter"/>
+              <entry key="type" value="com.dukascopy.api.Filter"/>
+              <entry key="value" value="WEEKENDS"/>
+            </map>
+          </node>
+          <node name="parameter@instrument">
+            <map>
+              <entry key="id" value="instrument"/>
+              <entry key="type" value="com.dukascopy.api.Instrument"/>
+              <entry key="value" value="EUR/USD"/>
+            </map>
+          </node>
+          <node name="parameter@logEvents">
+            <map>
+              <entry key="id" value="logEvents"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="false"/>
+            </map>
+          </node>
+          <node name="parameter@notionalUsd">
+            <map>
+              <entry key="id" value="notionalUsd"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="100000.0"/>
+            </map>
+          </node>
+          <node name="parameter@period">
+            <map>
+              <entry key="id" value="period"/>
+              <entry key="type" value="com.dukascopy.api.Period"/>
+              <entry key="value" value="15 Mins"/>
+            </map>
+          </node>
+          <node name="parameter@slippagePips">
+            <map>
+              <entry key="id" value="slippagePips"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="5.0"/>
+            </map>
+          </node>
+          <node name="parameter@smaFast">
+            <map>
+              <entry key="id" value="smaFast"/>
+              <entry key="type" value="int"/>
+              <entry key="value" value="10"/>
+            </map>
+          </node>
+          <node name="parameter@smaSlow">
+            <map>
+              <entry key="id" value="smaSlow"/>
+              <entry key="type" value="int"/>
+              <entry key="value" value="20"/>
+            </map>
+          </node>
+          <node name="parameter@stopAtrMult">
+            <map>
+              <entry key="id" value="stopAtrMult"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="3.0"/>
+            </map>
+          </node>
+        </node>
+      </node>
+    </node>
+  </root>
+</preferences>

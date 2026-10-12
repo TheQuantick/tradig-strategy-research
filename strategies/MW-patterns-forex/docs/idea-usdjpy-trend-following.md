@@ -60,6 +60,7 @@ The other yen pairs could be reported as extra results. They should not be added
 - How to scale the buy-and-hold benchmark: same average exposure, or always-in.
 - The new data window and its end date, fixed in advance.
 - A freeze before the first run on the new data, with a deviations log, as in S1 and S2.
+- Whether to test the 1h minimum-MA-gap filter alongside it (`docs/idea-usdjpy-ma-gap-filter.md`), with its cut-off of 0.042 ATR fixed in advance.
 
 ## What to report
 

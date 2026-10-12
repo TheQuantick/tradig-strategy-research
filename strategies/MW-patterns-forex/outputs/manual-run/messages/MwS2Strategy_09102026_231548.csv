@@ -1,0 +1,551 @@
+2015.09.01 00:00:00,RUN_HEADER strategy=MwS2Strategy instrument=USD/JPY tf=4h version=S2-A notionalUsd=100000.0 warmupBars=600 slippagePips=5.0 closeOnStop=true
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 74, "t": 1429765200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 93, "t": 1430211600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 115, "t": 1430701200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 147, "t": 1431334800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 151, "t": 1431392400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 160, "t": 1431522000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "breakout", "bar": 183, "dir": 1, "t": 1432026000000}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 185, "t": 1432054800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true, "blocked": "warm_up"}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 281, "t": 1433955600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 339, "t": 1435136400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "breakout", "bar": 358, "dir": -1, "t": 1435582800000}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 361, "t": 1435626000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true, "blocked": "warm_up"}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 422, "t": 1436850000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 472, "t": 1437742800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 500, "t": 1438318800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.01 00:15:00,MW_EVENT {"ev": "breakout", "bar": 520, "dir": 1, "t": 1438779600000}
+2015.09.01 00:15:00,MW_EVENT {"ev": "breakout", "bar": 550, "dir": -1, "t": 1439384400000}
+2015.09.01 00:15:00,MW_EVENT {"ev": "cross", "bar": 562, "t": 1439557200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true, "blocked": "warm_up"}
+2015.09.01 00:15:00,MW_EVENT {"ev": "breakout", "bar": 615, "dir": 1, "t": 1440666000000}
+2015.09.01 00:15:00,WARMUP_DONE bars=630 tps=21
+2015.09.01 13:00:00,MW_EVENT {"ev": "cross", "bar": 633, "t": 1441098000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2015.09.04 01:00:00,MW_EVENT {"ev": "cross", "bar": 648, "t": 1441314000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.04 01:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_1", "dir": 1, "cross_bar": 633, "entry_bar": 634, "entry_t": 1441112400281, "entry_fill": 119.683, "atr": 0.5952484467716043, "stop": 117.89725465968519, "order_stop": 117.897, "exit_t": 1441328400197, "exit_fill": 119.795, "exit_reason": "crossover", "units": 100000.0, "gross": 9.353678264045604E-4, "commission_usd": 3.6, "pnl_usd": 127.59}
+2015.09.10 13:00:00,MW_EVENT {"ev": "cross", "bar": 675, "t": 1441875600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.18 05:00:00,MW_EVENT {"ev": "cross", "bar": 709, "t": 1442538000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.28 01:00:00,MW_EVENT {"ev": "cross", "bar": 744, "t": 1443387600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.09.30 17:00:00,MW_EVENT {"ev": "cross", "bar": 760, "t": 1443618000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.10.06 21:00:00,MW_EVENT {"ev": "cross", "bar": 785, "t": 1444150800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.10.12 05:00:00,MW_EVENT {"ev": "cross", "bar": 805, "t": 1444611600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.10.21 13:00:00,MW_EVENT {"ev": "cross", "bar": 849, "t": 1445418000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.11.04 18:00:00,MW_EVENT {"ev": "breakout", "bar": 910, "dir": 1, "t": 1446645600000}
+2015.11.24 02:00:00,MW_EVENT {"ev": "cross", "bar": 990, "t": 1448316000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.12.01 14:00:00,MW_EVENT {"ev": "cross", "bar": 1023, "t": 1448964000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.12.09 14:00:00,MW_EVENT {"ev": "breakout", "bar": 1059, "dir": -1, "t": 1449655200000}
+2015.12.09 18:00:00,MW_EVENT {"ev": "cross", "bar": 1060, "t": 1449669600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2015.12.16 20:39:07,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_2", "dir": -1, "cross_bar": 1060, "entry_bar": 1061, "entry_t": 1449684000268, "entry_fill": 121.398, "atr": 0.32782459382032947, "stop": 122.38147378146098, "order_stop": 122.381, "exit_t": 1450298347448, "exit_fill": 122.388, "exit_reason": "stop", "units": 100000.0, "gross": -0.008121922031269053, "commission_usd": 3.6, "pnl_usd": -871.91}
+2015.12.18 06:00:00,MW_EVENT {"ev": "cross", "bar": 1099, "t": 1450404000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2015.12.22 18:00:00,MW_EVENT {"ev": "cross", "bar": 1114, "t": 1450792800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.01.22 10:00:00,MW_EVENT {"ev": "breakout", "bar": 1241, "dir": 1, "t": 1453442400000}
+2016.01.25 10:00:00,MW_EVENT {"ev": "cross", "bar": 1247, "t": 1453701600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2016.02.04 13:48:27,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_3", "dir": 1, "cross_bar": 1247, "entry_bar": 1248, "entry_t": 1453716000493, "entry_fill": 118.404, "atr": 0.5127230771150387, "stop": 116.86583076865487, "order_stop": 116.866, "exit_t": 1454593707243, "exit_fill": 116.861, "exit_reason": "stop", "units": 100000.0, "gross": -0.013117311325362839, "commission_usd": 5.0, "pnl_usd": -1238.6}
+2016.02.04 22:00:00,MW_EVENT {"ev": "cross", "bar": 1298, "t": 1454608800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.02.18 10:00:00,MW_EVENT {"ev": "cross", "bar": 1355, "t": 1455775200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.02.19 18:00:00,MW_EVENT {"ev": "cross", "bar": 1363, "t": 1455890400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.03.01 02:00:00,MW_EVENT {"ev": "cross", "bar": 1401, "t": 1456783200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.03.09 02:00:00,MW_EVENT {"ev": "cross", "bar": 1437, "t": 1457474400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.03.14 17:00:00,MW_EVENT {"ev": "cross", "bar": 1459, "t": 1457960400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.03.17 05:00:00,MW_EVENT {"ev": "breakout", "bar": 1474, "dir": -1, "t": 1458176400000}
+2016.03.17 09:00:00,MW_EVENT {"ev": "cross", "bar": 1475, "t": 1458190800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2016.03.25 01:00:00,MW_EVENT {"ev": "cross", "bar": 1509, "t": 1458853200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.03.25 01:00:01,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_4", "dir": -1, "cross_bar": 1475, "entry_bar": 1476, "entry_t": 1458205202754, "entry_fill": 111.71, "atr": 0.532379839120721, "stop": 113.30713951736216, "order_stop": 113.307, "exit_t": 1458867601352, "exit_fill": 113.232, "exit_reason": "crossover", "units": 100000.0, "gross": -0.013532583750672017, "commission_usd": 5.0, "pnl_usd": -1417.23}
+2016.04.01 05:00:00,MW_EVENT {"ev": "cross", "bar": 1540, "t": 1459472400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.04.15 13:00:00,MW_EVENT {"ev": "cross", "bar": 1602, "t": 1460710800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.04.20 21:00:00,MW_EVENT {"ev": "breakout", "bar": 1622, "dir": 1, "t": 1461171600000}
+2016.04.29 09:00:00,MW_EVENT {"ev": "cross", "bar": 1661, "t": 1461906000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.05.10 01:00:00,MW_EVENT {"ev": "cross", "bar": 1701, "t": 1462827600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.06.03 01:00:00,MW_EVENT {"ev": "cross", "bar": 1809, "t": 1464901200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.07.12 13:00:00,MW_EVENT {"ev": "breakout", "bar": 1974, "dir": 1, "t": 1468314000000}
+2016.07.12 21:00:00,MW_EVENT {"ev": "cross", "bar": 1976, "t": 1468342800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2016.07.26 09:00:00,MW_EVENT {"ev": "cross", "bar": 2033, "t": 1469509200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.07.26 09:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_5", "dir": 1, "cross_bar": 1976, "entry_bar": 1977, "entry_t": 1468357200076, "entry_fill": 104.722, "atr": 0.5385024559337458, "stop": 103.10649263219875, "order_stop": 103.106, "exit_t": 1469523600130, "exit_fill": 104.286, "exit_reason": "crossover", "units": 100000.0, "gross": -0.004172095158381939, "commission_usd": 5.0, "pnl_usd": -329.23}
+2016.08.10 05:00:00,MW_EVENT {"ev": "cross", "bar": 2098, "t": 1470790800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.08.12 17:00:00,MW_EVENT {"ev": "cross", "bar": 2113, "t": 1471006800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.08.26 09:00:00,MW_EVENT {"ev": "cross", "bar": 2171, "t": 1472187600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.09.08 01:00:00,MW_EVENT {"ev": "cross", "bar": 2223, "t": 1473282000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.09.16 01:00:00,MW_EVENT {"ev": "cross", "bar": 2259, "t": 1473973200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.09.19 21:00:00,MW_EVENT {"ev": "cross", "bar": 2270, "t": 1474304400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.09.21 13:00:00,MW_EVENT {"ev": "breakout", "bar": 2280, "dir": -1, "t": 1474448400000}
+2016.09.30 17:00:00,MW_EVENT {"ev": "cross", "bar": 2323, "t": 1475240400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.10.12 17:00:00,MW_EVENT {"ev": "breakout", "bar": 2371, "dir": 1, "t": 1476277200000}
+2016.10.20 09:00:00,MW_EVENT {"ev": "cross", "bar": 2405, "t": 1476939600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.10.25 05:00:00,MW_EVENT {"ev": "cross", "bar": 2422, "t": 1477357200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.11.02 21:00:00,MW_EVENT {"ev": "cross", "bar": 2462, "t": 1478106000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2016.11.09 06:00:00,MW_EVENT {"ev": "breakout", "bar": 2488, "dir": -1, "t": 1478656800000}
+2016.11.09 18:00:00,MW_EVENT {"ev": "cross", "bar": 2491, "t": 1478700000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": false}
+2016.12.26 14:00:00,MW_EVENT {"ev": "cross", "bar": 2688, "t": 1482746400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.01.04 06:00:00,MW_EVENT {"ev": "cross", "bar": 2728, "t": 1483495200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.01.05 18:00:00,MW_EVENT {"ev": "breakout", "bar": 2737, "dir": -1, "t": 1483624800000}
+2017.01.06 06:00:00,MW_EVENT {"ev": "cross", "bar": 2740, "t": 1483668000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2017.01.23 14:00:00,MW_EVENT {"ev": "cross", "bar": 2808, "t": 1485165600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.01.23 14:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_6", "dir": -1, "cross_bar": 2740, "entry_bar": 2741, "entry_t": 1483682400067, "entry_fill": 115.928, "atr": 0.6119912843084369, "stop": 117.7639738529253, "order_stop": 117.764, "exit_t": 1485180000158, "exit_fill": 113.381, "exit_reason": "crossover", "units": 100000.0, "gross": 0.02221547998867127, "commission_usd": 5.0, "pnl_usd": 2107.59}
+2017.01.24 18:00:00,MW_EVENT {"ev": "cross", "bar": 2815, "t": 1485266400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.01.27 14:00:00,MW_EVENT {"ev": "cross", "bar": 2832, "t": 1485511200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.02.01 22:00:00,MW_EVENT {"ev": "cross", "bar": 2852, "t": 1485972000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.02.10 22:00:00,MW_EVENT {"ev": "cross", "bar": 2894, "t": 1486749600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.02.20 22:00:00,MW_EVENT {"ev": "cross", "bar": 2930, "t": 1487613600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.03.02 14:00:00,MW_EVENT {"ev": "cross", "bar": 2976, "t": 1488448800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.03.10 02:00:00,MW_EVENT {"ev": "breakout", "bar": 3009, "dir": 1, "t": 1489096800000}
+2017.03.16 13:00:00,MW_EVENT {"ev": "cross", "bar": 3036, "t": 1489654800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.03.22 01:00:00,MW_EVENT {"ev": "breakout", "bar": 3057, "dir": -1, "t": 1490130000000}
+2017.03.31 13:00:00,MW_EVENT {"ev": "cross", "bar": 3102, "t": 1490950800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.04.05 17:00:00,MW_EVENT {"ev": "cross", "bar": 3121, "t": 1491397200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.04.11 17:00:00,MW_EVENT {"ev": "breakout", "bar": 3145, "dir": -1, "t": 1491915600000}
+2017.04.24 01:00:00,MW_EVENT {"ev": "cross", "bar": 3195, "t": 1492981200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.05.17 05:00:00,MW_EVENT {"ev": "cross", "bar": 3298, "t": 1494982800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.05.26 17:00:00,MW_EVENT {"ev": "cross", "bar": 3343, "t": 1495803600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.05.30 09:00:00,MW_EVENT {"ev": "cross", "bar": 3353, "t": 1496120400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.06.02 17:00:00,MW_EVENT {"ev": "breakout", "bar": 3373, "dir": -1, "t": 1496408400000}
+2017.06.14 05:00:00,MW_EVENT {"ev": "cross", "bar": 3418, "t": 1497402000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.06.14 21:00:00,MW_EVENT {"ev": "cross", "bar": 3422, "t": 1497459600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.06.15 17:00:00,MW_EVENT {"ev": "breakout", "bar": 3427, "dir": 1, "t": 1497531600000}
+2017.06.15 21:00:00,MW_EVENT {"ev": "cross", "bar": 3428, "t": 1497546000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2017.07.14 09:00:00,MW_EVENT {"ev": "cross", "bar": 3551, "t": 1500008400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.07.14 09:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_7", "dir": 1, "cross_bar": 3428, "entry_bar": 3429, "entry_t": 1497560400068, "entry_fill": 110.951, "atr": 0.41076716458871065, "stop": 109.71869850623386, "order_stop": 109.719, "exit_t": 1500022800610, "exit_fill": 113.265, "exit_reason": "crossover", "units": 100000.0, "gross": 0.020641543516563127, "commission_usd": 4.3, "pnl_usd": 2228.72}
+2017.07.31 01:00:00,MW_EVENT {"ev": "breakout", "bar": 3615, "dir": -1, "t": 1501448400000}
+2017.08.16 21:00:00,MW_EVENT {"ev": "cross", "bar": 3692, "t": 1502902800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.08.21 13:00:00,MW_EVENT {"ev": "cross", "bar": 3708, "t": 1503306000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.08.30 01:00:00,MW_EVENT {"ev": "cross", "bar": 3747, "t": 1504040400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.08.30 09:00:00,MW_EVENT {"ev": "breakout", "bar": 3749, "dir": 1, "t": 1504069200000}
+2017.09.06 05:00:00,MW_EVENT {"ev": "cross", "bar": 3778, "t": 1504659600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.09.13 17:00:00,MW_EVENT {"ev": "cross", "bar": 3811, "t": 1505307600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.09.27 09:00:00,MW_EVENT {"ev": "breakout", "bar": 3869, "dir": 1, "t": 1506488400000}
+2017.10.09 05:00:00,MW_EVENT {"ev": "cross", "bar": 3916, "t": 1507510800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.10.09 21:00:00,MW_EVENT {"ev": "cross", "bar": 3920, "t": 1507568400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.10.10 17:00:00,MW_EVENT {"ev": "cross", "bar": 3925, "t": 1507640400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.10.19 09:00:00,MW_EVENT {"ev": "cross", "bar": 3965, "t": 1508389200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.11.01 09:00:00,MW_EVENT {"ev": "cross", "bar": 4019, "t": 1509512400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.11.03 01:00:00,MW_EVENT {"ev": "cross", "bar": 4029, "t": 1509656400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.11.09 18:00:00,MW_EVENT {"ev": "cross", "bar": 4057, "t": 1510236000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.11.15 10:00:00,MW_EVENT {"ev": "breakout", "bar": 4079, "dir": -1, "t": 1510725600000}
+2017.12.01 02:00:00,MW_EVENT {"ev": "cross", "bar": 4149, "t": 1512079200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.12.08 02:00:00,MW_EVENT {"ev": "breakout", "bar": 4179, "dir": 1, "t": 1512684000000}
+2017.12.15 14:00:00,MW_EVENT {"ev": "cross", "bar": 4212, "t": 1513332000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.12.21 14:00:00,MW_EVENT {"ev": "cross", "bar": 4236, "t": 1513850400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2017.12.29 06:00:00,MW_EVENT {"ev": "cross", "bar": 4267, "t": 1514512800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.01.08 18:00:00,MW_EVENT {"ev": "cross", "bar": 4300, "t": 1515420000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.01.10 10:00:00,MW_EVENT {"ev": "breakout", "bar": 4310, "dir": -1, "t": 1515564000000}
+2018.01.10 22:00:00,MW_EVENT {"ev": "cross", "bar": 4313, "t": 1515607200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2018.02.02 18:00:00,MW_EVENT {"ev": "cross", "bar": 4414, "t": 1517580000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.02.02 18:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_8", "dir": -1, "cross_bar": 4313, "entry_bar": 4314, "entry_t": 1515621600523, "entry_fill": 111.436, "atr": 0.31609355741257517, "stop": 112.38428067223774, "order_stop": 112.384, "exit_t": 1517594400140, "exit_fill": 110.151, "exit_reason": "crossover", "units": 100000.0, "gross": 0.011598283336446578, "commission_usd": 3.6, "pnl_usd": 968.61}
+2018.02.08 22:00:00,MW_EVENT {"ev": "cross", "bar": 4439, "t": 1518112800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.02.22 14:00:00,MW_EVENT {"ev": "cross", "bar": 4497, "t": 1519293600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.02.28 14:00:00,MW_EVENT {"ev": "cross", "bar": 4521, "t": 1519812000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.03.12 05:00:00,MW_EVENT {"ev": "cross", "bar": 4567, "t": 1520816400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.03.16 17:00:00,MW_EVENT {"ev": "cross", "bar": 4594, "t": 1521205200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.03.29 13:00:00,MW_EVENT {"ev": "cross", "bar": 4647, "t": 1522314000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.04.05 09:00:00,MW_EVENT {"ev": "breakout", "bar": 4676, "dir": 1, "t": 1522904400000}
+2018.05.07 13:00:00,MW_EVENT {"ev": "cross", "bar": 4809, "t": 1525683600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.05.11 05:00:00,MW_EVENT {"ev": "cross", "bar": 4831, "t": 1526000400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.05.24 17:00:00,MW_EVENT {"ev": "cross", "bar": 4888, "t": 1527166800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.06.05 01:00:00,MW_EVENT {"ev": "cross", "bar": 4932, "t": 1528146000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.06.12 01:00:00,MW_EVENT {"ev": "breakout", "bar": 4962, "dir": 1, "t": 1528750800000}
+2018.06.21 01:00:00,MW_EVENT {"ev": "cross", "bar": 5004, "t": 1529528400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.06.25 05:00:00,MW_EVENT {"ev": "breakout", "bar": 5017, "dir": -1, "t": 1529888400000}
+2018.06.29 01:00:00,MW_EVENT {"ev": "cross", "bar": 5040, "t": 1530219600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.06.29 17:00:00,MW_EVENT {"ev": "breakout", "bar": 5044, "dir": 1, "t": 1530277200000}
+2018.07.09 05:00:00,MW_EVENT {"ev": "cross", "bar": 5077, "t": 1531098000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.07.10 01:00:00,MW_EVENT {"ev": "cross", "bar": 5082, "t": 1531170000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.07.10 05:00:00,MW_EVENT {"ev": "breakout", "bar": 5083, "dir": 1, "t": 1531184400000}
+2018.07.23 09:00:00,MW_EVENT {"ev": "cross", "bar": 5138, "t": 1532322000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.08.01 09:00:00,MW_EVENT {"ev": "cross", "bar": 5180, "t": 1533099600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.08.08 05:00:00,MW_EVENT {"ev": "cross", "bar": 5209, "t": 1533690000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.08.13 01:00:00,MW_EVENT {"ev": "breakout", "bar": 5226, "dir": -1, "t": 1534107600000}
+2018.08.24 09:00:00,MW_EVENT {"ev": "breakout", "bar": 5282, "dir": 1, "t": 1535086800000}
+2018.08.24 13:00:00,MW_EVENT {"ev": "cross", "bar": 5283, "t": 1535101200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2018.09.04 01:00:00,MW_EVENT {"ev": "cross", "bar": 5322, "t": 1536008400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.09.04 01:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_9", "dir": 1, "cross_bar": 5283, "entry_bar": 5284, "entry_t": 1535115600172, "entry_fill": 111.337, "atr": 0.234529992966563, "stop": 110.63341002110032, "order_stop": 110.633, "exit_t": 1536022800319, "exit_fill": 111.068, "exit_reason": "crossover", "units": 100000.0, "gross": -0.0024190115435690435, "commission_usd": 3.6, "pnl_usd": -181.15}
+2018.09.05 21:00:00,MW_EVENT {"ev": "cross", "bar": 5333, "t": 1536166800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.09.07 01:00:00,MW_EVENT {"ev": "breakout", "bar": 5340, "dir": -1, "t": 1536267600000}
+2018.09.07 17:00:00,MW_EVENT {"ev": "cross", "bar": 5344, "t": 1536325200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2018.09.12 09:00:00,MW_EVENT {"ev": "cross", "bar": 5360, "t": 1536728400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.09.12 09:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_10", "dir": -1, "cross_bar": 5344, "entry_bar": 5345, "entry_t": 1536339600294, "entry_fill": 111.004, "atr": 0.2848478025829654, "stop": 111.8585434077489, "order_stop": 111.859, "exit_t": 1536742800463, "exit_fill": 111.484, "exit_reason": "crossover", "units": 100000.0, "gross": -0.0043148461464496074, "commission_usd": 3.6, "pnl_usd": -457.93}
+2018.09.13 17:00:00,MW_EVENT {"ev": "breakout", "bar": 5368, "dir": 1, "t": 1536843600000}
+2018.10.09 09:00:00,MW_EVENT {"ev": "cross", "bar": 5474, "t": 1539061200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.10.19 17:00:00,MW_EVENT {"ev": "cross", "bar": 5524, "t": 1539954000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.10.26 05:00:00,MW_EVENT {"ev": "cross", "bar": 5551, "t": 1540515600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.10.30 21:00:00,MW_EVENT {"ev": "breakout", "bar": 5567, "dir": 1, "t": 1540918800000}
+2018.10.31 09:00:00,MW_EVENT {"ev": "cross", "bar": 5570, "t": 1540962000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2018.11.08 18:00:00,MW_EVENT {"ev": "breakout", "bar": 5608, "dir": 1, "t": 1541685600000}
+2018.11.16 14:00:00,MW_EVENT {"ev": "cross", "bar": 5643, "t": 1542362400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.11.16 14:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_11", "dir": 1, "cross_bar": 5570, "entry_bar": 5571, "entry_t": 1540976400913, "entry_fill": 113.115, "atr": 0.29526009118691154, "stop": 112.22921972643925, "order_stop": 112.229, "exit_t": 1542376800167, "exit_fill": 112.898, "exit_reason": "crossover", "units": 100000.0, "gross": -0.001920244115863669, "commission_usd": 3.6, "pnl_usd": -70.04}
+2018.11.26 22:00:00,MW_EVENT {"ev": "cross", "bar": 5681, "t": 1543255200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.12.04 22:00:00,MW_EVENT {"ev": "cross", "bar": 5717, "t": 1543946400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2018.12.10 02:00:00,MW_EVENT {"ev": "breakout", "bar": 5736, "dir": -1, "t": 1544392800000}
+2018.12.12 22:00:00,MW_EVENT {"ev": "cross", "bar": 5753, "t": 1544637600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": false}
+2018.12.19 02:00:00,MW_EVENT {"ev": "cross", "bar": 5778, "t": 1545170400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.01.16 22:00:00,MW_EVENT {"ev": "cross", "bar": 5894, "t": 1547661600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.01.29 22:00:00,MW_EVENT {"ev": "cross", "bar": 5948, "t": 1548784800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.02.05 02:00:00,MW_EVENT {"ev": "breakout", "bar": 5973, "dir": 1, "t": 1549317600000}
+2019.02.05 18:00:00,MW_EVENT {"ev": "cross", "bar": 5977, "t": 1549375200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2019.03.11 09:00:00,MW_EVENT {"ev": "cross", "bar": 6119, "t": 1552280400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.03.11 09:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_12", "dir": 1, "cross_bar": 5977, "entry_bar": 5978, "entry_t": 1549389600406, "entry_fill": 109.92, "atr": 0.22694996379654175, "stop": 109.23915010861037, "order_stop": 109.239, "exit_t": 1552294800138, "exit_fill": 111.223, "exit_reason": "crossover", "units": 100000.0, "gross": 0.011784366487503943, "commission_usd": 3.6, "pnl_usd": 1399.35}
+2019.03.15 17:00:00,MW_EVENT {"ev": "cross", "bar": 6145, "t": 1552654800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.03.20 21:00:00,MW_EVENT {"ev": "breakout", "bar": 6164, "dir": -1, "t": 1553101200000}
+2019.03.21 01:00:00,MW_EVENT {"ev": "cross", "bar": 6165, "t": 1553115600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2019.04.01 01:00:00,MW_EVENT {"ev": "cross", "bar": 6207, "t": 1554066000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.04.01 01:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_13", "dir": -1, "cross_bar": 6165, "entry_bar": 6166, "entry_t": 1553130000229, "entry_fill": 110.67, "atr": 0.23353895662418608, "stop": 111.37061686987256, "order_stop": 111.371, "exit_t": 1554080400204, "exit_fill": 111.082, "exit_reason": "crossover", "units": 100000.0, "gross": -0.0037158670412276353, "commission_usd": 3.6, "pnl_usd": -451.48}
+2019.04.10 17:00:00,MW_EVENT {"ev": "cross", "bar": 6253, "t": 1554901200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.04.12 09:00:00,MW_EVENT {"ev": "breakout", "bar": 6263, "dir": 1, "t": 1555045200000}
+2019.04.15 05:00:00,MW_EVENT {"ev": "cross", "bar": 6268, "t": 1555290000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2019.04.23 17:00:00,MW_EVENT {"ev": "cross", "bar": 6307, "t": 1556024400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.04.23 17:00:05,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_14", "dir": 1, "cross_bar": 6268, "entry_bar": 6269, "entry_t": 1555304400291, "entry_fill": 111.943, "atr": 0.1668917250119924, "stop": 111.44232482496402, "order_stop": 111.442, "exit_t": 1556038805401, "exit_fill": 111.792, "exit_reason": "crossover", "units": 100000.0, "gross": -0.0013498113654699885, "commission_usd": 3.6, "pnl_usd": -80.59}
+2019.05.20 13:00:00,MW_EVENT {"ev": "cross", "bar": 6420, "t": 1558342800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.05.27 09:00:00,MW_EVENT {"ev": "cross", "bar": 6449, "t": 1558933200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.05.31 05:00:00,MW_EVENT {"ev": "breakout", "bar": 6472, "dir": -1, "t": 1559264400000}
+2019.06.11 21:00:00,MW_EVENT {"ev": "cross", "bar": 6518, "t": 1560272400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.06.20 01:00:00,MW_EVENT {"ev": "cross", "bar": 6555, "t": 1560978000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.06.28 21:00:00,MW_EVENT {"ev": "cross", "bar": 6596, "t": 1561741200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.07.05 17:00:00,MW_EVENT {"ev": "breakout", "bar": 6625, "dir": 1, "t": 1562331600000}
+2019.07.15 13:00:00,MW_EVENT {"ev": "cross", "bar": 6660, "t": 1563181200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.07.24 13:00:00,MW_EVENT {"ev": "cross", "bar": 6702, "t": 1563958800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.08.02 09:00:00,MW_EVENT {"ev": "cross", "bar": 6743, "t": 1564722000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.08.12 01:00:00,MW_EVENT {"ev": "breakout", "bar": 6777, "dir": -1, "t": 1565557200000}
+2019.08.16 01:00:00,MW_EVENT {"ev": "cross", "bar": 6801, "t": 1565902800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.08.26 05:00:00,MW_EVENT {"ev": "cross", "bar": 6838, "t": 1566781200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.09.02 05:00:00,MW_EVENT {"ev": "cross", "bar": 6868, "t": 1567386000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.09.06 01:00:00,MW_EVENT {"ev": "breakout", "bar": 6891, "dir": 1, "t": 1567717200000}
+2019.09.23 09:00:00,MW_EVENT {"ev": "cross", "bar": 6959, "t": 1569214800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.09.30 13:00:00,MW_EVENT {"ev": "cross", "bar": 6990, "t": 1569834000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.10.03 17:00:00,MW_EVENT {"ev": "breakout", "bar": 7009, "dir": -1, "t": 1570107600000}
+2019.10.03 21:00:00,MW_EVENT {"ev": "cross", "bar": 7010, "t": 1570122000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2019.10.10 01:39:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_15", "dir": -1, "cross_bar": 7010, "entry_bar": 7011, "entry_t": 1570136400088, "entry_fill": 106.899, "atr": 0.2726899556295265, "stop": 107.71706986688858, "order_stop": 107.717, "exit_t": 1570671540022, "exit_fill": 107.717, "exit_reason": "stop", "units": 100000.0, "gross": -0.007622954123851592, "commission_usd": 3.6, "pnl_usd": -814.09}
+2019.10.10 21:00:00,MW_EVENT {"ev": "cross", "bar": 7040, "t": 1570726800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.10.23 17:00:00,MW_EVENT {"ev": "cross", "bar": 7093, "t": 1571835600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.10.24 05:00:00,MW_EVENT {"ev": "cross", "bar": 7096, "t": 1571878800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.10.24 17:00:00,MW_EVENT {"ev": "cross", "bar": 7099, "t": 1571922000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.10.28 09:00:00,MW_EVENT {"ev": "cross", "bar": 7109, "t": 1572238800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.11.01 09:00:00,MW_EVENT {"ev": "cross", "bar": 7133, "t": 1572584400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.11.06 18:00:00,MW_EVENT {"ev": "cross", "bar": 7153, "t": 1573048800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.11.07 18:00:00,MW_EVENT {"ev": "breakout", "bar": 7159, "dir": 1, "t": 1573135200000}
+2019.11.14 10:00:00,MW_EVENT {"ev": "cross", "bar": 7187, "t": 1573711200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.11.25 22:00:00,MW_EVENT {"ev": "cross", "bar": 7232, "t": 1574704800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.11.26 02:00:00,MW_EVENT {"ev": "breakout", "bar": 7233, "dir": 1, "t": 1574719200000}
+2019.12.04 18:00:00,MW_EVENT {"ev": "cross", "bar": 7273, "t": 1575468000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.12.13 02:00:00,MW_EVENT {"ev": "cross", "bar": 7311, "t": 1576188000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.12.24 10:00:00,MW_EVENT {"ev": "cross", "bar": 7355, "t": 1577167200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.12.27 14:00:00,MW_EVENT {"ev": "cross", "bar": 7371, "t": 1577440800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2019.12.30 18:00:00,MW_EVENT {"ev": "cross", "bar": 7378, "t": 1577714400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.01.03 02:00:00,MW_EVENT {"ev": "breakout", "bar": 7392, "dir": -1, "t": 1578002400000}
+2020.01.09 18:00:00,MW_EVENT {"ev": "cross", "bar": 7420, "t": 1578578400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.01.23 06:00:00,MW_EVENT {"ev": "cross", "bar": 7477, "t": 1579744800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.02.05 22:00:00,MW_EVENT {"ev": "cross", "bar": 7535, "t": 1580925600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.02.18 02:00:00,MW_EVENT {"ev": "cross", "bar": 7584, "t": 1581976800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.02.19 10:00:00,MW_EVENT {"ev": "cross", "bar": 7592, "t": 1582092000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.02.27 02:00:00,MW_EVENT {"ev": "cross", "bar": 7626, "t": 1582754400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.03.13 13:00:00,MW_EVENT {"ev": "breakout", "bar": 7695, "dir": 1, "t": 1584090000000}
+2020.03.16 05:00:00,MW_EVENT {"ev": "cross", "bar": 7699, "t": 1584320400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2020.03.30 05:00:00,MW_EVENT {"ev": "cross", "bar": 7759, "t": 1585530000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.03.30 05:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_16", "dir": 1, "cross_bar": 7699, "entry_bar": 7700, "entry_t": 1584334802035, "entry_fill": 106.797, "atr": 1.13325988333482, "stop": 103.39722034999554, "order_stop": 103.397, "exit_t": 1585544400028, "exit_fill": 107.602, "exit_reason": "crossover", "units": 100000.0, "gross": 0.007509398671610412, "commission_usd": 3.6, "pnl_usd": 843.89}
+2020.04.07 09:00:00,MW_EVENT {"ev": "cross", "bar": 7796, "t": 1586235600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.04.13 21:00:00,MW_EVENT {"ev": "cross", "bar": 7823, "t": 1586797200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.04.22 21:00:00,MW_EVENT {"ev": "cross", "bar": 7865, "t": 1587574800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.04.27 09:00:00,MW_EVENT {"ev": "cross", "bar": 7880, "t": 1587963600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.05.06 01:00:00,MW_EVENT {"ev": "breakout", "bar": 7920, "dir": -1, "t": 1588712400000}
+2020.05.11 17:00:00,MW_EVENT {"ev": "breakout", "bar": 7942, "dir": 1, "t": 1589202000000}
+2020.05.12 01:00:00,MW_EVENT {"ev": "cross", "bar": 7944, "t": 1589230800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2020.05.19 13:00:00,MW_EVENT {"ev": "breakout", "bar": 7977, "dir": 1, "t": 1589878800000}
+2020.05.29 09:00:00,MW_EVENT {"ev": "cross", "bar": 8024, "t": 1590728400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.05.29 09:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_17", "dir": 1, "cross_bar": 7944, "entry_bar": 7945, "entry_t": 1589245200237, "entry_fill": 107.473, "atr": 0.2694392061596231, "stop": 106.66468238152113, "order_stop": 106.665, "exit_t": 1590742800266, "exit_fill": 107.229, "exit_reason": "crossover", "units": 100000.0, "gross": -0.0022729187901858582, "commission_usd": 3.6, "pnl_usd": -98.95}
+2020.06.02 21:00:00,MW_EVENT {"ev": "cross", "bar": 8039, "t": 1591117200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.06.10 21:00:00,MW_EVENT {"ev": "cross", "bar": 8075, "t": 1591808400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.06.29 01:00:00,MW_EVENT {"ev": "cross", "bar": 8148, "t": 1593378000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.07.08 21:00:00,MW_EVENT {"ev": "cross", "bar": 8195, "t": 1594227600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.07.20 21:00:00,MW_EVENT {"ev": "cross", "bar": 8243, "t": 1595264400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.07.23 09:00:00,MW_EVENT {"ev": "cross", "bar": 8258, "t": 1595480400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.08.04 21:00:00,MW_EVENT {"ev": "cross", "bar": 8309, "t": 1596560400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.08.11 17:00:00,MW_EVENT {"ev": "breakout", "bar": 8338, "dir": 1, "t": 1597150800000}
+2020.08.19 01:00:00,MW_EVENT {"ev": "cross", "bar": 8370, "t": 1597784400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.08.26 09:00:00,MW_EVENT {"ev": "cross", "bar": 8402, "t": 1598418000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.08.31 21:00:00,MW_EVENT {"ev": "cross", "bar": 8423, "t": 1598893200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.09.04 05:00:00,MW_EVENT {"ev": "cross", "bar": 8443, "t": 1599181200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.09.11 01:00:00,MW_EVENT {"ev": "cross", "bar": 8472, "t": 1599771600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.09.16 09:00:00,MW_EVENT {"ev": "breakout", "bar": 8492, "dir": -1, "t": 1600232400000}
+2020.09.24 21:00:00,MW_EVENT {"ev": "cross", "bar": 8531, "t": 1600966800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.10.13 17:00:00,MW_EVENT {"ev": "cross", "bar": 8608, "t": 1602594000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.11.03 22:00:00,MW_EVENT {"ev": "cross", "bar": 8699, "t": 1604426400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.11.05 18:00:00,MW_EVENT {"ev": "cross", "bar": 8710, "t": 1604584800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.11.11 10:00:00,MW_EVENT {"ev": "cross", "bar": 8732, "t": 1605074400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.11.18 02:00:00,MW_EVENT {"ev": "cross", "bar": 8760, "t": 1605650400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.11.25 18:00:00,MW_EVENT {"ev": "cross", "bar": 8794, "t": 1606312800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.12.01 22:00:00,MW_EVENT {"ev": "cross", "bar": 8819, "t": 1606845600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.12.02 10:00:00,MW_EVENT {"ev": "cross", "bar": 8822, "t": 1606888800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.12.04 14:00:00,MW_EVENT {"ev": "cross", "bar": 8835, "t": 1607076000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.12.14 14:00:00,MW_EVENT {"ev": "breakout", "bar": 8871, "dir": -1, "t": 1607940000000}
+2020.12.24 14:00:00,MW_EVENT {"ev": "cross", "bar": 8919, "t": 1608804000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2020.12.30 22:00:00,MW_EVENT {"ev": "cross", "bar": 8942, "t": 1609351200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.01.08 06:00:00,MW_EVENT {"ev": "breakout", "bar": 8974, "dir": 1, "t": 1610071200000}
+2021.01.08 18:00:00,MW_EVENT {"ev": "cross", "bar": 8977, "t": 1610114400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2021.01.18 18:00:00,MW_EVENT {"ev": "cross", "bar": 9013, "t": 1610978400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.01.18 18:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_18", "dir": 1, "cross_bar": 8977, "entry_bar": 8978, "entry_t": 1610128800080, "entry_fill": 103.987, "atr": 0.2596280426031604, "stop": 103.20811587219052, "order_stop": 103.208, "exit_t": 1610992800149, "exit_fill": 103.702, "exit_reason": "crossover", "units": 100000.0, "gross": -0.0027444898756343477, "commission_usd": 3.6, "pnl_usd": -221.05}
+2021.01.27 10:00:00,MW_EVENT {"ev": "cross", "bar": 9053, "t": 1611727200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.01.29 02:00:00,MW_EVENT {"ev": "breakout", "bar": 9063, "dir": 1, "t": 1611871200000}
+2021.02.10 18:00:00,MW_EVENT {"ev": "cross", "bar": 9115, "t": 1612965600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.02.16 14:00:00,MW_EVENT {"ev": "cross", "bar": 9138, "t": 1613469600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.02.23 18:00:00,MW_EVENT {"ev": "cross", "bar": 9169, "t": 1614088800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.02.26 02:00:00,MW_EVENT {"ev": "cross", "bar": 9183, "t": 1614290400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.03.22 21:00:00,MW_EVENT {"ev": "cross", "bar": 9284, "t": 1616432400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.03.26 17:00:00,MW_EVENT {"ev": "cross", "bar": 9307, "t": 1616763600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.04.07 13:00:00,MW_EVENT {"ev": "cross", "bar": 9354, "t": 1617786000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.04.14 01:00:00,MW_EVENT {"ev": "breakout", "bar": 9381, "dir": -1, "t": 1618347600000}
+2021.04.28 13:00:00,MW_EVENT {"ev": "cross", "bar": 9444, "t": 1619600400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.05.10 13:00:00,MW_EVENT {"ev": "cross", "bar": 9492, "t": 1620637200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.05.14 01:00:00,MW_EVENT {"ev": "cross", "bar": 9513, "t": 1620939600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.05.20 05:00:00,MW_EVENT {"ev": "cross", "bar": 9538, "t": 1621472400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.05.27 17:00:00,MW_EVENT {"ev": "cross", "bar": 9571, "t": 1622120400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.06.08 17:00:00,MW_EVENT {"ev": "cross", "bar": 9619, "t": 1623157200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.06.14 21:00:00,MW_EVENT {"ev": "cross", "bar": 9644, "t": 1623690000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.07.07 17:00:00,MW_EVENT {"ev": "cross", "bar": 9745, "t": 1625662800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.07.19 13:00:00,MW_EVENT {"ev": "breakout", "bar": 9792, "dir": -1, "t": 1626685200000}
+2021.07.23 13:00:00,MW_EVENT {"ev": "cross", "bar": 9816, "t": 1627030800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.07.29 13:00:00,MW_EVENT {"ev": "cross", "bar": 9840, "t": 1627549200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.08.09 01:00:00,MW_EVENT {"ev": "cross", "bar": 9879, "t": 1628456400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.08.10 17:00:00,MW_EVENT {"ev": "breakout", "bar": 9889, "dir": 1, "t": 1628600400000}
+2021.08.16 17:00:00,MW_EVENT {"ev": "cross", "bar": 9913, "t": 1629118800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.08.24 05:00:00,MW_EVENT {"ev": "cross", "bar": 9946, "t": 1629766800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.08.24 13:00:00,MW_EVENT {"ev": "cross", "bar": 9948, "t": 1629795600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.08.24 17:00:00,MW_EVENT {"ev": "cross", "bar": 9949, "t": 1629810000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.09.06 13:00:00,MW_EVENT {"ev": "cross", "bar": 10002, "t": 1630918800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.09.08 17:00:00,MW_EVENT {"ev": "cross", "bar": 10015, "t": 1631106000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.09.13 21:00:00,MW_EVENT {"ev": "cross", "bar": 10034, "t": 1631552400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.09.15 01:00:00,MW_EVENT {"ev": "breakout", "bar": 10041, "dir": -1, "t": 1631653200000}
+2021.09.23 17:00:00,MW_EVENT {"ev": "breakout", "bar": 10081, "dir": 1, "t": 1632402000000}
+2021.09.24 05:00:00,MW_EVENT {"ev": "cross", "bar": 10084, "t": 1632445200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2021.10.06 01:00:00,MW_EVENT {"ev": "cross", "bar": 10131, "t": 1633467600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.10.06 01:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_19", "dir": 1, "cross_bar": 10084, "entry_bar": 10085, "entry_t": 1632459600093, "entry_fill": 110.44, "atr": 0.19355134827658663, "stop": 109.85934595517024, "order_stop": 109.859, "exit_t": 1633482000159, "exit_fill": 111.638, "exit_reason": "crossover", "units": 100000.0, "gross": 0.01078910671979255, "commission_usd": 3.6, "pnl_usd": 1139.12}
+2021.10.08 01:00:00,MW_EVENT {"ev": "cross", "bar": 10143, "t": 1633640400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.10.25 09:00:00,MW_EVENT {"ev": "cross", "bar": 10211, "t": 1635138000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.11.02 13:00:00,MW_EVENT {"ev": "cross", "bar": 10248, "t": 1635843600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.11.05 05:00:00,MW_EVENT {"ev": "cross", "bar": 10264, "t": 1636074000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.11.08 18:00:00,MW_EVENT {"ev": "breakout", "bar": 10273, "dir": -1, "t": 1636380000000}
+2021.11.12 18:00:00,MW_EVENT {"ev": "cross", "bar": 10297, "t": 1636725600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.11.23 06:00:00,MW_EVENT {"ev": "breakout", "bar": 10336, "dir": 1, "t": 1637632800000}
+2021.11.29 22:00:00,MW_EVENT {"ev": "cross", "bar": 10364, "t": 1638208800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.12.08 10:00:00,MW_EVENT {"ev": "cross", "bar": 10403, "t": 1638943200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.12.21 22:00:00,MW_EVENT {"ev": "cross", "bar": 10460, "t": 1640109600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2021.12.22 06:00:00,MW_EVENT {"ev": "cross", "bar": 10462, "t": 1640138400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.01.12 02:00:00,MW_EVENT {"ev": "cross", "bar": 10551, "t": 1641938400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.01.27 14:00:00,MW_EVENT {"ev": "breakout", "bar": 10620, "dir": 1, "t": 1643277600000}
+2022.01.27 18:00:00,MW_EVENT {"ev": "cross", "bar": 10621, "t": 1643292000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2022.02.02 08:29:32,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_20", "dir": 1, "cross_bar": 10621, "entry_bar": 10622, "entry_t": 1643306400130, "entry_fill": 115.382, "atr": 0.28081638637094664, "stop": 114.53955084088716, "order_stop": 114.54, "exit_t": 1643790572619, "exit_fill": 114.527, "exit_reason": "stop", "units": 100000.0, "gross": -0.007437759648952485, "commission_usd": 3.6, "pnl_usd": -720.2}
+2022.02.04 02:00:00,MW_EVENT {"ev": "cross", "bar": 10653, "t": 1643925600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.02.08 06:00:00,MW_EVENT {"ev": "cross", "bar": 10666, "t": 1644285600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.02.10 10:00:00,MW_EVENT {"ev": "breakout", "bar": 10679, "dir": 1, "t": 1644472800000}
+2022.02.16 22:00:00,MW_EVENT {"ev": "cross", "bar": 10706, "t": 1645034400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.02.25 22:00:00,MW_EVENT {"ev": "cross", "bar": 10748, "t": 1645812000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.03.03 10:00:00,MW_EVENT {"ev": "breakout", "bar": 10769, "dir": 1, "t": 1646287200000}
+2022.04.04 01:00:00,MW_EVENT {"ev": "cross", "bar": 10899, "t": 1649019600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.04.05 21:00:00,MW_EVENT {"ev": "cross", "bar": 10910, "t": 1649178000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.04.11 09:00:00,MW_EVENT {"ev": "breakout", "bar": 10931, "dir": 1, "t": 1649653200000}
+2022.05.12 09:00:00,MW_EVENT {"ev": "breakout", "bar": 11069, "dir": -1, "t": 1652331600000}
+2022.05.12 13:00:00,MW_EVENT {"ev": "cross", "bar": 11070, "t": 1652346000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2022.05.19 13:00:00,MW_EVENT {"ev": "breakout", "bar": 11100, "dir": -1, "t": 1652950800000}
+2022.05.31 17:00:00,MW_EVENT {"ev": "cross", "bar": 11149, "t": 1654002000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.05.31 17:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_21", "dir": -1, "cross_bar": 11070, "entry_bar": 11071, "entry_t": 1652360400083, "entry_fill": 128.114, "atr": 0.6132410034004708, "stop": 129.95372301020143, "order_stop": 129.954, "exit_t": 1654016400103, "exit_fill": 128.553, "exit_reason": "crossover", "units": 100000.0, "gross": -0.003420778113960389, "commission_usd": 3.6, "pnl_usd": -493.69}
+2022.06.20 05:00:00,MW_EVENT {"ev": "cross", "bar": 11230, "t": 1655686800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.06.21 13:00:00,MW_EVENT {"ev": "breakout", "bar": 11238, "dir": 1, "t": 1655802000000}
+2022.06.21 13:00:00,MW_EVENT {"ev": "cross", "bar": 11238, "t": 1655802000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2022.06.23 13:53:18,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_22", "dir": 1, "cross_bar": 11238, "entry_bar": 11239, "entry_t": 1655816400100, "entry_fill": 136.24, "atr": 0.6480747459895327, "stop": 134.2957757620314, "order_stop": 134.296, "exit_t": 1655992398150, "exit_fill": 134.291, "exit_reason": "stop", "units": 100000.0, "gross": -0.014408949218220517, "commission_usd": 3.6, "pnl_usd": -1425.2}
+2022.07.05 17:00:00,MW_EVENT {"ev": "cross", "bar": 11299, "t": 1657026000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.07.11 05:00:00,MW_EVENT {"ev": "cross", "bar": 11320, "t": 1657501200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.07.22 13:00:00,MW_EVENT {"ev": "cross", "bar": 11376, "t": 1658480400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.07.28 05:00:00,MW_EVENT {"ev": "breakout", "bar": 11398, "dir": -1, "t": 1658970000000}
+2022.08.08 05:00:00,MW_EVENT {"ev": "cross", "bar": 11440, "t": 1659920400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.08.12 13:00:00,MW_EVENT {"ev": "cross", "bar": 11466, "t": 1660294800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.08.18 05:00:00,MW_EVENT {"ev": "cross", "bar": 11488, "t": 1660784400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.08.18 17:00:00,MW_EVENT {"ev": "breakout", "bar": 11491, "dir": 1, "t": 1660827600000}
+2022.09.19 05:00:00,MW_EVENT {"ev": "cross", "bar": 11620, "t": 1663549200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.09.20 09:00:00,MW_EVENT {"ev": "cross", "bar": 11627, "t": 1663650000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.09.22 13:00:00,MW_EVENT {"ev": "breakout", "bar": 11640, "dir": -1, "t": 1663837200000}
+2022.09.23 05:00:00,MW_EVENT {"ev": "cross", "bar": 11644, "t": 1663894800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2022.09.27 21:00:00,MW_EVENT {"ev": "cross", "bar": 11660, "t": 1664298000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.09.27 21:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_23", "dir": -1, "cross_bar": 11644, "entry_bar": 11645, "entry_t": 1663909200080, "entry_fill": 142.291, "atr": 1.0213200158090803, "stop": 145.35496004742723, "order_stop": 145.355, "exit_t": 1664312400134, "exit_fill": 144.837, "exit_reason": "crossover", "units": 100000.0, "gross": -0.01773471573890656, "commission_usd": 5.0, "pnl_usd": -1787.39}
+2022.10.06 17:00:00,MW_EVENT {"ev": "cross", "bar": 11701, "t": 1665061200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.10.07 13:00:00,MW_EVENT {"ev": "cross", "bar": 11706, "t": 1665133200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.10.26 05:00:00,MW_EVENT {"ev": "cross", "bar": 11782, "t": 1666746000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.11.02 13:00:00,MW_EVENT {"ev": "cross", "bar": 11814, "t": 1667379600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.11.08 06:00:00,MW_EVENT {"ev": "cross", "bar": 11836, "t": 1667872800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.11.22 10:00:00,MW_EVENT {"ev": "cross", "bar": 11897, "t": 1669096800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.11.25 10:00:00,MW_EVENT {"ev": "cross", "bar": 11915, "t": 1669356000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.12.09 06:00:00,MW_EVENT {"ev": "cross", "bar": 11974, "t": 1670551200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.12.15 02:00:00,MW_EVENT {"ev": "cross", "bar": 11997, "t": 1671055200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.12.15 18:00:00,MW_EVENT {"ev": "breakout", "bar": 12001, "dir": 1, "t": 1671112800000}
+2022.12.19 22:00:00,MW_EVENT {"ev": "cross", "bar": 12014, "t": 1671472800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2022.12.20 03:04:24,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_24", "dir": 1, "cross_bar": 12014, "entry_bar": 12015, "entry_t": 1671487200123, "entry_fill": 136.937, "atr": 0.6486368749857022, "stop": 134.99108937504292, "order_stop": 134.991, "exit_t": 1671505464790, "exit_fill": 134.989, "exit_reason": "stop", "units": 100000.0, "gross": -0.014327672411091704, "commission_usd": 5.0, "pnl_usd": -1444.52}
+2022.12.20 06:00:00,MW_EVENT {"ev": "breakout", "bar": 12016, "dir": -1, "t": 1671501600000}
+2022.12.20 14:00:00,MW_EVENT {"ev": "cross", "bar": 12018, "t": 1671530400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2022.12.29 06:00:00,MW_EVENT {"ev": "cross", "bar": 12058, "t": 1672279200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2022.12.29 06:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_25", "dir": -1, "cross_bar": 12018, "entry_bar": 12019, "entry_t": 1671544800048, "entry_fill": 132.193, "atr": 0.9753364167655824, "stop": 135.11900925029676, "order_stop": 135.119, "exit_t": 1672293600065, "exit_fill": 133.677, "exit_reason": "crossover", "units": 100000.0, "gross": -0.011163466443576815, "commission_usd": 5.0, "pnl_usd": -1209.42}
+2023.01.02 14:00:00,MW_EVENT {"ev": "cross", "bar": 12072, "t": 1672653600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.01.03 02:00:00,MW_EVENT {"ev": "breakout", "bar": 12075, "dir": -1, "t": 1672696800000}
+2023.01.06 22:00:00,MW_EVENT {"ev": "cross", "bar": 12098, "t": 1673028000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.01.12 18:00:00,MW_EVENT {"ev": "cross", "bar": 12121, "t": 1673532000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.01.23 22:00:00,MW_EVENT {"ev": "cross", "bar": 12164, "t": 1674496800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.02.01 22:00:00,MW_EVENT {"ev": "cross", "bar": 12206, "t": 1675274400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.02.06 22:00:00,MW_EVENT {"ev": "cross", "bar": 12224, "t": 1675706400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.03.13 09:00:00,MW_EVENT {"ev": "cross", "bar": 12371, "t": 1678683600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.03.17 13:00:00,MW_EVENT {"ev": "breakout", "bar": 12396, "dir": -1, "t": 1679043600000}
+2023.03.30 05:00:00,MW_EVENT {"ev": "cross", "bar": 12448, "t": 1680138000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.04.06 13:00:00,MW_EVENT {"ev": "cross", "bar": 12480, "t": 1680771600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.04.11 13:00:00,MW_EVENT {"ev": "cross", "bar": 12498, "t": 1681203600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.04.12 05:00:00,MW_EVENT {"ev": "breakout", "bar": 12502, "dir": 1, "t": 1681261200000}
+2023.04.26 05:00:00,MW_EVENT {"ev": "cross", "bar": 12562, "t": 1682470800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.05.01 01:00:00,MW_EVENT {"ev": "cross", "bar": 12579, "t": 1682888400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.05.05 17:00:00,MW_EVENT {"ev": "cross", "bar": 12607, "t": 1683291600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.05.12 17:00:00,MW_EVENT {"ev": "breakout", "bar": 12637, "dir": 1, "t": 1683896400000}
+2023.05.15 09:00:00,MW_EVENT {"ev": "cross", "bar": 12641, "t": 1684126800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2023.06.02 09:00:00,MW_EVENT {"ev": "cross", "bar": 12725, "t": 1685682000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.06.02 09:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_26", "dir": 1, "cross_bar": 12641, "entry_bar": 12642, "entry_t": 1684141200436, "entry_fill": 136.111, "atr": 0.4579792035791664, "stop": 134.7370623892625, "order_stop": 134.737, "exit_t": 1685696400136, "exit_fill": 138.826, "exit_reason": "crossover", "units": 100000.0, "gross": 0.019750621099507166, "commission_usd": 5.0, "pnl_usd": 2088.94}
+2023.06.08 05:00:00,MW_EVENT {"ev": "cross", "bar": 12748, "t": 1686186000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.06.08 13:00:00,MW_EVENT {"ev": "cross", "bar": 12750, "t": 1686214800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.06.14 13:00:00,MW_EVENT {"ev": "cross", "bar": 12774, "t": 1686733200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.06.14 17:00:00,MW_EVENT {"ev": "cross", "bar": 12775, "t": 1686747600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.06.15 01:00:00,MW_EVENT {"ev": "cross", "bar": 12777, "t": 1686776400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.06.15 05:00:00,MW_EVENT {"ev": "breakout", "bar": 12778, "dir": 1, "t": 1686790800000}
+2023.07.07 05:00:00,MW_EVENT {"ev": "cross", "bar": 12874, "t": 1688691600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.07.20 21:00:00,MW_EVENT {"ev": "cross", "bar": 12932, "t": 1689872400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.07.28 17:00:00,MW_EVENT {"ev": "cross", "bar": 12967, "t": 1690549200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.07.31 09:00:00,MW_EVENT {"ev": "breakout", "bar": 12971, "dir": 1, "t": 1690779600000}
+2023.08.01 05:00:00,MW_EVENT {"ev": "cross", "bar": 12976, "t": 1690851600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2023.08.24 01:00:00,MW_EVENT {"ev": "cross", "bar": 13077, "t": 1692824400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.08.24 01:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_27", "dir": 1, "cross_bar": 12976, "entry_bar": 12977, "entry_t": 1690866000107, "entry_fill": 142.726, "atr": 0.7341863539156809, "stop": 140.52344093825295, "order_stop": 140.523, "exit_t": 1692838800140, "exit_fill": 144.792, "exit_reason": "crossover", "units": 100000.0, "gross": 0.01437152149979773, "commission_usd": 5.0, "pnl_usd": 1594.43}
+2023.08.28 17:00:00,MW_EVENT {"ev": "cross", "bar": 13093, "t": 1693227600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.09.01 17:00:00,MW_EVENT {"ev": "cross", "bar": 13117, "t": 1693573200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.09.05 21:00:00,MW_EVENT {"ev": "cross", "bar": 13130, "t": 1693933200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.09.13 21:00:00,MW_EVENT {"ev": "cross", "bar": 13166, "t": 1694624400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.09.15 05:00:00,MW_EVENT {"ev": "cross", "bar": 13174, "t": 1694739600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.09.15 13:00:00,MW_EVENT {"ev": "breakout", "bar": 13176, "dir": 1, "t": 1694768400000}
+2023.10.05 21:00:00,MW_EVENT {"ev": "cross", "bar": 13262, "t": 1696525200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.10.13 05:00:00,MW_EVENT {"ev": "cross", "bar": 13294, "t": 1697158800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.11.06 18:00:00,MW_EVENT {"ev": "cross", "bar": 13393, "t": 1699279200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.11.09 06:00:00,MW_EVENT {"ev": "cross", "bar": 13408, "t": 1699495200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.11.17 02:00:00,MW_EVENT {"ev": "cross", "bar": 13443, "t": 1700172000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2023.11.20 06:00:00,MW_EVENT {"ev": "breakout", "bar": 13450, "dir": -1, "t": 1700445600000}
+2023.11.29 02:00:00,MW_EVENT {"ev": "breakout", "bar": 13491, "dir": -1, "t": 1701208800000}
+2024.01.04 06:00:00,MW_EVENT {"ev": "cross", "bar": 13639, "t": 1704333600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.01.05 10:00:00,MW_EVENT {"ev": "breakout", "bar": 13646, "dir": 1, "t": 1704434400000}
+2024.01.11 14:00:00,MW_EVENT {"ev": "breakout", "bar": 13671, "dir": 1, "t": 1704967200000}
+2024.01.26 10:00:00,MW_EVENT {"ev": "cross", "bar": 13736, "t": 1706248800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.02.06 10:00:00,MW_EVENT {"ev": "cross", "bar": 13778, "t": 1707199200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.03.01 06:00:00,MW_EVENT {"ev": "cross", "bar": 13885, "t": 1709258400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.03.15 21:00:00,MW_EVENT {"ev": "cross", "bar": 13949, "t": 1710522000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.04.01 09:00:00,MW_EVENT {"ev": "cross", "bar": 14012, "t": 1711947600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.04.02 01:00:00,MW_EVENT {"ev": "cross", "bar": 14016, "t": 1712005200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.05.03 13:00:00,MW_EVENT {"ev": "cross", "bar": 14157, "t": 1714726800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.05.10 05:00:00,MW_EVENT {"ev": "cross", "bar": 14185, "t": 1715302800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.05.14 01:00:00,MW_EVENT {"ev": "breakout", "bar": 14196, "dir": 1, "t": 1715634000000}
+2024.05.17 13:00:00,MW_EVENT {"ev": "cross", "bar": 14217, "t": 1715936400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.05.21 13:00:00,MW_EVENT {"ev": "cross", "bar": 14229, "t": 1716282000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.05.23 01:00:00,MW_EVENT {"ev": "breakout", "bar": 14238, "dir": 1, "t": 1716411600000}
+2024.06.04 01:00:00,MW_EVENT {"ev": "cross", "bar": 14286, "t": 1717448400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.06.11 05:00:00,MW_EVENT {"ev": "cross", "bar": 14317, "t": 1718067600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.07.08 17:00:00,MW_EVENT {"ev": "cross", "bar": 14434, "t": 1720443600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.07.11 13:00:00,MW_EVENT {"ev": "breakout", "bar": 14451, "dir": -1, "t": 1720688400000}
+2024.08.12 21:00:00,MW_EVENT {"ev": "cross", "bar": 14585, "t": 1723482000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.08.20 21:00:00,MW_EVENT {"ev": "cross", "bar": 14621, "t": 1724173200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.09.02 09:00:00,MW_EVENT {"ev": "cross", "bar": 14672, "t": 1725253200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.09.05 21:00:00,MW_EVENT {"ev": "cross", "bar": 14693, "t": 1725555600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.09.19 21:00:00,MW_EVENT {"ev": "cross", "bar": 14753, "t": 1726765200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.10.01 17:00:00,MW_EVENT {"ev": "cross", "bar": 14800, "t": 1727787600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.10.03 01:00:00,MW_EVENT {"ev": "breakout", "bar": 14808, "dir": 1, "t": 1727902800000}
+2024.10.03 05:00:00,MW_EVENT {"ev": "cross", "bar": 14809, "t": 1727917200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2024.11.04 10:00:00,MW_EVENT {"ev": "cross", "bar": 14942, "t": 1730700000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.11.04 10:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_28", "dir": 1, "cross_bar": 14809, "entry_bar": 14810, "entry_t": 1727931600144, "entry_fill": 146.726, "atr": 0.788154276733654, "stop": 144.36153716979905, "order_stop": 144.362, "exit_t": 1730714400262, "exit_fill": 151.883, "exit_reason": "crossover", "units": 100000.0, "gross": 0.034543585712366306, "commission_usd": 4.3, "pnl_usd": 3593.13}
+2024.11.07 14:00:00,MW_EVENT {"ev": "cross", "bar": 14961, "t": 1730973600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.11.20 22:00:00,MW_EVENT {"ev": "cross", "bar": 15017, "t": 1732125600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2024.11.26 22:00:00,MW_EVENT {"ev": "breakout", "bar": 15041, "dir": -1, "t": 1732644000000}
+2024.12.10 02:00:00,MW_EVENT {"ev": "cross", "bar": 15096, "t": 1733781600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.01.03 06:00:00,MW_EVENT {"ev": "cross", "bar": 15196, "t": 1735869600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.01.07 14:00:00,MW_EVENT {"ev": "cross", "bar": 15210, "t": 1736244000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.01.15 06:00:00,MW_EVENT {"ev": "cross", "bar": 15244, "t": 1736906400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.01.27 06:00:00,MW_EVENT {"ev": "cross", "bar": 15292, "t": 1737943200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.01.27 10:00:00,MW_EVENT {"ev": "breakout", "bar": 15293, "dir": -1, "t": 1737957600000}
+2025.01.27 22:00:00,MW_EVENT {"ev": "cross", "bar": 15296, "t": 1738000800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2025.02.13 18:00:00,MW_EVENT {"ev": "cross", "bar": 15373, "t": 1739455200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.02.13 18:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_29", "dir": -1, "cross_bar": 15296, "entry_bar": 15297, "entry_t": 1738015200117, "entry_fill": 154.49, "atr": 0.699532654390179, "stop": 156.58859796317054, "order_stop": 156.589, "exit_t": 1739469600023, "exit_fill": 153.167, "exit_reason": "crossover", "units": 100000.0, "gross": 0.008600539920130792, "commission_usd": 3.6, "pnl_usd": 701.15}
+2025.02.18 10:00:00,MW_EVENT {"ev": "cross", "bar": 15389, "t": 1739858400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.03.03 18:00:00,MW_EVENT {"ev": "cross", "bar": 15445, "t": 1741010400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.03.06 02:00:00,MW_EVENT {"ev": "cross", "bar": 15459, "t": 1741212000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.03.14 17:00:00,MW_EVENT {"ev": "cross", "bar": 15499, "t": 1741957200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.04.01 21:00:00,MW_EVENT {"ev": "cross", "bar": 15572, "t": 1743526800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.04.09 13:00:00,MW_EVENT {"ev": "breakout", "bar": 15606, "dir": -1, "t": 1744189200000}
+2025.04.25 09:00:00,MW_EVENT {"ev": "cross", "bar": 15677, "t": 1745557200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.05.08 09:00:00,MW_EVENT {"ev": "cross", "bar": 15731, "t": 1746680400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.05.08 17:00:00,MW_EVENT {"ev": "cross", "bar": 15733, "t": 1746709200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.05.12 09:00:00,MW_EVENT {"ev": "breakout", "bar": 15743, "dir": 1, "t": 1747026000000}
+2025.05.19 09:00:00,MW_EVENT {"ev": "cross", "bar": 15773, "t": 1747630800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.05.29 09:00:00,MW_EVENT {"ev": "cross", "bar": 15821, "t": 1748494800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.06.03 13:00:00,MW_EVENT {"ev": "cross", "bar": 15840, "t": 1748941200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.06.10 01:00:00,MW_EVENT {"ev": "cross", "bar": 15867, "t": 1749502800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.06.16 09:00:00,MW_EVENT {"ev": "cross", "bar": 15893, "t": 1750050000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.06.18 05:00:00,MW_EVENT {"ev": "cross", "bar": 15904, "t": 1750208400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.06.19 13:00:00,MW_EVENT {"ev": "breakout", "bar": 15912, "dir": 1, "t": 1750323600000}
+2025.06.26 17:00:00,MW_EVENT {"ev": "cross", "bar": 15943, "t": 1750942800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.07.07 13:00:00,MW_EVENT {"ev": "cross", "bar": 15984, "t": 1751878800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.07.23 01:00:00,MW_EVENT {"ev": "cross", "bar": 16053, "t": 1753218000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.07.29 13:00:00,MW_EVENT {"ev": "cross", "bar": 16080, "t": 1753779600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.07.30 21:00:00,MW_EVENT {"ev": "breakout", "bar": 16088, "dir": 1, "t": 1753894800000}
+2025.08.06 01:00:00,MW_EVENT {"ev": "cross", "bar": 16113, "t": 1754427600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.08.13 05:00:00,MW_EVENT {"ev": "cross", "bar": 16144, "t": 1755046800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.08.15 09:00:00,MW_EVENT {"ev": "cross", "bar": 16157, "t": 1755234000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.08.21 01:00:00,MW_EVENT {"ev": "cross", "bar": 16179, "t": 1755723600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.08.27 13:00:00,MW_EVENT {"ev": "cross", "bar": 16206, "t": 1756285200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.09.02 13:00:00,MW_EVENT {"ev": "breakout", "bar": 16230, "dir": 1, "t": 1756803600000}
+2025.09.03 05:00:00,MW_EVENT {"ev": "cross", "bar": 16234, "t": 1756861200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2025.09.05 12:30:16,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_30", "dir": 1, "cross_bar": 16234, "entry_bar": 16235, "entry_t": 1756875600361, "entry_fill": 148.596, "atr": 0.4622994754640053, "stop": 147.209101573608, "order_stop": 147.209, "exit_t": 1757075416300, "exit_fill": 147.209, "exit_reason": "stop", "units": 100000.0, "gross": -0.009377868290891574, "commission_usd": 3.6, "pnl_usd": -915.94}
+2025.09.09 21:00:00,MW_EVENT {"ev": "cross", "bar": 16262, "t": 1757437200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.09.16 17:00:00,MW_EVENT {"ev": "breakout", "bar": 16291, "dir": -1, "t": 1758027600000}
+2025.09.22 05:00:00,MW_EVENT {"ev": "cross", "bar": 16312, "t": 1758502800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.10.01 17:00:00,MW_EVENT {"ev": "cross", "bar": 16357, "t": 1759323600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.10.06 05:00:00,MW_EVENT {"ev": "breakout", "bar": 16372, "dir": 1, "t": 1759712400000}
+2025.10.07 09:00:00,MW_EVENT {"ev": "cross", "bar": 16379, "t": 1759813200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2025.10.16 05:00:00,MW_EVENT {"ev": "cross", "bar": 16420, "t": 1760576400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.10.16 05:00:00,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_31", "dir": 1, "cross_bar": 16379, "entry_bar": 16380, "entry_t": 1759827600473, "entry_fill": 150.796, "atr": 0.514374671663151, "stop": 149.25287598501055, "order_stop": 149.253, "exit_t": 1760590800083, "exit_fill": 151.042, "exit_reason": "crossover", "units": 100000.0, "gross": 0.001630013811828724, "commission_usd": 3.6, "pnl_usd": 237.44}
+2025.10.23 01:00:00,MW_EVENT {"ev": "cross", "bar": 16449, "t": 1761166800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.11.10 14:00:00,MW_EVENT {"ev": "cross", "bar": 16524, "t": 1762768800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.11.12 06:00:00,MW_EVENT {"ev": "cross", "bar": 16534, "t": 1762912800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.11.27 22:00:00,MW_EVENT {"ev": "cross", "bar": 16604, "t": 1764266400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.12.05 06:00:00,MW_EVENT {"ev": "breakout", "bar": 16636, "dir": -1, "t": 1764900000000}
+2025.12.09 14:00:00,MW_EVENT {"ev": "breakout", "bar": 16650, "dir": 1, "t": 1765274400000}
+2025.12.10 02:00:00,MW_EVENT {"ev": "cross", "bar": 16653, "t": 1765317600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2025.12.11 00:06:34,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_32", "dir": 1, "cross_bar": 16653, "entry_bar": 16654, "entry_t": 1765332000087, "entry_fill": 156.712, "atr": 0.37925433633722455, "stop": 155.5742369909883, "order_stop": 155.574, "exit_t": 1765411594993, "exit_fill": 155.574, "exit_reason": "stop", "units": 100000.0, "gross": -0.0072882232144332836, "commission_usd": 3.6, "pnl_usd": -711.63}
+2025.12.15 22:00:00,MW_EVENT {"ev": "cross", "bar": 16676, "t": 1765821600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2025.12.19 10:00:00,MW_EVENT {"ev": "breakout", "bar": 16697, "dir": 1, "t": 1766124000000}
+2025.12.19 22:00:00,MW_EVENT {"ev": "cross", "bar": 16700, "t": 1766167200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2025.12.23 02:04:04,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_33", "dir": 1, "cross_bar": 16700, "entry_bar": 16701, "entry_t": 1766354400463, "entry_fill": 157.73, "atr": 0.45165168185222904, "stop": 156.3750449544433, "order_stop": 156.375, "exit_t": 1766455444145, "exit_fill": 156.373, "exit_reason": "stop", "units": 100000.0, "gross": -0.008640531562282689, "commission_usd": 3.6, "pnl_usd": -861.62}
+2025.12.29 10:00:00,MW_EVENT {"ev": "cross", "bar": 16730, "t": 1766988000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.01.02 14:00:00,MW_EVENT {"ev": "cross", "bar": 16749, "t": 1767348000000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.01.20 18:00:00,MW_EVENT {"ev": "cross", "bar": 16822, "t": 1768917600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.01.23 18:00:00,MW_EVENT {"ev": "breakout", "bar": 16840, "dir": -1, "t": 1769176800000}
+2026.02.03 22:00:00,MW_EVENT {"ev": "cross", "bar": 16883, "t": 1770141600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.02.11 10:00:00,MW_EVENT {"ev": "cross", "bar": 16916, "t": 1770789600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.02.19 18:00:00,MW_EVENT {"ev": "cross", "bar": 16954, "t": 1771509600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.03.03 10:00:00,MW_EVENT {"ev": "breakout", "bar": 17000, "dir": 1, "t": 1772517600000}
+2026.03.20 17:00:00,MW_EVENT {"ev": "cross", "bar": 17080, "t": 1774011600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.03.26 21:00:00,MW_EVENT {"ev": "cross", "bar": 17105, "t": 1774544400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.04.02 05:00:00,MW_EVENT {"ev": "cross", "bar": 17131, "t": 1775091600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.04.07 01:00:00,MW_EVENT {"ev": "cross", "bar": 17148, "t": 1775509200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.04.08 13:00:00,MW_EVENT {"ev": "breakout", "bar": 17157, "dir": -1, "t": 1775638800000}
+2026.04.08 13:00:00,MW_EVENT {"ev": "cross", "bar": 17157, "t": 1775638800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2026.04.09 15:04:28,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_34", "dir": -1, "cross_bar": 17157, "entry_bar": 17158, "entry_t": 1775653200101, "entry_fill": 158.013, "atr": 0.41248138520006933, "stop": 159.2504441556002, "order_stop": 159.25, "exit_t": 1775747068246, "exit_fill": 159.255, "exit_reason": "stop", "units": 100000.0, "gross": -0.007829383010355172, "commission_usd": 3.6, "pnl_usd": -807.7}
+2026.04.23 01:00:00,MW_EVENT {"ev": "cross", "bar": 17220, "t": 1776891600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.04.29 13:00:00,MW_EVENT {"ev": "breakout", "bar": 17247, "dir": 1, "t": 1777453200000}
+2026.04.30 21:00:00,MW_EVENT {"ev": "cross", "bar": 17255, "t": 1777568400000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": false}
+2026.05.12 17:00:00,MW_EVENT {"ev": "cross", "bar": 17302, "t": 1778590800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.05.14 13:00:00,MW_EVENT {"ev": "breakout", "bar": 17313, "dir": 1, "t": 1778749200000}
+2026.06.16 17:00:00,MW_EVENT {"ev": "cross", "bar": 17452, "t": 1781614800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.06.17 21:00:00,MW_EVENT {"ev": "breakout", "bar": 17459, "dir": 1, "t": 1781715600000}
+2026.06.18 05:00:00,MW_EVENT {"ev": "cross", "bar": 17461, "t": 1781744400000, "dir": 1, "counted": true, "S2-0": true, "S2-A": true, "S2-B": true}
+2026.07.06 01:00:00,MW_EVENT {"ev": "cross", "bar": 17532, "t": 1783285200000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.07.06 01:00:08,MW_EVENT {"ev": "trade", "version": "S2-A", "label": "mws2a_4h_35", "dir": 1, "cross_bar": 17461, "entry_bar": 17462, "entry_t": 1781758803739, "entry_fill": 160.596, "atr": 0.21642690231009487, "stop": 159.94671929306972, "order_stop": 159.947, "exit_t": 1783299608717, "exit_fill": 161.538, "exit_reason": "crossover", "units": 100000.0, "gross": 0.005848514500801073, "commission_usd": 3.6, "pnl_usd": 690.78}
+2026.07.08 17:00:00,MW_EVENT {"ev": "cross", "bar": 17548, "t": 1783515600000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.07.21 13:00:00,MW_EVENT {"ev": "breakout", "bar": 17601, "dir": 1, "t": 1784624400000}
+2026.07.30 21:00:00,MW_EVENT {"ev": "cross", "bar": 17645, "t": 1785430800000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.07.31 21:00:00,MW_EVENT {"ev": "breakout", "bar": 17651, "dir": -1, "t": 1785517200000}
+2026.08.11 13:00:00,MW_EVENT {"ev": "cross", "bar": 17691, "t": 1786438800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.08.20 05:00:00,MW_EVENT {"ev": "cross", "bar": 17731, "t": 1787187600000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.08.26 17:00:00,MW_EVENT {"ev": "cross", "bar": 17758, "t": 1787749200000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.09.03 13:00:00,MW_EVENT {"ev": "cross", "bar": 17793, "t": 1788426000000, "dir": -1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.09.16 09:00:00,MW_EVENT {"ev": "cross", "bar": 17846, "t": 1789534800000, "dir": 1, "counted": true, "S2-0": true, "S2-A": false, "S2-B": true}
+2026.09.22 23:58:59,RUN_SUMMARY strategy=MwS2Strategy instrument=USD/JPY tf=4h version=S2-A bars=17874 breakouts=112 crossovers=401 counted=401 orders=35 trades=35 skipped=0
