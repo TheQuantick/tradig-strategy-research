@@ -10,7 +10,7 @@
   - S2's USDJPY development outputs in `outputs/s2/usdjpy/`.
 - **Also available, not frozen:** `analysis/manual_run_usdjpy.py` has `buy_and_hold` and the JForex report parsing used in the manual runs.
 - **Since `mw-s2-freeze`**, `engine/` and `analysis/` are unchanged. Only `java/jforex/` gained files (the manual-run strategies).
-- **Directive wording:** the directive says S2-0 "was validated against `MwS2Strategy`". The S2 BARS-mode validation was in fact against `java/src/MwS2Reference.java`; `MwS2Strategy` is the GUI strategy used in the manual runs. This design uses `MwS2Reference`, which is what the specs mean.
+- **Directive wording:** the directive says S2-0 "was validated against `MwS2Strategy`". The S2 BARS-mode validation was in fact against `java/src/MwS2Reference.java`; `MwS2Strategy` is the GUI strategy used in the manual runs. The frozen S2-0 is what the specs mean. Study 3's Java strategy doesn't use either class (see D7).
 - **Python environment:** the root `pyproject.toml` run with `uv`. Tests run with `uv run --with pytest pytest`, as for S1 and S2.
 
 ## Goals / Non-Goals
@@ -32,7 +32,7 @@
 engine/     study3.py           MA gap, S2-0G mask, opposite-direction outcomes, periods
 analysis/   study3_tests.py     p_rd, p_rf (via s2_controls), Holm, power, falling years
             study3_run.py       the one study run: guard, S2-0 15m/1h, S2-0G, tests, outputs
-java/src/   MwStudy3Reference.java
+java/jforex/MwStudy3Strategy.java   one file: local tester and manual JForex runs
 java/tester/ref-study3.sh
 tests/      test_study3_*.py, vectors/study3/*.json
 docs/       run-sheet-s3.md, deviations-s3.md, findings-s3.md
@@ -90,17 +90,28 @@ The study builds a one-pair `Pool` from S2-0 1h's trades, with masks `{"S2-0": a
 - **Buy-and-hold:** `analysis/manual_run_usdjpy.buy_and_hold` is copied into `analysis/study3_tests.py` rather than imported. That module isn't frozen, and the study's result must not change if it is edited later.
 - **Time in the market:** the share of 15-minute bars in the period during which the strategy holds a position.
 
-### D7. Java reference: gap logic new, S2 code reused
+### D7. Java strategy: one self-contained JForex module
 
-`MwStudy3Reference.java` is written from the directive and specs. For bars, averages, ATR and crossovers it uses the package-private classes inside the frozen `MwS2Reference.java`. Anything those don't expose is copied, never edited in place. The new code is:
-- the MA gap, computed with its own rolling float averages;
-- the S2-0G decision;
-- a bar-by-bar ledger for S2-0G;
-- the log lines `GAP bar=… t=… gap=… take=…` in the shared format.
+`java/jforex/MwStudy3Strategy.java` is written from the directive and specs. The same file must run in two places: the local headless tester (`java/tester/`) and, later, manually in the JForex platform. So it is one self-contained file, like `MwS2Strategy.java`. It imports nothing from `MwS1Reference` or `MwS2Reference`.
 
-Like `MwS2Reference`, it has a BARS mode, and a TICKS mode that replays one version's BARS trades with real tester orders. It runs through `java/tester/ref-study3.sh`, which is modelled on `ref-s2.sh`.
+All market data comes from JForex. The strategy builds no bars of its own:
+- **Bars:** JForex's 1h bid and ask candles, from `onBar` and from `IHistory` for the warm-up, with weekends filtered.
+- **Indicators:** JForex's built-in SMA and ATR, through `IIndicators` on the 1h bid candles:
+  - SMA(20) and SMA(50) of bid closes;
+  - ATR(14). JForex's ATR starts like `engine/s2.wilder_atr`: the mean of the first 14 true ranges, then Wilder's smoothing.
+- **Crossover:** SMA20 > SMA50, compared as doubles. A crossover counts only if it points the other way from the last counted one.
+- **MA gap:** |SMA20 − SMA50| ÷ ATR(14), all read at the crossover bar's close. S2-0G takes the crossover if the gap is ≥ 0.042.
+- **Stop:** 3 × ATR(14) from the entry fill.
 
-- *Why its own float averages:* if Java reused Python's formula through shared code, a shared mistake would go unnoticed. Two separate implementations agreeing within 1e-9 is the check the spec asks for.
+One parameter, `version`, picks S2-0 or S2-0G. A second parameter, `fillMode`, picks how trades are filled. The signals are the same in both modes:
+- **BARS:** no orders. Each trade is logged with fills at the next 1h candle's open (ask for buys, bid for sells) and the stop checked on the candles. Used for the check against Python.
+- **TICKS:** real orders, with tick-by-tick fills in the tester. This is also the mode for manual runs in the platform.
+
+Every crossover, gap decision and trade is printed to the console as one JSON line (`MW_EVENT …`, `GAP bar=… t=… gap=… take=…`), so a manual run leaves the same record as a tester run. `java/tester/ref-study3.sh` runs it through `HeadlessRunner`. In the tester, the warm-up starts at 2013-07-01, the same first bar as the study data.
+
+- **Self-check:** the hand-made vectors in `tests/vectors/study3/` hold synthetic bars, which aren't in JForex's feed. So the self-check passes the vector bars to the same JForex SMA and ATR indicators through `IIndicators.getIndicator(...)`, and runs the vectors through the same decision code. It runs only when the `vectorDir` parameter is set. Manual runs leave it empty.
+- *Why this is still an independent check:* JForex's indicators and the Python code are separate implementations, so a mistake in one won't be repeated in the other. Agreement within 1e-9 on the gap is the check the spec asks for.
+- *Why the crossover can differ from Python's:* the frozen Python S2-0 compares whole-number sums (`50 × sum20 > 20 × sum50`). The Java strategy compares decimal averages. The two can disagree only when the averages are tied or nearly tied. The validation handles this with the tie rule in spec `study3-validation`.
 
 ### D8. Vectors
 
@@ -134,6 +145,8 @@ The TICKS run happens after the freeze. Its JForex output is parsed and re-price
 - **[The copied trade loop in D3 drifts from `run_s2`]** → The own-direction outcome must equal S2-0's real return for every crossover. The opposite-direction vectors cover the stop, gap and end-of-data branches.
 - **[Float MA gap at exactly 0.042]** → Values within 1e-6 of the cut-off are listed with both implementations' values. Python and Java must agree on the decision, not just the value.
 - **[Mid vs bid averages]** → The cut-off was found with mid prices, and the rule uses bid, as the directive fixes. A constant spread cancels in SMA20 − SMA50, so few decisions should differ. This is accepted, and the findings repeat the directive's note.
+- **[Decimal vs whole-number crossover]** → A near-tie between the averages can be a crossover in one implementation and not in the other. The tie rule in spec `study3-validation` logs it as a deviation. Any other disagreement still fails validation.
+- **[JForex candles differ from the exported bars]** → Python uses the CSV export; Java uses JForex's 1h candles. The Java log prints each crossover bar's OHLC, so a disagreement can be traced to a bar difference. Such a difference is logged as a deviation, not fixed by changing either side.
 - **[Low power]** → Stated in the power statement and in the findings, as the directive requires.
 - **[The study looks rigorous but can't confirm anything]** → The "What a pass means" requirement and the findings' opening section say so first.
 - **[The TICKS run takes hours over 12.75 years of ticks]** → It runs after the freeze and doesn't gate the tests. If the tester fails, that is logged as a deviation and the report shows the gap as missing.

@@ -21,12 +21,23 @@ Study 3 SHALL have hand-made test vectors, with expected results worked out by h
 
 ### Requirement: Java check of the gap filter
 
-A Java reference SHALL compute the MA gap and the S2-0G decision independently, written from `docs/directive-s3.md` and the study 3 specs, not translated from the Python code. It MAY reuse the frozen S2 Java reference for bars, averages, ATR and crossovers, but SHALL NOT edit it. On USDJPY 1h, 2015-01-01 to 2020-12-31, in BARS mode (fills from the exported bars), Python and Java SHALL agree on:
+A Java strategy SHALL compute the MA gap and the S2-0G decision independently, written from `docs/directive-s3.md` and the study 3 specs, not translated from the Python code. It SHALL be one self-contained JForex strategy file that runs both in the local tester and manually in the JForex platform, and SHALL NOT depend on the S1 or S2 Java references. It SHALL:
+- take its 1h bid and ask bars from JForex, not build them;
+- use JForex's built-in SMA and ATR indicators for SMA20, SMA50 and ATR(14);
+- count a crossover when SMA20 > SMA50 changes, compared as doubles.
+
+On USDJPY 1h, 2015-01-01 to 2020-12-31, in BARS mode (fills at the next 1h candle's open, no orders), Python and Java SHALL agree on:
 - every counted crossover, with the MA gap within 1e-9;
 - every skip-or-take decision;
 - every S2-0G trade: entry and exit bars, exit reason, fills within 0.1 pip and net return within 1e-8.
 
 Every crossover whose MA gap is within 1e-6 of 0.042 SHALL be listed in the validation output with both implementations' values.
+
+Tie rule: Python's frozen S2-0 compares whole-number sums and Java compares decimal averages. A crossover found by only one side SHALL NOT fail validation if, at that bar, Python's `50 × sum20` and `20 × sum50` differ by at most 1,000 points (SMA20 and SMA50 within one price step, 0.001). Each such case, and the trades it changes, SHALL be logged in `docs/deviations-s3.md`. Any other crossover disagreement fails validation.
+
+#### Scenario: Near-tie crossover
+- **WHEN** Java counts a crossover on a bar where Python's SMA20 and SMA50 differ by 0.0004, and Python does not
+- **THEN** validation does not fail, and the case is logged as a deviation
 
 #### Scenario: Disagreement stops the study
 - **WHEN** Python and Java disagree on one skip-or-take decision
@@ -38,7 +49,7 @@ Every crossover whose MA gap is within 1e-6 of 0.042 SHALL be listed in the vali
 
 ### Requirement: TICKS-mode run
 
-After the freeze, the Java reference SHALL run S2-0 and S2-0G on USDJPY 1h in the JForex tester with tick-by-tick fills, over the whole window. Each trade SHALL then be re-priced with the historical swap table. The report SHALL show, next to the Python result for each strategy:
+After the freeze, the Java strategy SHALL run S2-0 and S2-0G on USDJPY 1h in the JForex tester with tick-by-tick fills, over the whole window, on its own signals from JForex's candles, with the warm-up from 2013-07-01. Each trade SHALL then be re-priced with the historical swap table. The report SHALL show, next to the Python result for each strategy:
 - the number of trades;
 - the net mean per trade;
 - the total net P&L.
