@@ -55,7 +55,9 @@ Record of the runs, checks and decisions of OpenSpec change `study3-usdjpy-trend
 
 ## Freeze (task 7.2, 2026-10-13)
 
-- **Tag:** `mw-s3-freeze`, on the commit "TSR-37: Study 3 freeze". Its hash is recorded below, after tagging.
+- **Tag:** `mw-s3-freeze` on commit `1bb2a598aa3cc50f863279e28dccd4e95c4189b2` ("TSR-37: Study 3 freeze").
 - **Window:** trades entered from 2014-01-01 00:00 New York; the data ends at the last bar before 2026-09-30 17:00 New York. Indicators start at the export's first bar, 2013-07-01 00:00 UTC.
 - **Seeds:** base 20261013. p_rd: 15m 20261014, 1h 20261015. p_rf: 20261016. Extra H2 from 2021-03-01: 20261017. 10,000 replications each.
 - **Guard:** `uv run python -m analysis.study3_run run` stops unless the tag exists, `HEAD` is at or after it, and `engine/`, `analysis/` and `tests/vectors/study3/` are clean. Every output file records the commit hash.
+- **Evidence:** the four Java logs (BARS S2-0G with every candle, BARS S2-0, and the two one-week TICKS runs) are in the freeze commit, added with `git add -f` because the repository ignores `*.log`. `check.json` can be rebuilt from the BARS S2-0G log.
+- **Checks:** before tagging, `run` stopped with "the tag mw-s3-freeze does not exist". After tagging, with a scratch line in `analysis/study3_tests.py`, it stopped with "uncommitted changes under engine, analysis, tests/vectors/study3"; the line was then reverted. The tag exists and the tree is clean.
