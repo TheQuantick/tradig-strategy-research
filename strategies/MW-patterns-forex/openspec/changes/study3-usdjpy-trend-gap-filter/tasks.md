@@ -44,7 +44,7 @@ No test statistic and no performance figure on the study window may exist before
 
 ## 8. Study run (spec study3-tests; design D9)
 
-- [ ] 8.1 Run `analysis/study3_run.py run` once: S2-0 15m and 1h, S2-0G 1h, p_rd, p_rf, Holm, power, every reported result and the extra H2 from 2021-03-01, into `outputs/study3/run/`. Verify: every output carries the freeze hash; a rerun with the same seeds gives identical p-values; any problem is logged in `docs/deviations-s3.md` before anything is re-run.
+- [x] 8.1 Run `analysis/study3_run.py run` once: S2-0 15m and 1h, S2-0G 1h, p_rd, p_rf, Holm, power, every reported result and the extra H2 from 2021-03-01, into `outputs/study3/run/`. Verify: every output carries the freeze hash; a rerun with the same seeds gives identical p-values; any problem is logged in `docs/deviations-s3.md` before anything is re-run.
 - [ ] 8.2 Run `MwStudy3Strategy` in TICKS mode in the tester on USDJPY 1h, the whole window, for S2-0 and S2-0G. Re-price each trade with the historical swap table into `outputs/study3/ticks/`. Verify: the trade counts are recorded next to Python's, and a tester failure, if any, is logged as a deviation.
 
 ## 9. Report (design D10)

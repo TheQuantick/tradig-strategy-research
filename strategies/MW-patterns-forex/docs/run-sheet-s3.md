@@ -61,3 +61,23 @@ Record of the runs, checks and decisions of OpenSpec change `study3-usdjpy-trend
 - **Guard:** `uv run python -m analysis.study3_run run` stops unless the tag exists, `HEAD` is at or after it, and `engine/`, `analysis/` and `tests/vectors/study3/` are clean. Every output file records the commit hash.
 - **Evidence:** the four Java logs (BARS S2-0G with every candle, BARS S2-0, and the two one-week TICKS runs) are in the freeze commit, added with `git add -f` because the repository ignores `*.log`. `check.json` can be rebuilt from the BARS S2-0G log.
 - **Checks:** before tagging, `run` stopped with "the tag mw-s3-freeze does not exist". After tagging, with a scratch line in `analysis/study3_tests.py`, it stopped with "uncommitted changes under engine, analysis, tests/vectors/study3"; the line was then reverted. The tag exists and the tree is clean.
+
+## Study run (task 8.1, 2026-10-13)
+
+- **Run:** `uv run python -m analysis.study3_run run`, once, from commit `c957ea4` (the run-sheet commit right after the tag; `engine/`, `analysis/` and `tests/vectors/study3/` identical to `mw-s3-freeze`). Outputs are in `outputs/study3/run/`, each with the commit hash.
+- **Reproducible:** a second run into a scratch folder gave an identical `results.json`, p-values included.
+- **No problem was found** and nothing was re-run.
+
+| Test | p-value | Holm threshold | Own checks | Result |
+|---|---|---|---|---|
+| H1-15m | 0.0004 (p_rd) | 0.0167 | mean +0.0055% per trade > 0 | pass |
+| H1-1h | 0.0148 (p_rd) | 0.025 | mean +0.0264% per trade > 0 | pass |
+| H2 | 0.0345 (p_rf) | 0.05 | S2-0G +0.0528% > 0 and > S2-0 +0.0264% | pass |
+
+- **Extra H2 from 2021-03-01** (no Holm): p_rf = 0.155; its two checks hold.
+
+## Tick-by-tick run (task 8.2)
+
+- **Probe (2026-10-13):** ticks before 2014-08 were not cached. A one-day run on 2014-02-03 showed they do load, through Dukascopy's fallback server (CFG), after many rate-limit retries. So the whole window was run.
+- **First attempt (stopped):** a start at 2014-01-01 05:00 UTC (00:00 New York, New Year's Day) made the tester search backwards hour by hour through the Christmas 2013 holidays for an earlier tick, with every fallback download failing. It was stopped by PID after reaching 2013-12-23, and its partial logs were deleted.
+- **Run:** `java/tester/ref-study3.sh ticks S2_0 '2014-01-02 00:00' '2026-09-30 20:59'`, then the same for `S2_0G`. The start is 2014-01-02 00:00 UTC (2014-01-01 19:00 New York). A 6-hour probe from there loaded its ticks and placed the first S2-0 order, entered 2014-01-02 03:00 UTC as Python's first trade. No trade of the window opens before the start.
