@@ -13,7 +13,7 @@ Both were noticed after looking at the data, so neither has been measured proper
   - **H1, timing.** A random-direction test for S2-0 (p_rd). It computes the long and the short outcome of every counted crossover once, then draws directions by coin flip.
   - **H2, the filter.** A random-filter test for S2-0G against S2-0 (p_rf), reusing S2's random-filter code.
   - **Decision and reporting.** Holm across the three tests, the power statement, and the stability periods P1, P2 and P3. Also buy-and-hold, longs and shorts, P&L per year, the swap share, years where USDJPY fell, and H2 on trades from 2021-03-01.
-  - **Java reference.** A JForex reference for S2-0G, used for two things:
+  - **Java strategy.** One self-contained JForex strategy for S2-0 and S2-0G. It runs in the local tester and, later, manually in the JForex platform. It takes 1h candles from JForex and uses JForex's built-in SMA and ATR. It is used for two things:
     - in BARS mode, to check the Python gap and skip decisions;
     - in TICKS mode (tick-by-tick fills), to compare fills over the whole window.
   - **Close-out.** A report notebook, a run sheet, `docs/deviations-s3.md` and `docs/findings-s3.md`.
@@ -53,7 +53,7 @@ None. The S2 specs (`s2-trade-execution`, `s2-go-decision` and the others) descr
 - **New code**, all under `strategies/MW-patterns-forex/`:
   - study 3 modules in `engine/` and `analysis/`;
   - test vectors in `tests/vectors/study3/`;
-  - a Java reference in `java/src/`;
+  - a Java strategy in `java/jforex/`;
   - outputs in `outputs/study3/`;
   - a report notebook and the study 3 docs.
 - **Frozen code is imported, never edited:** S2's `engine/s2.py`, `engine/s2_daily.py` and `analysis/s2_controls.py`, S1's bars, costs and swaps modules, and `java/src/MwS2Reference.java`. A bug found in them is logged as a deviation and worked around in new code.
