@@ -35,4 +35,8 @@ Neither side is changed. The study's tests use the exported bars (spec `study3-s
 
 ## After the freeze
 
-None yet.
+### D-4. The tick-run re-pricing script was written after the freeze (2026-10-13)
+
+- **What:** `analysis/study3_ticks.py` reads the TICKS-mode logs, re-prices each trade with the study's commission and the historical swap table, and sets the result next to Python's. Design D9 planned this step, but the script itself was written after `mw-s3-freeze`. So were the report builder (`notebooks/build_notebook_study3.py`, task 9.1) and the findings.
+- **Why:** they read outputs only, and the plan put them after the run.
+- **Affects:** the tick-by-tick comparison and the report. No test statistic, check or pass/fail, and none of the frozen code, rules, data or seeds.
