@@ -53,7 +53,16 @@ H1-1h and H2 passed with effects smaller than the size they could reliably see. 
 
 ## Tick-by-tick check
 
-(To be completed when the JForex tester runs finish: task 8.2.)
+The Java strategy (`java/jforex/MwStudy3Strategy.java`) traded S2-0 and S2-0G on 1h in the JForex tester, with real orders and tick-by-tick fills, over the whole window and on its own signals from JForex's candles. Each trade was re-priced with the study's commission and the historical swap table.
+
+| Strategy | Python trades | Tick trades | Python net mean | Tick net mean | Python total | Tick total |
+|---|---|---|---|---|---|---|
+| S2-0 1h | 1,752 | 1,752 | +0.0264% | +0.0247% | +46.3% | +43.4% |
+| S2-0G 1h | 1,068 | 1,067 | +0.0528% | +0.0520% | +56.4% | +55.5% |
+
+**No sign changes.** Real tick fills cost S2-0 about 0.0017% per trade and S2-0G about 0.0008% per trade, against the bar-based fills. The missing S2-0G trade is the 2015-10-09 tie (D-2). This check changes no pass or fail.
+
+One caveat: the first full S2-0 tick run lost 1,692 hours of candles in 2014, when ticks for those months failed to download. It was rerun once they were cached, and only the rerun is used (run sheet, task 8.2).
 
 ## Deviations
 
@@ -63,3 +72,5 @@ Every departure is in `docs/deviations-s3.md`:
 - **D-2:** on 2015-10-09, a tie in the averages moved the same crossover by one bar between Python and Java. It changes one S2-0G trade in the Java check only.
 - **D-3:** JForex's 1h candles differ from the exported bars. Two candles are missing from the export, and four bid candles differ in the window. The tests use the exported bars.
 - **D-4:** the tick-run re-pricing script and the report were written after the freeze. They read outputs only.
+
+A native JForex version of the strategy, driven by the live candle feed and JForex's feed-based indicators, is a follow-up (`java/jforex/MwStudy3Native.java`). It is not part of the freeze or the tests.

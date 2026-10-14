@@ -95,10 +95,13 @@ mean. For a failed test, "too little data to tell" means the observed effect was
 """)
 
 code("""
-pw = pd.DataFrame({k: {"statistic": "mean net return per trade" if k.startswith("H1") else "Sharpe (daily MTM)",
-                       "observed": fam[k]["test"]["observed"], "null mean": fam[k]["test"]["null_mean"],
-                       "observed effect": fam[k]["power"]["observed_effect"], "SE": fam[k]["power"]["se"],
-                       "smallest detectable effect": fam[k]["power"]["min_detectable_effect"],
+def scale(k):
+    return 100.0 if k.startswith("H1") else 1.0   # H1 in % per trade, H2 in Sharpe
+
+pw = pd.DataFrame({k: {"unit": "% per trade" if k.startswith("H1") else "Sharpe (daily MTM)",
+                       "observed": scale(k) * fam[k]["test"]["observed"], "null mean": scale(k) * fam[k]["test"]["null_mean"],
+                       "observed effect": scale(k) * fam[k]["power"]["observed_effect"], "SE": scale(k) * fam[k]["power"]["se"],
+                       "smallest detectable effect": scale(k) * fam[k]["power"]["min_detectable_effect"],
                        "verdict if failed": fam[k]["power"].get("verdict", "(passed)")} for k in fam}).T
 pw
 """)
@@ -228,6 +231,7 @@ if sp.exists():
     for s, v in tk["strategies"].items():
         rows.append({"strategy": s, "Python trades": v["python"]["n"], "TICKS trades": v["ticks"]["n"],
                      "Python mean %": pct(v["python"]["mean"]), "TICKS mean %": pct(v["ticks"]["mean"]),
+                     "TICKS - Python mean %": pct(v["ticks"]["mean"] - v["python"]["mean"]),
                      "Python total %": pct(v["python"]["total"]), "TICKS total %": pct(v["ticks"]["total"]),
                      "sign change": v["sign_change"]})
     display(pd.DataFrame(rows).set_index("strategy"))

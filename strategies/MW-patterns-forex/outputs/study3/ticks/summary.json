@@ -1,0 +1,48 @@
+{
+ "commit": "c957ea4b88f333483c945f196299f51c7662404b",
+ "logs": {
+  "S2-0": "outputs/study3/ticks/MwStudy3Strategy_USDJPY_ONE_HOUR_ticks_S2_0_20261013_213052.log",
+  "S2-0G": "outputs/study3/ticks/MwStudy3Strategy_USDJPY_ONE_HOUR_ticks_S2_0G_20261013_205530.log"
+ },
+ "strategies": {
+  "S2-0 1h": {
+   "python": {
+    "n": 1752,
+    "mean": 0.0002641893217924379,
+    "total": 0.46285969178035125
+   },
+   "ticks": {
+    "n": 1752,
+    "mean": 0.00024746649414219397,
+    "total": 0.4335612977371238,
+    "exit_reasons": {
+     "crossover": 1096,
+     "stop": 655,
+     "strategy_stop": 1
+    },
+    "first_entry_t": 1388631600203,
+    "last_exit_t": 1790801998910
+   },
+   "sign_change": false
+  },
+  "S2-0G 1h": {
+   "python": {
+    "n": 1068,
+    "mean": 0.0005276498474625675,
+    "total": 0.5635300370900221
+   },
+   "ticks": {
+    "n": 1067,
+    "mean": 0.0005197174300414801,
+    "total": 0.5545384978542592,
+    "exit_reasons": {
+     "crossover": 662,
+     "stop": 405
+    },
+    "first_entry_t": 1388631600203,
+    "last_exit_t": 1790676000068
+   },
+   "sign_change": false
+  }
+ }
+}
