@@ -1,0 +1,757 @@
+{
+ "note": "Correctness checks only: trade lists, no summaries (spec study3-validation).",
+ "frozen_s2_15m": {
+  "tf": "15m",
+  "n_study3": 6980,
+  "n_frozen": 6980,
+  "fields": {
+   "dir": {
+    "equal": true
+   },
+   "cross_bar": {
+    "equal": true
+   },
+   "entry_bar": {
+    "equal": true
+   },
+   "entry_t": {
+    "equal": true
+   },
+   "entry_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "stop": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_bar": {
+    "equal": true
+   },
+   "exit_t": {
+    "equal": true
+   },
+   "exit_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_reason": {
+    "equal": true
+   },
+   "gross": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "swap": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "ret": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   }
+  },
+  "equal": true
+ },
+ "own_direction_15m": {
+  "n": 6980,
+  "max_abs_diff": 0.0,
+  "all_within_tol": true,
+  "all_identical": true
+ },
+ "counts_15m": {
+  "s20_trades": 6980,
+  "counted_crossovers": 7266
+ },
+ "frozen_s2_1h": {
+  "tf": "1h",
+  "n_study3": 1752,
+  "n_frozen": 1752,
+  "fields": {
+   "dir": {
+    "equal": true
+   },
+   "cross_bar": {
+    "equal": true
+   },
+   "entry_bar": {
+    "equal": true
+   },
+   "entry_t": {
+    "equal": true
+   },
+   "entry_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "stop": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_bar": {
+    "equal": true
+   },
+   "exit_t": {
+    "equal": true
+   },
+   "exit_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_reason": {
+    "equal": true
+   },
+   "gross": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "swap": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "ret": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   }
+  },
+  "equal": true
+ },
+ "own_direction_1h": {
+  "n": 1752,
+  "max_abs_diff": 0.0,
+  "all_within_tol": true,
+  "all_identical": true
+ },
+ "counts_1h": {
+  "s20_trades": 1752,
+  "counted_crossovers": 1821,
+  "s20g_trades": 1068,
+  "s20g_skipped": 684
+ },
+ "java_1h": {
+  "logic": {
+   "window_ny": [
+    "2015-01-01T00:00",
+    "2021-01-01T00:00"
+   ],
+   "crossovers_python": 874,
+   "crossovers_java": 874,
+   "crossovers_common": 873,
+   "tie_rule_cases": [
+    {
+     "t": 1444374000000,
+     "only_in": "python",
+     "points_diff": 10570,
+     "points_diff_bar_before": 0
+    },
+    {
+     "t": 1444370400000,
+     "only_in": "java",
+     "points_diff": 0,
+     "points_diff_bar_before": 15130
+    }
+   ],
+   "crossover_disagreements": [],
+   "gap_or_decision_mismatches": [],
+   "max_gap_diff": 1.2055165893309905e-12,
+   "near_cutoff": [],
+   "s20g_trades_python": 532,
+   "s20g_trades_java": 531,
+   "trade_mismatches": [],
+   "tie_rule_trades": [
+    {
+     "entry_t": 1444377600000,
+     "cross_t": [
+      1444374000000
+     ],
+     "in_python": true,
+     "in_java": false
+    }
+   ],
+   "passed": true
+  },
+  "data": {
+   "window_ny": [
+    "2015-01-01T00:00",
+    "2021-01-01T00:00"
+   ],
+   "crossovers_python": 874,
+   "crossovers_java": 874,
+   "crossovers_common": 873,
+   "tie_rule_cases": [
+    {
+     "t": 1444374000000,
+     "only_in": "python",
+     "points_diff": 10570,
+     "points_diff_bar_before": 0
+    },
+    {
+     "t": 1444370400000,
+     "only_in": "java",
+     "points_diff": 0,
+     "points_diff_bar_before": 15130
+    }
+   ],
+   "crossover_disagreements": [],
+   "gap_or_decision_mismatches": [
+    {
+     "t": 1420160400000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.05395556479094865,
+     "gap_java": 0.14141128359080404,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 0.08745571879985539
+    },
+    {
+     "t": 1420477200000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.12209942380799178,
+     "gap_java": 0.11129769213426567,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 0.010801731673726112
+    },
+    {
+     "t": 1420650000000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.05141667742840774,
+     "gap_java": 0.05141908506173021,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 2.4076333224667956e-06
+    },
+    {
+     "t": 1420804800000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.06870836417551111,
+     "gap_java": 0.06870856911962138,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 2.049441102658367e-07
+    },
+    {
+     "t": 1479841200000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.01239077922081132,
+     "gap_java": 0.01240751907605237,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 1.6739855241049845e-05
+    },
+    {
+     "t": 1480287600000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.13259253264275686,
+     "gap_java": 0.13259912337094776,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 6.590728190897233e-06
+    },
+    {
+     "t": 1480442400000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.128762437124804,
+     "gap_java": 0.12876268778402702,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 2.506592230167026e-07
+    },
+    {
+     "t": 1480672800000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.18580127406573588,
+     "gap_java": 0.18580127804740457,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 3.9816686892013564e-09
+    },
+    {
+     "t": 1499997600000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.01926527611532821,
+     "gap_java": 0.01926866305064742,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 3.386935319208556e-06
+    },
+    {
+     "t": 1500040800000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.0051247443336638445,
+     "gap_java": 0.005125001356104665,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 2.570224408209379e-07
+    },
+    {
+     "t": 1500544800000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.028042346626509906,
+     "gap_java": 0.028042348655099216,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 2.0285893104210473e-09
+    },
+    {
+     "t": 1500613200000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.06604994493281374,
+     "gap_java": 0.06604994606613546,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 1.133321714252844e-09
+    },
+    {
+     "t": 1567483200000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.000809131848471675,
+     "gap_java": 0.0015034319264916078,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 0.0006943000780199328
+    },
+    {
+     "t": 1567490400000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.03527344501184486,
+     "gap_java": 0.034642219369640376,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 0.0006312256422044832
+    },
+    {
+     "t": 1567616400000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.014412335149189787,
+     "gap_java": 0.014412691394521001,
+     "take_py": false,
+     "take_java": false,
+     "gap_diff": 3.562453312136449e-07
+    },
+    {
+     "t": 1568008800000,
+     "dir_py": -1,
+     "dir_java": -1,
+     "gap_py": 0.07205420698389102,
+     "gap_java": 0.07205422828640408,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 2.130251305909603e-08
+    },
+    {
+     "t": 1568044800000,
+     "dir_py": 1,
+     "dir_java": 1,
+     "gap_py": 0.05298450467247425,
+     "gap_java": 0.0529845115552893,
+     "take_py": true,
+     "take_java": true,
+     "gap_diff": 6.882815047071222e-09
+    }
+   ],
+   "max_gap_diff": 0.08745571879985539,
+   "near_cutoff": [],
+   "s20g_trades_python": 532,
+   "s20g_trades_java": 531,
+   "trade_mismatches": [
+    {
+     "entry_t": 1420164000000,
+     "problems": [
+      "exit_fill",
+      "ret"
+     ],
+     "python": {
+      "dir": 1,
+      "cross_bar": 9380,
+      "entry_bar": 9381,
+      "entry_t": 1420164000000,
+      "entry_fill": 120.278,
+      "stop": 119.67861789501458,
+      "exit_bar": 9417,
+      "exit_t": 1420466400000,
+      "exit_fill": 119.67861789501458,
+      "exit_reason": "stop",
+      "gross": -0.004995764291402813,
+      "swap": -1.1395736311809676e-05,
+      "ret": -0.005043160027714622
+     },
+     "java": {
+      "ev": "trade",
+      "mode": "BARS",
+      "version": "S2-0G",
+      "dir": 1,
+      "cross_bar": 9382,
+      "cross_t": 1420160400000,
+      "entry_bar": 9383,
+      "entry_t": 1420164000000,
+      "entry_fill": 120.278,
+      "stop": 119.70477841582645,
+      "gap": 0.14141128359080404,
+      "exit_bar": 9419,
+      "exit_t": 1420466400000,
+      "exit_fill": 119.70477841582645,
+      "exit_reason": "stop",
+      "gross": -0.004777198414911908,
+      "swap": -1.1395736311809676e-05,
+      "ret": -0.0048245941512237165
+     }
+    },
+    {
+     "entry_t": 1420808400000,
+     "problems": [
+      "ret"
+     ],
+     "python": {
+      "dir": -1,
+      "cross_bar": 9511,
+      "entry_bar": 9512,
+      "entry_t": 1420808400000,
+      "entry_fill": 119.19,
+      "stop": 119.72312286560198,
+      "exit_bar": 9512,
+      "exit_t": 1420808400000,
+      "exit_fill": 119.72312286560198,
+      "exit_reason": "stop",
+      "gross": -0.004462908894100152,
+      "swap": 0.0,
+      "ret": -0.004498908894100152
+     },
+     "java": {
+      "ev": "trade",
+      "mode": "BARS",
+      "version": "S2-0G",
+      "dir": -1,
+      "cross_bar": 9513,
+      "cross_t": 1420804800000,
+      "entry_bar": 9514,
+      "entry_t": 1420808400000,
+      "entry_fill": 119.19,
+      "stop": 119.7231212753979,
+      "gap": 0.06870856911962138,
+      "exit_bar": 9514,
+      "exit_t": 1420808400000,
+      "exit_fill": 119.7231212753979,
+      "exit_reason": "stop",
+      "gross": -0.0044628956117527445,
+      "swap": 0.0,
+      "ret": -0.004498895611752744
+     }
+    }
+   ],
+   "tie_rule_trades": [
+    {
+     "entry_t": 1444377600000,
+     "cross_t": [
+      1444374000000
+     ],
+     "in_python": true,
+     "in_java": false
+    }
+   ],
+   "passed": false
+  },
+  "bar_differences": {
+   "python_bars": 47736,
+   "java_bars": 47738,
+   "only_python": [],
+   "only_java": [
+    1388005200000,
+    1420063200000
+   ],
+   "differing": [
+    {
+     "t": 1372708800000,
+     "max_abs_diff": 0.015000000000000568,
+     "bid_differs": false
+    },
+    {
+     "t": 1372712400000,
+     "max_abs_diff": 0.015000000000000568,
+     "bid_differs": false
+    },
+    {
+     "t": 1372798800000,
+     "max_abs_diff": 0.0040000000000048885,
+     "bid_differs": false
+    },
+    {
+     "t": 1372881600000,
+     "max_abs_diff": 0.02600000000001046,
+     "bid_differs": false
+    },
+    {
+     "t": 1372885200000,
+     "max_abs_diff": 0.030000000000001137,
+     "bid_differs": false
+    },
+    {
+     "t": 1372964400000,
+     "max_abs_diff": 0.014000000000010004,
+     "bid_differs": false
+    },
+    {
+     "t": 1372971600000,
+     "max_abs_diff": 0.018000000000000682,
+     "bid_differs": false
+    },
+    {
+     "t": 1373054400000,
+     "max_abs_diff": 0.015000000000000568,
+     "bid_differs": false
+    },
+    {
+     "t": 1373461200000,
+     "max_abs_diff": 0.027000000000001023,
+     "bid_differs": false
+    },
+    {
+     "t": 1373486400000,
+     "max_abs_diff": 0.0030000000000001137,
+     "bid_differs": false
+    },
+    {
+     "t": 1373490000000,
+     "max_abs_diff": 0.016000000000005343,
+     "bid_differs": false
+    },
+    {
+     "t": 1373493600000,
+     "max_abs_diff": 0.01999999999999602,
+     "bid_differs": false
+    },
+    {
+     "t": 1373544000000,
+     "max_abs_diff": 0.0020000000000095497,
+     "bid_differs": false
+    },
+    {
+     "t": 1373659200000,
+     "max_abs_diff": 0.04599999999999227,
+     "bid_differs": false
+    },
+    {
+     "t": 1373835600000,
+     "max_abs_diff": 0.007000000000005002,
+     "bid_differs": false
+    },
+    {
+     "t": 1373922000000,
+     "max_abs_diff": 0.029000000000010573,
+     "bid_differs": false
+    },
+    {
+     "t": 1373976000000,
+     "max_abs_diff": 0.0010000000000047748,
+     "bid_differs": false
+    },
+    {
+     "t": 1374008400000,
+     "max_abs_diff": 0.005000000000009663,
+     "bid_differs": false
+    },
+    {
+     "t": 1374181200000,
+     "max_abs_diff": 0.0049999999999954525,
+     "bid_differs": false
+    },
+    {
+     "t": 1374264000000,
+     "max_abs_diff": 0.05300000000001148,
+     "bid_differs": false
+    },
+    {
+     "t": 1374440400000,
+     "max_abs_diff": 0.08499999999999375,
+     "bid_differs": false
+    },
+    {
+     "t": 1374526800000,
+     "max_abs_diff": 0.014000000000010004,
+     "bid_differs": false
+    },
+    {
+     "t": 1374613200000,
+     "max_abs_diff": 0.016000000000005343,
+     "bid_differs": false
+    },
+    {
+     "t": 1374696000000,
+     "max_abs_diff": 0.014000000000010004,
+     "bid_differs": false
+    },
+    {
+     "t": 1374699600000,
+     "max_abs_diff": 0.015000000000000568,
+     "bid_differs": false
+    },
+    {
+     "t": 1374786000000,
+     "max_abs_diff": 0.007000000000005002,
+     "bid_differs": false
+    },
+    {
+     "t": 1374868800000,
+     "max_abs_diff": 0.034000000000006025,
+     "bid_differs": false
+    },
+    {
+     "t": 1375272000000,
+     "max_abs_diff": 0.028999999999996362,
+     "bid_differs": false
+    },
+    {
+     "t": 1375290000000,
+     "max_abs_diff": 0.006000000000000227,
+     "bid_differs": false
+    },
+    {
+     "t": 1375293600000,
+     "max_abs_diff": 0.0020000000000095497,
+     "bid_differs": false
+    },
+    {
+     "t": 1375304400000,
+     "max_abs_diff": 0.012999999999991019,
+     "bid_differs": false
+    },
+    {
+     "t": 1479841200000,
+     "max_abs_diff": 0.10900000000000887,
+     "bid_differs": true
+    },
+    {
+     "t": 1479844800000,
+     "max_abs_diff": 0.09299999999998931,
+     "bid_differs": true
+    },
+    {
+     "t": 1499857200000,
+     "max_abs_diff": 0.03699999999999193,
+     "bid_differs": true
+    },
+    {
+     "t": 1567422000000,
+     "max_abs_diff": 0.001999999999995339,
+     "bid_differs": true
+    }
+   ]
+  },
+  "data_mismatches_traced": [
+   {
+    "t": 1420160400000,
+    "data_difference_t": 1420063200000,
+    "bars_since": 5
+   },
+   {
+    "t": 1420164000000,
+    "data_difference_t": 1420063200000,
+    "bars_since": 6
+   },
+   {
+    "t": 1420477200000,
+    "data_difference_t": 1420063200000,
+    "bars_since": 45
+   },
+   {
+    "t": 1420650000000,
+    "data_difference_t": 1420063200000,
+    "bars_since": 93
+   },
+   {
+    "t": 1420804800000,
+    "data_difference_t": 1420063200000,
+    "bars_since": 136
+   },
+   {
+    "t": 1420808400000,
+    "data_difference_t": 1420063200000,
+    "bars_since": 137
+   },
+   {
+    "t": 1479841200000,
+    "data_difference_t": 1479841200000,
+    "bars_since": 1
+   },
+   {
+    "t": 1480287600000,
+    "data_difference_t": 1479844800000,
+    "bars_since": 76
+   },
+   {
+    "t": 1480442400000,
+    "data_difference_t": 1479844800000,
+    "bars_since": 119
+   },
+   {
+    "t": 1480672800000,
+    "data_difference_t": 1479844800000,
+    "bars_since": 183
+   },
+   {
+    "t": 1499997600000,
+    "data_difference_t": 1499857200000,
+    "bars_since": 40
+   },
+   {
+    "t": 1500040800000,
+    "data_difference_t": 1499857200000,
+    "bars_since": 52
+   },
+   {
+    "t": 1500544800000,
+    "data_difference_t": 1499857200000,
+    "bars_since": 144
+   },
+   {
+    "t": 1500613200000,
+    "data_difference_t": 1499857200000,
+    "bars_since": 163
+   },
+   {
+    "t": 1567483200000,
+    "data_difference_t": 1567422000000,
+    "bars_since": 18
+   },
+   {
+    "t": 1567490400000,
+    "data_difference_t": 1567422000000,
+    "bars_since": 20
+   },
+   {
+    "t": 1567616400000,
+    "data_difference_t": 1567422000000,
+    "bars_since": 55
+   },
+   {
+    "t": 1568008800000,
+    "data_difference_t": 1567422000000,
+    "bars_since": 116
+   },
+   {
+    "t": 1568044800000,
+    "data_difference_t": 1567422000000,
+    "bars_since": 126
+   }
+  ],
+  "untraced_data_mismatches": [],
+  "decisions_agree_on_exported_bars": true,
+  "passed": true,
+  "log": "outputs/study3/validation/MwStudy3Strategy_USDJPY_ONE_HOUR_bars_S2_0G_20261013_160138.log"
+ }
+}

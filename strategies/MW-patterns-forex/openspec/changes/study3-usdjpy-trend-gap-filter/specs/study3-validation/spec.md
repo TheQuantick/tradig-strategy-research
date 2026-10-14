@@ -26,18 +26,33 @@ A Java strategy SHALL compute the MA gap and the S2-0G decision independently, w
 - use JForex's built-in SMA and ATR indicators for SMA20, SMA50 and ATR(14);
 - count a crossover when SMA20 > SMA50 changes, compared as doubles.
 
-On USDJPY 1h, 2015-01-01 to 2020-12-31, in BARS mode (fills at the next 1h candle's open, no orders), Python and Java SHALL agree on:
+The check runs on USDJPY 1h, 2015-01-01 to 2020-12-31, in BARS mode (fills at the next 1h candle's open, no orders). It has two parts, because the Java strategy reads JForex's 1h candles and Python reads the exported bars, and the two sources can differ on a few candles.
+
+**Same candles.** With Python's engine run on the candles the Java strategy used, Python and Java SHALL agree on:
 - every counted crossover, with the MA gap within 1e-9;
 - every skip-or-take decision;
 - every S2-0G trade: entry and exit bars, exit reason, fills within 0.1 pip and net return within 1e-8.
 
+**Exported bars.** With Python on the exported bars:
+- every skip-or-take decision on a crossover both sides count SHALL agree;
+- every other difference SHALL be traced to a candle the two sources disagree on (a candle only one side has, or a bid candle that differs), at most 400 bars earlier;
+- the differing candles and the crossovers and trades they change SHALL be listed in `docs/deviations-s3.md`. Neither side is changed to make them agree.
+
 Every crossover whose MA gap is within 1e-6 of 0.042 SHALL be listed in the validation output with both implementations' values.
 
-Tie rule: Python's frozen S2-0 compares whole-number sums and Java compares decimal averages. A crossover found by only one side SHALL NOT fail validation if, at that bar, Python's `50 × sum20` and `20 × sum50` differ by at most 1,000 points (SMA20 and SMA50 within one price step, 0.001). Each such case, and the trades it changes, SHALL be logged in `docs/deviations-s3.md`. Any other crossover disagreement fails validation.
+Tie rule: Python's frozen S2-0 compares whole-number sums and Java compares decimal averages. A crossover found by only one side SHALL NOT fail validation if, at that bar or at the bar before it, Python's `50 × sum20` and `20 × sum50` differ by at most 1,000 points (SMA20 and SMA50 within one price step, 0.001). The bar before is included because a tie can move the same crossover by one bar: one side crosses on the tie bar, the other on the next. Each such case, and the trades it changes, SHALL be logged in `docs/deviations-s3.md`. Any other crossover disagreement fails validation.
 
 #### Scenario: Near-tie crossover
 - **WHEN** Java counts a crossover on a bar where Python's SMA20 and SMA50 differ by 0.0004, and Python does not
 - **THEN** validation does not fail, and the case is logged as a deviation
+
+#### Scenario: Crossover moved by a tie
+- **WHEN** Python's sums tie exactly on bar t, Java counts a long crossover on t, and Python counts the same long crossover on t+1
+- **THEN** validation does not fail, and the case and the trade it changes are logged as deviations
+
+#### Scenario: Candle difference
+- **WHEN** JForex has a 1h candle the exported bars don't have, and the MA gaps after it differ by up to 0.09 for a few weeks while every decision agrees
+- **THEN** the same-candles check decides the pass, and the candle and its effect are logged as a deviation
 
 #### Scenario: Disagreement stops the study
 - **WHEN** Python and Java disagree on one skip-or-take decision

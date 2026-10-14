@@ -1,0 +1,114 @@
+{
+ "name": "period_boundaries",
+ "covers": [
+  "period_last_bar_before",
+  "period_first_bar_after",
+  "period_spanning_trade",
+  "late_h2_boundary"
+ ],
+ "description": "Entry times on either side of the P1/P2 and P2/P3 boundaries and of 2021-03-01 00:00 New York. A trade belongs to the period in which its entry bar opens, whenever it exits.",
+ "params": {
+  "sma_fast": 2,
+  "sma_slow": 4,
+  "price_scale": 1000,
+  "atr_period": 14,
+  "stop_atr_mult": 3,
+  "gap_cutoff": 0.042,
+  "study_start_ny": "2014-01-01T00:00",
+  "bar_minutes": 60
+ },
+ "bars": [],
+ "swaps": [],
+ "expected": {
+  "entries": [
+   {
+    "entry_t": "2014-01-01T05:00:00Z",
+    "entry_ny": "2014-01-01T00:00",
+    "exit_t": null,
+    "period": "P1",
+    "late_h2": false,
+    "note": "first instant of the window"
+   },
+   {
+    "entry_t": "2018-03-30T20:00:00Z",
+    "entry_ny": "2018-03-30T16:00",
+    "exit_t": null,
+    "period": "P1",
+    "late_h2": false,
+    "note": "last 1h bar before the weekend ahead of 2018-04-01"
+   },
+   {
+    "entry_t": "2018-04-01T03:00:00Z",
+    "entry_ny": "2018-03-31T23:00",
+    "exit_t": null,
+    "period": "P1",
+    "late_h2": false,
+    "note": "spec scenario 'Last bar of P1'"
+   },
+   {
+    "entry_t": "2018-03-30T20:00:00Z",
+    "entry_ny": "2018-03-30T16:00",
+    "exit_t": "2018-04-03T14:00:00Z",
+    "period": "P1",
+    "late_h2": false,
+    "note": "spans P1 and P2: counts in P1"
+   },
+   {
+    "entry_t": "2018-04-01T04:00:00Z",
+    "entry_ny": "2018-04-01T00:00",
+    "exit_t": null,
+    "period": "P2",
+    "late_h2": false,
+    "note": "spec scenario 'First bar of P2'"
+   },
+   {
+    "entry_t": "2018-04-01T21:00:00Z",
+    "entry_ny": "2018-04-01T17:00",
+    "exit_t": null,
+    "period": "P2",
+    "late_h2": false,
+    "note": "first 1h bar after the boundary (Sunday open)"
+   },
+   {
+    "entry_t": "2021-03-01T04:00:00Z",
+    "entry_ny": "2021-02-28T23:00",
+    "exit_t": null,
+    "period": "P2",
+    "late_h2": false,
+    "note": "last 1h bar before 2021-03-01: not in the extra H2"
+   },
+   {
+    "entry_t": "2021-03-01T05:00:00Z",
+    "entry_ny": "2021-03-01T00:00",
+    "exit_t": null,
+    "period": "P2",
+    "late_h2": true,
+    "note": "first 1h bar of 2021-03-01: in the extra H2"
+   },
+   {
+    "entry_t": "2022-07-01T03:00:00Z",
+    "entry_ny": "2022-06-30T23:00",
+    "exit_t": null,
+    "period": "P2",
+    "late_h2": true,
+    "note": "last 1h bar of P2"
+   },
+   {
+    "entry_t": "2022-07-01T03:45:00Z",
+    "entry_ny": "2022-06-30T23:45",
+    "exit_t": null,
+    "period": "P2",
+    "late_h2": true,
+    "note": "last 15m bar of P2"
+   },
+   {
+    "entry_t": "2022-07-01T04:00:00Z",
+    "entry_ny": "2022-07-01T00:00",
+    "exit_t": null,
+    "period": "P3",
+    "late_h2": true,
+    "note": "first bar of P3"
+   }
+  ]
+ }
+}
