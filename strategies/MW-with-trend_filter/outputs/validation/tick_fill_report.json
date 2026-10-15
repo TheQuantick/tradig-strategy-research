@@ -1,0 +1,68 @@
+{
+ "FIFTEEN_MINS_TREND": {
+  "trades": 63,
+  "matched_real": 63,
+  "g_diff_mean": 1.652316521468702e-06,
+  "g_diff_sd": 2.711312718779195e-05,
+  "g_diff_max_abs": 0.00011543488911788043,
+  "entry_fill_diff_pips_max": 1.099999999999568,
+  "exit_fill_diff_pips_max": 1.0000000000005116,
+  "exits_differing_over_0.1pip": 20,
+  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_20261015_204357.log"
+ },
+ "FIFTEEN_MINS_TREND_GAP": {
+  "trades": 41,
+  "matched_real": 41,
+  "g_diff_mean": -3.3481669631999024e-06,
+  "g_diff_sd": 2.2354182648314763e-05,
+  "g_diff_max_abs": 6.44919304655248e-05,
+  "entry_fill_diff_pips_max": 0.30000000000001137,
+  "exit_fill_diff_pips_max": 0.7000000000005002,
+  "exits_differing_over_0.1pip": 14,
+  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_GAP_20261015_204440.log"
+ },
+ "FOUR_HOURS_TREND": {
+  "trades": 7,
+  "matched_real": 7,
+  "g_diff_mean": -3.8485042969960234e-07,
+  "g_diff_sd": 1.600553514511765e-05,
+  "g_diff_max_abs": 2.5215148292115006e-05,
+  "entry_fill_diff_pips_max": 0.19999999999953388,
+  "exit_fill_diff_pips_max": 0.19999999999953388,
+  "exits_differing_over_0.1pip": 1,
+  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_20261015_204523.log"
+ },
+ "FOUR_HOURS_TREND_GAP": {
+  "trades": 4,
+  "matched_real": 4,
+  "g_diff_mean": -8.861333059365008e-06,
+  "g_diff_sd": 1.3579383158477848e-05,
+  "g_diff_max_abs": 2.5215148292115006e-05,
+  "entry_fill_diff_pips_max": 0.19999999999953388,
+  "exit_fill_diff_pips_max": 0.10000000000047748,
+  "exits_differing_over_0.1pip": 0,
+  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_GAP_20261015_204743.log"
+ },
+ "ONE_HOUR_TREND": {
+  "trades": 16,
+  "matched_real": 16,
+  "g_diff_mean": -4.474253360187484e-07,
+  "g_diff_sd": 2.1148978485263648e-05,
+  "g_diff_max_abs": 4.179291634048382e-05,
+  "entry_fill_diff_pips_max": 0.30000000000001137,
+  "exit_fill_diff_pips_max": 0.5000000000009663,
+  "exits_differing_over_0.1pip": 4,
+  "log": "outputs/headless/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_20261015_204224.log"
+ },
+ "ONE_HOUR_TREND_GAP": {
+  "trades": 10,
+  "matched_real": 10,
+  "g_diff_mean": 1.7329029540201017e-06,
+  "g_diff_sd": 2.445509368652127e-05,
+  "g_diff_max_abs": 4.179291634048382e-05,
+  "entry_fill_diff_pips_max": 0.30000000000001137,
+  "exit_fill_diff_pips_max": 0.5000000000009663,
+  "exits_differing_over_0.1pip": 2,
+  "log": "outputs/headless/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_GAP_20261015_204311.log"
+ }
+}
