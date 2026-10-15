@@ -20,6 +20,43 @@ With the trend filter added:
 
 The trend condition is a state (SMA20 above or below SMA50), not a crossover event. The breakout decides when to trade, and the trend decides which breakouts to take.
 
+### Optional minimum-gap filter
+
+The gap filter is an optional extra check on the trend. It skips breakouts where the two averages are so close together that the trend is barely there. It is off by default and is controlled by two parameters:
+
+- `gap_filter_enabled`: on or off. Default: off.
+- `gap_percentile`: the percentile of the MA gap used as the cut-off. Default: 40. It is fixed before testing and not tuned.
+
+When it is on, each breakout that passes the trend filter gets one more check:
+
+1. At the close of the breakout bar t, compute the MA gap = |SMA20 − SMA50| ÷ ATR(14). ATR(14) is Wilder's 14-bar average true range, a measure of how much price normally moves per bar. Its starting value is the plain average of the first 14 true ranges. Both averages and ATR are in price units, on bid bars, and the gap is computed in double precision.
+2. If the MA gap is below `min_gap` for that pair and timeframe, skip the entry. If it is `min_gap` or more, enter at the next open as usual.
+
+Skipping a breakout does not affect anything else. There is no open trade to close, because with one position per pair at a time a breakout is only taken when the pair is flat. The setup is used up and the strategy waits for the next breakout, which is judged by the same checks. The trades with the gap filter on are mostly a subset of the trades with it off, with the same entries, stops and exits. They are not an exact subset: after a skipped breakout, the gap-filter-on version is flat while the gap-filter-off version is still in the trade, so it can take a later breakout that the gap-filter-off version had to ignore.
+
+#### Calibrating `min_gap`: in-sample / out-of-sample split
+
+`min_gap` is not a single number. It is calculated separately for each pair and each timeframe, from data. A cut-off chosen on the same data it is tested on would favour the filter, so the gap filter forces a split of the data window into an in-sample part (IS, used only to calculate `min_gap`) and an out-of-sample part (OOS, used for the test):
+
+- **Split.** The data window is split by calendar time: the first 60% is IS, the last 40% is OOS. The split date is the same for every pair and timeframe, so the pooled results line up on the same dates.
+- **Calibration (IS only).** For each pair and timeframe, run the strategy with the gap filter off, and take the trades entered in IS. `min_gap` is the `gap_percentile`-th percentile of the MA gap on the breakout bars of those trades.
+- **Test (OOS only).** Run with the gap filter on, using each pair's and timeframe's `min_gap` unchanged. Only trades entered in OOS count for the test.
+- **Indicators run across the split.** SMA20, SMA50, ATR(14), σ and the pattern detector run continuously from the start of the data. The split only decides which trades count where, so there is no warm-up gap at the OOS start.
+- **No re-tuning.** Once calculated, each `min_gap` is frozen before any OOS result is looked at.
+- **Minimum sample size.** A percentile computed from few trades is noisy, so each `min_gap` needs at least n_min IS trades on its pair and timeframe:
+  - The rule: with 95% confidence, the true percentile rank of the calculated `min_gap` must lie within ±10 points of `gap_percentile` (for the default of 40, between the 30th and the 50th percentile).
+  - The sample percentile's rank has a standard error of √(q × (1 − q) / n), where q = `gap_percentile` / 100 and n is the number of IS trades. This needs no assumption about the shape of the gap distribution.
+  - So n_min = ⌈1.96² × q × (1 − q) / 0.10²⌉. For q = 0.40 this gives ⌈92.2⌉ = 93 trades.
+  - If a pair and timeframe has fewer than n_min IS trades, `min_gap` is still calculated and used as normal. The run log and the report then show a warning naming the pair, the timeframe and its IS trade count.
+- **What is judged where.** Both versions, gap filter off and gap filter on, are judged on OOS trades only, so the comparison is like-for-like. The gap-filter-off version is also reported on the full window as an extra result, not part of the decision.
+
+Background and limits:
+
+- The idea comes from an earlier manual-run analysis on USDJPY. There, the cut-off was 0.042: the 40th percentile of the MA gap on 1h trades of the plain SMA 20/50 crossover strategy, entered from 2015-09-01 to 2021-03-01. That number is not reused here; it was chosen on crossover trades, on one pair and one timeframe.
+- That analysis used mid prices for the averages, while this rule uses bid closes. A constant spread cancels in SMA20 − SMA50, so the difference should be small.
+- Small IS samples are most likely on 4h, the slowest timeframe tested. The minimum-sample-size warning above flags them.
+- The gap-filter-on version is part of the multiple-testing family, one member per timeframe (point 5).
+
 ## Why it came up
 
 In the crossover strategy with a pattern filter, as the reference note defines it, the SMA 20/50 crossover triggers the entry and a neckline breakout only filters it:
@@ -59,12 +96,15 @@ The benchmarks:
 3. Trend filter parameters: SMA20 vs SMA50, as in the note, computed on the bid close (the same price side used to find the patterns). These lengths are fixed before testing and are not tuned or varied.
 4. Controls: both of these are run.
    - **4a.** A random-direction test. At each actual entry bar, draw long or short with probability 1/2. Place the stop at the same distance as the real stop (entry ± |entry − stop|). Use the same exits, the same one-position-per-pair rule, the same fill model and the same costs. Run 10,000 replications with a fixed seed, pooled over the pairs. p_rd = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), one-sided.
-   - **4b.** A random-filter control. It checks whether the trend filter picks better breakouts than chance, so a filter that only cuts the number of trades does not count. Draft rules:
-     - *Pool to draw from:* the trades of the unfiltered breakout rule (the same breakout rule and exits, with no trend filter), per pair and timeframe. These trades never overlap, so any subset of them respects the one-position-per-pair rule, and each trade keeps its actual entry, exit and net return.
-     - *Count:* for each pair and timeframe, draw exactly K trades at random without replacement, where K is the number of trades the trend-filtered rule took on that pair and timeframe.
+   - **4b.** A random-filter control. It checks whether a filter picks better breakouts than chance (the trend filter for the gap-filter-off version, the gap filter for the gap-filter-on version), so a filter that only cuts the number of trades does not count. Draft rules:
+     - *Pool for the gap-filter-off version:* the OOS trades of the unfiltered breakout rule (the same breakout rule and exits, with no trend filter), per pair and timeframe. These trades never overlap, so any subset of them respects the one-position-per-pair rule, and each trade keeps its actual entry, exit and net return.
+     - *Pool for the gap-filter-on version:* the OOS trades of the gap-filter-off version (breakout plus trend filter), per pair and timeframe. This tests whether the gap filter adds anything beyond the trend filter. These trades also never overlap, so the same reasoning holds.
+     - *Count:* for each pair and timeframe, draw exactly K trades at random without replacement, where K is the number of trades the version being tested (gap filter off or on) took on that pair and timeframe.
      - *Replications:* 10,000, with a fixed seed. For each one, pool the drawn trades over the pairs and compute the net mean per trade.
-     - *p-value (one-sided):* p_rf = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), where the observed value is the trend-filtered rule's pooled net mean per trade.
-     - *Caveat:* the trend-filtered rule can take a breakout that the unfiltered rule skipped because it was still in an earlier trade. Those trades are not in the pool. The report states how many such trades there are, per pair and timeframe.
-5. Multiple-testing family: the timeframes only, one test per timeframe. There are no filter variants: the filter is fixed (point 3), so no variants are added to the family.
-   - *Timeframes:* 15m, 1h, 4h and 1d, so the family has four members.
-   - *Correction:* Holm step-down (Holm 1979), family-wise α = 0.05. Sort the four per-timeframe p-values from smallest to largest. The k-th smallest must be below 0.05 / (4 − k + 1), that is 0.0125, 0.0167, 0.025 and 0.05. Stop at the first failure: that timeframe and all later ones fail. All four timeframes count in the family, even if some are not reported.
+     - *p-value (one-sided):* p_rf = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), where the observed value is the pooled net mean per trade of the version being tested.
+     - *Caveat:* the trend-filtered rule can take a breakout that the unfiltered rule skipped because it was still in an earlier trade. The same applies one level down: the gap-filter-on version can take a breakout that the gap-filter-off version skipped. Those trades are not in the pool. The report states how many such trades there are, per pair and timeframe.
+5. Multiple-testing family: one test per timeframe and per gap-filter setting. The trend filter itself is fixed (point 3), so it adds no variants.
+   - *Timeframes:* 15m, 1h and 4h. 1d is not tested.
+   - *Versions:* gap filter off, and gap filter on (see "Optional minimum-gap filter").
+   - *Members:* 3 timeframes × 2 versions = 6 members. Each member gets one p-value, p = max(p_rd, p_rf), where p_rd comes from the random-direction test (4a) and p_rf from the random-filter control (4b). Both controls must reject together (an intersection-union test, Berger 1982), so there is no correction inside a member.
+   - *Correction:* Holm step-down (Holm 1979), family-wise α = 0.05. Sort the six p-values from smallest to largest. The k-th smallest must be below 0.05 / (6 − k + 1), that is 0.00833, 0.01, 0.0125, 0.0167, 0.025 and 0.05. Stop at the first failure: that member and all later ones fail. All six members count in the family, even if some are not reported.
