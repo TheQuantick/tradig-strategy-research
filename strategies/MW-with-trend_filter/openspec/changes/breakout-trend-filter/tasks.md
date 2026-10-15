@@ -11,7 +11,7 @@
 - [x] 2.7 Check the aggregation against JForex's own 1h and 4h candles on a sample of pairs (headless `CandleExporter`, a window spanning a daylight-saving change), and verify that every price matches and the result, or a not-checked status with its reason, is recorded in the manifest for every pair.
 - [x] 2.2 Write the converter (CSV → parquet per pair and timeframe) and the adapted `bars.py` (loads per-timeframe bars, drops invalid bars, logs weekday ones, keeps `NY` and `sha256`). Verify with tests for the "Complete export", "Other bar sources rejected", "Weekend flat bar" and "Weekday bar with no ticks" scenarios.
 - [x] 2.3 Adapt `quality.py` to per-timeframe bars, and verify that a crossed-quote fixture fails the check with the pair, timeframe and bar time named.
-- [ ] 2.4 Run the data-quality checks on all 33 pair and timeframe series, and verify that `outputs/data-quality/` has one report per series, with every failure resolved or recorded.
+- [x] 2.4 Run the data-quality checks on all 33 pair and timeframe series, and verify that `outputs/data-quality/` has one report per series, with every failure resolved or recorded.
 - [x] 2.5 Implement position size (floor to 1,000 units, conversion pair at the signal bar), and verify with the "EUR-base pair" scenario (92,000 units).
 - [x] 2.6 Verify the rollover rule on UTC bars with tests for the "Rollover on UTC bars" and "Entry at the rollover time" scenarios.
 

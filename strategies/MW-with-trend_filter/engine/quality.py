@@ -34,6 +34,7 @@ import pandas as pd
 from engine.bars import BAR_MS, NY, PAIRS, TIMEFRAMES, is_weekend, load_raw
 
 EXCEPTIONS = Path("docs/data-quality-exceptions.csv")
+GAP_EXCEPTIONS = Path("docs/data-quality-gap-exceptions.csv")
 INCIDENT = (pd.Timestamp("2024-10-09 22:00", tz="UTC").value // 1_000_000, pd.Timestamp("2024-10-11 00:00", tz="UTC").value // 1_000_000)
 MAX_GAP_MS = 4 * 3_600_000
 DAY_MS = 86_400_000
@@ -89,7 +90,17 @@ def excused_ms(start: int, end: int, holidays, slot_ms: int) -> int:
     return int(ok.sum()) * slot_ms
 
 
-def check(df: pd.DataFrame, pair: str, timeframe: str, accepted: frozenset = frozenset()) -> Report:
+def load_accepted_gaps(path: Path = GAP_EXCEPTIONS) -> list[tuple[str, int, int]]:
+    """Reviewed data holes: (pair, from ms, to ms). A gap lying wholly inside one is accepted, on every timeframe."""
+    if not path.exists():
+        return []
+    ms = lambda s: pd.Timestamp(s, tz="UTC").value // 1_000_000
+    with open(path) as f:
+        return [(r["pair"], ms(r["from_utc"]), ms(r["to_utc"])) for r in csv.DictReader(f)]
+
+
+def check(df: pd.DataFrame, pair: str, timeframe: str, accepted: frozenset = frozenset(),
+          accepted_gaps: list[tuple[str, int, int]] = ()) -> Report:
     slot = BAR_MS[timeframe]
     t = df["time_ms"].to_numpy(dtype="int64")
     rep = Report(pair, timeframe, len(df), fmt(t[0]), fmt(t[-1]))
@@ -126,7 +137,10 @@ def check(df: pd.DataFrame, pair: str, timeframe: str, accepted: frozenset = fro
     for i in np.flatnonzero(d > slot):
         start, end = int(t[i]) + slot, int(t[i + 1])
         unexcused = (end - start) - excused_ms(start, end, holidays, slot)
-        if unexcused > MAX_GAP_MS:
+        if unexcused > MAX_GAP_MS and any(p == pair and a <= start and end <= b for p, a, b in accepted_gaps):
+            rep.notes.append(f"accepted data hole (listed in {GAP_EXCEPTIONS}): gap {fmt(start)} to {fmt(end)}, "
+                             f"{unexcused / 3.6e6:.2f} h outside weekends and holidays")
+        elif unexcused > MAX_GAP_MS:
             rep.failures.append(f"gap of {(end - start) / 3.6e6:.2f} h from {fmt(start)} to {fmt(end)}, "
                                 f"{unexcused / 3.6e6:.2f} h outside weekends and holidays")
         elif unexcused > 0 or end - start > MAX_GAP_MS:
@@ -193,10 +207,11 @@ def main(argv=None):
     ap.add_argument("--write-exceptions", action="store_true")
     args = ap.parse_args(argv)
     accepted = frozenset() if args.write_exceptions else load_accepted()
+    accepted_gaps = load_accepted_gaps()
     rows, unmatched = [], []
     for pair in args.pairs:
         for tf in args.timeframes:
-            rep = check(load_raw(pair, tf, args.data), pair, tf, accepted)
+            rep = check(load_raw(pair, tf, args.data), pair, tf, accepted, accepted_gaps)
             if args.write_exceptions:
                 for issue in rep.issues:
                     c = cause(issue, tf)

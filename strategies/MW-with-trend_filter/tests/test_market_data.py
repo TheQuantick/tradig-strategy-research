@@ -228,3 +228,13 @@ def test_not_checked_pair_is_allowed(data_dir):
     m["aggregation_checks"] = {"EURUSD_1h": {"passed": False, "status": "not_checked", "examples": [], "reason": "throttled"}}
     (data_dir / "manifest.json").write_text(json.dumps(m))
     assert len(load_bars("EURUSD", "1h", data_dir)) > 0
+
+
+def test_accepted_data_hole_passes_only_inside_its_window(data_dir):
+    df = load_raw("EURUSD", "1h", data_dir)
+    hole = df[(df.time_ms >= ms("2024-01-10 06:00")) & (df.time_ms < ms("2024-01-10 12:00"))].index
+    df = df.drop(hole).reset_index(drop=True)
+    assert not quality.check(df, "EURUSD", "1h").passed
+    ok = quality.check(df, "EURUSD", "1h", accepted_gaps=[("EURUSD", ms("2024-01-10 00:00"), ms("2024-01-11 00:00"))])
+    assert ok.passed and any("accepted data hole" in n for n in ok.notes)
+    assert not quality.check(df, "EURUSD", "1h", accepted_gaps=[("GBPUSD", ms("2024-01-10 00:00"), ms("2024-01-11 00:00"))]).passed
