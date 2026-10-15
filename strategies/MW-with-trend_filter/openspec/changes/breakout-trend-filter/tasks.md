@@ -33,7 +33,7 @@
 
 - [x] 5.1 Write `java/jforex/MwBreakoutTrend.java` as a single module (design D6), and verify that it compiles alone against the JForex jars.
 - [x] 5.2 Add `java/tester/run-breakout-trend.sh` (headless, ALL_TICKS), and verify a smoke run on USDJPY 1h for one month that writes an event log with turning points, breakouts and trades.
-- [ ] 5.3 Start the same compiled strategy in the JForex platform on USDJPY 1h, and verify that it runs without code changes and logs the same events as the headless run for the same period.
+- [x] 5.3 Start the same compiled strategy in the JForex platform on USDJPY 1h, and verify that it runs without code changes and logs the same events as the headless run for the same period.
 
 ## 6. Validation on USDJPY (spec `reference-validation`)
 
