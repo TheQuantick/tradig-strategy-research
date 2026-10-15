@@ -47,11 +47,11 @@
 - [x] 7.1 Implement the IS/OOS split and the type 7 percentile, and verify the "Trade straddling the split", "Entry exactly at the split", "Interpolated value" and "Between two values" scenarios.
 - [x] 7.2 Run the gap-off version on all pairs and timeframes, writing only IS gaps and trade counts (design D5). Verify that no OOS metric file exists afterwards.
 - [x] 7.3 Write `min_gap.json` with the pair, timeframe, n and warnings, and verify that every pair and timeframe with n < 93 carries a warning.
-- [ ] 7.4 Record the freeze commit (specs, engine, swap table, `min_gap.json`, validation evidence), and verify that the OOS run refuses to start from a dirty tree ("Dirty tree" scenario).
+- [x] 7.4 Record the freeze commit (specs, engine, swap table, `min_gap.json`, validation evidence), and verify that the OOS run refuses to start from a dirty tree ("Dirty tree" scenario).
 
 ## 8. OOS run, controls and decision (spec `decision`)
 
-- [ ] 8.1 Run the unfiltered, gap-off and gap-on versions on all pairs and timeframes from the freeze commit, and verify that every output records the commit.
+- [x] 8.1 Run the unfiltered, gap-off and gap-on versions on all pairs and timeframes from the freeze commit, and verify that every output records the commit.
 - [x] 8.2 Implement the random-direction control (seed 20261015, overlap skip), and verify the "Overlap skipped" and "Determinism" scenarios.
 - [x] 8.3 Implement the random-filter control (seed 20261016, pools from the unfiltered and gap-off OOS trades), and verify the "Pool larger than K" and "K above the pool size" scenarios and the count of trades outside the pool.
 - [x] 8.4 Implement the member p-value, the Holm step per pair and the pass rule, and verify the "Step-down stops", "Positive p-value but negative mean" and "Too few trades" scenarios.
