@@ -20,7 +20,7 @@ import pandas as pd
 
 from engine import calibration as cal
 from engine import decision as dec
-from engine.bars import BAR_MS, PAIRS, TIMEFRAMES, load_bars, load_swaps
+from engine.bars import BAR_MS, PAIRS, TIMEFRAMES, aggregation_check, load_bars, load_swaps
 from engine.execution import assert_no_look_ahead, run, tp_types
 from engine.s3 import run_s3
 from engine.swings import theta_series
@@ -45,6 +45,13 @@ def require_clean_tree() -> str:
     return git("rev-parse", "HEAD")
 
 
+def require_aggregation_checks(data_dir: Path = ROOT / "data", pairs=PAIRS) -> None:
+    """Every pair's 1h and 4h bars must have passed the check against JForex's own candles (spec market-data)."""
+    bad = [f"{p}_{tf}" for p in pairs for tf in ("1h", "4h") if not (aggregation_check(p, tf, data_dir) or {}).get("passed")]
+    if bad:
+        raise RuntimeError(f"aggregation not checked or failed for {bad}; run java/tester/check-candles.sh")
+
+
 def run_mode(pair: str, tf: str, mode: str, min_gap: float | None = None, data_dir: Path = ROOT / "data"):
     bars = load_bars(pair, tf, data_dir)
     swaps = load_swaps(pair, data_dir)
@@ -54,6 +61,7 @@ def run_mode(pair: str, tf: str, mode: str, min_gap: float | None = None, data_d
 
 
 def calibrate(out_dir: Path, commit: str, pairs=PAIRS, timeframes=TIMEFRAMES) -> dict:
+    require_aggregation_checks(pairs=pairs)
     rows = {}
     for pair in pairs:
         for tf in timeframes:
@@ -70,6 +78,7 @@ def oos_trades(trades: list[dict]) -> list[dict]:
 
 def oos(out_dir: Path, replications: int = dec.REPLICATIONS, pairs=PAIRS, timeframes=TIMEFRAMES) -> dict:
     commit = require_clean_tree()
+    require_aggregation_checks(pairs=pairs)
     min_gap_path = out_dir / "min_gap.json"
     if git("status", "--porcelain", "--", str(min_gap_path.relative_to(ROOT))):
         raise DirtyTreeError(f"{min_gap_path} is not committed: record the freeze first")

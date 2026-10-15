@@ -1,17 +1,19 @@
-"""Convert the JForex per-timeframe bid/ask export into the study's bar files (task 2.2).
+"""Convert the JForex 15-minute bid/ask export into the study's bar files (task 2.1).
 
 Adapted from mw-s1-freeze engine/build_bars.py (see PROVENANCE.md).
 
-Input: one CSV per pair, timeframe and side, as exported by JForex, named
-`{PAIR}_{15 Mins|Hourly|4 Hours}_{Bid|Ask}_{from}_{to}.csv`, with columns
-`Time (UTC),Open,High,Low,Close,Volume`.
+Input: one CSV per pair and side, as exported by JForex, named
+`{PAIR}_15 Mins_{Bid|Ask}_{from}_{to}.csv`, with columns `Time (UTC),Open,High,Low,Close,Volume`
+(study 1's export; other files in the folder are ignored).
 
 Output, under data/:
-- bars/{PAIR}_{15m|1h|4h}.parquet: time_ms and {bid,ask}_{open,high,low,close,volume};
-- manifest.json: sha256 of every source CSV and every bar and swap file, plus the
-  JForex daily-candle offset setting used for the export.
+- bars/{PAIR}_15m.parquet: JForex's 15m candles, unchanged (zero-volume bars kept; they are dropped at load);
+- bars/{PAIR}_1h.parquet, bars/{PAIR}_4h.parquet: aggregated from the valid 15m candles on UTC boundaries
+  (engine.bars.aggregate_utc), the way the JForex feed builds its own 1h and 4h candles;
+- manifest.json: sha256 of every source CSV, bar file and swap file. Aggregation checks recorded by
+  engine/check_aggregation.py are kept.
 
-Run: uv run python -m engine.build_bars <csv folder> --daily-offset "<JForex setting>"
+Run: uv run python -m engine.build_bars /media/mchiuminatto/sdisk/dukascopy
 """
 
 from __future__ import annotations
@@ -25,11 +27,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from engine.bars import BAR_MS, COLUMNS, PAIRS, TIMEFRAMES, sha256
+from engine.bars import BAR_MS, COLUMNS, PAIRS, TIMEFRAMES, aggregate_utc, sha256
 
-TF_NAMES = {"15 Mins": "15m", "Hourly": "1h", "1 Hour": "1h", "4 Hours": "4h"}
-NAME = re.compile(r"^(?P<pair>[A-Z]{6})_(?P<tf>15 Mins|Hourly|1 Hour|4 Hours)_(?P<side>Bid|Ask)_"
-                  r"(?P<start>\d{4}\.\d{2}\.\d{2})_(?P<end>\d{4}\.\d{2}\.\d{2})\.csv$")
+NAME = re.compile(r"^(?P<pair>[A-Z]{6})_15 Mins_(?P<side>Bid|Ask)_(?P<start>\d{4}\.\d{2}\.\d{2})_(?P<end>\d{4}\.\d{2}\.\d{2})\.csv$")
+AGGREGATION = "1h and 4h from valid 15m candles (bid and ask volume > 0), UTC boundaries; see engine.bars.aggregate_utc"
 
 
 def read_side(path: Path) -> pd.DataFrame:
@@ -46,12 +47,12 @@ def read_side(path: Path) -> pd.DataFrame:
     return out
 
 
-def build(pair: str, timeframe: str, bid_csv: Path, ask_csv: Path) -> pd.DataFrame:
+def build_15m(pair: str, bid_csv: Path, ask_csv: Path) -> pd.DataFrame:
     bid, ask = read_side(bid_csv), read_side(ask_csv)
     if not np.array_equal(bid["time_ms"].to_numpy(), ask["time_ms"].to_numpy()):
-        raise ValueError(f"{pair} {timeframe}: bid and ask bar times differ")
-    if timeframe != "4h" and (bid["time_ms"].to_numpy() % BAR_MS[timeframe]).any():
-        raise ValueError(f"{pair} {timeframe}: bar times not on the {timeframe} grid")
+        raise ValueError(f"{pair}: bid and ask bar times differ")
+    if (bid["time_ms"].to_numpy() % BAR_MS["15m"]).any():
+        raise ValueError(f"{pair}: bar times not on the 15-minute grid")
     out = pd.DataFrame({"time_ms": bid["time_ms"].to_numpy()})
     for side, d in (("bid", bid), ("ask", ask)):
         for k in ("open", "high", "low", "close", "volume"):
@@ -59,46 +60,46 @@ def build(pair: str, timeframe: str, bid_csv: Path, ask_csv: Path) -> pd.DataFra
     return out[COLUMNS]
 
 
-def find_sources(folder: Path) -> dict[tuple[str, str, str], Path]:
+def find_sources(folder: Path) -> dict[tuple[str, str], Path]:
     found = {}
     for p in sorted(folder.glob("*.csv")):
         m = NAME.match(p.name)
         if m and m["pair"] in PAIRS:
-            found[(m["pair"], TF_NAMES[m["tf"]], m["side"])] = p
+            found[(m["pair"], m["side"])] = p
     return found
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("source", type=Path, help="folder with the 66 JForex CSVs (11 pairs x 3 timeframes x 2 sides)")
+    ap.add_argument("source", type=Path, help="folder with the 22 JForex 15-minute CSVs")
     ap.add_argument("--data", type=Path, default=Path("data"))
-    ap.add_argument("--daily-offset", required=True, help="JForex daily-candle offset setting used for the export")
     args = ap.parse_args(argv)
 
     found = find_sources(args.source)
-    missing = [(p, tf, s) for p in PAIRS for tf in TIMEFRAMES for s in ("Bid", "Ask") if (p, tf, s) not in found]
+    missing = [(p, s) for p in PAIRS for s in ("Bid", "Ask") if (p, s) not in found]
     if missing:
         raise SystemExit(f"missing source CSVs: {missing}")
 
     (args.data / "bars").mkdir(parents=True, exist_ok=True)
     manifest_path = args.data / "manifest.json"
     old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    manifest = {"created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "jforex_daily_offset": args.daily_offset, "sources": {},
-                "files": {k: v for k, v in old.get("files", {}).items() if k.startswith("swaps/")}}
+    manifest = {"created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "aggregation": AGGREGATION,
+                "sources": {}, "files": {k: v for k, v in old.get("files", {}).items() if k.startswith("swaps/")},
+                "aggregation_checks": old.get("aggregation_checks", {})}
     for pair in PAIRS:
+        for s in ("Bid", "Ask"):
+            p = found[(pair, s)]
+            manifest["sources"][p.name] = {"sha256": sha256(p), "bytes": p.stat().st_size}
+        df15 = build_15m(pair, found[(pair, "Bid")], found[(pair, "Ask")])
         for tf in TIMEFRAMES:
-            for s in ("Bid", "Ask"):
-                p = found[(pair, tf, s)]
-                manifest["sources"][p.name] = {"sha256": sha256(p), "bytes": p.stat().st_size}
-            df = build(pair, tf, found[(pair, tf, "Bid")], found[(pair, tf, "Ask")])
+            df = df15 if tf == "15m" else aggregate_utc(df15, tf)
             out = args.data / "bars" / f"{pair}_{tf}.parquet"
             df.to_parquet(out, index=False)
             first = pd.Timestamp(int(df.time_ms.iloc[0]), unit="ms", tz="UTC")
             last = pd.Timestamp(int(df.time_ms.iloc[-1]), unit="ms", tz="UTC")
             manifest["files"][f"bars/{pair}_{tf}.parquet"] = {
                 "sha256": sha256(out), "rows": len(df), "first_utc": first.isoformat(), "last_utc": last.isoformat(),
-                "from": [found[(pair, tf, "Bid")].name, found[(pair, tf, "Ask")].name]}
+                "from": [found[(pair, "Bid")].name, found[(pair, "Ask")].name]}
             print(f"{pair} {tf}: {len(df)} bars {first} .. {last}")
     for p in sorted((args.data / "swaps").glob("*_swaps.parquet")):
         manifest["files"][f"swaps/{p.name}"] = {"sha256": sha256(p)}

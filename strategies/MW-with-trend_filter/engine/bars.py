@@ -1,8 +1,9 @@
 """Price bars and swap tables for the breakout-with-trend-filter study (spec market-data).
 
-Adapted from mw-s1-freeze engine/bars.py (see PROVENANCE.md). Bars are JForex's own
-candles, exported separately per timeframe (15m, 1h, 4h) and stamped with their UTC
-open time; larger timeframes are never built from smaller ones.
+Adapted from mw-s1-freeze engine/bars.py (see PROVENANCE.md). 15m bars are JForex's own
+candles, stamped with their UTC open time. 1h and 4h bars are built from the valid 15m
+candles on UTC boundaries (4h at 00, 04, 08, 12, 16, 20 UTC), which is how the JForex feed
+delivers its own 1h and 4h candles; engine/check_aggregation.py verifies this per pair.
 
 The export is one parquet file per pair and timeframe, `data/bars/{PAIR}_{TF}.parquet`,
 with columns time_ms (UTC open time) and {bid,ask}_{open,high,low,close,volume}. Every
@@ -107,6 +108,24 @@ def valid_bars(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return df.loc[valid].reset_index(drop=True), weekday_invalid.reset_index(drop=True)
 
 
+def aggregate_utc(df15: pd.DataFrame, timeframe: str) -> pd.DataFrame:
+    """1h or 4h bars from 15m bars on UTC boundaries, each side separately: first open, max high, min low,
+    last close, summed volume. Only valid 15m candles (both volumes > 0) are used, and a bar exists only if it
+    contains at least one of them."""
+    valid, _ = valid_bars(df15)
+    if timeframe == "15m":
+        return valid
+    step = BAR_MS[timeframe]
+    key = valid["time_ms"].to_numpy(dtype="int64")
+    key = key - key % step
+    agg = {}
+    for s in SIDES:
+        agg.update({f"{s}_open": "first", f"{s}_high": "max", f"{s}_low": "min", f"{s}_close": "last", f"{s}_volume": "sum"})
+    out = valid.groupby(key, sort=True).agg(agg)
+    out.insert(0, "time_ms", out.index.astype("int64"))
+    return out.reset_index(drop=True)[COLUMNS]
+
+
 def to_bars(df: pd.DataFrame) -> Bars:
     return Bars(
         t=df["time_ms"].to_numpy(dtype="int64"),
@@ -115,8 +134,19 @@ def to_bars(df: pd.DataFrame) -> Bars:
     )
 
 
+def aggregation_check(pair: str, timeframe: str, data_dir: Path | str = "data") -> dict | None:
+    """The recorded check of an aggregated timeframe against JForex's own candles (None if not recorded)."""
+    manifest = json.loads((Path(data_dir) / "manifest.json").read_text())
+    return manifest.get("aggregation_checks", {}).get(f"{pair}_{timeframe}")
+
+
 def load_bars(pair: str, timeframe: str, data_dir: Path | str = "data", log=print) -> Bars:
-    """Checked, valid bars of one pair and timeframe; weekday invalid bars are reported through log."""
+    """Checked, valid bars of one pair and timeframe; weekday invalid bars are reported through log. An aggregated
+    timeframe whose recorded check against JForex's candles failed is refused."""
+    if timeframe != "15m":
+        check = aggregation_check(pair, timeframe, data_dir)
+        if check is not None and not check["passed"]:
+            raise BarSourceError(f"{pair} {timeframe}: aggregation differs from JForex's own candles: {check['examples'][:2]}")
     df, weekday_invalid = valid_bars(load_raw(pair, timeframe, data_dir))
     for t in weekday_invalid["time_ms"]:
         log(f"INVALID_WEEKDAY_BAR pair={pair} tf={timeframe} t={pd.Timestamp(int(t), unit='ms', tz='UTC').isoformat()}")

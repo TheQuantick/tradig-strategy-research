@@ -4,16 +4,34 @@ Defines the price bars, swaps and per-trade return used throughout this study, s
 
 ## ADDED Requirements
 
-### Requirement: Per-timeframe bid/ask export
+### Requirement: Bid/ask bars per timeframe
 
-The study SHALL use bid and ask bars exported from JForex separately for each timeframe (15m, 1h and 4h) for the eleven pairs EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF, EURGBP, EURJPY, AUDJPY and NZDJPY, from 2013-07-01T00:00Z to 2026-09-30T23:59Z. Larger timeframes SHALL NOT be built from smaller ones. Each bar SHALL carry its open time in UTC milliseconds, plus open, high, low, close and tick volume, for bid and ask separately. The JForex daily-candle offset setting used for the export SHALL be recorded in the data manifest, together with the sha256 of every source and converted file. No later step SHALL read bars from any other source.
+The study SHALL use JForex's own 15-minute bid and ask candles, exported from JForex, for the eleven pairs EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF, EURGBP, EURJPY, AUDJPY and NZDJPY, from 2013-07-01T00:00Z to 2026-09-30T23:59Z (one CSV per pair and side; the same files study 1 used). Each bar SHALL carry its open time in UTC milliseconds, plus open, high, low, close and tick volume, for bid and ask separately.
 
-#### Scenario: Complete export
-- **WHEN** the export finishes
-- **THEN** each pair has a bid and an ask series for each of 15m, 1h and 4h, covering 2013-07-01 to 2026-09-30, with identical bar open times on both sides
+1h and 4h bars SHALL be built from the valid 15-minute candles (requirement "Bar validity"), each side separately, on UTC boundaries: 1h bars on each whole UTC hour, 4h bars starting at 00:00, 04:00, 08:00, 12:00, 16:00 and 20:00 UTC, which is how the JForex feed delivers its own 1h and 4h candles to a strategy. An aggregated bar SHALL take the first open, the maximum high, the minimum low, the last close and the summed volume, and SHALL exist only if it contains at least one valid 15-minute candle.
+
+The aggregation SHALL be verified against JForex's own candles: for every pair, one month of JForex 1h and 4h candles read from the platform history SHALL equal the aggregated bars, bid and ask open, high, low and close exactly, with no bar present on one side only. The comparison and its month SHALL be recorded in the data manifest.
+
+The data manifest SHALL list the sha256 of every source CSV and every converted file. No later step SHALL read bars from any other source.
+
+#### Scenario: Complete conversion
+- **WHEN** the conversion finishes
+- **THEN** each pair has 15m, 1h and 4h bar files covering 2013-07-01 to 2026-09-30, with identical bar open times on both sides
+
+#### Scenario: 4h boundaries
+- **WHEN** 15-minute candles from 03:45 to 04:30 UTC are aggregated to 4h
+- **THEN** the 03:45 candle belongs to the 00:00 UTC bar and the 04:00, 04:15 and 04:30 candles to the 04:00 UTC bar, whatever the daylight-saving state in New York or Europe
+
+#### Scenario: Hour with no ticks
+- **WHEN** all four 15-minute candles of an hour have zero volume
+- **THEN** there is no 1h bar for that hour
+
+#### Scenario: Aggregation differs from JForex
+- **WHEN** a pair's JForex 1h or 4h candle in the check month differs from the aggregated bar on any price
+- **THEN** the check fails, names the pair, timeframe and bar time, and no strategy run starts on that pair
 
 #### Scenario: Other bar sources rejected
-- **WHEN** a run is configured with bars not listed in the data manifest (for example study 1's 15-minute files or bars aggregated from them)
+- **WHEN** a run is configured with bars not listed in the data manifest (for example bars aggregated at 17:00 New York as in study 1)
 - **THEN** the run stops with a message naming the bar source
 
 ### Requirement: Data-quality checks

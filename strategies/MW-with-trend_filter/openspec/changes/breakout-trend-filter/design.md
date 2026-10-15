@@ -6,7 +6,7 @@ Study 1's engine (`strategies/MW-patterns-forex/engine/`) already implements the
 
 Two things differ from study 1 and shape the design:
 
-- Bars come from JForex **per timeframe**, stamped in UTC. Study 1 aggregated 15m bars at 17:00 New York.
+- Bars are stamped in UTC and 1h/4h follow the JForex feed's **UTC boundaries** (4h at 00, 04, ... UTC). Study 1 aggregated 15m bars at 17:00 New York.
 - The JForex side is a **native** strategy (platform feed, built-in indicators, real orders, single module), not a reference that keeps its own candle arrays.
 
 ## Goals / Non-Goals
@@ -34,8 +34,8 @@ The files are copied from `git show mw-s1-freeze:<path>`, not from the working t
 | `swings.py`, `setups.py` | Verbatim |
 | `costs.py` | Verbatim (its `NY` import is still served by the new `bars.py`) |
 | `swaps.py` | Not copied: only the table is needed, and `costs.py` already reads it. The swap table files are copied verbatim into `data/swaps/`. |
-| `bars.py` | Adapted: loads per-timeframe exports, drops invalid bars, keeps `NY` and `sha256` |
-| `build_bars.py` | Not copied (no aggregation); a new converter writes per-timeframe parquet |
+| `bars.py` | Adapted: loads per-timeframe bar files, drops invalid bars, keeps `NY` and `sha256` |
+| `build_bars.py` | Adapted: reads the 15m CSVs, writes 15m parquet and 1h/4h parquet aggregated on UTC boundaries from the valid 15m candles |
 | `execution.py` | New module following the same step order, with the trend and gap steps added |
 | `s3.py` | Adapted: the study start becomes a UTC constant |
 | `quality.py` | Adapted to per-timeframe bars |
@@ -72,9 +72,13 @@ A single run function takes a filter mode: `none` (the unfiltered benchmark), `t
 
 ### D4. Bars and time
 
-- Converter: JForex CSV (one per pair, side and timeframe) → parquet with `time_ms`, bid and ask OHLCV. The manifest records sha256 and the daily-offset setting.
-- Validity: drop bars where either side's volume is 0, and log the weekday ones.
-- Time: every comparison uses UTC milliseconds. The only New York clock is the swap rollover, which `costs.py` already handles.
+- **Source:** JForex's own 15m bid/ask CSVs (study 1's export, byte-identical, sha256 in the manifest).
+- **1h and 4h:** aggregated from the valid 15m candles (both volumes > 0), each side separately, on UTC boundaries (1h: whole hours; 4h: 00, 04, 08, 12, 16, 20 UTC). A probe on USDJPY, Feb-Mar 2016 (both daylight-saving changes), found JForex's own 1h and 4h candles equal to this aggregation on every price of every valid candle (1,057 1h, 272 4h).
+- **Check per pair:** a single-module `CandleExporter` strategy reads one month of JForex 1h and 4h candles from history in the headless tester; `engine/check_aggregation.py` compares them with the aggregated files and records the result in the manifest. A mismatch blocks the pair.
+- **Validity:** drop bars where either side's volume is 0, and log the weekday ones.
+- **Time:** every comparison uses UTC milliseconds. The only New York clock is the swap rollover, which `costs.py` already handles.
+
+*Alternative considered:* exporting 1h and 4h CSVs from JForex directly. Not needed once the check shows the aggregation is exact, and it keeps the 15m inputs byte-identical to study 1's.
 
 ### D5. Calibration and freeze pipeline
 
@@ -116,7 +120,7 @@ Both use `numpy.random.Generator(PCG64(seed))` with the spec's seeds.
 
 ## Risks / Trade-offs
 
-- **[Per-timeframe bars differ from study 1's]** Pattern counts and the 70% trend-acceptance estimate will shift. → Report the actual counts. The decision rules do not depend on the estimates.
+- **[UTC-aligned 1h/4h bars differ from study 1's New York-aligned ones]** Pattern counts and the 70% trend-acceptance estimate will shift. → Report the actual counts. The decision rules do not depend on the estimates.
 - **[Built-in SMA floating point]** JForex SMA and numpy's mean may differ in the last bits, which can flip an exact near-tie. → Allowed by spec `reference-validation` within 1e-9 of price, and logged.
 - **[4h underpowered]** About 23 to 38 OOS trades per pair are expected. → The `INSUFFICIENT` label and the small-sample warning make this visible instead of hiding it.
 - **[Window already seen]** Study 1 used the same 2014-2026 data. → The study is labelled exploratory, and passes are leads only.
@@ -129,4 +133,4 @@ Not applicable. This is a new, self-contained project with nothing to migrate or
 
 ## Open Questions
 
-- The exact USDJPY validation sample period is chosen once the per-timeframe export exists, by the rule "the shortest window from 2015-01-01 that contains every listed edge case on all three timeframes".
+- The exact USDJPY validation sample period is chosen once the bar files exist, by the rule "the shortest window from 2015-01-01 that contains every listed edge case on all three timeframes".

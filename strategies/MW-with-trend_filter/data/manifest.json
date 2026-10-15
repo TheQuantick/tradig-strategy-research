@@ -1,50 +1,460 @@
 {
- "created_utc": "2026-10-15T00:00:00Z",
- "sources": {},
+ "created_utc": "2026-10-15T23:03:45Z",
+ "aggregation": "1h and 4h from valid 15m candles (bid and ask volume > 0), UTC boundaries; see engine.bars.aggregate_utc",
+ "sources": {
+  "EURUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "ad5432e991ae0c51963c80b934e2c92029621430f262fd99719d67db091a7d17",
+   "bytes": 19875472
+  },
+  "EURUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "cefad517835f5ff593cb7019e4a6a63ff38744d0b1238e72e0ea97ece95c2185",
+   "bytes": 19868254
+  },
+  "USDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "85add882510a7cdf206cab6fa28e60a15700269a2cfdc0cda5bae54a4d87fc04",
+   "bytes": 19836903
+  },
+  "USDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "71641abd6055384e52118ca2df726b0865d4a814be2858299ea63b0e32bda028",
+   "bytes": 19832985
+  },
+  "GBPUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "018900ab363e48375c190dab0bc2840eceaeca7d4a8b1dfa2a4ad16d7b195ca4",
+   "bytes": 19823588
+  },
+  "GBPUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "db7f9a29af3145ac8dad43c816e7a1ebf4570fe98c3a264f7ed076780836057c",
+   "bytes": 19822644
+  },
+  "AUDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "0915995774cfcf9dca091342214e860437bf55b55910307965b445bd9515378c",
+   "bytes": 19795021
+  },
+  "AUDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "47ca9d96f413ebc5cc3d5a5136fcfa0770d9f7c977f575658505a80427fbbc1e",
+   "bytes": 19795064
+  },
+  "NZDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "a199a50c82f6b9f492187000a7781919f15fbf0b4c5dcfeef87e8c92338d5573",
+   "bytes": 19730876
+  },
+  "NZDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "afe0a9fad6993ca547da100f50c6f52e839379f751ab1dcdbc1b165d5d7813b4",
+   "bytes": 19729729
+  },
+  "USDCAD_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "27ce5a58a390a550e56fb65b113e4f3dde2db359199dd6ce32694bd1989cee8f",
+   "bytes": 19791603
+  },
+  "USDCAD_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "dd782207712a3a253a0c5b8f519459f87c25919fcbab9e4cbc5440c11a8f0d36",
+   "bytes": 19790077
+  },
+  "USDCHF_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "6e221f5ece26b6f036b958e6e803978e24c3ea5bfb006e5fbc4f192b97d29a15",
+   "bytes": 19766345
+  },
+  "USDCHF_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "4e02f8e55c14db6ef487d3cc6860a8f53ab4a39fb0e9ba4b4650f9c27f025879",
+   "bytes": 19765975
+  },
+  "EURGBP_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "7dbc8979ae28b388d6b4c0d819a25b68c3ed39cddfda7ca62a072dd55ecbff79",
+   "bytes": 19806497
+  },
+  "EURGBP_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "010cc1eed3adf9da27d0d1cc34530b2cc05993ad2fe564547c74b998cd4e69f9",
+   "bytes": 19805517
+  },
+  "EURJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "d57463dd31805260076612af7917b710ec8f6642579b89df97a31ff52f4ac049",
+   "bytes": 19914160
+  },
+  "EURJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "2448fd30af494eb0e76b4c855014b6cea616d17008194fcacb078144df90cb27",
+   "bytes": 19913283
+  },
+  "AUDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "0c56c628ce426eb6715b728cc06172f5be4a427b8301f502223eaca545500bb1",
+   "bytes": 18691324
+  },
+  "AUDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "d0fd6d8d49a2568294ff56795ec7c6b024d180aead6daecbbbd4d6c8265fe82c",
+   "bytes": 18692449
+  },
+  "NZDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv": {
+   "sha256": "895a8a200c228310ff06f7648b5a7be74f9308c54e690ab4952680b1214d6a25",
+   "bytes": 18475244
+  },
+  "NZDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv": {
+   "sha256": "d18b520a129b9b3a009a7bde90a43558587cf9177527af1e765e9dc90ca8ac4e",
+   "bytes": 18479488
+  }
+ },
  "files": {
   "swaps/AUDJPY_swaps.parquet": {
-   "sha256": "a33eda180059001ea096d59866afba4e9c26fe34f74baf66e9eab2befb3d8c9c",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "a33eda180059001ea096d59866afba4e9c26fe34f74baf66e9eab2befb3d8c9c"
   },
   "swaps/AUDUSD_swaps.parquet": {
-   "sha256": "d4ce8fcba03885a491c95c9a0daf050be2338818b03172aef294dd9a7d0365c0",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "d4ce8fcba03885a491c95c9a0daf050be2338818b03172aef294dd9a7d0365c0"
   },
   "swaps/EURGBP_swaps.parquet": {
-   "sha256": "c5fc4cd66f7f1a28c692c882fd7fc843dc0c6f8f7c22232051c3cd1cc2e440df",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "c5fc4cd66f7f1a28c692c882fd7fc843dc0c6f8f7c22232051c3cd1cc2e440df"
   },
   "swaps/EURJPY_swaps.parquet": {
-   "sha256": "8f85fb831a2fe4daddd3cf4024eba3167a3975496fbfe7919b6b516835704b36",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "8f85fb831a2fe4daddd3cf4024eba3167a3975496fbfe7919b6b516835704b36"
   },
   "swaps/EURUSD_swaps.parquet": {
-   "sha256": "d59d279b873ee185a7ce71243c0f449ae6c8f6d20128212d37316850674f0f2a",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "d59d279b873ee185a7ce71243c0f449ae6c8f6d20128212d37316850674f0f2a"
   },
   "swaps/GBPUSD_swaps.parquet": {
-   "sha256": "b633f45c2a201173fc17e2c3335bcde74b9c6d396e76f376eafeabe42f5a556c",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "b633f45c2a201173fc17e2c3335bcde74b9c6d396e76f376eafeabe42f5a556c"
   },
   "swaps/NZDJPY_swaps.parquet": {
-   "sha256": "de62c3668f68b327f0158b7363b60dfcd558887cf50c74f27f092fb265cbecc0",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "de62c3668f68b327f0158b7363b60dfcd558887cf50c74f27f092fb265cbecc0"
   },
   "swaps/NZDUSD_swaps.parquet": {
-   "sha256": "d57b1ce7c44edcf52bcfb1616ff7322b744dba81e30ae1d2e9d31964805442b2",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "d57b1ce7c44edcf52bcfb1616ff7322b744dba81e30ae1d2e9d31964805442b2"
   },
   "swaps/USDCAD_swaps.parquet": {
-   "sha256": "7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177"
   },
   "swaps/USDCHF_swaps.parquet": {
-   "sha256": "62996286923c10f4e7ad2f3e817067be3c8456aee886a2b92c9987083d74b97b",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "62996286923c10f4e7ad2f3e817067be3c8456aee886a2b92c9987083d74b97b"
   },
   "swaps/USDJPY_swaps.parquet": {
-   "sha256": "d530868726de185ffaaf7fbee17a7eca160379fe2898266ecef3d1172af84815",
-   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+   "sha256": "d530868726de185ffaaf7fbee17a7eca160379fe2898266ecef3d1172af84815"
+  },
+  "bars/EURUSD_15m.parquet": {
+   "sha256": "6f4535299ab547122cc237fb5d6ab9abc4abe2fc75cbeeef6c88658506f122ee",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "EURUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURUSD_1h.parquet": {
+   "sha256": "18440571454983643bef838148c208366fc99bffd769dcb6cca0b44f8e7b4977",
+   "rows": 82497,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "EURUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURUSD_4h.parquet": {
+   "sha256": "2dac872eee26cfa6dda5480d2b56c3833f9f2b1152bce26111aa3b1d2f365fae",
+   "rows": 21328,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "EURUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDJPY_15m.parquet": {
+   "sha256": "b89407bdfe035cf6777c07f77fdcbf4ce3921139a07210de6e29c759e7b80d78",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "USDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDJPY_1h.parquet": {
+   "sha256": "9b5562b4db4d7fdea27b95ad7efac350c58bd0b95fbea272b301e53c2904ffe6",
+   "rows": 82609,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "USDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDJPY_4h.parquet": {
+   "sha256": "cd8cc7f5bec864a90f3b0240964e4a2aba5069b933323751919cc428fe89213b",
+   "rows": 21353,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "USDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/GBPUSD_15m.parquet": {
+   "sha256": "dec01e88568f4d7d1e1515476a42e5410688f73e009ed7e12fe1487a498e7efa",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "GBPUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "GBPUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/GBPUSD_1h.parquet": {
+   "sha256": "718a6362df963d4a92d96f849cc43cd12b573309e3d07a8d4d49c5d95ade557d",
+   "rows": 82607,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "GBPUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "GBPUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/GBPUSD_4h.parquet": {
+   "sha256": "48dd7e489c27760d2c02c02a948b94922abc98c4936cad94f1a342fc88a41c96",
+   "rows": 21352,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "GBPUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "GBPUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/AUDUSD_15m.parquet": {
+   "sha256": "d7b0922ab20fdba1c3f3a6267e3996c34d55cb9a7c41a369826edda9764573b3",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "AUDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "AUDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/AUDUSD_1h.parquet": {
+   "sha256": "6b1ca6cc451497d23c23cab365d794d782f6c25e005be4d80d9705dae5c834c3",
+   "rows": 82609,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "AUDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "AUDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/AUDUSD_4h.parquet": {
+   "sha256": "7d1e5f79f7991317be510d3966de96cc7e247b0b28041d7e9a5c0eb73bbb44ed",
+   "rows": 21353,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "AUDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "AUDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/NZDUSD_15m.parquet": {
+   "sha256": "12164552bb655c01eef15e920edd4db4773f8e8fa27c24993542c1b0830443f1",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "NZDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "NZDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/NZDUSD_1h.parquet": {
+   "sha256": "a961ac9c9aa3c52227391afe9941df3a459932efedd363a34ed29e6917063492",
+   "rows": 82600,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "NZDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "NZDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/NZDUSD_4h.parquet": {
+   "sha256": "358698ad145a347af4da6609aa06dd0432f2e795f45fc79900115d3ca1f228cf",
+   "rows": 21350,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "NZDUSD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "NZDUSD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDCAD_15m.parquet": {
+   "sha256": "2aa0a38269892ffbb38983d7d6762e9d88daf71ca9304e6062d7ecdd0fb2cb51",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "USDCAD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDCAD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDCAD_1h.parquet": {
+   "sha256": "738b2a2d844e195771e4dd291dc26f860319786d3dac15ed9e5e58dce2ff02e9",
+   "rows": 82608,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "USDCAD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDCAD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDCAD_4h.parquet": {
+   "sha256": "6936428ad1ef54f233e201252f4a7b9270714459b28594bd7cbd8e90fc5d822f",
+   "rows": 21353,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "USDCAD_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDCAD_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDCHF_15m.parquet": {
+   "sha256": "e9af3569f1d11f6d68a1fe725e58a26dadd445644f77499962bfa86d3c4015e7",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "USDCHF_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDCHF_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDCHF_1h.parquet": {
+   "sha256": "c4f4c91bac5ca54ddd8535229c00497571fd48ef0ea53bf2a0e6cd9ce6ea4390",
+   "rows": 82602,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "USDCHF_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDCHF_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/USDCHF_4h.parquet": {
+   "sha256": "d5f21a74c7bb357bc01b65c61f0180cbc26b7ae8e68b2be21be894609db448d4",
+   "rows": 21352,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "USDCHF_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "USDCHF_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURGBP_15m.parquet": {
+   "sha256": "3ee212d9be6c422d490bfbaec2f55b75da343d0c6d8f48de840d3465d7f915c6",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "EURGBP_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURGBP_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURGBP_1h.parquet": {
+   "sha256": "3700f2182ab109e7b91535074c80b432753ee670d81f2a63755cd110a50f0a92",
+   "rows": 82608,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "EURGBP_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURGBP_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURGBP_4h.parquet": {
+   "sha256": "c15fe0c7769547ef9c034849624623a5bfc9e08d26235acca534de06366bfb3a",
+   "rows": 21353,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "EURGBP_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURGBP_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURJPY_15m.parquet": {
+   "sha256": "c396d22f5b9a42e152bf58fcdfbdb5c642c98b59c9acce88e92f9a5c0f5c9036",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "EURJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURJPY_1h.parquet": {
+   "sha256": "8e80bf09d485de0c01c2e038d1891abf237f88fab283a3978008360a157ccd53",
+   "rows": 82609,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "EURJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/EURJPY_4h.parquet": {
+   "sha256": "f4c16d7838f7a0cbe8e1b05bf725365d6134f64e860fd4511083c33d9035e468",
+   "rows": 21353,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "EURJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "EURJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/AUDJPY_15m.parquet": {
+   "sha256": "67cb64457a908e5fbe9f2574551ef96b35c5686151dd2d2d2002ac80892515dd",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "AUDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "AUDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/AUDJPY_1h.parquet": {
+   "sha256": "8b3a168c0f6db4fc1b5d777a2fc0d45fe9625b414882bf810170cf9fa4d6ea1b",
+   "rows": 82607,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "AUDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "AUDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/AUDJPY_4h.parquet": {
+   "sha256": "965dde3254d7cd1a1062d9184adb4a4bd266d3488f72827723601b67f6ee4901",
+   "rows": 21352,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "AUDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "AUDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/NZDJPY_15m.parquet": {
+   "sha256": "53ab3267f0cb0b7f43e557dd083faa5051b2e162616f605f3ce55c4484e4cf4d",
+   "rows": 330444,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:45:00+00:00",
+   "from": [
+    "NZDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "NZDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/NZDJPY_1h.parquet": {
+   "sha256": "f3c414afa85235142eada00910b1488f5c82a52b458fabe301e850f505b83873",
+   "rows": 82594,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T23:00:00+00:00",
+   "from": [
+    "NZDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "NZDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
+  },
+  "bars/NZDJPY_4h.parquet": {
+   "sha256": "c65a79f644e5abd013942abf70d43d6c4aa2f87e9e5cead97b1fe7a191115fe1",
+   "rows": 21351,
+   "first_utc": "2013-07-01T00:00:00+00:00",
+   "last_utc": "2026-09-30T20:00:00+00:00",
+   "from": [
+    "NZDJPY_15 Mins_Bid_2013.07.01_2026.09.30.csv",
+    "NZDJPY_15 Mins_Ask_2013.07.01_2026.09.30.csv"
+   ]
   }
- }
+ },
+ "aggregation_checks": {}
 }
