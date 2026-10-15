@@ -74,7 +74,7 @@ A single run function takes a filter mode: `none` (the unfiltered benchmark), `t
 
 - **Source:** JForex's own 15m bid/ask CSVs (study 1's export, byte-identical, sha256 in the manifest).
 - **1h and 4h:** aggregated from the valid 15m candles (both volumes > 0), each side separately, on UTC boundaries (1h: whole hours; 4h: 00, 04, 08, 12, 16, 20 UTC). A probe on USDJPY, Feb-Mar 2016 (both daylight-saving changes), found JForex's own 1h and 4h candles equal to this aggregation on every price of every valid candle (1,057 1h, 272 4h).
-- **Check per pair:** a single-module `CandleExporter` strategy reads one month of JForex 1h and 4h candles from history in the headless tester; `engine/check_aggregation.py` compares them with the aggregated files and records the result in the manifest. A mismatch blocks the pair.
+- **Check on a sample of pairs:** a single-module `CandleExporter` strategy reads JForex 1h and 4h candles from history in the headless tester; `engine/check_aggregation.py` compares them with the aggregated files and records the result in the manifest. A mismatch blocks the pair. Six pairs passed exactly (Feb-Mar 2016); the other five are recorded as not checked: the data server throttled old-data downloads (tick server 202, fallback 429) after the first runs.
 - **Validity:** drop bars where either side's volume is 0, and log the weekday ones.
 - **Time:** every comparison uses UTC milliseconds. The only New York clock is the swap rollover, which `costs.py` already handles.
 

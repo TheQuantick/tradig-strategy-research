@@ -221,3 +221,10 @@ def test_check_aggregation_compare():
     bad = compare(df, other, int(t[0]), int(t[1]) + 1)
     assert not bad["passed"] and bad["price_mismatches"] == 1
     assert not compare(df, df.iloc[:1], int(t[0]), int(t[1]) + 1)["passed"]  # a bar on one side only
+
+
+def test_not_checked_pair_is_allowed(data_dir):
+    m = json.loads((data_dir / "manifest.json").read_text())
+    m["aggregation_checks"] = {"EURUSD_1h": {"passed": False, "status": "not_checked", "examples": [], "reason": "throttled"}}
+    (data_dir / "manifest.json").write_text(json.dumps(m))
+    assert len(load_bars("EURUSD", "1h", data_dir)) > 0

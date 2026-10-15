@@ -59,6 +59,7 @@ def main(argv=None):
                 res = compare(pd.read_csv(path), load_raw(pair, tf, args.data), start, end)
                 res["export_sha256"] = sha256(path)
             res["window_utc"] = [args.start, args.end]
+            res["status"] = "passed" if res["passed"] else "failed"
             checks[f"{pair}_{tf}"] = res
             print(f"{pair} {tf}: {'pass' if res['passed'] else 'FAIL'} "
                   f"({res.get('jforex_valid')} JForex valid, {res.get('aggregated')} aggregated) {res['examples'][:2]}")

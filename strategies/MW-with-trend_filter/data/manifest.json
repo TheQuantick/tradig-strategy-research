@@ -456,5 +456,234 @@
    ]
   }
  },
- "aggregation_checks": {}
+ "aggregation_checks": {
+  "EURUSD_1h": {
+   "jforex_valid": 1057,
+   "aggregated": 1057,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "08ad2f954af61223ddc2b8313ceb5da19e7bea9a4dea5f1982438bc5cb68485a",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "EURUSD_4h": {
+   "jforex_valid": 272,
+   "aggregated": 272,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "6e19fe0649b8002066cde3bdeda4dd3a668599fde51cf0a9ca7bc52d1af092e9",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "USDJPY_1h": {
+   "jforex_valid": 1057,
+   "aggregated": 1057,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "9b720a74740bcdb7e41ed5268449f69ae0ed2a0e69a27d1cab6a1e4c7c6aa23c",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "USDJPY_4h": {
+   "jforex_valid": 272,
+   "aggregated": 272,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "be8fd2398f31a2bd1082534d5a853f90702b85b520dd10292e0356a8b21a20b9",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "GBPUSD_1h": {
+   "jforex_valid": 1057,
+   "aggregated": 1057,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "6af60d8f935d5a74e73ff09123028695578d805396893e47183d84e941d553ea",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "GBPUSD_4h": {
+   "jforex_valid": 272,
+   "aggregated": 272,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "09c4f80cb5e43605198dcb177028f323a640c89512bdfeb6666ca8d6e698010f",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "AUDUSD_1h": {
+   "jforex_valid": 1057,
+   "aggregated": 1057,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "2a97c4351228015eeb2a93071f0c8f55e859fca6399bd3aef77c1338c24a6842",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "AUDUSD_4h": {
+   "jforex_valid": 272,
+   "aggregated": 272,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "9027be812847a002ba7951fa2f41aff042eb0eb9a4f694eb8efba47569a97548",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "NZDUSD_1h": {
+   "jforex_valid": 1057,
+   "aggregated": 1057,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "d1f3c4e5447c1b8e30ed3d698a068e4304038cecfb56b50245eb49fca6affd2e",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "NZDUSD_4h": {
+   "jforex_valid": 272,
+   "aggregated": 272,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "a0db6cef4e80042d65acf0453d017014677c88e2f70b555811d6bd830f024854",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "USDCAD_1h": {
+   "jforex_valid": 1057,
+   "aggregated": 1057,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "2bc0519d9c6624c24ed2dac19d1a215dacc8377e50feb6f61bfd7d17b0fc1bf2",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "USDCAD_4h": {
+   "jforex_valid": 272,
+   "aggregated": 272,
+   "one_side_only": 0,
+   "price_mismatches": 0,
+   "examples": [],
+   "passed": true,
+   "export_sha256": "66ee8e5ac0ee1fb1205f9e296d537598469740fcf216962fb597b09a6539ce39",
+   "window_utc": [
+    "2016-02-01 00:00",
+    "2016-04-01 00:00"
+   ],
+   "status": "passed"
+  },
+  "USDCHF_1h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "USDCHF_4h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "EURGBP_1h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "EURGBP_4h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "EURJPY_1h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "EURJPY_4h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "AUDJPY_1h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "AUDJPY_4h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "NZDJPY_1h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  },
+  "NZDJPY_4h": {
+   "passed": false,
+   "status": "not_checked",
+   "examples": [],
+   "reason": "history downloads throttled by the data server (tick server 202, fallback 429) on 2026-10-15; accepted unchecked by decision of 2026-10-15"
+  }
+ }
 }

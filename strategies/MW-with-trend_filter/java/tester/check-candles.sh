@@ -4,6 +4,7 @@
 #   java/tester/check-candles.sh ['2016-02-01 00:00' '2016-04-01 00:00'] [PAIR ...]
 #
 # The default window spans the US and EU daylight-saving changes of 2016. Exports go to outputs/aggregation-check/.
+# Uncached old ticks for the tester window can stall the tester (tick server 202, fallback 429): set TESTER_FROM.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 java_root="$(dirname "$here")"
@@ -20,8 +21,9 @@ javac -nowarn -proc:none -d "$build" -cp "$build:$cp" "$here/HeadlessRunner.java
 
 from="${1:-2016-02-01 00:00}"; to="${2:-2016-04-01 00:00}"; shift $(( $# >= 2 ? 2 : $# ))
 pairs=("$@"); [[ ${#pairs[@]} -gt 0 ]] || pairs=(EURUSD USDJPY GBPUSD AUDUSD NZDUSD USDCAD USDCHF EURGBP EURJPY AUDJPY NZDJPY)
-# the tester window starts after the export window (history only serves closed candles before the simulated clock)
-start="$(date -u -d "${to} UTC + 3 days" '+%Y-%m-%d 00:00')"; end="$(date -u -d "${start} UTC + 2 hours" '+%Y-%m-%d %H:%M')"
+# the tester window starts after the export window (history only serves closed candles before the simulated clock);
+# TESTER_FROM='yyyy-MM-dd HH:mm' puts it on a day whose ticks are already cached (no tick downloads)
+start="${TESTER_FROM:-$(date -u -d "${to} UTC + 3 days" '+%Y-%m-%d 00:00')}"; end="$(date -u -d "${start} UTC + 2 hours" '+%Y-%m-%d %H:%M')"
 cd "$root"
 for pair in "${pairs[@]}"; do
     java ${JAVA_OPTS:--Xmx2g} -cp "$build:$cp" HeadlessRunner strategy=CandleExporter instrument="$pair" \

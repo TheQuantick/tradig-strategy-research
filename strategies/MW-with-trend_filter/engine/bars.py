@@ -145,7 +145,7 @@ def load_bars(pair: str, timeframe: str, data_dir: Path | str = "data", log=prin
     timeframe whose recorded check against JForex's candles failed is refused."""
     if timeframe != "15m":
         check = aggregation_check(pair, timeframe, data_dir)
-        if check is not None and not check["passed"]:
+        if check is not None and check.get("status", "passed" if check["passed"] else "failed") == "failed":
             raise BarSourceError(f"{pair} {timeframe}: aggregation differs from JForex's own candles: {check['examples'][:2]}")
     df, weekday_invalid = valid_bars(load_raw(pair, timeframe, data_dir))
     for t in weekday_invalid["time_ms"]:

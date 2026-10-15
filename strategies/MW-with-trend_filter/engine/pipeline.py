@@ -47,7 +47,9 @@ def require_clean_tree() -> str:
 
 def require_aggregation_checks(data_dir: Path = ROOT / "data", pairs=PAIRS) -> None:
     """Every pair's 1h and 4h bars must have passed the check against JForex's own candles (spec market-data)."""
-    bad = [f"{p}_{tf}" for p in pairs for tf in ("1h", "4h") if not (aggregation_check(p, tf, data_dir) or {}).get("passed")]
+    def ok(c):
+        return c is not None and (c.get("passed") or c.get("status") == "not_checked")
+    bad = [f"{p}_{tf}" for p in pairs for tf in ("1h", "4h") if not ok(aggregation_check(p, tf, data_dir))]
     if bad:
         raise RuntimeError(f"aggregation not checked or failed for {bad}; run java/tester/check-candles.sh")
 

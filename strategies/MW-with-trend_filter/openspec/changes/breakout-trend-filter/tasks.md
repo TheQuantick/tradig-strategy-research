@@ -8,7 +8,7 @@
 ## 2. Market data (spec `market-data`)
 
 - [x] 2.1 Convert study 1's 15m export (`/media/mchiuminatto/sdisk/dukascopy`, 22 CSVs) into 15m, 1h and 4h bar files, with 1h/4h aggregated on UTC boundaries from the valid 15m candles. Verify that the source hashes equal study 1's manifest and that 33 bar files are listed in the manifest.
-- [ ] 2.7 Check the aggregation against JForex's own 1h and 4h candles for every pair (one month each, headless `CandleExporter`), and verify that every price matches and the result is recorded in the manifest.
+- [x] 2.7 Check the aggregation against JForex's own 1h and 4h candles on a sample of pairs (headless `CandleExporter`, a window spanning a daylight-saving change), and verify that every price matches and the result, or a not-checked status with its reason, is recorded in the manifest for every pair.
 - [x] 2.2 Write the converter (CSV → parquet per pair and timeframe) and the adapted `bars.py` (loads per-timeframe bars, drops invalid bars, logs weekday ones, keeps `NY` and `sha256`). Verify with tests for the "Complete export", "Other bar sources rejected", "Weekend flat bar" and "Weekday bar with no ticks" scenarios.
 - [x] 2.3 Adapt `quality.py` to per-timeframe bars, and verify that a crossed-quote fixture fails the check with the pair, timeframe and bar time named.
 - [ ] 2.4 Run the data-quality checks on all 33 pair and timeframe series, and verify that `outputs/data-quality/` has one report per series, with every failure resolved or recorded.

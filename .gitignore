@@ -238,3 +238,4 @@ data/raw/
 /strategies/MW-with-trend_filter/data/*
 !/strategies/MW-with-trend_filter/data/manifest.json
 /strategies/MW-with-trend_filter/outputs/headless/
+/strategies/MW-with-trend_filter/outputs/aggregation-check/*.out

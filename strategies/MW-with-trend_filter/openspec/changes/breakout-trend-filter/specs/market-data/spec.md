@@ -10,7 +10,7 @@ The study SHALL use JForex's own 15-minute bid and ask candles, exported from JF
 
 1h and 4h bars SHALL be built from the valid 15-minute candles (requirement "Bar validity"), each side separately, on UTC boundaries: 1h bars on each whole UTC hour, 4h bars starting at 00:00, 04:00, 08:00, 12:00, 16:00 and 20:00 UTC, which is how the JForex feed delivers its own 1h and 4h candles to a strategy. An aggregated bar SHALL take the first open, the maximum high, the minimum low, the last close and the summed volume, and SHALL exist only if it contains at least one valid 15-minute candle.
 
-The aggregation SHALL be verified against JForex's own candles: for every pair, one month of JForex 1h and 4h candles read from the platform history SHALL equal the aggregated bars, bid and ask open, high, low and close exactly, with no bar present on one side only. The comparison and its month SHALL be recorded in the data manifest.
+The aggregation SHALL be verified against JForex's own candles on a sample of pairs: for each checked pair, JForex 1h and 4h candles read from the platform history over a window spanning a daylight-saving change SHALL equal the aggregated bars, bid and ask open, high, low and close exactly, with no bar present on one side only. Six pairs (EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD; February-March 2016) are checked; the other five (USDCHF, EURGBP, EURJPY, AUDJPY, NZDJPY) are recorded as not checked, because the data server throttled the history downloads (decision of 2026-10-15). Each pair's result, or its not-checked status with the reason, SHALL be recorded in the data manifest, and the report SHALL state which pairs were not checked.
 
 The data manifest SHALL list the sha256 of every source CSV and every converted file. No later step SHALL read bars from any other source.
 
@@ -27,8 +27,12 @@ The data manifest SHALL list the sha256 of every source CSV and every converted 
 - **THEN** there is no 1h bar for that hour
 
 #### Scenario: Aggregation differs from JForex
-- **WHEN** a pair's JForex 1h or 4h candle in the check month differs from the aggregated bar on any price
+- **WHEN** a checked pair's JForex 1h or 4h candle in the check window differs from the aggregated bar on any price
 - **THEN** the check fails, names the pair, timeframe and bar time, and no strategy run starts on that pair
+
+#### Scenario: Pair not checked
+- **WHEN** a pair's aggregation is recorded as not checked
+- **THEN** its runs start, and the report lists it among the pairs whose aggregation was not verified
 
 #### Scenario: Other bar sources rejected
 - **WHEN** a run is configured with bars not listed in the data manifest (for example bars aggregated at 17:00 New York as in study 1)
