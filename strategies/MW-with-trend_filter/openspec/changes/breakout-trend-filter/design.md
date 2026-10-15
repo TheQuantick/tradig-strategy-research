@@ -96,7 +96,7 @@ The gap-off run must exist before calibration, and calibration reads only IS tra
 There is one class, `java/jforex/MwBreakoutTrend.java`:
 
 - **Events.** `onBar` for the tested period, skipping zero-volume bars.
-- **Indicators.** `indicators.sma` and `indicators.atr` on `OfferSide.BID`, with `Filter.ALL_FLATS`, at shift 0 of the closed bar. ATR uses a 1,000-bar window.
+- **Indicators.** `indicators.sma` and `indicators.atr` on `OfferSide.BID`, with the configurable candle filter (default `Filter.WEEKENDS`; `ALL_FLATS` is deprecated and equals it), at shift 0 of the closed bar. ATR uses a 1,000-bar window.
 - **σ and detector.** σ comes from `history.getBars` (101 bars). The detector keeps running state only: the running extremes and the last five turning points.
 - **Orders.** Real orders, plus a bar-model ledger in the event log (see spec `reference-validation`).
 - **Parameters.** `gap_filter_enabled` and `min_gap` are `@Configurable`.

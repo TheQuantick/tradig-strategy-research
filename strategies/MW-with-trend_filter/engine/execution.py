@@ -116,6 +116,7 @@ def run(bars: Bars, theta: np.ndarray, swaps: SwapTable | None = None, bar_ms: i
         swap = swaps.total(pos.direction, int(t[pos.entry_bar]), exit_t)
         gross = pos.direction * float(np.log(fill / pos.entry_fill))
         tr = {"setup": pos.setup, "dir": pos.direction, "activation_bar": pos.activation_bar, "signal_bar": pos.signal_bar,
+              "signal_t": int(t[pos.signal_bar]),
               "entry_bar": pos.entry_bar, "entry_t": int(t[pos.entry_bar]), "entry_fill": pos.entry_fill, "stop": pos.stop,
               "exit_bar": exit_bar, "exit_t": exit_t, "exit_fill": fill, "exit_reason": reason, "gross": gross,
               "swap": swap, "ret": trade_return(pos.direction, pos.entry_fill, fill, swap), "gap": pos.gap,

@@ -47,6 +47,7 @@ Adapted files are listed with what changed. `strategies/MW-patterns-forex` is ne
 | `data/swaps/USDCAD_swaps.parquet` | `strategies/MW-patterns-forex/data/swaps/USDCAD_swaps.parquet` (gitignored; hash from the tag's `data/manifest.json`) | verbatim | `7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177` |
 | `data/swaps/USDCHF_swaps.parquet` | `strategies/MW-patterns-forex/data/swaps/USDCHF_swaps.parquet` (gitignored; hash from the tag's `data/manifest.json`) | verbatim | `62996286923c10f4e7ad2f3e817067be3c8456aee886a2b92c9987083d74b97b` |
 | `data/swaps/USDJPY_swaps.parquet` | `strategies/MW-patterns-forex/data/swaps/USDJPY_swaps.parquet` (gitignored; hash from the tag's `data/manifest.json`) | verbatim | `d530868726de185ffaaf7fbee17a7eca160379fe2898266ecef3d1172af84815` |
+| `java/tester/HeadlessRunner.java` | `strategies/MW-patterns-forex/java/tester/HeadlessRunner.java` | verbatim | `1d32d5443dd91a4c95d4b7dbda4584da3a7223265633550906f40fbe08589bc0` |
 
 ## Adapted
 

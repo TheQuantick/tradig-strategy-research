@@ -30,20 +30,20 @@
 
 ## 5. Native JForex strategy (spec `reference-validation`)
 
-- [ ] 5.1 Write `java/jforex/MwBreakoutTrend.java` as a single module (design D6), and verify that it compiles alone against the JForex jars.
-- [ ] 5.2 Add `java/tester/run-breakout-trend.sh` (headless, ALL_TICKS), and verify a smoke run on USDJPY 1h for one month that writes an event log with turning points, breakouts and trades.
+- [x] 5.1 Write `java/jforex/MwBreakoutTrend.java` as a single module (design D6), and verify that it compiles alone against the JForex jars.
+- [x] 5.2 Add `java/tester/run-breakout-trend.sh` (headless, ALL_TICKS), and verify a smoke run on USDJPY 1h for one month that writes an event log with turning points, breakouts and trades.
 - [ ] 5.3 Start the same compiled strategy in the JForex platform on USDJPY 1h, and verify that it runs without code changes and logs the same events as the headless run for the same period.
 
 ## 6. Validation on USDJPY (spec `reference-validation`)
 
-- [ ] 6.1 Add the new shared vectors (trend accept and reject, equal averages, gap reject, gap equal to the cut-off, same-bar reversal, triple-swap rollover), and verify that the Python engine reproduces each one exactly.
+- [x] 6.1 Add the new shared vectors (trend accept and reject, equal averages, gap reject, gap equal to the cut-off, same-bar reversal, triple-swap rollover), and verify that the Python engine reproduces each one exactly.
 - [ ] 6.2 Choose the USDJPY sample by the design's rule, and verify that it contains every required edge case on 15m, 1h and 4h.
 - [ ] 6.3 Run Python and JForex on the sample, gap off and on (with a fixed test `min_gap`), and compare. Verify the same breakouts, trades, bars and reasons, bar-model fills within 0.1 pip, and g within 1e-8. Any near-tie must be logged as allowed.
 - [ ] 6.4 Write the tick-fill report (real vs bar-model g, tester vs table swaps) to `outputs/validation/`, and verify that it covers each timeframe in the sample.
 
 ## 7. Calibration and freeze (specs `gap-calibration`, `decision`)
 
-- [ ] 7.1 Implement the IS/OOS split and the type 7 percentile, and verify the "Trade straddling the split", "Entry exactly at the split", "Interpolated value" and "Between two values" scenarios.
+- [x] 7.1 Implement the IS/OOS split and the type 7 percentile, and verify the "Trade straddling the split", "Entry exactly at the split", "Interpolated value" and "Between two values" scenarios.
 - [ ] 7.2 Run the gap-off version on all pairs and timeframes, writing only IS gaps and trade counts (design D5). Verify that no OOS metric file exists afterwards.
 - [ ] 7.3 Write `min_gap.json` with the pair, timeframe, n and warnings, and verify that every pair and timeframe with n < 93 carries a warning.
 - [ ] 7.4 Record the freeze commit (specs, engine, swap table, `min_gap.json`, validation evidence), and verify that the OOS run refuses to start from a dirty tree ("Dirty tree" scenario).
@@ -51,9 +51,9 @@
 ## 8. OOS run, controls and decision (spec `decision`)
 
 - [ ] 8.1 Run the unfiltered, gap-off and gap-on versions on all pairs and timeframes from the freeze commit, and verify that every output records the commit.
-- [ ] 8.2 Implement the random-direction control (seed 20261015, overlap skip), and verify the "Overlap skipped" and "Determinism" scenarios.
-- [ ] 8.3 Implement the random-filter control (seed 20261016, pools from the unfiltered and gap-off OOS trades), and verify the "Pool larger than K" and "K above the pool size" scenarios and the count of trades outside the pool.
-- [ ] 8.4 Implement the member p-value, the Holm step per pair and the pass rule, and verify the "Step-down stops", "Positive p-value but negative mean" and "Too few trades" scenarios.
+- [x] 8.2 Implement the random-direction control (seed 20261015, overlap skip), and verify the "Overlap skipped" and "Determinism" scenarios.
+- [x] 8.3 Implement the random-filter control (seed 20261016, pools from the unfiltered and gap-off OOS trades), and verify the "Pool larger than K" and "K above the pool size" scenarios and the count of trades outside the pool.
+- [x] 8.4 Implement the member p-value, the Holm step per pair and the pass rule, and verify the "Step-down stops", "Positive p-value but negative mean" and "Too few trades" scenarios.
 
 ## 9. Report
 
