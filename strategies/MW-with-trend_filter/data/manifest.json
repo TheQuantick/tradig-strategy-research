@@ -1,0 +1,50 @@
+{
+ "created_utc": "2026-10-15T00:00:00Z",
+ "sources": {},
+ "files": {
+  "swaps/AUDJPY_swaps.parquet": {
+   "sha256": "a33eda180059001ea096d59866afba4e9c26fe34f74baf66e9eab2befb3d8c9c",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/AUDUSD_swaps.parquet": {
+   "sha256": "d4ce8fcba03885a491c95c9a0daf050be2338818b03172aef294dd9a7d0365c0",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/EURGBP_swaps.parquet": {
+   "sha256": "c5fc4cd66f7f1a28c692c882fd7fc843dc0c6f8f7c22232051c3cd1cc2e440df",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/EURJPY_swaps.parquet": {
+   "sha256": "8f85fb831a2fe4daddd3cf4024eba3167a3975496fbfe7919b6b516835704b36",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/EURUSD_swaps.parquet": {
+   "sha256": "d59d279b873ee185a7ce71243c0f449ae6c8f6d20128212d37316850674f0f2a",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/GBPUSD_swaps.parquet": {
+   "sha256": "b633f45c2a201173fc17e2c3335bcde74b9c6d396e76f376eafeabe42f5a556c",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/NZDJPY_swaps.parquet": {
+   "sha256": "de62c3668f68b327f0158b7363b60dfcd558887cf50c74f27f092fb265cbecc0",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/NZDUSD_swaps.parquet": {
+   "sha256": "d57b1ce7c44edcf52bcfb1616ff7322b744dba81e30ae1d2e9d31964805442b2",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/USDCAD_swaps.parquet": {
+   "sha256": "7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/USDCHF_swaps.parquet": {
+   "sha256": "62996286923c10f4e7ad2f3e817067be3c8456aee886a2b92c9987083d74b97b",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  },
+  "swaps/USDJPY_swaps.parquet": {
+   "sha256": "d530868726de185ffaaf7fbee17a7eca160379fe2898266ecef3d1172af84815",
+   "from": "mw-s1-freeze strategies/MW-patterns-forex/data/swaps (verbatim)"
+  }
+ }
+}

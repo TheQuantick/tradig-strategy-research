@@ -1,32 +1,32 @@
 ## 1. Project setup and engine copy
 
-- [ ] 1.1 Create `engine/`, `tests/`, `java/jforex/`, `java/tester/`, `notebooks/`, `outputs/` and `data/` under `strategies/MW-with-trend_filter/`, and verify that `pytest` runs from the project root, with zero tests collected.
-- [ ] 1.2 Copy `swings.py`, `setups.py`, `costs.py` and `tests/vectors/*` verbatim with `git show mw-s1-freeze:<path>`. Write `engine/PROVENANCE.md` with the tag, commit `68f9e78` and each file's sha256 at the tag. Verify that the hashes of the copied files equal those listed.
-- [ ] 1.3 Add a provenance test that re-hashes every verbatim file against `PROVENANCE.md`, and verify that it fails when one byte of `swings.py` is changed and passes once the change is reverted.
-- [ ] 1.4 Copy study 1's swap table files verbatim into `data/swaps/`, with their sha256 in `data/manifest.json`, and verify that `costs.SwapTable` loads USDJPY and returns the same total swap as study 1 for one known trade.
+- [x] 1.1 Create `engine/`, `tests/`, `java/jforex/`, `java/tester/`, `notebooks/`, `outputs/` and `data/` under `strategies/MW-with-trend_filter/`, and verify that `pytest` runs from the project root, with zero tests collected.
+- [x] 1.2 Copy `swings.py`, `setups.py`, `costs.py` and `tests/vectors/*` verbatim with `git show mw-s1-freeze:<path>`. Write `engine/PROVENANCE.md` with the tag, commit `68f9e78` and each file's sha256 at the tag. Verify that the hashes of the copied files equal those listed.
+- [x] 1.3 Add a provenance test that re-hashes every verbatim file against `PROVENANCE.md`, and verify that it fails when one byte of `swings.py` is changed and passes once the change is reverted.
+- [x] 1.4 Copy study 1's swap table files verbatim into `data/swaps/`, with their sha256 in `data/manifest.json`, and verify that `costs.SwapTable` loads USDJPY and returns the same total swap as study 1 for one known trade.
 
 ## 2. Market data (spec `market-data`)
 
 - [ ] 2.1 Export from JForex the 15m, 1h and 4h bid and ask bars for the eleven pairs, 2013-07-01 to 2026-09-30, and record the daily-candle offset setting. This is a user task. Verify that 66 CSVs are present (11 pairs × 3 timeframes × 2 sides).
-- [ ] 2.2 Write the converter (CSV → parquet per pair and timeframe) and the adapted `bars.py` (loads per-timeframe bars, drops invalid bars, logs weekday ones, keeps `NY` and `sha256`). Verify with tests for the "Complete export", "Other bar sources rejected", "Weekend flat bar" and "Weekday bar with no ticks" scenarios.
-- [ ] 2.3 Adapt `quality.py` to per-timeframe bars, and verify that a crossed-quote fixture fails the check with the pair, timeframe and bar time named.
+- [x] 2.2 Write the converter (CSV → parquet per pair and timeframe) and the adapted `bars.py` (loads per-timeframe bars, drops invalid bars, logs weekday ones, keeps `NY` and `sha256`). Verify with tests for the "Complete export", "Other bar sources rejected", "Weekend flat bar" and "Weekday bar with no ticks" scenarios.
+- [x] 2.3 Adapt `quality.py` to per-timeframe bars, and verify that a crossed-quote fixture fails the check with the pair, timeframe and bar time named.
 - [ ] 2.4 Run the data-quality checks on all 33 pair and timeframe series, and verify that `outputs/data-quality/` has one report per series, with every failure resolved or recorded.
-- [ ] 2.5 Implement position size (floor to 1,000 units, conversion pair at the signal bar), and verify with the "EUR-base pair" scenario (92,000 units).
-- [ ] 2.6 Verify the rollover rule on UTC bars with tests for the "Rollover on UTC bars" and "Entry at the rollover time" scenarios.
+- [x] 2.5 Implement position size (floor to 1,000 units, conversion pair at the signal bar), and verify with the "EUR-base pair" scenario (92,000 units).
+- [x] 2.6 Verify the rollover rule on UTC bars with tests for the "Rollover on UTC bars" and "Entry at the rollover time" scenarios.
 
 ## 3. Detector regression (spec `swing-pattern-detection`)
 
-- [ ] 3.1 Run study 1's copied test vectors against the copied detector on synthetic bars, and verify that every turning point and setup matches the vector's expected output.
-- [ ] 3.2 Add vectors for the "Tolerance boundary" and "Breakout on the 60th bar" scenarios, and verify that they pass.
+- [x] 3.1 Run study 1's copied test vectors against the copied detector on synthetic bars, and verify that every turning point and setup matches the vector's expected output.
+- [x] 3.2 Add vectors for the "Tolerance boundary" and "Breakout on the 60th bar" scenarios, and verify that they pass.
 
 ## 4. Trade execution (spec `trade-execution`)
 
-- [ ] 4.1 Implement the indicators (SMA20, SMA50, Wilder ATR14, MA gap) on valid bid bars, and verify the "Gap value" scenario and an ATR seed test against a hand computation.
-- [ ] 4.2 Implement `execution.py` with the step order of design D2 and the filter modes `none`, `trend` and `trend+gap` (design D3). Verify with tests for the "Trend agrees", "Trend disagrees", "Equal averages", "Gap at the cut-off" and "Gap below the cut-off" scenarios.
-- [ ] 4.3 Verify the exits and position rules with tests for the "Gap through the stop", "Stop exactly touched", "Time stop", "Setup during a trade", "Reversal at one open", "Trend flips during a trade" and "Warm-up breakout" scenarios.
-- [ ] 4.4 Implement the always-in swing-following benchmark (adapted `s3.py`, UTC start), and verify that the unfiltered rule opens a trade on a breakout the trend filter rejected.
-- [ ] 4.5 Implement the trade log (every breakout outcome, the gap at every breakout, exit reason, fills, g, swaps, r), and verify that `g − r` = 0.000036 − Σ s within 1e-12 for every trade of a USDJPY run.
-- [ ] 4.6 Implement the look-ahead assertion, and verify that a fixture with the entry bar equal to the signal bar stops the run.
+- [x] 4.1 Implement the indicators (SMA20, SMA50, Wilder ATR14, MA gap) on valid bid bars, and verify the "Gap value" scenario and an ATR seed test against a hand computation.
+- [x] 4.2 Implement `execution.py` with the step order of design D2 and the filter modes `none`, `trend` and `trend+gap` (design D3). Verify with tests for the "Trend agrees", "Trend disagrees", "Equal averages", "Gap at the cut-off" and "Gap below the cut-off" scenarios.
+- [x] 4.3 Verify the exits and position rules with tests for the "Gap through the stop", "Stop exactly touched", "Time stop", "Setup during a trade", "Reversal at one open", "Trend flips during a trade" and "Warm-up breakout" scenarios.
+- [x] 4.4 Implement the always-in swing-following benchmark (adapted `s3.py`, UTC start), and verify that the unfiltered rule opens a trade on a breakout the trend filter rejected.
+- [x] 4.5 Implement the trade log (every breakout outcome, the gap at every breakout, exit reason, fills, g, swaps, r), and verify that `g − r` = 0.000036 − Σ s within 1e-12 for every trade of a USDJPY run.
+- [x] 4.6 Implement the look-ahead assertion, and verify that a fixture with the entry bar equal to the signal bar stops the run.
 
 ## 5. Native JForex strategy (spec `reference-validation`)
 

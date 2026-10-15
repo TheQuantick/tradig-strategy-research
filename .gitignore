@@ -235,3 +235,5 @@ data/raw/
 /strategies/MW-patterns-forex/outputs/figures/
 /strategies/MW-patterns-forex/outputs/metrics/
 /strategies/MW-patterns-forex/outputs/s2/confirmatory/15m/trades.csv
+/strategies/MW-with-trend_filter/data/*
+!/strategies/MW-with-trend_filter/data/manifest.json
