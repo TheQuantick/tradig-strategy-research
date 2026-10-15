@@ -45,8 +45,8 @@
 ## 7. Calibration and freeze (specs `gap-calibration`, `decision`)
 
 - [x] 7.1 Implement the IS/OOS split and the type 7 percentile, and verify the "Trade straddling the split", "Entry exactly at the split", "Interpolated value" and "Between two values" scenarios.
-- [ ] 7.2 Run the gap-off version on all pairs and timeframes, writing only IS gaps and trade counts (design D5). Verify that no OOS metric file exists afterwards.
-- [ ] 7.3 Write `min_gap.json` with the pair, timeframe, n and warnings, and verify that every pair and timeframe with n < 93 carries a warning.
+- [x] 7.2 Run the gap-off version on all pairs and timeframes, writing only IS gaps and trade counts (design D5). Verify that no OOS metric file exists afterwards.
+- [x] 7.3 Write `min_gap.json` with the pair, timeframe, n and warnings, and verify that every pair and timeframe with n < 93 carries a warning.
 - [ ] 7.4 Record the freeze commit (specs, engine, swap table, `min_gap.json`, validation evidence), and verify that the OOS run refuses to start from a dirty tree ("Dirty tree" scenario).
 
 ## 8. OOS run, controls and decision (spec `decision`)
