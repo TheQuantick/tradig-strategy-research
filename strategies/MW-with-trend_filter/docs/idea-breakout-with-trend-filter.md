@@ -38,7 +38,7 @@ Skipping a breakout does not affect anything else. There is no open trade to clo
 
 `min_gap` is not a single number. It is calculated separately for each pair and each timeframe, from data. A cut-off chosen on the same data it is tested on would favour the filter, so the gap filter forces a split of the data window into an in-sample part (IS, used only to calculate `min_gap`) and an out-of-sample part (OOS, used for the test):
 
-- **Split.** The data window is split by calendar time: the first 60% is IS, the last 40% is OOS. The split date is the same for every pair and timeframe, so the pooled results line up on the same dates.
+- **Split.** The data window is split by calendar time: the first 60% is IS, the last 40% is OOS. The split date is the same for every pair and timeframe, so the results of different pairs cover the same dates.
 - **Calibration (IS only).** For each pair and timeframe, run the strategy with the gap filter off, and take the trades entered in IS. `min_gap` is the `gap_percentile`-th percentile of the MA gap on the breakout bars of those trades.
 - **Test (OOS only).** Run with the gap filter on, using each pair's and timeframe's `min_gap` unchanged. Only trades entered in OOS count for the test.
 - **Indicators run across the split.** SMA20, SMA50, ATR(14), σ and the pattern detector run continuously from the start of the data. The split only decides which trades count where, so there is no warm-up gap at the OOS start.
@@ -95,16 +95,41 @@ The benchmarks:
 2. Trend flip while a trade is open: the trade is kept, and only the pattern exits in point 1 can close it. The trend filter is checked only on the breakout bar, to decide whether to enter. A later change in SMA20 vs SMA50 has no effect on an open trade.
 3. Trend filter parameters: SMA20 vs SMA50, as in the note, computed on the bid close (the same price side used to find the patterns). These lengths are fixed before testing and are not tuned or varied.
 4. Controls: both of these are run.
-   - **4a.** A random-direction test. At each actual entry bar, draw long or short with probability 1/2. Place the stop at the same distance as the real stop (entry ± |entry − stop|). Use the same exits, the same one-position-per-pair rule, the same fill model and the same costs. Run 10,000 replications with a fixed seed, pooled over the pairs. p_rd = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), one-sided.
+   - **4a.** A random-direction test. At each actual entry bar, draw long or short with probability 1/2. Place the stop at the same distance as the real stop (entry ± |entry − stop|). Use the same exits, the same one-position-per-pair rule, the same fill model and the same costs. Run 10,000 replications with a fixed seed, separately for each pair. p_rd = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), one-sided.
    - **4b.** A random-filter control. It checks whether a filter picks better breakouts than chance (the trend filter for the gap-filter-off version, the gap filter for the gap-filter-on version), so a filter that only cuts the number of trades does not count. Draft rules:
      - *Pool for the gap-filter-off version:* the OOS trades of the unfiltered breakout rule (the same breakout rule and exits, with no trend filter), per pair and timeframe. These trades never overlap, so any subset of them respects the one-position-per-pair rule, and each trade keeps its actual entry, exit and net return.
      - *Pool for the gap-filter-on version:* the OOS trades of the gap-filter-off version (breakout plus trend filter), per pair and timeframe. This tests whether the gap filter adds anything beyond the trend filter. These trades also never overlap, so the same reasoning holds.
      - *Count:* for each pair and timeframe, draw exactly K trades at random without replacement, where K is the number of trades the version being tested (gap filter off or on) took on that pair and timeframe.
-     - *Replications:* 10,000, with a fixed seed. For each one, pool the drawn trades over the pairs and compute the net mean per trade.
-     - *p-value (one-sided):* p_rf = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), where the observed value is the pooled net mean per trade of the version being tested.
+     - *Replications:* 10,000, with a fixed seed. For each one, compute the net mean per trade of the drawn trades. This is done separately for each pair.
+     - *p-value (one-sided):* p_rf = (1 + number of replications whose net mean per trade ≥ the observed one) / (1 + 10,000), where the observed value is the net mean per trade of the version being tested on that pair.
      - *Caveat:* the trend-filtered rule can take a breakout that the unfiltered rule skipped because it was still in an earlier trade. The same applies one level down: the gap-filter-on version can take a breakout that the gap-filter-off version skipped. Those trades are not in the pool. The report states how many such trades there are, per pair and timeframe.
 5. Multiple-testing family: one test per timeframe and per gap-filter setting. The trend filter itself is fixed (point 3), so it adds no variants.
    - *Timeframes:* 15m, 1h and 4h. 1d is not tested.
    - *Versions:* gap filter off, and gap filter on (see "Optional minimum-gap filter").
-   - *Members:* 3 timeframes × 2 versions = 6 members. Each member gets one p-value, p = max(p_rd, p_rf), where p_rd comes from the random-direction test (4a) and p_rf from the random-filter control (4b). Both controls must reject together (an intersection-union test, Berger 1982), so there is no correction inside a member.
+   - *Per pair:* results are not pooled across pairs. Each pair is its own family, corrected on its own, and its results are descriptive (see "Instruments" below).
+   - *Members:* 3 timeframes × 2 versions = 6 members per pair. Each member gets one p-value, p = max(p_rd, p_rf), where p_rd comes from the random-direction test (4a) and p_rf from the random-filter control (4b). Both controls must reject together (an intersection-union test, Berger 1982), so there is no correction inside a member.
    - *Correction:* Holm step-down (Holm 1979), family-wise α = 0.05. Sort the six p-values from smallest to largest. The k-th smallest must be below 0.05 / (6 − k + 1), that is 0.00833, 0.01, 0.0125, 0.0167, 0.025 and 0.05. Stop at the first failure: that member and all later ones fail. All six members count in the family, even if some are not reported.
+
+## Implementation
+
+The strategy is built twice: first in Python, for a fast first test, and then natively in JForex, to validate the Python results.
+
+1. **Python research engine.** Implements the rules above, the controls (point 4) and the statistics (point 5). It produces the first results.
+2. **JForex strategy.** Implements the same trading rules, following `docs/jforex-strategy-implementaion-rules.md` (in the repository root):
+   - It consumes the JForex platform price feed for each timeframe. It does not build higher timeframes from lower ones.
+   - It prefers built-in indicators (SMA, ATR) over coded ones. The pattern detector (σ, turning points, setups) has no built-in equivalent, so it is coded.
+   - It is a single module, with no imported helper modules.
+   - It runs both in the headless tester and in the JForex platform.
+3. **Validation.** On a sample, the Python engine must reproduce the JForex strategy trade by trade: the same entry and exit bars and exit reasons, fill prices within 0.1 pip, and each trade's net return within 1e-8. Python results are used for the decision only after this passes.
+   - Because the JForex strategy reads the platform's own bars, the Python engine must read the same bars (exported from JForex per timeframe), with the same bar alignment. Bars built differently would make the comparison invalid.
+
+### Decisions for the first test (2026-10-15)
+
+- **Data window:** 2014-2026. The first test is **exploratory**, not confirmatory: the unfiltered breakout results on this window are already known (see "What is already known"), so a pass here is a lead to confirm on fresh data, not a GO.
+- **Bar source:** bid and ask bars exported from JForex separately for each timeframe (15m, 1h, 4h), read directly by the Python engine. The earlier studies built 1h and 4h from 15m bars anchored at 17:00 New York; that is not done here, so the Python bars match the bars the JForex strategy receives from the platform feed.
+- **Instruments:** the eleven FX pairs of the original study:
+  - USD majors: EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF.
+  - Crosses: EURGBP, EURJPY, AUDJPY, NZDJPY.
+  - USDJPY is the development pair: debugging, smoke runs and the JForex validation sample happen on it. Its results are reported like those of the other pairs.
+  - Each pair is reported on its own; nothing is pooled across pairs. Each pair gets its own Holm correction over its 6 members (point 5), and the per-pair results are descriptive.
+  - Caveat: with eleven pairs each corrected on its own, the chance that at least one pair passes by luck is well above 5%. A pair that passes is a lead to check on fresh data, not a finding.
