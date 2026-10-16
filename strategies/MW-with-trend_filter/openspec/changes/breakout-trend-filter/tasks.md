@@ -58,5 +58,5 @@
 
 ## 9. Report
 
-- [ ] 9.1 Build the report notebook: per pair and member results, labels (pass/lead, fail, `INSUFFICIENT`), diagnostics, benchmarks and the gap-off full-window extra section. Verify that it renders from the outputs without recomputing any trade.
-- [ ] 9.2 Write `docs/findings.md` in plain language: exploratory status, the 43% chance of a false pass, the 4h power caveat and every deviation. Verify that each member's numbers in it match the report.
+- [x] 9.1 Build the report notebook: per pair and member results, labels (pass/lead, fail, `INSUFFICIENT`), diagnostics, benchmarks and the gap-off full-window extra section. Verify that it renders from the outputs without recomputing any trade.
+- [x] 9.2 Write `docs/findings.md` in plain language: exploratory status, the 43% chance of a false pass, the 4h power caveat and every deviation. Verify that each member's numbers in it match the report.
