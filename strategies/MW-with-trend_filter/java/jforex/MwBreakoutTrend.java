@@ -70,8 +70,8 @@ public class MwBreakoutTrend implements IStrategy {
     public Period period = Period.ONE_HOUR;
     @Configurable("Filter mode: NONE (unfiltered breakout), TREND (gap filter off), TREND_GAP (gap filter on)")
     public Mode mode = Mode.TREND;
-    @Configurable("min_gap for TREND_GAP (calibrated per pair and timeframe by the Python engine)")
-    public double minGap = Double.NaN;
+    @Configurable("min_gap for TREND_GAP, > 0 (calibrated per pair and timeframe: outputs/min_gap.json)")
+    public double minGap = 0.0;
     @Configurable("Candle filter for indicators and history")
     public Filter filter = Filter.WEEKENDS;
     @Configurable("Study start, UTC ISO instant: no entry fills before it")
@@ -152,8 +152,8 @@ public class MwBreakoutTrend implements IStrategy {
             subs.add(conversion);
         }
         context.setSubscribedInstruments(subs, true);
-        if (mode == Mode.TREND_GAP && Double.isNaN(minGap)) {
-            console.getErr().println("CONFIG_ERROR mode=TREND_GAP needs minGap");
+        if (mode == Mode.TREND_GAP && !(minGap > 0)) {
+            console.getErr().println("CONFIG_ERROR mode=TREND_GAP needs minGap > 0");
             context.stop();
             return;
         }
