@@ -44,7 +44,7 @@ The study is exploratory: study 1 had already seen this window through the unfil
 - **Eleven pairs, each corrected on its own.** If no edge existed anywhere, at least one pair would pass by luck about 43% of the time. None did.
 - **Aggregation check on six pairs only.** JForex's own 1h and 4h candles matched the aggregated bars exactly on EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD and USDCAD. USDCHF, EURGBP, EURJPY, AUDJPY and NZDJPY were not checked, because the data server throttled the downloads.
 - **EURUSD data hole.** The export has no EURUSD ticks from 2024-12-02 to 2024-12-06 (inside the OOS window). Accepted: EURUSD runs without those days.
-- **Validation on USDJPY.** The native JForex strategy matched the Python engine trade by trade on USDJPY 15m, 1h and 4h, gap off and on (`docs/validation.md`). A stop gapped through never occurs on USDJPY 1h or 4h, so that case was validated on 15m only. The tester's swaps were not compared with the reconstructed swap table (task 6.4, open).
+- **Validation on USDJPY.** The native JForex strategy matched the Python engine trade by trade on USDJPY 15m, 1h and 4h, gap off and on (`docs/validation.md`). A stop gapped through never occurs on USDJPY 1h or 4h, so that case was validated on 15m only. The tester's swaps use current rates; their days charged (triple nights included) and markup match the swap table (task 6.4).
 
 ## Deviations from the frozen plan
 

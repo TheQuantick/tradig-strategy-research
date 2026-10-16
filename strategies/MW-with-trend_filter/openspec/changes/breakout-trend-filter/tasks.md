@@ -40,7 +40,7 @@
 - [x] 6.1 Add the new shared vectors (trend accept and reject, equal averages, gap reject, gap equal to the cut-off, same-bar reversal, triple-swap rollover), and verify that the Python engine reproduces each one exactly.
 - [x] 6.2 Choose the USDJPY sample by the design's rule, and verify that it contains every required edge case on 15m, 1h and 4h.
 - [x] 6.3 Run Python and JForex on the sample, gap off and on (with a fixed test `min_gap`), and compare. Verify the same breakouts, trades, bars and reasons, bar-model fills within 0.1 pip, and g within 1e-8. Any near-tie must be logged as allowed.
-- [ ] 6.4 Write the tick-fill report (real vs bar-model g, tester vs table swaps) to `outputs/validation/`, and verify that it covers each timeframe in the sample.
+- [x] 6.4 Write the tick-fill report (real vs bar-model g, tester vs table swaps) to `outputs/validation/`, and verify that it covers each timeframe in the sample.
 
 ## 7. Calibration and freeze (specs `gap-calibration`, `decision`)
 

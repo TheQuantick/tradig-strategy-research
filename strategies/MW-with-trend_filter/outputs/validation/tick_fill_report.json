@@ -8,7 +8,21 @@
   "entry_fill_diff_pips_max": 1.099999999999568,
   "exit_fill_diff_pips_max": 1.0000000000005116,
   "exits_differing_over_0.1pip": 20,
-  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_20261015_204357.log"
+  "log": "outputs/validation/logs/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_20261015_204357.log",
+  "swaps": {
+   "trades_with_rollover": 15,
+   "rollovers": 15,
+   "swap_days": 19,
+   "triple_nights": 2,
+   "no_rollover_residual_usd_mean": -0.19260548767518162,
+   "no_rollover_residual_usd_max_abs": 0.5471907053546374,
+   "tester_total_pips": -3.069097920002517,
+   "table_total_pips": -3.0205512955005704,
+   "long_tester_pct_per_day_median": 2.385488770377503,
+   "long_table_pct_per_day_median": -0.4160752419775291,
+   "short_tester_pct_per_day_median": -3.3983140504631812,
+   "short_table_pct_per_day_median": -0.56548259759981
+  }
  },
  "FIFTEEN_MINS_TREND_GAP": {
   "trades": 41,
@@ -19,7 +33,21 @@
   "entry_fill_diff_pips_max": 0.30000000000001137,
   "exit_fill_diff_pips_max": 0.7000000000005002,
   "exits_differing_over_0.1pip": 14,
-  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_GAP_20261015_204440.log"
+  "log": "outputs/validation/logs/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_GAP_20261015_204440.log",
+  "swaps": {
+   "trades_with_rollover": 9,
+   "rollovers": 9,
+   "swap_days": 9,
+   "triple_nights": 0,
+   "no_rollover_residual_usd_mean": -0.19823782567531434,
+   "no_rollover_residual_usd_max_abs": 0.5070105468402062,
+   "tester_total_pips": 2.1877138999983834,
+   "table_total_pips": -1.3282201622187824,
+   "long_tester_pct_per_day_median": 2.383490949087108,
+   "long_table_pct_per_day_median": -0.41620268039509467,
+   "short_tester_pct_per_day_median": -3.5815169896724015,
+   "short_table_pct_per_day_median": -0.5661177038903644
+  }
  },
  "FOUR_HOURS_TREND": {
   "trades": 7,
@@ -30,7 +58,21 @@
   "entry_fill_diff_pips_max": 0.19999999999953388,
   "exit_fill_diff_pips_max": 0.19999999999953388,
   "exits_differing_over_0.1pip": 1,
-  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_20261015_204523.log"
+  "log": "outputs/validation/logs/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_20261015_204523.log",
+  "swaps": {
+   "trades_with_rollover": 7,
+   "rollovers": 31,
+   "swap_days": 47,
+   "triple_nights": 8,
+   "no_rollover_residual_usd_mean": null,
+   "no_rollover_residual_usd_max_abs": null,
+   "tester_total_pips": -1.4555679700015673,
+   "table_total_pips": -7.287128978501471,
+   "long_tester_pct_per_day_median": 2.384426154594501,
+   "long_table_pct_per_day_median": -0.41648937498167454,
+   "short_tester_pct_per_day_median": -3.4617288021227273,
+   "short_table_pct_per_day_median": -0.5634598656493323
+  }
  },
  "FOUR_HOURS_TREND_GAP": {
   "trades": 4,
@@ -41,7 +83,21 @@
   "entry_fill_diff_pips_max": 0.19999999999953388,
   "exit_fill_diff_pips_max": 0.10000000000047748,
   "exits_differing_over_0.1pip": 0,
-  "log": "outputs/headless/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_GAP_20261015_204743.log"
+  "log": "outputs/validation/logs/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_GAP_20261015_204743.log",
+  "swaps": {
+   "trades_with_rollover": 4,
+   "rollovers": 15,
+   "swap_days": 21,
+   "triple_nights": 3,
+   "no_rollover_residual_usd_mean": null,
+   "no_rollover_residual_usd_max_abs": null,
+   "tester_total_pips": -13.610321980001293,
+   "table_total_pips": -4.801209780984044,
+   "long_tester_pct_per_day_median": 2.384426154594501,
+   "long_table_pct_per_day_median": -0.41773819113829247,
+   "short_tester_pct_per_day_median": -3.5030296512603707,
+   "short_table_pct_per_day_median": -0.5634263033404586
+  }
  },
  "ONE_HOUR_TREND": {
   "trades": 16,
@@ -52,7 +108,21 @@
   "entry_fill_diff_pips_max": 0.30000000000001137,
   "exit_fill_diff_pips_max": 0.5000000000009663,
   "exits_differing_over_0.1pip": 4,
-  "log": "outputs/headless/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_20261015_204224.log"
+  "log": "outputs/validation/logs/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_20261015_204224.log",
+  "swaps": {
+   "trades_with_rollover": 12,
+   "rollovers": 17,
+   "swap_days": 23,
+   "triple_nights": 3,
+   "no_rollover_residual_usd_mean": -0.3357258829105314,
+   "no_rollover_residual_usd_max_abs": 0.6088976920403866,
+   "tester_total_pips": -1.1548517400028961,
+   "table_total_pips": -3.642269316557815,
+   "long_tester_pct_per_day_median": 2.3440880521447385,
+   "long_table_pct_per_day_median": -0.41684208486898716,
+   "short_tester_pct_per_day_median": -3.3664617519236484,
+   "short_table_pct_per_day_median": -0.5646934316078946
+  }
  },
  "ONE_HOUR_TREND_GAP": {
   "trades": 10,
@@ -63,6 +133,20 @@
   "entry_fill_diff_pips_max": 0.30000000000001137,
   "exit_fill_diff_pips_max": 0.5000000000009663,
   "exits_differing_over_0.1pip": 2,
-  "log": "outputs/headless/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_GAP_20261015_204311.log"
+  "log": "outputs/validation/logs/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_GAP_20261015_204311.log",
+  "swaps": {
+   "trades_with_rollover": 8,
+   "rollovers": 11,
+   "swap_days": 17,
+   "triple_nights": 3,
+   "no_rollover_residual_usd_mean": -0.07842432875752259,
+   "no_rollover_residual_usd_max_abs": 0.12686496428288763,
+   "tester_total_pips": -1.9021736600010353,
+   "table_total_pips": -2.7244148848543577,
+   "long_tester_pct_per_day_median": 2.3440880521447385,
+   "long_table_pct_per_day_median": -0.41696111753947496,
+   "short_tester_pct_per_day_median": -3.3664617519236484,
+   "short_table_pct_per_day_median": -0.5647570464089648
+  }
  }
 }

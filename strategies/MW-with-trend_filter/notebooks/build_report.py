@@ -141,7 +141,8 @@ md("""
   (the data server throttled the downloads), listed below.
 * **Data hole:** the export has no EURUSD ticks for 2024-12-02 to 2024-12-06; accepted, so EURUSD runs without those days.
 * **Validation:** the native JForex strategy matched the Python engine trade by trade on USDJPY 15m, 1h and 4h, gap off
-  and on (`docs/validation.md`). Not done: tester swaps against the reconstructed swap table.
+  and on (`docs/validation.md`). The tester's swaps use current rates; their days charged (triple nights included)
+  and markup match the swap table (`outputs/validation/tick_fill_report.json`).
 """)
 code("""
 agg = r.aggregation_status()
