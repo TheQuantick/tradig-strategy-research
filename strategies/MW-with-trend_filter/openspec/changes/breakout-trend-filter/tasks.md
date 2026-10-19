@@ -1,5 +1,6 @@
 ## 1. Project setup and engine copy
 
+
 - [x] 1.1 Create `engine/`, `tests/`, `java/jforex/`, `java/tester/`, `notebooks/`, `outputs/` and `data/` under `strategies/MW-with-trend_filter/`, and verify that `pytest` runs from the project root, with zero tests collected.
 - [x] 1.2 Copy `swings.py`, `setups.py`, `costs.py` and `tests/vectors/*` verbatim with `git show mw-s1-freeze:<path>`. Write `engine/PROVENANCE.md` with the tag, commit `68f9e78` and each file's sha256 at the tag. Verify that the hashes of the copied files equal those listed.
 - [x] 1.3 Add a provenance test that re-hashes every verbatim file against `PROVENANCE.md`, and verify that it fails when one byte of `swings.py` is changed and passes once the change is reverted.
@@ -60,3 +61,4 @@
 
 - [x] 9.1 Build the report notebook: per pair and member results, labels (pass/lead, fail, `INSUFFICIENT`), diagnostics, benchmarks and the gap-off full-window extra section. Verify that it renders from the outputs without recomputing any trade.
 - [x] 9.2 Write `docs/findings.md` in plain language: exploratory status, the 43% chance of a false pass, the 4h power caveat and every deviation. Verify that each member's numbers in it match the report.
+

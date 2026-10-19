@@ -4,6 +4,7 @@ Defines the price bars, swaps and per-trade return used throughout this study, s
 
 ## ADDED Requirements
 
+
 ### Requirement: Bid/ask bars per timeframe
 
 The study SHALL use JForex's own 15-minute bid and ask candles, exported from JForex, for the eleven pairs EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF, EURGBP, EURJPY, AUDJPY and NZDJPY, from 2013-07-01T00:00Z to 2026-09-30T23:59Z (one CSV per pair and side; the same files study 1 used). Each bar SHALL carry its open time in UTC milliseconds, plus open, high, low, close and tick volume, for bid and ask separately.
@@ -36,6 +37,7 @@ The data manifest SHALL list the sha256 of every source CSV and every converted 
 
 #### Scenario: Other bar sources rejected
 - **WHEN** a run is configured with bars not listed in the data manifest (for example bars aggregated at 17:00 New York as in study 1)
+
 - **THEN** the run stops with a message naming the bar source
 
 ### Requirement: Data-quality checks

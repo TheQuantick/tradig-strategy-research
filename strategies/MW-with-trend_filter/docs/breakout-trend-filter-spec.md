@@ -41,7 +41,9 @@ $$\Large E[r \mid \text{filter accepts}] = E[r \mid \text{random subset of the s
 
 ### 3.1 Bars
 
+
 - Bars are JForex's own 15m candles, exported with bid and ask sides as separate files. 1h and 4h bars are built from the valid 15m candles on UTC boundaries (4h at 00, 04, 08, 12, 16, 20 UTC), which is how the JForex feed delivers them; this is checked against JForex's own candles for every pair. Times are the bar open time in UTC milliseconds.
+
 - A bar is **valid** when its bid volume and its ask volume are both > 0. Invalid bars (weekends, holidays, flat filler bars) are dropped before anything else. Bar indices $t$ below count valid bars only.
 - All indicators and pattern prices use **bid** bars. Fills use bid or ask as stated in Section 4.
 
@@ -208,7 +210,9 @@ Costs are still not negligible against the *mean*. Study 1's unfiltered 15m trad
   - USD majors: EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF.
   - Crosses: EURGBP, EURJPY, AUDJPY, NZDJPY.
   - USDJPY is the development pair (debugging, smoke runs, JForex validation sample). It is reported like the others.
+
 - **Timeframes:** 15m, 1h, 4h. 15m is JForex's own export; 1h and 4h are aggregated from it on UTC boundaries and checked equal to JForex's own candles (decision of 2026-10-15). The JForex daily-candle offset setting is recorded and must be the one the JForex strategy runs with.
+
 - **Price side:** bid for all signals and pattern prices; ask only for the fills that need it (Section 4). Every timeframe has both sides.
 - **History:** bars from 2013-07-01T00:00Z (warm-up) to 2026-09-30T23:59Z. Entries from 2014-01-01T00:00Z.
 - **Conversion pairs** for sizing: EURUSD, GBPUSD, AUDUSD and NZDUSD, which are already in the list.
