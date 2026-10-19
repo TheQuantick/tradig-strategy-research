@@ -1,0 +1,6 @@
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_20261015_204224.log report=none
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_ONE_HOUR_TREND_GAP_20261015_204311.log report=none
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_20261015_204357.log report=none
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_GAP_20261015_204440.log report=none
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_20261015_204523.log report=none
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_FOUR_HOURS_TREND_GAP_20261015_204743.log report=none

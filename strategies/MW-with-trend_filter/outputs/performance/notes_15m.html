@@ -1,0 +1,10 @@
+<h2>Summary</h2>
+<ul>
+<li><b>No edge: the strategy loses steadily, and costs are not the reason.</b> PF (Profit Factor, gross wins ÷ gross losses) is 0.787 after costs and 0.815 before them; expectancy is −$26.4 per trade on a $100,000 notional, against a cost of $3.95 per trade. Sharpe ratio −2.23, CAGR (Compound Annual Growth Rate) −3.07% on the $1.1M book (11 pairs × $100,000), −14.68% over the 5.1 years.</li>
+<li><b>Never above water out of sample.</b> MDD (Maximum Drawdown) −15.09%, under water for the whole 5.1 years; the Monte Carlo 1-in-20 drawdown is −15.33%. Every calendar year loses (−0.62% to −3.90%).</li>
+<li><b>The losses are real, not bad luck.</b> t-statistic of the mean trade −6.83; the bootstrap puts the mean trade between −$34.0 and −$18.9 with probability 1.0 that it is below zero; PSR (Probabilistic Sharpe Ratio, chance the true Sharpe is above 0) 0.0. DSR (Deflated Sharpe Ratio) is ≈0 at any count of variants; this study alone tried 66.</li>
+<li><b>Both sides lose; win rate is below breakeven.</b> Win rate 35.2% against a breakeven of 40.9% for the 1.45 payoff. Longs PF 0.816, shorts 0.759.</li>
+<li><b>The opposite-turning-point exit is where the money goes.</b> Its 4,990 trades lose −$383,935 (−$76.9 each); the 902 trades that reach the 60-bar time stop win +$301,258 (+$334.0 each); the 216 stop exits lose −$78,997 (−$365.7 each). Trades that keep running are the good ones; the swing reversal cuts most trades at a loss.</li>
+<li><b>No time-of-day effect worth testing.</b> The worst window, 11:30–17:30 UTC (2,170 trades, −$65,779), has a permutation p-value of 0.57: within luck. Walk-forward improves 4 of 4 years, but on a strategy that loses in every window this only means trading less.</li>
+<li><b>The gap filter cuts trades, not losses.</b> Gap on: 3,704 trades instead of 6,109, PF 0.744, expectancy −$33.0 per trade (worse), Sharpe −2.34; the smaller total loss (−11.12% vs −14.68%) comes only from trading less.</li>
+</ul>
