@@ -1,0 +1,8 @@
+{
+ "log": "outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_20261015_204357.log",
+ "passed": true,
+ "breakouts": 110,
+ "trades": 63,
+ "mismatches": [],
+ "near_ties": []
+}
