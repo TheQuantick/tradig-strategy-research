@@ -134,12 +134,21 @@ public class HeadlessRunner {
         client.setErr(tee);
         client.setCacheDirectory(new File(a.get("cache")));
 
-        client.connect(jnlp, user, pass);
+        /*
+         * A failed login (for example an expired demo account) used to leave
+         * an empty run log: the exception only reached stderr and JForex's own
+         * log. Write it into the run log, then stop.
+         */
+        try {
+            client.connect(jnlp, user, pass);
+        } catch (Exception e) {
+            connectFailed(tee, log, jnlp, e.toString());
+        }
         for (int i = 0; i < 20 && !client.isConnected(); i++) {
             Thread.sleep(1000);
         }
         if (!client.isConnected()) {
-            throw new IllegalStateException("could not connect to " + jnlp);
+            connectFailed(tee, log, jnlp, "not connected after 20 s");
         }
 
         client.setSubscribedInstruments(Collections.singleton(instrument));
@@ -221,6 +230,13 @@ public class HeadlessRunner {
     }
 
     /** Writes every byte to two streams: the terminal and the run log. */
+    private static void connectFailed(PrintStream tee, PrintStream log, String jnlp, String error) {
+        tee.println("CONNECT_FAILED jnlp=" + jnlp + " error=" + error
+                + " (check the demo account in the credentials file)");
+        log.close();
+        System.exit(2);
+    }
+
     private static final class Tee extends OutputStream {
         private final OutputStream a;
         private final OutputStream b;
