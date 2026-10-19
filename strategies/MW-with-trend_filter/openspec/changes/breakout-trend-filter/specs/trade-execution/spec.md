@@ -120,7 +120,9 @@ The detector and indicators SHALL run from the first valid bar. No entry SHALL f
 Two benchmarks SHALL be run on the same bars, turning points, fill model and costs. They SHALL be reported but SHALL NOT enter the pass rule:
 
 - **Unfiltered breakout rule:** the strategy above with the trend check and the gap check removed.
+
 - **Always-in swing following:** at the close of each bar with a confirmed turning point, target long after a swing low and short after a swing high. Fill at the next open, reversing any open position (exit first). There is no stop, time stop or take-profit. The first position is taken at the first turning point whose confirmation bar opens on or after 2014-01-01T00:00Z (study 1's rule). Each reversal counts as one closed trade and one new trade.
+
 
 #### Scenario: Unfiltered rule takes a rejected breakout
 - **WHEN** a breakout is logged `rejected_trend` by the strategy
