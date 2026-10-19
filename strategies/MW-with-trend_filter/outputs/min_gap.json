@@ -1,0 +1,259 @@
+{
+ "commit": "bf8e7451a90ddefaa8ab6470005fe509a777b09e",
+ "split_utc": "2021-08-25T00:00:00Z",
+ "values": {
+  "AUDJPY": {
+   "15m": {
+    "min_gap": 0.47734566499066367,
+    "n": 818,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.4580619898967004,
+    "n": 241,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.4827134270098989,
+    "n": 54,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 54 IS trades < 93"
+   }
+  },
+  "AUDUSD": {
+   "15m": {
+    "min_gap": 0.48800311512520567,
+    "n": 841,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.5769714436810047,
+    "n": 232,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.4853215459637613,
+    "n": 60,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 60 IS trades < 93"
+   }
+  },
+  "EURGBP": {
+   "15m": {
+    "min_gap": 0.5131631462669507,
+    "n": 782,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.5141082237809214,
+    "n": 213,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.5488468266027229,
+    "n": 59,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 59 IS trades < 93"
+   }
+  },
+  "EURJPY": {
+   "15m": {
+    "min_gap": 0.5192108610269758,
+    "n": 840,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.54561429726732,
+    "n": 221,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.43037182333506024,
+    "n": 54,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 54 IS trades < 93"
+   }
+  },
+  "EURUSD": {
+   "15m": {
+    "min_gap": 0.5127898745721524,
+    "n": 740,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.5587285494148431,
+    "n": 194,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.6551472879903948,
+    "n": 58,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 58 IS trades < 93"
+   }
+  },
+  "GBPUSD": {
+   "15m": {
+    "min_gap": 0.5378885281898386,
+    "n": 730,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.46466416435368907,
+    "n": 198,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.5592270067756125,
+    "n": 62,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 62 IS trades < 93"
+   }
+  },
+  "NZDJPY": {
+   "15m": {
+    "min_gap": 0.5120891802222854,
+    "n": 863,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.491397468136386,
+    "n": 229,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.5316661969246124,
+    "n": 56,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 56 IS trades < 93"
+   }
+  },
+  "NZDUSD": {
+   "15m": {
+    "min_gap": 0.5392446965003767,
+    "n": 823,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.4743427834884215,
+    "n": 204,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.5236394832406458,
+    "n": 68,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 68 IS trades < 93"
+   }
+  },
+  "USDCAD": {
+   "15m": {
+    "min_gap": 0.5166968484514489,
+    "n": 773,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.6745750306696585,
+    "n": 239,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.4297788232563435,
+    "n": 52,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 52 IS trades < 93"
+   }
+  },
+  "USDCHF": {
+   "15m": {
+    "min_gap": 0.520753735278434,
+    "n": 788,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.4400781265915476,
+    "n": 188,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.6340796915994985,
+    "n": 57,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 57 IS trades < 93"
+   }
+  },
+  "USDJPY": {
+   "15m": {
+    "min_gap": 0.5335182884920406,
+    "n": 840,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "1h": {
+    "min_gap": 0.5362122791362578,
+    "n": 217,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": null
+   },
+   "4h": {
+    "min_gap": 0.7348993898521365,
+    "n": 45,
+    "n_min": 93,
+    "gap_percentile": 40,
+    "warning": "small sample: 45 IS trades < 93"
+   }
+  }
+ }
+}

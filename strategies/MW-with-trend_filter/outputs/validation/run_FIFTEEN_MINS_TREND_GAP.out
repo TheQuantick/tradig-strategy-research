@@ -1,0 +1,2186 @@
+Note: /home/mchiuminatto/work/dev/tradig-strategy-research/strategies/MW-with-trend_filter/java/tester/HeadlessRunner.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2026-10-15T23:44:40.535794948Z main WARN The use of package scanning to locate Log4j plugins is deprecated.
+Please remove the `packages` attribute from your configuration file.
+See https://logging.apache.org/log4j/2.x/faq.html#package-scanning for details.
+2026-10-15T23:44:40.595977048Z main ERROR Platform Remote Logger activated.
+2026-10-15T23:44:40.596173939Z main ERROR Platform Remote Logger activated. Test error.
+2026-10-15 20:44:41.200 INFO  AuthorizationClient - environment(jnlp.client.mode)=DEMO, platformInstanceId=null
+2026-10-15 20:44:41.327 INFO  AuthorizationClient - Auth step 1 request [A179F5469F616763A6F694EB94A4DFA7F7AF685BD44567E9D410DC6A51E1A4E5]
+2026-10-15 20:44:41.351 INFO  AuthorizationClient - >> https://login.dukascopy.com/authorization-1/demo/v2/srp/trading/auth/trader/step1 : {"srpVersion":2,"sessionId":"5ba94b44-d2b9-4ccd-bd81-f5a6a15b3393","loginHash":"A179F5469F616763A6F694EB94A4DFA7F7AF685BD44567E9D410DC6A51E1A4E5"}
+2026-10-15 20:44:42.287 INFO  AuthorizationClient - << {"data":{"srpVersion":2,"b":"a5611ac742a8eb31370f82085bbc0cf62d7d7d527e83b2788075c3e0d476cbf3dde2074fd96101cb8c698a980e6e2bbd207e7eff5c301386215170019...
+2026-10-15 20:44:42.287 INFO  AuthorizationClient - Auth step 1 response [AuthServerResponse [, responseString={"data":{"srpVersion":2,"b":"a5611ac742a8eb31370f82085bbc0cf62d7d7d527e83b2788075c3e0d476cbf3dde2074fd96101cb8c698a980e6e2bbd207e7eff5c30138621517001943d5064f55b49c46d7dd11141d514050aabfa9e9f22e7d95b0a6ecd210c5024b6599c962e93640dfcc55af007f1c7b9722fb7ace956df8a4dae135e3c7eca54085703c81bf3750ea2011c192e82015c8dabf667f8ccb695f3c1d7d7eaccd7585ec5225a86c06b036a999923cefe71358672ba3cd9e41ddb91cbf68a4c8c6aa7100e49270ebc42c949090625ef1f4842a31f1f2ab5e5d29a580c95c369cbf7950a323cc81fc57e8f92470137ea894c6431ed217a626708234f68382297b74059574a795b0fa8790aa2314bd3755a37a7147123c7abbdffe00aba48e4c2125507702f9b5b35a02347c5407c1cafabafc9eaee105c67556c0016cf8ac37e30d74bf1846917933cf6f2da57277653cffa8de1c6ca0fdf93ad542e5077f9643b7874f2ce7979c56c36b1670f0fb30e3f51f2f3a9a91102a53f27e453a77f81f13e41f77a46a90e039f9c86ccf8ce22c9b2022caed8872ea7eee0a4a4c73bb8279efcb5977c26db071daae5fd3499c455bd2b0f85ba03ebb55b810f064ac251929bb5906c8435b69f62a93405a3767703e0fbcdc9d03f82a434ebf7266e152009b297623f1c4b9261378d22b66fe74f96e3085a1b61e5469680fb7d8dbebaad3457a20f21afdc","s":"4e73dfc9a9004ecb5a2e6f291ce4ab20","g":"5","k":"3509477ea9fca66eadb7cf7b1bd0eb508f54d3989a9c988006a7d0b338374dd2","n":"ffffffffffffffffc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22514a08798e3404ddef9519b3cd3a431b302b0a6df25f14374fe1356d6d51c245e485b576625e7ec6f44c42e9a637ed6b0bff5cb6f406b7edee386bfb5a899fa5ae9f24117c4b1fe649286651ece45b3dc2007cb8a163bf0598da48361c55d39a69163fa8fd24cf5f83655d23dca3ad961c62f356208552bb9ed529077096966d670c354e4abc9804f1746c08ca18217c32905e462e36ce3be39e772c180e86039b2783a2ec07a28fb5c55df06f4c52c9de2bcbf6955817183995497cea956ae515d2261898fa051015728e5a8aaac42dad33170d04507a33a85521abdf1cba64ecfb850458dbef0a8aea71575d060c7db3970f85a6e1e4c7abf5ae8cdb0933d71e8c94e04a25619dcee3d2261ad2ee6bf12ffa06d98a0864d87602733ec86a64521f2b18177b200cbbe117577a615d6c770988c0bad946e208e24fa074e5ab3143db5bfce0fd108e4b82d120a92108011a723c12a787e6d788719a10bdba5b2699c327186af4e23c1a946834b6150bda2583e9ca2ad44ce8dbbbc2db04de8ef92e8efc141fbecaa6287c59474e6bc05d99b2964fa090c3a2233ba186515be7ed1f612970cee2d7afb81bdd762170481cd0069127d5b05aa993b4ea988d8fddc186ffb7dc90a6c08f4df435c934063199ffffffffffffffff","h":"SHA-256","pinB":null,"pinS":null,"pinG":null,"pinK":null},"details":null,"error":null,"errorCode":null,"message":null,"statusCode":200,"success":true,"timestamp":1792107882137}, responseCode=200, headerFields={:status=[200], access-control-allow-credentials=[true], cache-control=[no-cache, must-revalidate, no-store, max-age=0], cf-cache-status=[DYNAMIC], cf-ray=[a4b2b1730d71fd7a-EZE], client-country=[UY], client-ip=[179.25.71.247], content-type=[application/json;charset=UTF-8], date=[Thu, 15 Oct 2026 23:44:42 GMT], expires=[Thu, 01 Jan 1970 00:00:00 GMT], last-modified=[Thu, 15 Oct 2026 23:44:42 GMT], pragma=[no-cache], server=[cloudflare], strict-transport-security=[max-age=63072000; includeSubDomains], vary=[accept-encoding], x-duk-bes=[x], x-duk-fes=[EH0]}]]
+2026-10-15 20:44:42.443 INFO  AuthorizationClient - Auth step 2 request A [47430414037849509234924122788557457434498472997871851700046388787760403971503703573022809160105566159272536487608223396552458913084992909793036871386828679795948654722848775351127959974933358153940424805004552448321694600396233142697001724720620817880344684852903384071849997168368655718380466186565152581286614251682804458627083920046599468728885103080527779551400114817783936775234163184101232745115803882264379197421134908921041214705144801670520073229113018963097422638373174821047340511244464959640473567345430337957794083028276704047579939035107962928954732322278372902933982716422604275662262522908886645440468677844007882367938389662506763718738961106177798157098875532628496000240703512838170658051476662086757695887043077836401307886068197177156444095895196814383424230701827452473424284059985848964400704849171630125613675994970621793437452782304038546932858027115961484346109195599112796611611074447422898936303607871276132944635561669472581937853233644906373815462675308119377407553090554499569047018189580882591914382413448294125392238864320608027647588401108506506491100942612420150747326257130793106068757842743677743149711249605040761786879860706637205306106517742456503094945856489201200790234966570111218628273972], M1 [46465054572583820468878866297588228648749056880486380807572427443529638948345]
+2026-10-15 20:44:42.447 INFO  AuthorizationClient - >> https://login.dukascopy.com/authorization-1/demo/v2/srp/trading/auth/trader/step2 : {"srpVersion":2,"sessionId":"5ba94b44-d2b9-4ccd-bd81-f5a6a15b3393","a":"0ba0491eb3e5cfaebe63eb5da8df537ea9be4f11520b3b74212d16b53d050785a17682511202d1...
+2026-10-15 20:44:43.179 INFO  AuthorizationClient - << {"data":{"srpVersion":2,"m2":"8d85e7112df21b9ac2dd2baf9dbfbe782faca90773824e037ded2e310fde2bdd","pinM2":null,"apiUrls":["d-ja-gva-121-135-154.66proxym...
+2026-10-15 20:44:43.179 INFO  AuthorizationClient - Auth step 2 response [AuthServerResponse [, responseString={"data":{"srpVersion":2,"m2":"8d85e7112df21b9ac2dd2baf9dbfbe782faca90773824e037ded2e310fde2bdd","pinM2":null,"apiUrls":["d-ja-gva-121-135-154.66proxymity88.net:10443","d-ja-usa-e-96-4-a.66proxymity88.net:10443","d-ja-sgn-30-b.66proxymity88.net:10443","d-ja-jpn-102-100-c.66proxymity88.net:10443","d-ja-hk-111-4.66proxymity88.net:10443"],"ttl":900000},"details":null,"error":null,"errorCode":null,"message":null,"statusCode":200,"success":true,"timestamp":1792107883046}, responseCode=200, headerFields={:status=[200], access-control-allow-credentials=[true], cache-control=[no-cache, must-revalidate, no-store, max-age=0], cf-cache-status=[DYNAMIC], cf-ray=[a4b2b17958dffd7a-EZE], client-country=[UY], client-ip=[179.25.71.247], content-length=[469], content-type=[application/json;charset=UTF-8], date=[Thu, 15 Oct 2026 23:44:43 GMT], expires=[Thu, 01 Jan 1970 00:00:00 GMT], last-modified=[Thu, 15 Oct 2026 23:44:42 GMT], pragma=[no-cache], server=[cloudflare], strict-transport-security=[max-age=63072000; includeSubDomains], x-duk-bes=[x], x-duk-fes=[EH0]}]]
+2026-10-15 20:44:43.190 INFO  AuthorizationClient - >> https://login.dukascopy.com/authorization-1/demo/v2/hawk/trading/properties?format=multilogin&archive=true&contentVersion=1
+2026-10-15 20:44:44.290 INFO  AuthorizationClient - << {"data":{"properties":"H4sIAAAAAAAA/+S9C2/jSJYu+FeIXqDuDK5Ktvz2AIMFRdGSUs8mJafTO4sCU4q02KZJDyllpmuw\r\n/30j+BIfQZlUBENHuo2Z6mqn0yLP+Xze5zv/84+F8/bm2FP...
+2026-10-15 20:44:44.367 ERROR c - Received pip value is different than predefined for instrument [EUR/THB]
+2026-10-15 20:44:44.395 ERROR ApiServerManager - Cannot invoke "com.dukascopy.jforex.settings.system.SystemSettingsManager.getSystemSettings()" because the return value of "com.dukascopy.jforex.service.e.bEE()" is null
+java.lang.NullPointerException: Cannot invoke "com.dukascopy.jforex.settings.system.SystemSettingsManager.getSystemSettings()" because the return value of "com.dukascopy.jforex.service.e.bEE()" is null
+	at com.dukascopy.jforex.ping.ApiServerManager.bDq(L:282)
+	at com.dukascopy.jforex.ping.ApiServerManager.bDp(L:267)
+	at com.dukascopy.api.impl.connect.AuthorizationClient.a(L:638)
+	at com.dukascopy.api.impl.connect.AuthorizationClient.a(L:497)
+	at com.dukascopy.api.impl.connect.TesterClientImpl.b(L:404)
+	at com.dukascopy.api.impl.connect.TesterClientImpl.connect(L:184)
+	at com.dukascopy.api.impl.connect.TesterClientImpl.connect(L:176)
+	at HeadlessRunner.main(HeadlessRunner.java:137)
+2026-10-15 20:44:44.395 INFO  AuthorizationClient - APIC: Ping API server URLs synchronously
+2026-10-15 20:44:44.396 INFO  ax - Selecting the best server...
+2026-10-15 20:44:44.404 INFO  ax - The ping start time=2026-10-15 20:44:44:403
+2026-10-15 20:44:44.443 INFO  g - Using NIO transport
+2026-10-15 20:44:46.411 INFO  ax - The ping end time=2026-10-15 20:44:46:410, the ping processing time=[2007]ms
+2026-10-15 20:44:46.412 INFO  ax - Best api url [d-ja-usa-e-96-4-a.66proxymity88.net:10443] with time [895]
+2026-10-15 20:44:46.412 ERROR ApiServerManager - Cannot invoke "com.dukascopy.jforex.settings.system.SystemSettingsManager.getSystemSettings()" because "<local3>" is null
+java.lang.NullPointerException: Cannot invoke "com.dukascopy.jforex.settings.system.SystemSettingsManager.getSystemSettings()" because "<local3>" is null
+	at com.dukascopy.jforex.ping.ApiServerManager.b(L:233)
+	at com.dukascopy.api.impl.connect.AuthorizationClient.a(L:666)
+	at com.dukascopy.api.impl.connect.AuthorizationClient.a(L:497)
+	at com.dukascopy.api.impl.connect.TesterClientImpl.b(L:404)
+	at com.dukascopy.api.impl.connect.TesterClientImpl.connect(L:184)
+	at com.dukascopy.api.impl.connect.TesterClientImpl.connect(L:176)
+	at HeadlessRunner.main(HeadlessRunner.java:137)
+2026-10-15 20:44:46.419 INFO  t - WL info is unavailable. Use default App folder for Platform data:  /home/mchiuminatto/JForex
+2026-10-15 20:44:48.189 INFO  b - !!!:com.dukascopy.dds4.transport.client.netty.ClientConnector@1f489e08
+2026-10-15 20:44:48.190 INFO  ClientConnector - Authorize task in queue, server address [d-ja-usa-e-96-4-a.66proxymity88.net/107.21.38.173:10443], transport name [NettyTransportClient-0]
+2026-10-15 20:44:48.193 INFO  InstrumentManager - InstrumentManager created.
+HEADLESS_RUN name=MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_GAP_20261015_204440 args={strategy=MwBreakoutTrend, instrument=USDJPY, period=FIFTEEN_MINS, from=2015-01-02 00:00, to=2015-07-01 00:00, loading=ALL_TICKS, tickInterval=60000, deposit=100000, leverage=30, cache=/home/mchiuminatto/JForex4/.cache-headless, out=outputs/headless, tag=TREND_GAP} params={mode=TREND_GAP, minGap=0.53}
+2026-10-15 20:44:48.605 INFO  a - Loading first times for [USD/JPY]...
+2026-10-15 20:44:48.741 INFO  a - First times loaded {USD/JPY={Ticks=1052082000626, 1 Min=1052082000000, Hourly=1052082000000, Daily=508377600000}}
+2026-10-15 20:44:48.987 WARN  CurvesJsonProtocolHandler - Jetta responded with code=202 : error=null
+2026-10-15 20:44:48.988 ERROR CurvesJsonProtocolHandler - Failed to load chunk file from JETTA, https://jetta.dukascopy.com/v1/candles/day/USD-JPY/ASK/2015 returned: 
+java.util.concurrent.CompletionException: java.lang.IllegalStateException: Jetta responded with code=202: null
+	at com.dukascopy.charts.data.datacache.m.b(L:573)
+	at com.dukascopy.charts.data.datacache.m.apply(L:533)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalStateException: Jetta responded with code=202: null
+	... 8 more
+2026-10-15 20:44:48.988 INFO  CurvesJsonProtocolHandler - JETTA: Load failed 2015-01-01 00:00:00 chunk, USD/JPY, Daily. Let's try from CFG instead
+2026-10-15 20:44:48.989 INFO  CurvesJsonProtocolHandler - CFG lock aquired for USDJPY/2015/ASK_candles_day_1.bi5
+2026-10-15 20:44:49.696 ERROR CurvesJsonProtocolHandler - CFG: https://datafeed.66proxymity88.net/USDJPY/2015/ASK_candles_day_1.bi5 returned status code: 429, headers: java.net.http.HttpHeaders@572af826 { {:status=[429], content-length=[113], content-type=[application/json]} }
+2026-10-15 20:44:49.696 INFO  CurvesJsonProtocolHandler - CFG: loaded chunk USDJPY/2015/ASK_candles_day_1.bi5, lock released
+2026-10-15 20:44:49.697 ERROR CurvesDataLoader - One of chunk loading futures failed for USD/JPY, Daily, Ask
+java.util.concurrent.ExecutionException: java.util.concurrent.CompletionException: java.util.concurrent.CompletionException: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)
+	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2073)
+	at com.dukascopy.charts.data.datacache.CurvesDataLoader.a(L:582)
+	at com.dukascopy.charts.data.datacache.CurvesDataLoader.a(L:133)
+	at com.dukascopy.charts.data.datacache.bi.a(L:320)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at com.dukascopy.charts.data.datacache.bi.run(L:337)
+	at com.dukascopy.charts.data.datacache.u.a(L:884)
+	at com.dukascopy.jforex.agent.strategy.tester.ak.a(L:762)
+	at com.dukascopy.jforex.agent.strategy.tester.ak.a(L:710)
+	at com.dukascopy.jforex.agent.strategy.tester.x.run(L:247)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.util.concurrent.CompletionException: java.util.concurrent.CompletionException: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at com.dukascopy.charts.data.datacache.CurvesJsonProtocolHandler.b(L:1919)
+	at com.dukascopy.charts.data.datacache.CurvesDataLoader.a(L:1476)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:914)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+Caused by: java.util.concurrent.CompletionException: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at com.dukascopy.charts.data.datacache.CurvesJsonProtocolHandler.b(L:1917)
+	at com.dukascopy.charts.data.datacache.CurvesJsonProtocolHandler.a(L:397)
+	... 9 more
+Caused by: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at com.dukascopy.charts.data.datacache.k.a(L:278)
+	at com.dukascopy.charts.data.datacache.k.apply(L:269)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	... 4 more
+2026-10-15 20:44:49.714 WARN  CurvesJsonProtocolHandler - Jetta responded with code=202 : error=null
+2026-10-15 20:44:49.714 ERROR CurvesJsonProtocolHandler - Failed to load chunk file from JETTA, https://jetta.dukascopy.com/v1/candles/day/USD-JPY/ASK/2015 returned: 
+java.util.concurrent.CompletionException: java.lang.IllegalStateException: Jetta responded with code=202: null
+	at com.dukascopy.charts.data.datacache.m.b(L:573)
+	at com.dukascopy.charts.data.datacache.m.apply(L:533)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.IllegalStateException: Jetta responded with code=202: null
+	... 8 more
+2026-10-15 20:44:49.714 INFO  CurvesJsonProtocolHandler - JETTA: Load failed 2015-01-01 00:00:00 chunk, USD/JPY, Daily. Let's try from CFG instead
+2026-10-15 20:44:49.714 INFO  CurvesJsonProtocolHandler - CFG lock aquired for USDJPY/2015/ASK_candles_day_1.bi5
+2026-10-15 20:44:49.946 ERROR CurvesJsonProtocolHandler - CFG: https://datafeed.66proxymity88.net/USDJPY/2015/ASK_candles_day_1.bi5 returned status code: 429, headers: java.net.http.HttpHeaders@572af826 { {:status=[429], content-length=[113], content-type=[application/json]} }
+2026-10-15 20:44:49.946 INFO  CurvesJsonProtocolHandler - CFG: loaded chunk USDJPY/2015/ASK_candles_day_1.bi5, lock released
+2026-10-15 20:44:49.946 ERROR CurvesDataLoader - One of chunk loading futures failed for USD/JPY, Daily, Ask
+java.util.concurrent.ExecutionException: java.util.concurrent.CompletionException: java.util.concurrent.CompletionException: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)
+	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2073)
+	at com.dukascopy.charts.data.datacache.CurvesDataLoader.a(L:582)
+	at com.dukascopy.charts.data.datacache.CurvesDataLoader.a(L:133)
+	at com.dukascopy.charts.data.datacache.bi.a(L:320)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at com.dukascopy.charts.data.datacache.bi.run(L:337)
+	at com.dukascopy.charts.data.datacache.u.a(L:884)
+	at com.dukascopy.jforex.agent.strategy.tester.ak.a(L:762)
+	at com.dukascopy.jforex.agent.strategy.tester.ak.a(L:710)
+	at com.dukascopy.jforex.agent.strategy.tester.x.run(L:247)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.util.concurrent.CompletionException: java.util.concurrent.CompletionException: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at com.dukascopy.charts.data.datacache.CurvesJsonProtocolHandler.b(L:1919)
+	at com.dukascopy.charts.data.datacache.CurvesDataLoader.a(L:1476)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:614)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:914)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+Caused by: java.util.concurrent.CompletionException: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at com.dukascopy.charts.data.datacache.CurvesJsonProtocolHandler.b(L:1917)
+	at com.dukascopy.charts.data.datacache.CurvesJsonProtocolHandler.a(L:397)
+	... 9 more
+Caused by: java.lang.IllegalStateException: Server returned non OK http status code: 429
+	at com.dukascopy.charts.data.datacache.k.a(L:278)
+	at com.dukascopy.charts.data.datacache.k.apply(L:269)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	... 4 more
+2026-10-15 20:44:49.946 WARN  bu - Some or all of the requested data was not found, instrument [USD/JPY], period [Daily], side [Ask], chunk from [2015-01-01 00:00:00:000], chunk to [2015-12-31 00:00:00:000]
+RUN_HEADER strategy=MwBreakoutTrend instrument=USD/JPY period=15 Mins mode=TREND_GAP minGap=0.53 filter=WEEKENDS studyStartUtc=2014-01-01T00:00:00Z notionalUsd=100000.0 slippagePips=5.0
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.039, "extreme_t": 1417528800000, "confirm_t": 1417568400000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.437, "extreme_t": 1417569300000, "confirm_t": 1417582800000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.128, "extreme_t": 1417582800000, "confirm_t": 1417599900000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.981, "extreme_t": 1417684500000, "confirm_t": 1417700700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.657, "extreme_t": 1417700700000, "confirm_t": 1417701600000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.161, "extreme_t": 1417702500000, "confirm_t": 1417702500000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.755, "extreme_t": 1417703400000, "confirm_t": 1417705200000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.251, "extreme_t": 1417705200000, "confirm_t": 1417707000000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 1, "t": 1417707000000, "neckline": 119.755, "stop": 120.251, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 1, "t": 1417707900000, "neckline": 119.755, "stop": 120.251, "cause": "rejected_gap", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1417707900000, "id": 1, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 119.9084, "sma_slow": 119.91128, "gap": 0.0187999114997488, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.338, "extreme_t": 1417709700000, "confirm_t": 1417712400000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.843, "extreme_t": 1417992300000, "confirm_t": 1418020200000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.203, "extreme_t": 1418065200000, "confirm_t": 1418070600000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 2, "t": 1418070600000, "neckline": 121.843, "stop": 120.203, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.002, "extreme_t": 1418085900000, "confirm_t": 1418096700000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 2, "t": 1418096700000, "neckline": 121.843, "stop": 120.203, "cause": "new_tp", "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 3, "t": 1418096700000, "neckline": 120.203, "stop": 121.002, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 3, "t": 1418098500000, "neckline": 120.203, "stop": 121.002, "cause": "rejected_trend", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1418098500000, "id": 3, "setup": "HS", "dir": -1, "outcome": "rejected_trend", "sma_fast": 120.71840000000002, "sma_slow": 120.67715999999999, "gap": 0.3132172335438038, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.534, "extreme_t": 1418112000000, "confirm_t": 1418118300000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.121, "extreme_t": 1418119200000, "confirm_t": 1418130900000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.943, "extreme_t": 1418139000000, "confirm_t": 1418139900000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.915, "extreme_t": 1418176800000, "confirm_t": 1418184900000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.682, "extreme_t": 1418186700000, "confirm_t": 1418199300000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 4, "t": 1418199300000, "neckline": 119.915, "stop": 118.682, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.455, "extreme_t": 1418200200000, "confirm_t": 1418223600000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 4, "t": 1418223600000, "neckline": 119.915, "stop": 118.682, "cause": "stop_close", "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.439, "extreme_t": 1418256000000, "confirm_t": 1418260500000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.886, "extreme_t": 1418290200000, "confirm_t": 1418300100000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.252, "extreme_t": 1418301000000, "confirm_t": 1418307300000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 5, "t": 1418307300000, "neckline": 118.886, "stop": 118.252, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 5, "t": 1418307300000, "neckline": 118.886, "stop": 118.252, "cause": "before_study", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1418307300000, "id": 5, "setup": "IHS", "dir": 1, "outcome": "before_study", "sma_fast": 118.58374999999998, "sma_slow": 118.32063999999995, "gap": 1.3558296185705823, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.555, "extreme_t": 1418322600000, "confirm_t": 1418332500000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.05, "extreme_t": 1418375700000, "confirm_t": 1418393700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.084, "extreme_t": 1418396400000, "confirm_t": 1418399100000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 6, "t": 1418399100000, "neckline": 118.05, "stop": 119.084, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.203, "extreme_t": 1418402700000, "confirm_t": 1418413500000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 6, "t": 1418413500000, "neckline": 118.05, "stop": 119.084, "cause": "new_tp", "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 7, "t": 1418413500000, "neckline": 119.084, "stop": 118.203, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 8, "t": 1418413500000, "neckline": 119.084, "stop": 118.203, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.829, "extreme_t": 1418420700000, "confirm_t": 1418596200000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 7, "t": 1418596200000, "neckline": 119.084, "stop": 118.203, "cause": "new_tp", "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 8, "t": 1418596200000, "neckline": 119.084, "stop": 118.203, "cause": "new_tp", "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 9, "t": 1418596200000, "neckline": 118.203, "stop": 118.829, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 9, "t": 1418598000000, "neckline": 118.203, "stop": 118.829, "cause": "rejected_trend", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1418598000000, "id": 9, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 118.57870000000003, "sma_slow": 118.51890000000002, "gap": 0.32103702516064286, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.775, "extreme_t": 1418599800000, "confirm_t": 1418603400000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.058, "extreme_t": 1418607900000, "confirm_t": 1418624100000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.136, "extreme_t": 1418627700000, "confirm_t": 1418643000000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 10, "t": 1418643000000, "neckline": 119.058, "stop": 118.136, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.975, "extreme_t": 1418647500000, "confirm_t": 1418656500000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 10, "t": 1418656500000, "neckline": 119.058, "stop": 118.136, "cause": "new_tp", "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 11, "t": 1418656500000, "neckline": 118.136, "stop": 118.975, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 12, "t": 1418656500000, "neckline": 118.136, "stop": 118.975, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 12, "t": 1418660100000, "neckline": 118.136, "stop": 118.975, "cause": "not_taken", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1418660100000, "id": 12, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 118.6066, "sma_slow": 118.55792, "gap": 0.25112968313789236, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 11, "t": 1418660100000, "neckline": 118.136, "stop": 118.975, "cause": "rejected_trend", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1418660100000, "id": 11, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 118.6066, "sma_slow": 118.55792, "gap": 0.25112968313789236, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.227, "extreme_t": 1418721300000, "confirm_t": 1418726700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 116.838, "extreme_t": 1418726700000, "confirm_t": 1418729400000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 115.567, "extreme_t": 1418731200000, "confirm_t": 1418733000000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.759, "extreme_t": 1418747400000, "confirm_t": 1418762700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.241, "extreme_t": 1418766300000, "confirm_t": 1418795100000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 13, "t": 1418795100000, "neckline": 117.759, "stop": 116.241, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 13, "t": 1418844600000, "neckline": 117.759, "stop": 116.241, "cause": "before_study", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1418844600000, "id": 13, "setup": "IHS", "dir": 1, "outcome": "before_study", "sma_fast": 117.50619999999996, "sma_slow": 117.30537999999999, "gap": 0.7028123610422384, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.502, "extreme_t": 1418987700000, "confirm_t": 1418995800000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.837, "extreme_t": 1418996700000, "confirm_t": 1419000300000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.798, "extreme_t": 1419345900000, "confirm_t": 1419347700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.552, "extreme_t": 1419354900000, "confirm_t": 1419366600000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.826, "extreme_t": 1419366600000, "confirm_t": 1419381000000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 14, "t": 1419381000000, "neckline": 120.552, "stop": 120.826, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 14, "t": 1419381900000, "neckline": 120.552, "stop": 120.826, "cause": "rejected_trend", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1419381900000, "id": 14, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 120.70309999999999, "sma_slow": 120.64602000000002, "gap": 0.8193581192432098, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.995, "extreme_t": 1419493500000, "confirm_t": 1419545700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.42, "extreme_t": 1419552000000, "confirm_t": 1419553800000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 15, "t": 1419553800000, "neckline": 119.995, "stop": 120.42, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.152, "extreme_t": 1419568200000, "confirm_t": 1419580800000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 15, "t": 1419580800000, "neckline": 119.995, "stop": 120.42, "cause": "new_tp", "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 16, "t": 1419580800000, "neckline": 120.42, "stop": 120.152, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 16, "t": 1419604200000, "neckline": 120.42, "stop": 120.152, "cause": "before_study", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1419604200000, "id": 16, "setup": "IHS", "dir": 1, "outcome": "before_study", "sma_fast": 120.32824999999998, "sma_slow": 120.27726000000003, "gap": 1.2443066307040396, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.603, "extreme_t": 1419814800000, "confirm_t": 1419821100000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.173, "extreme_t": 1419829200000, "confirm_t": 1419833700000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.734, "extreme_t": 1419881400000, "confirm_t": 1419900300000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.183, "extreme_t": 1419926400000, "confirm_t": 1419927300000, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.835, "extreme_t": 1419934500000, "confirm_t": 1419939900000, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 17, "t": 1419939900000, "neckline": 119.183, "stop": 119.835, "replay": true}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 17, "t": 1419950700000, "neckline": 119.183, "stop": 119.835, "cause": "before_study", "replay": true}
+
+MW_EVENT {"ev": "breakout", "t": 1419950700000, "id": 17, "setup": "HS", "dir": -1, "outcome": "before_study", "sma_fast": 119.52785000000002, "sma_slow": 119.88663999999997, "gap": 2.3534830280901633, "replay": true}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.863, "extreme_t": 1419951600000, "confirm_t": 1419954300000, "replay": true}
+
+WARMUP_DONE candles=2100 first_replay_t=1417438800000 first_live_t=1420156800000 turning_points=5
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.741, "extreme_t": 1420209000000, "confirm_t": 1420210800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.805, "extreme_t": 1420215300000, "confirm_t": 1420217100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 18, "t": 1420217100000, "neckline": 120.741, "stop": 119.805, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.6, "extreme_t": 1420408800000, "confirm_t": 1420416000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 18, "t": 1420416000000, "neckline": 120.741, "stop": 119.805, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 19, "t": 1420416000000, "neckline": 119.805, "stop": 120.6, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 20, "t": 1420416000000, "neckline": 119.805, "stop": 120.6, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.982, "extreme_t": 1420418700000, "confirm_t": 1420421400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 19, "t": 1420421400000, "neckline": 119.805, "stop": 120.6, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 20, "t": 1420421400000, "neckline": 119.805, "stop": 120.6, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 21, "t": 1420421400000, "neckline": 120.6, "stop": 119.982, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.645, "extreme_t": 1420430400000, "confirm_t": 1420450200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 21, "t": 1420450200000, "neckline": 120.6, "stop": 119.982, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 22, "t": 1420450200000, "neckline": 119.982, "stop": 120.645, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DT", "id": 22, "t": 1420463700000, "neckline": 119.982, "stop": 120.645, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420463700000, "id": 22, "setup": "DT", "dir": -1, "outcome": "taken", "sma_fast": 120.24994999999998, "sma_slow": 120.3505, "gap": 0.8528607539989549, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_1", "dir": -1, "entry_t": 1420464600000, "entry_fill": 119.894, "exit_t": 1420518600000, "exit_fill": 119.146, "exit_reason": "time", "units": 100000, "gross": 0.006258387227524025, "commission_usd": 3.6, "pnl_usd": 617.95, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_1", "setup": "DT", "dir": -1, "signal_t": 1420463700000, "entry_t": 1420464600000, "entry_fill": 119.895, "stop": 120.645, "exit_t": 1420518600000, "exit_fill": 119.144, "exit_reason": "time", "gross": 0.006283514162525483, "gap": 0.8528607539989549, "sma_fast": 120.24994999999998, "sma_slow": 120.3505, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.654, "extreme_t": 1420526700000, "confirm_t": 1420530300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.237, "extreme_t": 1420531200000, "confirm_t": 1420538400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 23, "t": 1420538400000, "neckline": 118.654, "stop": 119.237, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.712, "extreme_t": 1420536600000, "confirm_t": 1420544700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 23, "t": 1420544700000, "neckline": 118.654, "stop": 119.237, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 24, "t": 1420544700000, "neckline": 119.237, "stop": 118.712, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 25, "t": 1420544700000, "neckline": 119.237, "stop": 118.712, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 25, "t": 1420544700000, "neckline": 119.237, "stop": 118.712, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420544700000, "id": 25, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 118.99144999999999, "sma_slow": 119.13015999999999, "gap": 0.9295179887838155, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 24, "t": 1420544700000, "neckline": 119.237, "stop": 118.712, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420544700000, "id": 24, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 118.99144999999999, "sma_slow": 119.13015999999999, "gap": 0.9295179887838155, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.391, "extreme_t": 1420545600000, "confirm_t": 1420554600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 26, "t": 1420554600000, "neckline": 118.712, "stop": 119.391, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 26, "t": 1420559100000, "neckline": 118.712, "stop": 119.391, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420559100000, "id": 26, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 119.03365, "sma_slow": 119.02064000000001, "gap": 0.0748703778969093, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.05, "extreme_t": 1420564500000, "confirm_t": 1420572600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.648, "extreme_t": 1420642800000, "confirm_t": 1420659000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.847, "extreme_t": 1420659900000, "confirm_t": 1420668900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 27, "t": 1420668900000, "neckline": 119.648, "stop": 118.847, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 27, "t": 1420681500000, "neckline": 119.648, "stop": 118.847, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420681500000, "id": 27, "setup": "IHS", "dir": 1, "outcome": "rejected_trend", "sma_fast": 119.3282, "sma_slow": 119.33771999999998, "gap": 0.08085252026744198, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.963, "extreme_t": 1420701300000, "confirm_t": 1420723800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.383, "extreme_t": 1420725600000, "confirm_t": 1420748100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.875, "extreme_t": 1420759800000, "confirm_t": 1420765200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 28, "t": 1420765200000, "neckline": 119.383, "stop": 119.875, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 29, "t": 1420765200000, "neckline": 119.383, "stop": 119.875, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 29, "t": 1420776000000, "neckline": 119.383, "stop": 119.875, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420776000000, "id": 29, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 119.63214999999998, "sma_slow": 119.64214000000001, "gap": 0.10369234515490093, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 28, "t": 1420776000000, "neckline": 119.383, "stop": 119.875, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1420776000000, "id": 28, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 119.63214999999998, "sma_slow": 119.64214000000001, "gap": 0.10369234515490093, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.797, "extreme_t": 1420810200000, "confirm_t": 1420810200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.769, "extreme_t": 1420811100000, "confirm_t": 1420814700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.1, "extreme_t": 1421039700000, "confirm_t": 1421050500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.318, "extreme_t": 1421057700000, "confirm_t": 1421073000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.736, "extreme_t": 1421111700000, "confirm_t": 1421123400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.849, "extreme_t": 1421128800000, "confirm_t": 1421135100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.538, "extreme_t": 1421226000000, "confirm_t": 1421228700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.167, "extreme_t": 1421229600000, "confirm_t": 1421242200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.072, "extreme_t": 1421243100000, "confirm_t": 1421246700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.942, "extreme_t": 1421302500000, "confirm_t": 1421314200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.24, "extreme_t": 1421326800000, "confirm_t": 1421328600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 30, "t": 1421328600000, "neckline": 117.942, "stop": 116.24, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.248, "extreme_t": 1421331300000, "confirm_t": 1421343000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 30, "t": 1421343000000, "neckline": 117.942, "stop": 116.24, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 31, "t": 1421343000000, "neckline": 116.24, "stop": 117.248, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 31, "t": 1421356500000, "neckline": 116.24, "stop": 117.248, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421356500000, "id": 31, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 116.56275000000001, "sma_slow": 116.74002000000004, "gap": 1.0049956198588863, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 115.853, "extreme_t": 1421376300000, "confirm_t": 1421388000000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_2", "dir": -1, "entry_t": 1421357400000, "entry_fill": 116.198, "exit_t": 1421388900000, "exit_fill": 116.569, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0031877397927145253, "commission_usd": 3.6, "pnl_usd": -328.04, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_2", "setup": "HS", "dir": -1, "signal_t": 1421356500000, "entry_t": 1421357400000, "entry_fill": 116.199, "stop": 117.248, "exit_t": 1421388900000, "exit_fill": 116.565, "exit_reason": "opposite_tp", "gross": -0.00314481880051416, "gap": 1.0049956198588863, "sma_fast": 116.56275000000001, "sma_slow": 116.74002000000004, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.762, "extreme_t": 1421424000000, "confirm_t": 1421630100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.921, "extreme_t": 1421637300000, "confirm_t": 1421676000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 32, "t": 1421676000000, "neckline": 117.762, "stop": 116.921, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 32, "t": 1421712000000, "neckline": 117.762, "stop": 116.921, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421712000000, "id": 32, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 117.66384999999995, "sma_slow": 117.55099999999999, "gap": 1.310692248330673, "replay": false}
+
+PROGRESS 10% Running, Mon 2015.01.20 00:30 Eq: 100,287.12 UoL: 3.32%
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.529, "extreme_t": 1421735400000, "confirm_t": 1421741700000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_3", "dir": 1, "entry_t": 1421712900000, "entry_fill": 117.789, "exit_t": 1421742600000, "exit_fill": 118.232, "exit_reason": "opposite_tp", "units": 100000, "gross": 0.003753907662648597, "commission_usd": 3.6, "pnl_usd": 374.3, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_3", "setup": "IHS", "dir": 1, "signal_t": 1421712000000, "entry_t": 1421712900000, "entry_fill": 117.788, "stop": 116.921, "exit_t": 1421742600000, "exit_fill": 118.232, "exit_reason": "opposite_tp", "gross": 0.003762397455794898, "gap": 1.310692248330673, "sma_fast": 117.66384999999995, "sma_slow": 117.55099999999999, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.982, "extreme_t": 1421743500000, "confirm_t": 1421748000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.77, "extreme_t": 1421756100000, "confirm_t": 1421764200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.25, "extreme_t": 1421769600000, "confirm_t": 1421774100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.867, "extreme_t": 1421782200000, "confirm_t": 1421802000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 33, "t": 1421802000000, "neckline": 118.25, "stop": 118.867, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DT", "id": 33, "t": 1421810100000, "neckline": 118.25, "stop": 118.867, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421810100000, "id": 33, "setup": "DT", "dir": -1, "outcome": "taken", "sma_fast": 118.52060000000002, "sma_slow": 118.60291999999998, "gap": 0.5693354754331958, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.295, "extreme_t": 1421822700000, "confirm_t": 1421829000000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_4", "dir": -1, "entry_t": 1421811000000, "entry_fill": 117.915, "exit_t": 1421829900000, "exit_fill": 117.757, "exit_reason": "opposite_tp", "units": 100000, "gross": 0.0013408468012488057, "commission_usd": 3.6, "pnl_usd": 134.04, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_4", "setup": "DT", "dir": -1, "signal_t": 1421810100000, "entry_t": 1421811000000, "entry_fill": 117.917, "stop": 118.867, "exit_t": 1421829900000, "exit_fill": 117.757, "exit_reason": "opposite_tp", "gross": 0.0013578080278850585, "gap": 0.5693354754331958, "sma_fast": 118.52060000000002, "sma_slow": 118.60291999999998, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.913, "extreme_t": 1421830800000, "confirm_t": 1421842500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 34, "t": 1421842500000, "neckline": 117.295, "stop": 117.913, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 34, "t": 1421847900000, "neckline": 117.295, "stop": 117.913, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421847900000, "id": 34, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 117.5944, "sma_slow": 117.77248000000004, "gap": 1.2656723389047881, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.183, "extreme_t": 1421851500000, "confirm_t": 1421855100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 35, "t": 1421855100000, "neckline": 117.913, "stop": 117.183, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_5", "dir": -1, "entry_t": 1421848800000, "entry_fill": 117.265, "exit_t": 1421856000000, "exit_fill": 117.749, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.004118909377922224, "commission_usd": 3.6, "pnl_usd": -411.47, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_5", "setup": "HS", "dir": -1, "signal_t": 1421847900000, "entry_t": 1421848800000, "entry_fill": 117.266, "stop": 117.913, "exit_t": 1421856000000, "exit_fill": 117.75, "exit_reason": "opposite_tp", "gross": -0.004118874325661738, "gap": 1.2656723389047881, "sma_fast": 117.5944, "sma_slow": 117.77248000000004, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 35, "t": 1421859600000, "neckline": 117.913, "stop": 117.183, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421859600000, "id": 35, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 117.53180000000002, "sma_slow": 117.63212000000001, "gap": 0.5786487340037757, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.337, "extreme_t": 1421897400000, "confirm_t": 1421917200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.448, "extreme_t": 1421930700000, "confirm_t": 1421935200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 36, "t": 1421935200000, "neckline": 118.337, "stop": 117.448, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.097, "extreme_t": 1421933400000, "confirm_t": 1421937000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 36, "t": 1421937000000, "neckline": 118.337, "stop": 117.448, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 37, "t": 1421937000000, "neckline": 117.448, "stop": 118.097, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 37, "t": 1421937000000, "neckline": 117.448, "stop": 118.097, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421937000000, "id": 37, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 117.68409999999999, "sma_slow": 117.93226, "gap": 1.222734345856983, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.249, "extreme_t": 1421937000000, "confirm_t": 1421941500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 38, "t": 1421941500000, "neckline": 118.097, "stop": 117.249, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_6", "dir": -1, "entry_t": 1421937900000, "entry_fill": 117.407, "exit_t": 1421942400000, "exit_fill": 117.938, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.004512531824002543, "commission_usd": 3.6, "pnl_usd": -450.71, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_6", "setup": "HS", "dir": -1, "signal_t": 1421937000000, "entry_t": 1421937900000, "entry_fill": 117.407, "stop": 118.097, "exit_t": 1421942400000, "exit_fill": 117.944, "exit_reason": "opposite_tp", "gross": -0.004563404718087653, "gap": 1.222734345856983, "sma_fast": 117.68409999999999, "sma_slow": 117.93226, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 38, "t": 1421948700000, "neckline": 118.097, "stop": 117.249, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1421948700000, "id": 38, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 117.78535, "sma_slow": 117.84243999999997, "gap": 0.3126279743165563, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.815, "extreme_t": 1421969400000, "confirm_t": 1421979300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.263, "extreme_t": 1422229500000, "confirm_t": 1422230400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 39, "t": 1422230400000, "neckline": 118.815, "stop": 117.263, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 39, "t": 1422283500000, "neckline": 118.815, "stop": 117.263, "cause": "expiry", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.659, "extreme_t": 1422318600000, "confirm_t": 1422325800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 40, "t": 1422325800000, "neckline": 117.263, "stop": 118.659, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 41, "t": 1422325800000, "neckline": 117.263, "stop": 118.659, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.855, "extreme_t": 1422342000000, "confirm_t": 1422351000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 40, "t": 1422351000000, "neckline": 117.263, "stop": 118.659, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 41, "t": 1422351000000, "neckline": 117.263, "stop": 118.659, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.245, "extreme_t": 1422351900000, "confirm_t": 1422362700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.338, "extreme_t": 1422368100000, "confirm_t": 1422378000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.261, "extreme_t": 1422408600000, "confirm_t": 1422434700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.251, "extreme_t": 1422477900000, "confirm_t": 1422489600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.094, "extreme_t": 1422497700000, "confirm_t": 1422509400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 42, "t": 1422509400000, "neckline": 117.251, "stop": 118.094, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.584, "extreme_t": 1422511200000, "confirm_t": 1422531900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 42, "t": 1422531900000, "neckline": 117.251, "stop": 118.094, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 43, "t": 1422531900000, "neckline": 118.094, "stop": 117.584, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 43, "t": 1422532800000, "neckline": 118.094, "stop": 117.584, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1422532800000, "id": 43, "setup": "IHS", "dir": 1, "outcome": "rejected_gap", "sma_fast": 117.83355000000002, "sma_slow": 117.81298000000002, "gap": 0.177743641151765, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.489, "extreme_t": 1422557100000, "confirm_t": 1422581400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.299, "extreme_t": 1422633600000, "confirm_t": 1422645300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.659, "extreme_t": 1422646200000, "confirm_t": 1422828000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 44, "t": 1422828000000, "neckline": 117.299, "stop": 117.659, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 44, "t": 1422828000000, "neckline": 117.299, "stop": 117.659, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1422828000000, "id": 44, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 117.44660000000002, "sma_slow": 117.53291999999996, "gap": 0.6180521113992821, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.93, "extreme_t": 1422828000000, "confirm_t": 1422835200000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_7", "dir": -1, "entry_t": 1422828900000, "entry_fill": 117.079, "exit_t": 1422836100000, "exit_fill": 117.292, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0018176315213244657, "commission_usd": 3.6, "pnl_usd": -181.78, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_7", "setup": "HS", "dir": -1, "signal_t": 1422828000000, "entry_t": 1422828900000, "entry_fill": 117.082, "stop": 117.659, "exit_t": 1422836100000, "exit_fill": 117.293, "exit_reason": "opposite_tp", "gross": -0.0018005338197658609, "gap": 0.6180521113992821, "sma_fast": 117.44660000000002, "sma_slow": 117.53291999999996, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.878, "extreme_t": 1422846000000, "confirm_t": 1422889200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.117, "extreme_t": 1422902700000, "confirm_t": 1422911700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 45, "t": 1422911700000, "neckline": 117.878, "stop": 117.117, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.704, "extreme_t": 1422917100000, "confirm_t": 1422924300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 45, "t": 1422924300000, "neckline": 117.878, "stop": 117.117, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 46, "t": 1422924300000, "neckline": 117.117, "stop": 117.704, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 47, "t": 1422924300000, "neckline": 117.117, "stop": 117.704, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 47, "t": 1422936900000, "neckline": 117.117, "stop": 117.704, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1422936900000, "id": 47, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 117.3105, "sma_slow": 117.36837999999996, "gap": 0.5443556187538081, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DT", "id": 46, "t": 1422936900000, "neckline": 117.117, "stop": 117.704, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1422936900000, "id": 46, "setup": "DT", "dir": -1, "outcome": "taken", "sma_fast": 117.3105, "sma_slow": 117.36837999999996, "gap": 0.5443556187538081, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 116.876, "extreme_t": 1422937800000, "confirm_t": 1422946800000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_8", "dir": -1, "entry_t": 1422937800000, "entry_fill": 117.1, "exit_t": 1422947700000, "exit_fill": 117.276, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0015018605410274187, "commission_usd": 3.6, "pnl_usd": -150.23, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_8", "setup": "DT", "dir": -1, "signal_t": 1422936900000, "entry_t": 1422937800000, "entry_fill": 117.098, "stop": 117.704, "exit_t": 1422947700000, "exit_fill": 117.276, "exit_reason": "opposite_tp", "gross": -0.0015189401061819143, "gap": 0.5443556187538081, "sma_fast": 117.3105, "sma_slow": 117.36837999999996, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.743, "extreme_t": 1422971100000, "confirm_t": 1422984600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.211, "extreme_t": 1422988200000, "confirm_t": 1422992700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 48, "t": 1422992700000, "neckline": 117.743, "stop": 117.211, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 48, "t": 1423009800000, "neckline": 117.743, "stop": 117.211, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1423009800000, "id": 48, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 117.58705, "sma_slow": 117.52289999999998, "gap": 0.6265044251704525, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.998, "extreme_t": 1423015200000, "confirm_t": 1423029600000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_9", "dir": 1, "entry_t": 1423010700000, "entry_fill": 117.809, "exit_t": 1423030500000, "exit_fill": 117.641, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0014270548185244558, "commission_usd": 3.6, "pnl_usd": -142.95, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_9", "setup": "IHS", "dir": 1, "signal_t": 1423009800000, "entry_t": 1423010700000, "entry_fill": 117.809, "stop": 117.211, "exit_t": 1423030500000, "exit_fill": 117.641, "exit_reason": "opposite_tp", "gross": -0.0014270548185244558, "gap": 0.6265044251704525, "sma_fast": 117.58705, "sma_slow": 117.52289999999998, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.238, "extreme_t": 1423043100000, "confirm_t": 1423056600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.667, "extreme_t": 1423066500000, "confirm_t": 1423076400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 49, "t": 1423076400000, "neckline": 117.238, "stop": 117.667, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 49, "t": 1423083600000, "neckline": 117.238, "stop": 117.667, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1423083600000, "id": 49, "setup": "HS", "dir": -1, "outcome": "rejected_gap", "sma_fast": 117.4218, "sma_slow": 117.43690000000002, "gap": 0.15013651945028986, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.021, "extreme_t": 1423102500000, "confirm_t": 1423107900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.437, "extreme_t": 1423107900000, "confirm_t": 1423117800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.078, "extreme_t": 1423118700000, "confirm_t": 1423132200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 50, "t": 1423132200000, "neckline": 117.437, "stop": 117.078, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 51, "t": 1423132200000, "neckline": 117.437, "stop": 117.078, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 51, "t": 1423142100000, "neckline": 117.437, "stop": 117.078, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1423142100000, "id": 51, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 117.3552, "sma_slow": 117.27916, "gap": 0.916226513765377, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 50, "t": 1423142100000, "neckline": 117.437, "stop": 117.078, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1423142100000, "id": 50, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 117.3552, "sma_slow": 117.27916, "gap": 0.916226513765377, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 117.596, "extreme_t": 1423160100000, "confirm_t": 1423192500000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_10", "dir": 1, "entry_t": 1423143000000, "entry_fill": 117.515, "exit_t": 1423193400000, "exit_fill": 117.308, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.001763030483536611, "commission_usd": 3.6, "pnl_usd": -169.81, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_10", "setup": "DB", "dir": 1, "signal_t": 1423142100000, "entry_t": 1423143000000, "entry_fill": 117.518, "stop": 117.078, "exit_t": 1423193400000, "exit_fill": 117.305, "exit_reason": "opposite_tp", "gross": -0.0018141328440282132, "gap": 0.916226513765377, "sma_fast": 117.3552, "sma_slow": 117.27916, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 117.172, "extreme_t": 1423228500000, "confirm_t": 1423229400000, "replay": false}
+
+PROGRESS 20% Running, Fri 2015.02.07 00:30 Eq: 99,255.32 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.221, "extreme_t": 1423245600000, "confirm_t": 1423475100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.332, "extreme_t": 1423511100000, "confirm_t": 1423513800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.619, "extreme_t": 1423578600000, "confirm_t": 1423582200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.217, "extreme_t": 1423583100000, "confirm_t": 1423617300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.444, "extreme_t": 1423670400000, "confirm_t": 1423679400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.143, "extreme_t": 1423680300000, "confirm_t": 1423690200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.476, "extreme_t": 1423691100000, "confirm_t": 1423699200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 52, "t": 1423699200000, "neckline": 120.143, "stop": 120.476, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 52, "t": 1423701000000, "neckline": 120.143, "stop": 120.476, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1423701000000, "id": 52, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 120.28990000000002, "sma_slow": 120.20244000000004, "gap": 0.8492840813112711, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.982, "extreme_t": 1423706400000, "confirm_t": 1423710000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.373, "extreme_t": 1423724400000, "confirm_t": 1423728900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 53, "t": 1423728900000, "neckline": 119.982, "stop": 120.373, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 53, "t": 1423728900000, "neckline": 119.982, "stop": 120.373, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1423728900000, "id": 53, "setup": "HS", "dir": -1, "outcome": "rejected_gap", "sma_fast": 120.20755, "sma_slow": 120.22337999999998, "gap": 0.1035679287936228, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.734, "extreme_t": 1423729800000, "confirm_t": 1423729800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.88, "extreme_t": 1423739700000, "confirm_t": 1423751400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.41, "extreme_t": 1423800900000, "confirm_t": 1423828800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 54, "t": 1423828800000, "neckline": 119.88, "stop": 118.41, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.198, "extreme_t": 1423828800000, "confirm_t": 1423839600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 54, "t": 1423839600000, "neckline": 119.88, "stop": 118.41, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.277, "extreme_t": 1424108700000, "confirm_t": 1424115900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.535, "extreme_t": 1424129400000, "confirm_t": 1424132100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.235, "extreme_t": 1424132100000, "confirm_t": 1424137500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 55, "t": 1424137500000, "neckline": 118.535, "stop": 118.235, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 55, "t": 1424144700000, "neckline": 118.535, "stop": 118.235, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424144700000, "id": 55, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 118.40269999999998, "sma_slow": 118.42414, "gap": 0.27268060505422165, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 118.924, "extreme_t": 1424170800000, "confirm_t": 1424179800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.671, "extreme_t": 1424179800000, "confirm_t": 1424184300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 56, "t": 1424184300000, "neckline": 118.924, "stop": 118.671, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 56, "t": 1424185200000, "neckline": 118.924, "stop": 118.671, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424185200000, "id": 56, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 118.81795000000002, "sma_slow": 118.66338000000002, "gap": 1.7940016343537935, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.415, "extreme_t": 1424196900000, "confirm_t": 1424226600000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_11", "dir": 1, "entry_t": 1424186100000, "entry_fill": 118.972, "exit_t": 1424227500000, "exit_fill": 119.161, "exit_reason": "opposite_tp", "units": 100000, "gross": 0.0015873485798683653, "commission_usd": 3.6, "pnl_usd": 165.15, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_11", "setup": "IHS", "dir": 1, "signal_t": 1424185200000, "entry_t": 1424186100000, "entry_fill": 118.972, "stop": 118.671, "exit_t": 1424227500000, "exit_fill": 119.161, "exit_reason": "opposite_tp", "gross": 0.0015873485798683653, "gap": 1.7940016343537935, "sma_fast": 118.81795000000002, "sma_slow": 118.66338000000002, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.878, "extreme_t": 1424227500000, "confirm_t": 1424227500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.352, "extreme_t": 1424241000000, "confirm_t": 1424246400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 57, "t": 1424246400000, "neckline": 118.878, "stop": 119.352, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 58, "t": 1424246400000, "neckline": 118.878, "stop": 119.352, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.048, "extreme_t": 1424243700000, "confirm_t": 1424260800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 57, "t": 1424260800000, "neckline": 118.878, "stop": 119.352, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 58, "t": 1424260800000, "neckline": 118.878, "stop": 119.352, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.415, "extreme_t": 1424260800000, "confirm_t": 1424286000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 59, "t": 1424286000000, "neckline": 119.048, "stop": 119.415, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 59, "t": 1424286000000, "neckline": 119.048, "stop": 119.415, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424286000000, "id": 59, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 119.20345, "sma_slow": 119.20906000000005, "gap": 0.05271790989491293, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.431, "extreme_t": 1424311200000, "confirm_t": 1424339100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.178, "extreme_t": 1424353500000, "confirm_t": 1424418300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 60, "t": 1424418300000, "neckline": 118.431, "stop": 119.178, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 60, "t": 1424442600000, "neckline": 118.431, "stop": 119.178, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424442600000, "id": 60, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 118.61375000000001, "sma_slow": 118.75302000000002, "gap": 1.5653262519514688, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.301, "extreme_t": 1424443500000, "confirm_t": 1424446200000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_12", "dir": -1, "entry_t": 1424443500000, "entry_fill": 118.405, "exit_t": 1424447100000, "exit_fill": 118.658, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.002134454520979315, "commission_usd": 3.6, "pnl_usd": -213.44, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_12", "setup": "HS", "dir": -1, "signal_t": 1424442600000, "entry_t": 1424443500000, "entry_fill": 118.405, "stop": 119.178, "exit_t": 1424447100000, "exit_fill": 118.659, "exit_reason": "opposite_tp", "gross": -0.002142882067257164, "gap": 1.5653262519514688, "sma_fast": 118.61375000000001, "sma_slow": 118.75302000000002, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.188, "extreme_t": 1424463300000, "confirm_t": 1424666700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.881, "extreme_t": 1424667600000, "confirm_t": 1424676600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 61, "t": 1424676600000, "neckline": 119.188, "stop": 118.881, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 61, "t": 1424676600000, "neckline": 119.188, "stop": 118.881, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424676600000, "id": 61, "setup": "IHS", "dir": 1, "outcome": "rejected_trend", "sma_fast": 118.99569999999999, "sma_slow": 119.03838, "gap": 0.6138842392659428, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.352, "extreme_t": 1424681100000, "confirm_t": 1424691000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.738, "extreme_t": 1424727000000, "confirm_t": 1424742300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.838, "extreme_t": 1424790000000, "confirm_t": 1424790000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.061, "extreme_t": 1424790900000, "confirm_t": 1424790900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 62, "t": 1424790900000, "neckline": 119.838, "stop": 119.061, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.34, "extreme_t": 1424791800000, "confirm_t": 1424795400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 62, "t": 1424795400000, "neckline": 119.838, "stop": 119.061, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 63, "t": 1424795400000, "neckline": 119.061, "stop": 119.34, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 63, "t": 1424797200000, "neckline": 119.061, "stop": 119.34, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424797200000, "id": 63, "setup": "HS", "dir": -1, "outcome": "rejected_trend", "sma_fast": 119.37854999999999, "sma_slow": 119.34838000000002, "gap": 0.2159663168602696, "replay": false}
+
+PROGRESS 30% Running, Tue 2015.02.25 00:30 Eq: 99,199.67 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.625, "extreme_t": 1424829600000, "confirm_t": 1424869200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.09, "extreme_t": 1424911500000, "confirm_t": 1424936700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.679, "extreme_t": 1424937600000, "confirm_t": 1424953800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 64, "t": 1424953800000, "neckline": 119.09, "stop": 118.679, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 65, "t": 1424953800000, "neckline": 119.09, "stop": 118.679, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 65, "t": 1424958300000, "neckline": 119.09, "stop": 118.679, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424958300000, "id": 65, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 118.82075000000002, "sma_slow": 118.8837, "gap": 0.7342007879200628, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 64, "t": 1424958300000, "neckline": 119.09, "stop": 118.679, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1424958300000, "id": 64, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 118.82075000000002, "sma_slow": 118.8837, "gap": 0.7342007879200628, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.503, "extreme_t": 1424982600000, "confirm_t": 1424996100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.114, "extreme_t": 1425012300000, "confirm_t": 1425024000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.798, "extreme_t": 1425056400000, "confirm_t": 1425073500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.52, "extreme_t": 1425073500000, "confirm_t": 1425251700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.965, "extreme_t": 1425285900000, "confirm_t": 1425294900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.663, "extreme_t": 1425299400000, "confirm_t": 1425308400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.264, "extreme_t": 1425339900000, "confirm_t": 1425344400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.566, "extreme_t": 1425362400000, "confirm_t": 1425378600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.909, "extreme_t": 1425383100000, "confirm_t": 1425393000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 66, "t": 1425393000000, "neckline": 119.566, "stop": 119.909, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 66, "t": 1425393900000, "neckline": 119.566, "stop": 119.909, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1425393900000, "id": 66, "setup": "HS", "dir": -1, "outcome": "rejected_trend", "sma_fast": 119.76684999999998, "sma_slow": 119.73073999999998, "gap": 0.44273730695195984, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.379, "extreme_t": 1425402000000, "confirm_t": 1425410100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.824, "extreme_t": 1425451500000, "confirm_t": 1425460500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.469, "extreme_t": 1425474900000, "confirm_t": 1425483000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 67, "t": 1425483000000, "neckline": 119.824, "stop": 119.469, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 68, "t": 1425483000000, "neckline": 119.824, "stop": 119.469, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 68, "t": 1425519000000, "neckline": 119.824, "stop": 119.469, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1425519000000, "id": 68, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 119.70775, "sma_slow": 119.69502000000003, "gap": 0.20846383438143115, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 67, "t": 1425519000000, "neckline": 119.824, "stop": 119.469, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1425519000000, "id": 67, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 119.70775, "sma_slow": 119.69502000000003, "gap": 0.20846383438143115, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.394, "extreme_t": 1425561300000, "confirm_t": 1425564000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.961, "extreme_t": 1425564900000, "confirm_t": 1425567600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.268, "extreme_t": 1425575700000, "confirm_t": 1425599100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 69, "t": 1425599100000, "neckline": 119.961, "stop": 120.268, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.93, "extreme_t": 1425606300000, "confirm_t": 1425628800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 69, "t": 1425628800000, "neckline": 119.961, "stop": 120.268, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 70, "t": 1425628800000, "neckline": 120.268, "stop": 119.93, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.192, "extreme_t": 1425628800000, "confirm_t": 1425645900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 70, "t": 1425645900000, "neckline": 120.268, "stop": 119.93, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.897, "extreme_t": 1425647700000, "confirm_t": 1425648600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 71, "t": 1425648600000, "neckline": 120.192, "stop": 119.897, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 71, "t": 1425648600000, "neckline": 120.192, "stop": 119.897, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1425648600000, "id": 71, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 120.08030000000001, "sma_slow": 120.05804, "gap": 0.1791091549835763, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.28, "extreme_t": 1425654900000, "confirm_t": 1425666600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.612, "extreme_t": 1425860100000, "confirm_t": 1425915000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 72, "t": 1425915000000, "neckline": 121.28, "stop": 120.612, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 72, "t": 1425919500000, "neckline": 121.28, "stop": 120.612, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1425919500000, "id": 72, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 121.04650000000001, "sma_slow": 120.95909999999999, "gap": 1.0492904876017495, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.412, "extreme_t": 1425920400000, "confirm_t": 1425930300000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_13", "dir": 1, "entry_t": 1425920400000, "entry_fill": 121.388, "exit_t": 1425931200000, "exit_fill": 121.129, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0021359335507839697, "commission_usd": 3.6, "pnl_usd": -214.04, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_13", "setup": "IHS", "dir": 1, "signal_t": 1425919500000, "entry_t": 1425920400000, "entry_fill": 121.386, "stop": 120.612, "exit_t": 1425931200000, "exit_fill": 121.13, "exit_reason": "opposite_tp", "gross": -0.00211120169462087, "gap": 1.0492904876017495, "sma_fast": 121.04650000000001, "sma_slow": 120.95909999999999, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.117, "extreme_t": 1425932100000, "confirm_t": 1425942900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 122.025, "extreme_t": 1425957300000, "confirm_t": 1425961800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.918, "extreme_t": 1425991500000, "confirm_t": 1425992400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.381, "extreme_t": 1425992400000, "confirm_t": 1426029300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 73, "t": 1426029300000, "neckline": 120.918, "stop": 121.381, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.852, "extreme_t": 1426030200000, "confirm_t": 1426033800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 73, "t": 1426033800000, "neckline": 120.918, "stop": 121.381, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 74, "t": 1426033800000, "neckline": 121.381, "stop": 120.852, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 74, "t": 1426041000000, "neckline": 121.381, "stop": 120.852, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426041000000, "id": 74, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 121.19125, "sma_slow": 121.15993999999999, "gap": 0.34464848062325365, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.624, "extreme_t": 1426069800000, "confirm_t": 1426081500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.195, "extreme_t": 1426081500000, "confirm_t": 1426099500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 75, "t": 1426099500000, "neckline": 121.624, "stop": 121.195, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 75, "t": 1426122900000, "neckline": 121.624, "stop": 121.195, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426122900000, "id": 75, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 121.47990000000001, "sma_slow": 121.4283, "gap": 0.6292252197661569, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.668, "extreme_t": 1426123800000, "confirm_t": 1426140000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 76, "t": 1426140000000, "neckline": 121.195, "stop": 121.668, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_14", "dir": 1, "entry_t": 1426123800000, "entry_fill": 121.664, "exit_t": 1426140900000, "exit_fill": 121.293, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0030540407427223264, "commission_usd": 3.6, "pnl_usd": -306.18, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_14", "setup": "IHS", "dir": 1, "signal_t": 1426122900000, "entry_t": 1426123800000, "entry_fill": 121.664, "stop": 121.195, "exit_t": 1426140900000, "exit_fill": 121.293, "exit_reason": "opposite_tp", "gross": -0.0030540407427223264, "gap": 0.6292252197661569, "sma_fast": 121.47990000000001, "sma_slow": 121.4283, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 76, "t": 1426143600000, "neckline": 121.195, "stop": 121.668, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426143600000, "id": 76, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 121.47564999999997, "sma_slow": 121.47931999999997, "gap": 0.043940541437952084, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.654, "extreme_t": 1426163400000, "confirm_t": 1426163400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.572, "extreme_t": 1426224600000, "confirm_t": 1426257000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 77, "t": 1426257000000, "neckline": 120.654, "stop": 121.572, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.135, "extreme_t": 1426262400000, "confirm_t": 1426274100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 77, "t": 1426274100000, "neckline": 120.654, "stop": 121.572, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 78, "t": 1426274100000, "neckline": 121.572, "stop": 121.135, "replay": false}
+
+PROGRESS 40% Running, Sat 2015.03.15 00:30 Eq: 98,672.25 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.458, "extreme_t": 1426279500000, "confirm_t": 1426483800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 78, "t": 1426483800000, "neckline": 121.572, "stop": 121.135, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.16, "extreme_t": 1426485600000, "confirm_t": 1426496400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 79, "t": 1426496400000, "neckline": 121.458, "stop": 121.16, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.429, "extreme_t": 1426497300000, "confirm_t": 1426510800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 79, "t": 1426510800000, "neckline": 121.458, "stop": 121.16, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 80, "t": 1426510800000, "neckline": 121.16, "stop": 121.429, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 80, "t": 1426512600000, "neckline": 121.16, "stop": 121.429, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426512600000, "id": 80, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 121.29955, "sma_slow": 121.28699999999998, "gap": 0.19991497573420924, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.09, "extreme_t": 1426512600000, "confirm_t": 1426517100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 81, "t": 1426517100000, "neckline": 121.429, "stop": 121.09, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 81, "t": 1426529700000, "neckline": 121.429, "stop": 121.09, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426529700000, "id": 81, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 121.29050000000002, "sma_slow": 121.28780000000006, "gap": 0.04403828871695859, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.519, "extreme_t": 1426552200000, "confirm_t": 1426573800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.227, "extreme_t": 1426575600000, "confirm_t": 1426578300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 82, "t": 1426578300000, "neckline": 121.519, "stop": 121.227, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.488, "extreme_t": 1426580100000, "confirm_t": 1426583700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 82, "t": 1426583700000, "neckline": 121.519, "stop": 121.227, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 83, "t": 1426583700000, "neckline": 121.227, "stop": 121.488, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 84, "t": 1426583700000, "neckline": 121.227, "stop": 121.488, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 84, "t": 1426592700000, "neckline": 121.227, "stop": 121.488, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426592700000, "id": 84, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 121.30570000000003, "sma_slow": 121.36120000000001, "gap": 1.02426761198312, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DT", "id": 83, "t": 1426592700000, "neckline": 121.227, "stop": 121.488, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426592700000, "id": 83, "setup": "DT", "dir": -1, "outcome": "taken", "sma_fast": 121.30570000000003, "sma_slow": 121.36120000000001, "gap": 1.02426761198312, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.114, "extreme_t": 1426595400000, "confirm_t": 1426601700000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_15", "dir": -1, "entry_t": 1426593600000, "entry_fill": 121.215, "exit_t": 1426602600000, "exit_fill": 121.275, "exit_reason": "opposite_tp", "units": 100000, "gross": -4.948657777596498E-4, "commission_usd": 3.6, "pnl_usd": -49.53, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_15", "setup": "DT", "dir": -1, "signal_t": 1426592700000, "entry_t": 1426593600000, "entry_fill": 121.215, "stop": 121.488, "exit_t": 1426602600000, "exit_fill": 121.274, "exit_reason": "opposite_tp", "gross": -4.866200212319921E-4, "gap": 1.02426761198312, "sma_fast": 121.30570000000003, "sma_slow": 121.36120000000001, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.407, "extreme_t": 1426658400000, "confirm_t": 1426665600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.792, "extreme_t": 1426693500000, "confirm_t": 1426700700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.097, "extreme_t": 1426700700000, "confirm_t": 1426701600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.319, "extreme_t": 1426702500000, "confirm_t": 1426702500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.853, "extreme_t": 1426704300000, "confirm_t": 1426705200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.293, "extreme_t": 1426708800000, "confirm_t": 1426708800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.3, "extreme_t": 1426719600000, "confirm_t": 1426724100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.673, "extreme_t": 1426725000000, "confirm_t": 1426730400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 85, "t": 1426730400000, "neckline": 120.3, "stop": 119.673, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 85, "t": 1426736700000, "neckline": 120.3, "stop": 119.673, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1426736700000, "id": 85, "setup": "IHS", "dir": 1, "outcome": "rejected_trend", "sma_fast": 120.09330000000003, "sma_slow": 120.30889999999998, "gap": 1.635557440322099, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.201, "extreme_t": 1426845600000, "confirm_t": 1426853700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.899, "extreme_t": 1426873500000, "confirm_t": 1426876200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.265, "extreme_t": 1426884300000, "confirm_t": 1427058000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 86, "t": 1427058000000, "neckline": 119.899, "stop": 120.265, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 86, "t": 1427058000000, "neckline": 119.899, "stop": 120.265, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1427058000000, "id": 86, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 120.09895000000002, "sma_slow": 120.54257999999999, "gap": 3.4064494857591665, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.757, "extreme_t": 1427084100000, "confirm_t": 1427098500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 87, "t": 1427098500000, "neckline": 120.265, "stop": 119.757, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_16", "dir": -1, "entry_t": 1427058900000, "entry_fill": 119.889, "exit_t": 1427099400000, "exit_fill": 120.106, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.001808371500541691, "commission_usd": 3.6, "pnl_usd": -180.86, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_16", "setup": "HS", "dir": -1, "signal_t": 1427058000000, "entry_t": 1427058900000, "entry_fill": 119.889, "stop": 120.265, "exit_t": 1427099400000, "exit_fill": 120.107, "exit_reason": "opposite_tp", "gross": -0.001816697444599673, "gap": 3.4064494857591665, "sma_fast": 120.09895000000002, "sma_slow": 120.54257999999999, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.165, "extreme_t": 1427099400000, "confirm_t": 1427111100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 87, "t": 1427111100000, "neckline": 120.265, "stop": 119.757, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.221, "extreme_t": 1427201100000, "confirm_t": 1427202000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.983, "extreme_t": 1427211900000, "confirm_t": 1427215500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.568, "extreme_t": 1427221800000, "confirm_t": 1427242500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 88, "t": 1427242500000, "neckline": 119.983, "stop": 119.568, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.825, "extreme_t": 1427243400000, "confirm_t": 1427254200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 88, "t": 1427254200000, "neckline": 119.983, "stop": 119.568, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.233, "extreme_t": 1427287500000, "confirm_t": 1427291100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.611, "extreme_t": 1427293800000, "confirm_t": 1427298300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.316, "extreme_t": 1427298300000, "confirm_t": 1427302800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 89, "t": 1427302800000, "neckline": 119.611, "stop": 119.316, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 90, "t": 1427302800000, "neckline": 119.611, "stop": 119.316, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 90, "t": 1427307300000, "neckline": 119.611, "stop": 119.316, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1427307300000, "id": 90, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 119.49080000000001, "sma_slow": 119.54712, "gap": 0.6606724994856683, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 89, "t": 1427307300000, "neckline": 119.611, "stop": 119.316, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1427307300000, "id": 89, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 119.49080000000001, "sma_slow": 119.54712, "gap": 0.6606724994856683, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.655, "extreme_t": 1427309100000, "confirm_t": 1427312700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 91, "t": 1427312700000, "neckline": 119.316, "stop": 119.655, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 91, "t": 1427331600000, "neckline": 119.316, "stop": 119.655, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1427331600000, "id": 91, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 119.4612, "sma_slow": 119.47522000000001, "gap": 0.23403681780910995, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.328, "extreme_t": 1427357700000, "confirm_t": 1427364900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.244, "extreme_t": 1427377500000, "confirm_t": 1427385600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 92, "t": 1427385600000, "neckline": 118.328, "stop": 119.244, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.907, "extreme_t": 1427385600000, "confirm_t": 1427391000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 92, "t": 1427391000000, "neckline": 118.328, "stop": 119.244, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 93, "t": 1427391000000, "neckline": 119.244, "stop": 118.907, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 93, "t": 1427391000000, "neckline": 119.244, "stop": 118.907, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1427391000000, "id": 93, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 119.0635, "sma_slow": 118.82637999999999, "gap": 2.2022608482466177, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_17", "dir": 1, "entry_t": 1427391900000, "entry_fill": 119.253, "exit_t": 1427445900000, "exit_fill": 119.441, "exit_reason": "time", "units": 100000, "gross": 0.0015752389157240162, "commission_usd": 3.6, "pnl_usd": 163.93, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_17", "setup": "IHS", "dir": 1, "signal_t": 1427391000000, "entry_t": 1427391900000, "entry_fill": 119.252, "stop": 118.907, "exit_t": 1427445900000, "exit_fill": 119.443, "exit_reason": "time", "gross": 0.0016003690128864928, "gap": 2.2022608482466177, "sma_fast": 119.0635, "sma_slow": 118.82637999999999, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.491, "extreme_t": 1427444100000, "confirm_t": 1427459400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.93, "extreme_t": 1427465700000, "confirm_t": 1427468400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.226, "extreme_t": 1427740200000, "confirm_t": 1427758200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.984, "extreme_t": 1427758200000, "confirm_t": 1427763600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.364, "extreme_t": 1427764500000, "confirm_t": 1427768100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.951, "extreme_t": 1427781600000, "confirm_t": 1427785200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.242, "extreme_t": 1427787900000, "confirm_t": 1427796000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 94, "t": 1427796000000, "neckline": 119.951, "stop": 120.242, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 94, "t": 1427798700000, "neckline": 119.951, "stop": 120.242, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1427798700000, "id": 94, "setup": "HS", "dir": -1, "outcome": "rejected_gap", "sma_fast": 120.08755, "sma_slow": 120.12394000000002, "gap": 0.45154589397385886, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.778, "extreme_t": 1427813100000, "confirm_t": 1427833800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.142, "extreme_t": 1427834700000, "confirm_t": 1427849100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.416, "extreme_t": 1427850000000, "confirm_t": 1427863500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.328, "extreme_t": 1427877900000, "confirm_t": 1427890500000, "replay": false}
+
+PROGRESS 50% Running, Wed 2015.04.02 00:30 Eq: 98,594.83 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.422, "extreme_t": 1427898600000, "confirm_t": 1427978700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 95, "t": 1427978700000, "neckline": 120.328, "stop": 119.422, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 95, "t": 1428031800000, "neckline": 120.328, "stop": 119.422, "cause": "expiry", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.896, "extreme_t": 1427977800000, "confirm_t": 1428061500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 96, "t": 1428061500000, "neckline": 119.422, "stop": 119.896, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.283, "extreme_t": 1428063300000, "confirm_t": 1428063300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 96, "t": 1428063300000, "neckline": 119.422, "stop": 119.896, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.955, "extreme_t": 1428064200000, "confirm_t": 1428064200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.722, "extreme_t": 1428066000000, "confirm_t": 1428342300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.679, "extreme_t": 1428347700000, "confirm_t": 1428349500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 97, "t": 1428349500000, "neckline": 118.722, "stop": 119.679, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.429, "extreme_t": 1428354000000, "confirm_t": 1428378300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 97, "t": 1428378300000, "neckline": 118.722, "stop": 119.679, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 98, "t": 1428378300000, "neckline": 119.679, "stop": 119.429, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 98, "t": 1428390900000, "neckline": 119.679, "stop": 119.429, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428390900000, "id": 98, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 119.59589999999999, "sma_slow": 119.54409999999996, "gap": 0.8410505343181448, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.064, "extreme_t": 1428395400000, "confirm_t": 1428400800000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_18", "dir": 1, "entry_t": 1428391800000, "entry_fill": 119.756, "exit_t": 1428401700000, "exit_fill": 119.863, "exit_reason": "opposite_tp", "units": 100000, "gross": 8.930844975726045E-4, "commission_usd": 3.6, "pnl_usd": 89.18, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_18", "setup": "IHS", "dir": 1, "signal_t": 1428390900000, "entry_t": 1428391800000, "entry_fill": 119.756, "stop": 119.429, "exit_t": 1428401700000, "exit_fill": 119.863, "exit_reason": "opposite_tp", "gross": 8.930844975726045E-4, "gap": 0.8410505343181448, "sma_fast": 119.59589999999999, "sma_slow": 119.54409999999996, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.857, "extreme_t": 1428401700000, "confirm_t": 1428408000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.446, "extreme_t": 1428420600000, "confirm_t": 1428452100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.699, "extreme_t": 1428477300000, "confirm_t": 1428480000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.995, "extreme_t": 1428480900000, "confirm_t": 1428487200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 99, "t": 1428487200000, "neckline": 119.699, "stop": 119.995, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 99, "t": 1428496200000, "neckline": 119.699, "stop": 119.995, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428496200000, "id": 99, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 119.81565, "sma_slow": 119.92988, "gap": 1.3469034233897568, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.643, "extreme_t": 1428496200000, "confirm_t": 1428501600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 100, "t": 1428501600000, "neckline": 119.995, "stop": 119.643, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_19", "dir": -1, "entry_t": 1428497100000, "entry_fill": 119.67, "exit_t": 1428502500000, "exit_fill": 119.918, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.002070221284651417, "commission_usd": 3.6, "pnl_usd": -207.02, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_19", "setup": "HS", "dir": -1, "signal_t": 1428496200000, "entry_t": 1428497100000, "entry_fill": 119.67, "stop": 119.995, "exit_t": 1428502500000, "exit_fill": 119.92, "exit_reason": "opposite_tp", "gross": -0.0020868992089173605, "gap": 1.3469034233897568, "sma_fast": 119.81565, "sma_slow": 119.92988, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 100, "t": 1428516000000, "neckline": 119.995, "stop": 119.643, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428516000000, "id": 100, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 119.91855000000001, "sma_slow": 119.85633999999999, "gap": 0.5876839298299957, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.308, "extreme_t": 1428516000000, "confirm_t": 1428518700000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_20", "dir": 1, "entry_t": 1428516900000, "entry_fill": 120.178, "exit_t": 1428519600000, "exit_fill": 119.958, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0018322955454460658, "commission_usd": 3.6, "pnl_usd": -183.58, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_20", "setup": "DB", "dir": 1, "signal_t": 1428516000000, "entry_t": 1428516900000, "entry_fill": 120.176, "stop": 119.643, "exit_t": 1428519600000, "exit_fill": 119.96, "exit_reason": "opposite_tp", "gross": -0.0017989810628476887, "gap": 0.5876839298299957, "sma_fast": 119.91855000000001, "sma_slow": 119.85633999999999, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.943, "extreme_t": 1428518700000, "confirm_t": 1428539400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 101, "t": 1428539400000, "neckline": 120.308, "stop": 119.943, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 101, "t": 1428539400000, "neckline": 120.308, "stop": 119.943, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428539400000, "id": 101, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 120.14895000000001, "sma_slow": 120.01042, "gap": 1.9861193432265587, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.385, "extreme_t": 1428546600000, "confirm_t": 1428572700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 102, "t": 1428572700000, "neckline": 119.943, "stop": 120.385, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_21", "dir": 1, "entry_t": 1428540300000, "entry_fill": 120.327, "exit_t": 1428573600000, "exit_fill": 120.066, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.002171445113252245, "commission_usd": 3.6, "pnl_usd": -217.6, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_21", "setup": "IHS", "dir": 1, "signal_t": 1428539400000, "entry_t": 1428540300000, "entry_fill": 120.327, "stop": 119.943, "exit_t": 1428573600000, "exit_fill": 120.066, "exit_reason": "opposite_tp", "gross": -0.002171445113252245, "gap": 1.9861193432265587, "sma_fast": 120.14895000000001, "sma_slow": 120.01042, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 102, "t": 1428575400000, "neckline": 119.943, "stop": 120.385, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428575400000, "id": 102, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 120.19444999999999, "sma_slow": 120.22640000000001, "gap": 0.47307378550454254, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.859, "extreme_t": 1428581700000, "confirm_t": 1428586200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.738, "extreme_t": 1428606000000, "confirm_t": 1428624900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.216, "extreme_t": 1428654600000, "confirm_t": 1428665400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 103, "t": 1428665400000, "neckline": 120.738, "stop": 120.216, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.474, "extreme_t": 1428667200000, "confirm_t": 1428669900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 103, "t": 1428669900000, "neckline": 120.738, "stop": 120.216, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 104, "t": 1428669900000, "neckline": 120.216, "stop": 120.474, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 104, "t": 1428671700000, "neckline": 120.216, "stop": 120.474, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428671700000, "id": 104, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 120.31065000000001, "sma_slow": 120.43036000000002, "gap": 1.3762311577036281, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.056, "extreme_t": 1428673500000, "confirm_t": 1428680700000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_22", "dir": -1, "entry_t": 1428672600000, "entry_fill": 120.142, "exit_t": 1428681600000, "exit_fill": 120.297, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0012893084854918259, "commission_usd": 3.6, "pnl_usd": -128.98, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_22", "setup": "HS", "dir": -1, "signal_t": 1428671700000, "entry_t": 1428672600000, "entry_fill": 120.141, "stop": 120.474, "exit_t": 1428681600000, "exit_fill": 120.295, "exit_reason": "opposite_tp", "gross": -0.0012810063472957342, "gap": 1.3762311577036281, "sma_fast": 120.31065000000001, "sma_slow": 120.43036000000002, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.844, "extreme_t": 1428915600000, "confirm_t": 1428925500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.694, "extreme_t": 1428928200000, "confirm_t": 1428928200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.428, "extreme_t": 1428937200000, "confirm_t": 1428946200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 105, "t": 1428946200000, "neckline": 119.694, "stop": 120.428, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 105, "t": 1428989400000, "neckline": 119.694, "stop": 120.428, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1428989400000, "id": 105, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 119.87275000000002, "sma_slow": 119.99802, "gap": 1.5721913279221928, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.551, "extreme_t": 1429003800000, "confirm_t": 1429010100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 106, "t": 1429010100000, "neckline": 120.428, "stop": 119.551, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_23", "dir": -1, "entry_t": 1428990300000, "entry_fill": 119.693, "exit_t": 1429011000000, "exit_fill": 119.892, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0016612062171125876, "commission_usd": 3.6, "pnl_usd": -166.15, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_23", "setup": "HS", "dir": -1, "signal_t": 1428989400000, "entry_t": 1428990300000, "entry_fill": 119.694, "stop": 120.428, "exit_t": 1429011000000, "exit_fill": 119.892, "exit_reason": "opposite_tp", "gross": -0.0016528515445530876, "gap": 1.5721913279221928, "sma_fast": 119.87275000000002, "sma_slow": 119.99802, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.114, "extreme_t": 1429010100000, "confirm_t": 1429014600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 106, "t": 1429014600000, "neckline": 120.428, "stop": 119.551, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.071, "extreme_t": 1429023600000, "confirm_t": 1429039800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.744, "extreme_t": 1429070400000, "confirm_t": 1429091100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.789, "extreme_t": 1429121700000, "confirm_t": 1429125300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.231, "extreme_t": 1429128000000, "confirm_t": 1429143300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.794, "extreme_t": 1429147800000, "confirm_t": 1429152300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 107, "t": 1429152300000, "neckline": 119.231, "stop": 118.794, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 108, "t": 1429152300000, "neckline": 119.231, "stop": 118.794, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 108, "t": 1429156800000, "neckline": 119.231, "stop": 118.794, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429156800000, "id": 108, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 119.04715000000002, "sma_slow": 119.06382000000005, "gap": 0.20484555106681823, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 107, "t": 1429156800000, "neckline": 119.231, "stop": 118.794, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429156800000, "id": 107, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 119.04715000000002, "sma_slow": 119.06382000000005, "gap": 0.20484555106681823, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.471, "extreme_t": 1429168500000, "confirm_t": 1429178400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.915, "extreme_t": 1429181100000, "confirm_t": 1429193700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.433, "extreme_t": 1429195500000, "confirm_t": 1429204500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 109, "t": 1429204500000, "neckline": 118.915, "stop": 119.433, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 110, "t": 1429204500000, "neckline": 118.915, "stop": 119.433, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 110, "t": 1429209000000, "neckline": 118.915, "stop": 119.433, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429209000000, "id": 110, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 119.15249999999999, "sma_slow": 119.17435999999998, "gap": 0.2349591547607876, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 109, "t": 1429209000000, "neckline": 118.915, "stop": 119.433, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429209000000, "id": 109, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 119.15249999999999, "sma_slow": 119.17435999999998, "gap": 0.2349591547607876, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.568, "extreme_t": 1429265700000, "confirm_t": 1429273800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.263, "extreme_t": 1429274700000, "confirm_t": 1429289100000, "replay": false}
+
+PROGRESS 60% Running, Sun 2015.04.20 00:30 Eq: 97,759.08 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.529, "extreme_t": 1429509600000, "confirm_t": 1429519500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 111, "t": 1429519500000, "neckline": 119.263, "stop": 118.529, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 111, "t": 1429539300000, "neckline": 119.263, "stop": 118.529, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429539300000, "id": 111, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 119.03580000000002, "sma_slow": 118.87362000000002, "gap": 1.8269673692296238, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.434, "extreme_t": 1429551900000, "confirm_t": 1429562700000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_24", "dir": 1, "entry_t": 1429540200000, "entry_fill": 119.313, "exit_t": 1429563600000, "exit_fill": 119.146, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.001400660300533031, "commission_usd": 3.6, "pnl_usd": -140.3, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_24", "setup": "DB", "dir": 1, "signal_t": 1429539300000, "entry_t": 1429540200000, "entry_fill": 119.312, "stop": 118.529, "exit_t": 1429563600000, "exit_fill": 119.141, "exit_reason": "opposite_tp", "gross": -0.0014342451494683086, "gap": 1.8269673692296238, "sma_fast": 119.03580000000002, "sma_slow": 118.87362000000002, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.141, "extreme_t": 1429562700000, "confirm_t": 1429576200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 112, "t": 1429576200000, "neckline": 119.434, "stop": 119.141, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 112, "t": 1429579800000, "neckline": 119.434, "stop": 119.141, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429579800000, "id": 112, "setup": "IHS", "dir": 1, "outcome": "rejected_gap", "sma_fast": 119.28420000000001, "sma_slow": 119.27962000000004, "gap": 0.07259421197597771, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.799, "extreme_t": 1429603200000, "confirm_t": 1429606800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.308, "extreme_t": 1429615800000, "confirm_t": 1429621200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.833, "extreme_t": 1429623900000, "confirm_t": 1429626600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 113, "t": 1429626600000, "neckline": 119.308, "stop": 119.833, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.432, "extreme_t": 1429631100000, "confirm_t": 1429639200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 113, "t": 1429639200000, "neckline": 119.308, "stop": 119.833, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.782, "extreme_t": 1429661700000, "confirm_t": 1429678800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 114, "t": 1429678800000, "neckline": 119.432, "stop": 119.782, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 115, "t": 1429678800000, "neckline": 119.432, "stop": 119.782, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 115, "t": 1429693200000, "neckline": 119.432, "stop": 119.782, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429693200000, "id": 115, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 119.53145000000002, "sma_slow": 119.62111999999999, "gap": 1.117792288282292, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DT", "id": 114, "t": 1429693200000, "neckline": 119.432, "stop": 119.782, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429693200000, "id": 114, "setup": "DT", "dir": -1, "outcome": "taken", "sma_fast": 119.53145000000002, "sma_slow": 119.62111999999999, "gap": 1.117792288282292, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.348, "extreme_t": 1429696800000, "confirm_t": 1429703100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 116, "t": 1429703100000, "neckline": 119.782, "stop": 119.348, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_25", "dir": -1, "entry_t": 1429694100000, "entry_fill": 119.387, "exit_t": 1429704000000, "exit_fill": 119.592, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0017156323382638199, "commission_usd": 3.6, "pnl_usd": -171.59, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_25", "setup": "DT", "dir": -1, "signal_t": 1429693200000, "entry_t": 1429694100000, "entry_fill": 119.386, "stop": 119.782, "exit_t": 1429704000000, "exit_fill": 119.593, "exit_reason": "opposite_tp", "gross": -0.0017323702230664412, "gap": 1.117792288282292, "sma_fast": 119.53145000000002, "sma_slow": 119.62111999999999, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 116, "t": 1429711200000, "neckline": 119.782, "stop": 119.348, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429711200000, "id": 116, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 119.55595000000002, "sma_slow": 119.56866, "gap": 0.15321063299247994, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.093, "extreme_t": 1429749000000, "confirm_t": 1429760700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.668, "extreme_t": 1429765200000, "confirm_t": 1429768800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 117, "t": 1429768800000, "neckline": 120.093, "stop": 119.668, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.087, "extreme_t": 1429787700000, "confirm_t": 1429798500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 117, "t": 1429798500000, "neckline": 120.093, "stop": 119.668, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 118, "t": 1429798500000, "neckline": 119.668, "stop": 120.087, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 119, "t": 1429798500000, "neckline": 119.668, "stop": 120.087, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 119, "t": 1429800300000, "neckline": 119.668, "stop": 120.087, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429800300000, "id": 119, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 119.95525000000002, "sma_slow": 119.92063999999999, "gap": 0.37593206146392066, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 118, "t": 1429800300000, "neckline": 119.668, "stop": 120.087, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1429800300000, "id": 118, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 119.95525000000002, "sma_slow": 119.92063999999999, "gap": 0.37593206146392066, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.153, "extreme_t": 1429857900000, "confirm_t": 1429864200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.592, "extreme_t": 1429866000000, "confirm_t": 1429879500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.774, "extreme_t": 1430093700000, "confirm_t": 1430109900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.418, "extreme_t": 1430125200000, "confirm_t": 1430126100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.106, "extreme_t": 1430126100000, "confirm_t": 1430135100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 120, "t": 1430135100000, "neckline": 119.418, "stop": 119.106, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 120, "t": 1430136000000, "neckline": 119.418, "stop": 119.106, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430136000000, "id": 120, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 119.25859999999997, "sma_slow": 119.07696, "gap": 2.4389872428393913, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.433, "extreme_t": 1430142300000, "confirm_t": 1430145900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 121, "t": 1430145900000, "neckline": 119.106, "stop": 119.433, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_26", "dir": 1, "entry_t": 1430136900000, "entry_fill": 119.426, "exit_t": 1430146800000, "exit_fill": 119.136, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0024312350068059945, "commission_usd": 3.6, "pnl_usd": -243.66, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_26", "setup": "IHS", "dir": 1, "signal_t": 1430136000000, "entry_t": 1430136900000, "entry_fill": 119.426, "stop": 119.106, "exit_t": 1430146800000, "exit_fill": 119.134, "exit_reason": "opposite_tp", "gross": -0.002448022684650816, "gap": 2.4389872428393913, "sma_fast": 119.25859999999997, "sma_slow": 119.07696, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 121, "t": 1430150400000, "neckline": 119.106, "stop": 119.433, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430150400000, "id": 121, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 119.272, "sma_slow": 119.18660000000001, "gap": 1.0214052831621743, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.903, "extreme_t": 1430153100000, "confirm_t": 1430172900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.197, "extreme_t": 1430182800000, "confirm_t": 1430214300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 122, "t": 1430214300000, "neckline": 118.903, "stop": 119.197, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 122, "t": 1430217900000, "neckline": 118.903, "stop": 119.197, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430217900000, "id": 122, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 119.01554999999999, "sma_slow": 119.06636, "gap": 0.8134546633801291, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.821, "extreme_t": 1430220600000, "confirm_t": 1430222400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 123, "t": 1430222400000, "neckline": 119.197, "stop": 118.821, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_27", "dir": -1, "entry_t": 1430218800000, "entry_fill": 118.873, "exit_t": 1430223300000, "exit_fill": 119.051, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0014962764009473803, "commission_usd": 3.6, "pnl_usd": -149.67, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_27", "setup": "HS", "dir": -1, "signal_t": 1430217900000, "entry_t": 1430218800000, "entry_fill": 118.871, "stop": 119.197, "exit_t": 1430223300000, "exit_fill": 119.049, "exit_reason": "opposite_tp", "gross": -0.0014963015569151186, "gap": 0.8134546633801291, "sma_fast": 119.01554999999999, "sma_slow": 119.06636, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.131, "extreme_t": 1430224200000, "confirm_t": 1430229600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 123, "t": 1430229600000, "neckline": 119.197, "stop": 118.821, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.756, "extreme_t": 1430268300000, "confirm_t": 1430294400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 124, "t": 1430294400000, "neckline": 119.131, "stop": 118.756, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 124, "t": 1430296200000, "neckline": 119.131, "stop": 118.756, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430296200000, "id": 124, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 118.9055, "sma_slow": 118.86736, "gap": 0.6642976228441618, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.36, "extreme_t": 1430301600000, "confirm_t": 1430310600000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_28", "dir": 1, "entry_t": 1430297100000, "entry_fill": 119.151, "exit_t": 1430311500000, "exit_fill": 118.961, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0015958879882177618, "commission_usd": 3.6, "pnl_usd": -159.88, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_28", "setup": "DB", "dir": 1, "signal_t": 1430296200000, "entry_t": 1430297100000, "entry_fill": 119.149, "stop": 118.756, "exit_t": 1430311500000, "exit_fill": 118.96, "exit_reason": "opposite_tp", "gross": -0.001587508575424693, "gap": 0.6642976228441618, "sma_fast": 118.9055, "sma_slow": 118.86736, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.888, "extreme_t": 1430310600000, "confirm_t": 1430311500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 125, "t": 1430311500000, "neckline": 119.36, "stop": 118.888, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.309, "extreme_t": 1430311500000, "confirm_t": 1430315100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 125, "t": 1430315100000, "neckline": 119.36, "stop": 118.888, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 126, "t": 1430315100000, "neckline": 118.888, "stop": 119.309, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 127, "t": 1430315100000, "neckline": 118.888, "stop": 119.309, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 127, "t": 1430316900000, "neckline": 118.888, "stop": 119.309, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430316900000, "id": 127, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 119.19449999999999, "sma_slow": 119.03168000000001, "gap": 1.3550657272863156, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 126, "t": 1430316900000, "neckline": 118.888, "stop": 119.309, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430316900000, "id": 126, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 119.19449999999999, "sma_slow": 119.03168000000001, "gap": 1.3550657272863156, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.61, "extreme_t": 1430328600000, "confirm_t": 1430331300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.159, "extreme_t": 1430343000000, "confirm_t": 1430360100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.497, "extreme_t": 1430373600000, "confirm_t": 1430377200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 128, "t": 1430377200000, "neckline": 119.159, "stop": 118.497, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 128, "t": 1430397900000, "neckline": 119.159, "stop": 118.497, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430397900000, "id": 128, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 118.928, "sma_slow": 118.85858, "gap": 0.6425287364195608, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.894, "extreme_t": 1430408700000, "confirm_t": 1430419500000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_29", "dir": 1, "entry_t": 1430398800000, "entry_fill": 119.31, "exit_t": 1430420400000, "exit_fill": 119.394, "exit_reason": "opposite_tp", "units": 100000, "gross": 7.038005518746803E-4, "commission_usd": 3.6, "pnl_usd": 70.28, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_29", "setup": "DB", "dir": 1, "signal_t": 1430397900000, "entry_t": 1430398800000, "entry_fill": 119.31, "stop": 118.497, "exit_t": 1430420400000, "exit_fill": 119.394, "exit_reason": "opposite_tp", "gross": 7.038005518746803E-4, "gap": 0.6425287364195608, "sma_fast": 118.928, "sma_slow": 118.85858, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.261, "extreme_t": 1430420400000, "confirm_t": 1430439300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 129, "t": 1430439300000, "neckline": 119.894, "stop": 119.261, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 129, "t": 1430483400000, "neckline": 119.894, "stop": 119.261, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430483400000, "id": 129, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 119.8089, "sma_slow": 119.73928, "gap": 1.0750513669902781, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.286, "extreme_t": 1430498700000, "confirm_t": 1430706600000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_30", "dir": 1, "entry_t": 1430484300000, "entry_fill": 119.906, "exit_t": 1430707500000, "exit_fill": 120.037, "exit_reason": "opposite_tp", "units": 100000, "gross": 0.0010919261075836436, "commission_usd": 3.6, "pnl_usd": 115.68, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_30", "setup": "IHS", "dir": 1, "signal_t": 1430483400000, "entry_t": 1430484300000, "entry_fill": 119.906, "stop": 119.261, "exit_t": 1430707500000, "exit_fill": 120.036, "exit_reason": "opposite_tp", "gross": 0.0010835953082017848, "gap": 1.0750513669902781, "sma_fast": 119.8089, "sma_slow": 119.73928, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.997, "extreme_t": 1430719200000, "confirm_t": 1430734500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.275, "extreme_t": 1430739000000, "confirm_t": 1430768700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 130, "t": 1430768700000, "neckline": 119.997, "stop": 120.275, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 131, "t": 1430768700000, "neckline": 119.997, "stop": 120.275, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.031, "extreme_t": 1430802900000, "confirm_t": 1430813700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 130, "t": 1430813700000, "neckline": 119.997, "stop": 120.275, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 131, "t": 1430813700000, "neckline": 119.997, "stop": 120.275, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 132, "t": 1430813700000, "neckline": 120.275, "stop": 120.031, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 132, "t": 1430813700000, "neckline": 120.275, "stop": 120.031, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430813700000, "id": 132, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 120.11904999999999, "sma_slow": 120.12963999999998, "gap": 0.19445950563229367, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.505, "extreme_t": 1430827200000, "confirm_t": 1430829000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.064, "extreme_t": 1430829900000, "confirm_t": 1430832600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.412, "extreme_t": 1430834400000, "confirm_t": 1430835300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 133, "t": 1430835300000, "neckline": 120.064, "stop": 120.412, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 134, "t": 1430835300000, "neckline": 120.064, "stop": 120.412, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 134, "t": 1430837100000, "neckline": 120.064, "stop": 120.412, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430837100000, "id": 134, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 120.29209999999998, "sma_slow": 120.21062000000002, "gap": 0.6796178035912656, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 133, "t": 1430837100000, "neckline": 120.064, "stop": 120.412, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430837100000, "id": 133, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 120.29209999999998, "sma_slow": 120.21062000000002, "gap": 0.6796178035912656, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.726, "extreme_t": 1430838000000, "confirm_t": 1430872200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.045, "extreme_t": 1430874900000, "confirm_t": 1430893800000, "replay": false}
+
+NO_TICKS_CANDLE t=1430916300000
+
+NO_TICKS_CANDLE t=1430917200000
+
+NO_TICKS_CANDLE t=1430918100000
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.205, "extreme_t": 1430920800000, "confirm_t": 1430926200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.647, "extreme_t": 1430930700000, "confirm_t": 1430935200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.251, "extreme_t": 1430937900000, "confirm_t": 1430963100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 135, "t": 1430963100000, "neckline": 119.647, "stop": 119.251, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 136, "t": 1430963100000, "neckline": 119.647, "stop": 119.251, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.6, "extreme_t": 1430966700000, "confirm_t": 1430986500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 135, "t": 1430986500000, "neckline": 119.647, "stop": 119.251, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 136, "t": 1430986500000, "neckline": 119.647, "stop": 119.251, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 137, "t": 1430986500000, "neckline": 119.251, "stop": 119.6, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 137, "t": 1430990100000, "neckline": 119.251, "stop": 119.6, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1430990100000, "id": 137, "setup": "DT", "dir": -1, "outcome": "rejected_gap", "sma_fast": 119.41865000000003, "sma_slow": 119.44812000000002, "gap": 0.3305389365107687, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.056, "extreme_t": 1430998200000, "confirm_t": 1431004500000, "replay": false}
+
+PROGRESS 70% Running, Thu 2015.05.08 00:30 Eq: 97,054.64 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.233, "extreme_t": 1431087300000, "confirm_t": 1431087300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.607, "extreme_t": 1431088200000, "confirm_t": 1431088200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 138, "t": 1431088200000, "neckline": 120.233, "stop": 119.607, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.074, "extreme_t": 1431089100000, "confirm_t": 1431089100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 138, "t": 1431089100000, "neckline": 120.233, "stop": 119.607, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 139, "t": 1431089100000, "neckline": 119.607, "stop": 120.074, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 140, "t": 1431089100000, "neckline": 119.607, "stop": 120.074, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.593, "extreme_t": 1431090900000, "confirm_t": 1431314100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 139, "t": 1431314100000, "neckline": 119.607, "stop": 120.074, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 140, "t": 1431314100000, "neckline": 119.607, "stop": 120.074, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 141, "t": 1431314100000, "neckline": 120.074, "stop": 119.593, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 141, "t": 1431360000000, "neckline": 120.074, "stop": 119.593, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1431360000000, "id": 141, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 119.93754999999999, "sma_slow": 119.92483999999999, "gap": 0.23333671987159496, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.276, "extreme_t": 1431408600000, "confirm_t": 1431412200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.93, "extreme_t": 1431414900000, "confirm_t": 1431418500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 142, "t": 1431418500000, "neckline": 120.276, "stop": 119.93, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.116, "extreme_t": 1431419400000, "confirm_t": 1431423000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 142, "t": 1431423000000, "neckline": 120.276, "stop": 119.93, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 143, "t": 1431423000000, "neckline": 119.93, "stop": 120.116, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 143, "t": 1431424800000, "neckline": 119.93, "stop": 120.116, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1431424800000, "id": 143, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 120.0723, "sma_slow": 120.11798000000003, "gap": 0.7033554651013553, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.854, "extreme_t": 1431424800000, "confirm_t": 1431429300000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_31", "dir": -1, "entry_t": 1431425700000, "entry_fill": 119.861, "exit_t": 1431430200000, "exit_fill": 120.024, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0013589847225647352, "commission_usd": 3.6, "pnl_usd": -135.95, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_31", "setup": "HS", "dir": -1, "signal_t": 1431424800000, "entry_t": 1431425700000, "entry_fill": 119.863, "stop": 120.116, "exit_t": 1431430200000, "exit_fill": 120.023, "exit_reason": "opposite_tp", "gross": -0.0013339671654555294, "gap": 0.7033554651013553, "sma_fast": 120.0723, "sma_slow": 120.11798000000003, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.154, "extreme_t": 1431435600000, "confirm_t": 1431439200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.786, "extreme_t": 1431444600000, "confirm_t": 1431453600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.005, "extreme_t": 1431454500000, "confirm_t": 1431457200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 144, "t": 1431457200000, "neckline": 119.786, "stop": 120.005, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 144, "t": 1431464400000, "neckline": 119.786, "stop": 120.005, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1431464400000, "id": 144, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 119.87150000000001, "sma_slow": 119.93156000000003, "gap": 0.885601053069612, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.715, "extreme_t": 1431477000000, "confirm_t": 1431488700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 145, "t": 1431488700000, "neckline": 120.005, "stop": 119.715, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_32", "dir": -1, "entry_t": 1431465300000, "entry_fill": 119.782, "exit_t": 1431489600000, "exit_fill": 119.925, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0011931234128657279, "commission_usd": 3.6, "pnl_usd": -119.36, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_32", "setup": "HS", "dir": -1, "signal_t": 1431464400000, "entry_t": 1431465300000, "entry_fill": 119.783, "stop": 120.005, "exit_t": 1431489600000, "exit_fill": 119.925, "exit_reason": "opposite_tp", "gross": -0.0011847749479394613, "gap": 0.885601053069612, "sma_fast": 119.87150000000001, "sma_slow": 119.93156000000003, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.972, "extreme_t": 1431490500000, "confirm_t": 1431505800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 145, "t": 1431505800000, "neckline": 120.005, "stop": 119.715, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.035, "extreme_t": 1431529200000, "confirm_t": 1431562500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.337, "extreme_t": 1431563400000, "confirm_t": 1431576900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.886, "extreme_t": 1431586800000, "confirm_t": 1431589500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.291, "extreme_t": 1431595800000, "confirm_t": 1431608400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 118.945, "extreme_t": 1431610200000, "confirm_t": 1431612900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 146, "t": 1431612900000, "neckline": 119.291, "stop": 118.945, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 147, "t": 1431612900000, "neckline": 119.291, "stop": 118.945, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 147, "t": 1431616500000, "neckline": 119.291, "stop": 118.945, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1431616500000, "id": 147, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 119.16024999999998, "sma_slow": 119.15173999999998, "gap": 0.10154395882418357, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 146, "t": 1431616500000, "neckline": 119.291, "stop": 118.945, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1431616500000, "id": 146, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 119.16024999999998, "sma_slow": 119.15173999999998, "gap": 0.10154395882418357, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.337, "extreme_t": 1431616500000, "confirm_t": 1431621900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 148, "t": 1431621900000, "neckline": 118.945, "stop": 119.337, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.094, "extreme_t": 1431622800000, "confirm_t": 1431650700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 148, "t": 1431650700000, "neckline": 118.945, "stop": 119.337, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 119.927, "extreme_t": 1431691200000, "confirm_t": 1431695700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.186, "extreme_t": 1431700200000, "confirm_t": 1431909900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 120.038, "extreme_t": 1432002600000, "confirm_t": 1432018800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 119.83, "extreme_t": 1432019700000, "confirm_t": 1432020600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.099, "extreme_t": 1432103400000, "confirm_t": 1432124100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.733, "extreme_t": 1432125000000, "confirm_t": 1432127700000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.478, "extreme_t": 1432144800000, "confirm_t": 1432144800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.916, "extreme_t": 1432145700000, "confirm_t": 1432150200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.374, "extreme_t": 1432155600000, "confirm_t": 1432169100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 149, "t": 1432169100000, "neckline": 120.916, "stop": 121.374, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 150, "t": 1432169100000, "neckline": 120.916, "stop": 121.374, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 150, "t": 1432196100000, "neckline": 120.916, "stop": 121.374, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432196100000, "id": 150, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 121.05930000000001, "sma_slow": 121.15156000000003, "gap": 1.2093066010575724, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DT", "id": 149, "t": 1432196100000, "neckline": 120.916, "stop": 121.374, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432196100000, "id": 149, "setup": "DT", "dir": -1, "outcome": "taken", "sma_fast": 121.05930000000001, "sma_slow": 121.15156000000003, "gap": 1.2093066010575724, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.846, "extreme_t": 1432196100000, "confirm_t": 1432203300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 151, "t": 1432203300000, "neckline": 121.374, "stop": 120.846, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_33", "dir": -1, "entry_t": 1432197000000, "entry_fill": 120.896, "exit_t": 1432204200000, "exit_fill": 121.11, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0017685516539147253, "commission_usd": 3.6, "pnl_usd": -176.88, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_33", "setup": "DT", "dir": -1, "signal_t": 1432196100000, "entry_t": 1432197000000, "entry_fill": 120.897, "stop": 121.374, "exit_t": 1432204200000, "exit_fill": 121.112, "exit_reason": "opposite_tp", "gross": -0.0017767938924820514, "gap": 1.2093066010575724, "sma_fast": 121.05930000000001, "sma_slow": 121.15156000000003, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 121.258, "extreme_t": 1432219500000, "confirm_t": 1432233900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 151, "t": 1432233900000, "neckline": 121.374, "stop": 120.846, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 120.639, "extreme_t": 1432278000000, "confirm_t": 1432291500000, "replay": false}
+
+PROGRESS 80% Running, Mon 2015.05.26 00:30 Eq: 96,611.65 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "H", "price": 122.75, "extreme_t": 1432623600000, "confirm_t": 1432625400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.453, "extreme_t": 1432626300000, "confirm_t": 1432629000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 152, "t": 1432629000000, "neckline": 122.75, "stop": 122.453, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 152, "t": 1432629900000, "neckline": 122.75, "stop": 122.453, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432629900000, "id": 152, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 122.26270000000002, "sma_slow": 121.89694000000003, "gap": 3.421217055944171, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 122.874, "extreme_t": 1432630800000, "confirm_t": 1432636200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 153, "t": 1432636200000, "neckline": 122.453, "stop": 122.874, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_34", "dir": 1, "entry_t": 1432630800000, "entry_fill": 122.778, "exit_t": 1432637100000, "exit_fill": 122.614, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0013366370901810086, "commission_usd": 3.6, "pnl_usd": -133.89, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_34", "setup": "IHS", "dir": 1, "signal_t": 1432629900000, "entry_t": 1432630800000, "entry_fill": 122.779, "stop": 122.453, "exit_t": 1432637100000, "exit_fill": 122.614, "exit_reason": "opposite_tp", "gross": -0.001344781838650769, "gap": 3.421217055944171, "sma_fast": 122.26270000000002, "sma_slow": 121.89694000000003, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.485, "extreme_t": 1432638900000, "confirm_t": 1432643400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 153, "t": 1432643400000, "neckline": 122.453, "stop": 122.874, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.32, "extreme_t": 1432649700000, "confirm_t": 1432652400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.84, "extreme_t": 1432659600000, "confirm_t": 1432688400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.311, "extreme_t": 1432689300000, "confirm_t": 1432704600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 154, "t": 1432704600000, "neckline": 122.84, "stop": 123.311, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 155, "t": 1432704600000, "neckline": 122.84, "stop": 123.311, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "HS", "id": 155, "t": 1432704600000, "neckline": 122.84, "stop": 123.311, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432704600000, "id": 155, "setup": "HS", "dir": -1, "outcome": "not_taken", "sma_fast": 123.08929999999995, "sma_slow": 123.05872000000004, "gap": 0.3556381987071109, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 154, "t": 1432704600000, "neckline": 122.84, "stop": 123.311, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432704600000, "id": 154, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 123.08929999999995, "sma_slow": 123.05872000000004, "gap": 0.3556381987071109, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.777, "extreme_t": 1432705500000, "confirm_t": 1432719000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 156, "t": 1432719000000, "neckline": 123.311, "stop": 122.777, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 156, "t": 1432719000000, "neckline": 123.311, "stop": 122.777, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432719000000, "id": 156, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 123.02000000000002, "sma_slow": 123.05340000000002, "gap": 0.326620402127221, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.069, "extreme_t": 1432746900000, "confirm_t": 1432756800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.493, "extreme_t": 1432775700000, "confirm_t": 1432779300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 157, "t": 1432779300000, "neckline": 124.069, "stop": 123.493, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 157, "t": 1432781100000, "neckline": 124.069, "stop": 123.493, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432781100000, "id": 157, "setup": "IHS", "dir": 1, "outcome": "rejected_trend", "sma_fast": 123.75689999999997, "sma_slow": 123.77582000000002, "gap": 0.18020300750143114, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.298, "extreme_t": 1432782000000, "confirm_t": 1432788300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.588, "extreme_t": 1432795500000, "confirm_t": 1432805400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.46, "extreme_t": 1432821600000, "confirm_t": 1432831500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 158, "t": 1432831500000, "neckline": 123.588, "stop": 124.46, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.622, "extreme_t": 1432834200000, "confirm_t": 1432839600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 158, "t": 1432839600000, "neckline": 123.588, "stop": 124.46, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.106, "extreme_t": 1432840500000, "confirm_t": 1432863000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 159, "t": 1432863000000, "neckline": 123.622, "stop": 124.106, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 159, "t": 1432864800000, "neckline": 123.622, "stop": 124.106, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1432864800000, "id": 159, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 123.78949999999998, "sma_slow": 123.93634, "gap": 1.3978907844933615, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_35", "dir": -1, "entry_t": 1432865700000, "entry_fill": 123.607, "exit_t": 1432902610365, "exit_fill": 124.113, "exit_reason": "stop", "units": 100000, "gross": -0.004085263230543795, "commission_usd": 3.6, "pnl_usd": -408.2, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_35", "setup": "HS", "dir": -1, "signal_t": 1432864800000, "entry_t": 1432865700000, "entry_fill": 123.608, "stop": 124.106, "exit_t": 1432902600000, "exit_fill": 124.106, "exit_reason": "stop", "gross": -0.004020771300078271, "gap": 1.3978907844933615, "sma_fast": 123.78949999999998, "sma_slow": 123.93634, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.606, "extreme_t": 1432864800000, "confirm_t": 1432904400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 160, "t": 1432904400000, "neckline": 124.106, "stop": 123.606, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.149, "extreme_t": 1432905300000, "confirm_t": 1432908900000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 160, "t": 1432908900000, "neckline": 124.106, "stop": 123.606, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.722, "extreme_t": 1432909800000, "confirm_t": 1432911600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 161, "t": 1432911600000, "neckline": 124.149, "stop": 123.722, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 161, "t": 1433109600000, "neckline": 124.149, "stop": 123.722, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1433109600000, "id": 161, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 124.08009999999997, "sma_slow": 123.99493999999999, "gap": 1.3638386951200523, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.343, "extreme_t": 1433119500000, "confirm_t": 1433132100000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_36", "dir": 1, "entry_t": 1433110500000, "entry_fill": 124.167, "exit_t": 1433133000000, "exit_fill": 124.037, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0010475255184245363, "commission_usd": 3.6, "pnl_usd": -104.91, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_36", "setup": "IHS", "dir": 1, "signal_t": 1433109600000, "entry_t": 1433110500000, "entry_fill": 124.167, "stop": 123.722, "exit_t": 1433133000000, "exit_fill": 124.036, "exit_reason": "opposite_tp", "gross": -0.0010555876614228496, "gap": 1.3638386951200523, "sma_fast": 124.08009999999997, "sma_slow": 123.99493999999999, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.859, "extreme_t": 1433161800000, "confirm_t": 1433167200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 125.053, "extreme_t": 1433211300000, "confirm_t": 1433215800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 124.424, "extreme_t": 1433229300000, "confirm_t": 1433240100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.828, "extreme_t": 1433240100000, "confirm_t": 1433250000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 162, "t": 1433250000000, "neckline": 124.424, "stop": 124.828, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "HS", "id": 162, "t": 1433250000000, "neckline": 124.424, "stop": 124.828, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1433250000000, "id": 162, "setup": "HS", "dir": -1, "outcome": "rejected_gap", "sma_fast": 124.67555, "sma_slow": 124.68779999999998, "gap": 0.10123587993042842, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.753, "extreme_t": 1433253600000, "confirm_t": 1433257200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.258, "extreme_t": 1433258100000, "confirm_t": 1433295900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.791, "extreme_t": 1433308500000, "confirm_t": 1433317500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 163, "t": 1433317500000, "neckline": 124.258, "stop": 123.791, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 164, "t": 1433317500000, "neckline": 124.258, "stop": 123.791, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 164, "t": 1433320200000, "neckline": 124.258, "stop": 123.791, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1433320200000, "id": 164, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 124.0006, "sma_slow": 124.03224000000004, "gap": 0.3495533474354386, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 163, "t": 1433320200000, "neckline": 124.258, "stop": 123.791, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1433320200000, "id": 163, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 124.0006, "sma_slow": 124.03224000000004, "gap": 0.3495533474354386, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.682, "extreme_t": 1433335500000, "confirm_t": 1433339100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.999, "extreme_t": 1433340000000, "confirm_t": 1433349000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.57, "extreme_t": 1433382300000, "confirm_t": 1433399400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 165, "t": 1433399400000, "neckline": 123.999, "stop": 124.57, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 166, "t": 1433399400000, "neckline": 123.999, "stop": 124.57, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.975, "extreme_t": 1433399400000, "confirm_t": 1433401200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 165, "t": 1433401200000, "neckline": 123.999, "stop": 124.57, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 166, "t": 1433401200000, "neckline": 123.999, "stop": 124.57, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 167, "t": 1433401200000, "neckline": 124.57, "stop": 123.975, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.387, "extreme_t": 1433403900000, "confirm_t": 1433405700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 167, "t": 1433405700000, "neckline": 124.57, "stop": 123.975, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.779, "extreme_t": 1433406600000, "confirm_t": 1433412900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.68, "extreme_t": 1433430900000, "confirm_t": 1433439900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 124.226, "extreme_t": 1433442600000, "confirm_t": 1433487600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 168, "t": 1433487600000, "neckline": 124.68, "stop": 124.226, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "IHS", "id": 168, "t": 1433488500000, "neckline": 124.68, "stop": 124.226, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1433488500000, "id": 168, "setup": "IHS", "dir": 1, "outcome": "taken", "sma_fast": 124.47970000000001, "sma_slow": 124.44372000000001, "gap": 0.5849143366452191, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_37", "dir": 1, "entry_t": 1433489400000, "entry_fill": 124.702, "exit_t": 1433716200000, "exit_fill": 125.62, "exit_reason": "time", "units": 100000, "gross": 0.007334585976477546, "commission_usd": 3.6, "pnl_usd": 736.38, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_37", "setup": "IHS", "dir": 1, "signal_t": 1433488500000, "entry_t": 1433489400000, "entry_fill": 124.703, "stop": 124.226, "exit_t": 1433716200000, "exit_fill": 125.621, "exit_reason": "time", "gross": 0.007334527375210764, "gap": 0.5849143366452191, "sma_fast": 124.47970000000001, "sma_slow": 124.44372000000001, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 125.853, "extreme_t": 1433511000000, "confirm_t": 1433728800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 124.294, "extreme_t": 1433791800000, "confirm_t": 1433808000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.738, "extreme_t": 1433808900000, "confirm_t": 1433827800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 169, "t": 1433827800000, "neckline": 124.294, "stop": 124.738, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 169, "t": 1433828700000, "neckline": 124.294, "stop": 124.738, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1433828700000, "id": 169, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 124.48085, "sma_slow": 124.53714000000002, "gap": 0.7323162320021425, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 124.158, "extreme_t": 1433829600000, "confirm_t": 1433835000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 170, "t": 1433835000000, "neckline": 124.738, "stop": 124.158, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_38", "dir": -1, "entry_t": 1433829600000, "entry_fill": 124.283, "exit_t": 1433835900000, "exit_fill": 124.584, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.002418963918657574, "commission_usd": 3.6, "pnl_usd": -241.85, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_38", "setup": "HS", "dir": -1, "signal_t": 1433828700000, "entry_t": 1433829600000, "entry_fill": 124.282, "stop": 124.738, "exit_t": 1433835900000, "exit_fill": 124.583, "exit_reason": "opposite_tp", "gross": -0.0024189833586451266, "gap": 0.7323162320021425, "sma_fast": 124.48085, "sma_slow": 124.53714000000002, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.623, "extreme_t": 1433835000000, "confirm_t": 1433840400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 170, "t": 1433840400000, "neckline": 124.738, "stop": 124.158, "cause": "stop_close", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.86, "extreme_t": 1433849400000, "confirm_t": 1433853000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.62, "extreme_t": 1433907000000, "confirm_t": 1433908800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.456, "extreme_t": 1433922300000, "confirm_t": 1433932200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.344, "extreme_t": 1433933100000, "confirm_t": 1433947500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.542, "extreme_t": 1433944800000, "confirm_t": 1434002400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 171, "t": 1434002400000, "neckline": 123.344, "stop": 122.542, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 172, "t": 1434002400000, "neckline": 123.344, "stop": 122.542, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "discard", "setup": "IHS", "id": 172, "t": 1434006000000, "neckline": 123.344, "stop": 122.542, "cause": "not_taken", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434006000000, "id": 172, "setup": "IHS", "dir": 1, "outcome": "not_taken", "sma_fast": 123.14244999999998, "sma_slow": 122.94626, "gap": 1.7025886181397398, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 171, "t": 1434006000000, "neckline": 123.344, "stop": 122.542, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434006000000, "id": 171, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 123.14244999999998, "sma_slow": 122.94626, "gap": 1.7025886181397398, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.133, "extreme_t": 1434025800000, "confirm_t": 1434025800000, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_39", "dir": 1, "entry_t": 1434006900000, "entry_fill": 123.379, "exit_t": 1434026700000, "exit_fill": 123.445, "exit_reason": "opposite_tp", "units": 100000, "gross": 5.347940360177345E-4, "commission_usd": 3.6, "pnl_usd": 53.41, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_39", "setup": "DB", "dir": 1, "signal_t": 1434006000000, "entry_t": 1434006900000, "entry_fill": 123.378, "stop": 122.542, "exit_t": 1434026700000, "exit_fill": 123.449, "exit_reason": "opposite_tp", "gross": 5.753017454189419E-4, "gap": 1.7025886181397398, "sma_fast": 123.14244999999998, "sma_slow": 122.94626, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.262, "extreme_t": 1434026700000, "confirm_t": 1434027600000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.74, "extreme_t": 1434028500000, "confirm_t": 1434052800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 173, "t": 1434052800000, "neckline": 123.262, "stop": 123.74, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.331, "extreme_t": 1434052800000, "confirm_t": 1434095100000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 173, "t": 1434095100000, "neckline": 123.262, "stop": 123.74, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 174, "t": 1434095100000, "neckline": 123.74, "stop": 123.331, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 174, "t": 1434096000000, "neckline": 123.74, "stop": 123.331, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434096000000, "id": 174, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 123.53009999999998, "sma_slow": 123.50684, "gap": 0.2933063768584893, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.814, "extreme_t": 1434097800000, "confirm_t": 1434118500000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 175, "t": 1434118500000, "neckline": 123.331, "stop": 123.814, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DT", "id": 175, "t": 1434119400000, "neckline": 123.331, "stop": 123.814, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434119400000, "id": 175, "setup": "DT", "dir": -1, "outcome": "rejected_trend", "sma_fast": 123.64724999999999, "sma_slow": 123.59577999999999, "gap": 0.5001449960710981, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.141, "extreme_t": 1434121200000, "confirm_t": 1434129300000, "replay": false}
+
+PROGRESS 90% Running, Fri 2015.06.13 00:30 Eq: 96,491.17 UoL: .00%
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.533, "extreme_t": 1434133800000, "confirm_t": 1434315600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 176, "t": 1434315600000, "neckline": 123.141, "stop": 123.533, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.122, "extreme_t": 1434315600000, "confirm_t": 1434326400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 176, "t": 1434326400000, "neckline": 123.141, "stop": 123.533, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 177, "t": 1434326400000, "neckline": 123.533, "stop": 123.122, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 177, "t": 1434330000000, "neckline": 123.533, "stop": 123.122, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434330000000, "id": 177, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 123.34345, "sma_slow": 123.3932, "gap": 0.6351592173381935, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.66, "extreme_t": 1434366900000, "confirm_t": 1434371400000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.301, "extreme_t": 1434374100000, "confirm_t": 1434418200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 178, "t": 1434418200000, "neckline": 123.66, "stop": 123.301, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "IHS", "id": 178, "t": 1434418200000, "neckline": 123.66, "stop": 123.301, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434418200000, "id": 178, "setup": "IHS", "dir": 1, "outcome": "rejected_gap", "sma_fast": 123.43109999999997, "sma_slow": 123.42608000000007, "gap": 0.06300043980128818, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.798, "extreme_t": 1434418200000, "confirm_t": 1434419100000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.291, "extreme_t": 1434463200000, "confirm_t": 1434517200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.438, "extreme_t": 1434564000000, "confirm_t": 1434564000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.478, "extreme_t": 1434630600000, "confirm_t": 1434636900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.217, "extreme_t": 1434691800000, "confirm_t": 1434718800000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 179, "t": 1434718800000, "neckline": 122.478, "stop": 123.217, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.559, "extreme_t": 1434721500000, "confirm_t": 1434920400000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 179, "t": 1434920400000, "neckline": 122.478, "stop": 123.217, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 180, "t": 1434920400000, "neckline": 123.217, "stop": 122.559, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 181, "t": 1434920400000, "neckline": 123.217, "stop": 122.559, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 122.982, "extreme_t": 1434921300000, "confirm_t": 1434927600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DB", "id": 180, "t": 1434927600000, "neckline": 123.217, "stop": 122.559, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "IHS", "id": 181, "t": 1434927600000, "neckline": 123.217, "stop": 122.559, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.56, "extreme_t": 1434934800000, "confirm_t": 1434954600000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 182, "t": 1434954600000, "neckline": 122.982, "stop": 122.56, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 182, "t": 1434957300000, "neckline": 122.982, "stop": 122.56, "cause": "rejected_gap", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1434957300000, "id": 182, "setup": "DB", "dir": 1, "outcome": "rejected_gap", "sma_fast": 122.76239999999999, "sma_slow": 122.75483999999999, "gap": 0.10060549938235146, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.358, "extreme_t": 1434972600000, "confirm_t": 1434976200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.016, "extreme_t": 1434976200000, "confirm_t": 1434988800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.184, "extreme_t": 1435065300000, "confirm_t": 1435068000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.642, "extreme_t": 1435073400000, "confirm_t": 1435083300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.104, "extreme_t": 1435122000000, "confirm_t": 1435138200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DT", "id": 183, "t": 1435138200000, "neckline": 123.642, "stop": 124.104, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 184, "t": 1435138200000, "neckline": 123.642, "stop": 124.104, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.717, "extreme_t": 1435139100000, "confirm_t": 1435149000000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "DT", "id": 183, "t": 1435149000000, "neckline": 123.642, "stop": 124.104, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 184, "t": 1435149000000, "neckline": 123.642, "stop": 124.104, "cause": "new_tp", "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 185, "t": 1435149000000, "neckline": 124.104, "stop": 123.717, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "reject", "setup": "DB", "id": 185, "t": 1435151700000, "neckline": 124.104, "stop": 123.717, "cause": "rejected_trend", "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1435151700000, "id": 185, "setup": "DB", "dir": 1, "outcome": "rejected_trend", "sma_fast": 123.91789999999999, "sma_slow": 123.92290000000001, "gap": 0.0532710326125214, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 124.375, "extreme_t": 1435156200000, "confirm_t": 1435162500000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.319, "extreme_t": 1435224600000, "confirm_t": 1435227300000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.761, "extreme_t": 1435235400000, "confirm_t": 1435277700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 186, "t": 1435277700000, "neckline": 123.319, "stop": 123.761, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "HS", "id": 186, "t": 1435284900000, "neckline": 123.319, "stop": 123.761, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1435284900000, "id": 186, "setup": "HS", "dir": -1, "outcome": "taken", "sma_fast": 123.54185000000003, "sma_slow": 123.57795999999999, "gap": 0.592690614203951, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 123.225, "extreme_t": 1435285800000, "confirm_t": 1435300200000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 187, "t": 1435300200000, "neckline": 123.761, "stop": 123.225, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_40", "dir": -1, "entry_t": 1435285800000, "entry_fill": 123.29, "exit_t": 1435301100000, "exit_fill": 123.472, "exit_reason": "opposite_tp", "units": 100000, "gross": -0.0014751058347857548, "commission_usd": 3.6, "pnl_usd": -147.55, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_40", "setup": "HS", "dir": -1, "signal_t": 1435284900000, "entry_t": 1435285800000, "entry_fill": 123.292, "stop": 123.761, "exit_t": 1435301100000, "exit_fill": 123.472, "exit_reason": "opposite_tp", "gross": -0.0014588840505513052, "gap": 0.592690614203951, "sma_fast": 123.54185000000003, "sma_slow": 123.57795999999999, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "signal", "setup": "DB", "id": 187, "t": 1435322700000, "neckline": 123.761, "stop": 123.225, "replay": false}
+
+MW_EVENT {"ev": "breakout", "t": 1435322700000, "id": 187, "setup": "DB", "dir": 1, "outcome": "taken", "sma_fast": 123.4958, "sma_slow": 123.43384000000002, "gap": 0.9376889006445703, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "real", "label": "mwbt_41", "dir": 1, "entry_t": 1435323600000, "entry_fill": 123.808, "exit_t": 1435525205656, "exit_fill": 122.68, "exit_reason": "stop", "units": 100000, "gross": -0.009152639272051689, "commission_usd": 3.6, "pnl_usd": -913.86, "replay": false}
+
+MW_EVENT {"ev": "trade", "ledger": "bar_model", "mode": "TREND_GAP", "label": "mwbt_41", "setup": "DB", "dir": 1, "signal_t": 1435322700000, "entry_t": 1435323600000, "entry_fill": 123.807, "stop": 123.225, "exit_t": 1435525200000, "exit_fill": 122.68, "exit_reason": "stop", "gross": -0.009144562216945854, "gap": 0.9376889006445703, "sma_fast": 123.4958, "sma_slow": 123.43384000000002, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.99, "extreme_t": 1435330800000, "confirm_t": 1435525200000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 122.107, "extreme_t": 1435528800000, "confirm_t": 1435536000000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 123.192, "extreme_t": 1435541400000, "confirm_t": 1435556700000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "HS", "id": 188, "t": 1435556700000, "neckline": 122.107, "stop": 123.192, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "cancel", "setup": "HS", "id": 188, "t": 1435609800000, "neckline": 122.107, "stop": 123.192, "cause": "expiry", "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.942, "extreme_t": 1435653900000, "confirm_t": 1435654800000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "H", "price": 122.612, "extreme_t": 1435665600000, "confirm_t": 1435671900000, "replay": false}
+
+MW_EVENT {"ev": "tp", "type": "L", "price": 121.978, "extreme_t": 1435682700000, "confirm_t": 1435686300000, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "DB", "id": 189, "t": 1435686300000, "neckline": 122.612, "stop": 121.978, "replay": false}
+
+MW_EVENT {"ev": "setup", "kind": "activate", "setup": "IHS", "id": 190, "t": 1435686300000, "neckline": 122.612, "stop": 121.978, "replay": false}
+
+PROGRESS 100% Executing onStop
+RUN_SUMMARY strategy=MwBreakoutTrend mode=TREND_GAP candles=12289 no_tick_candles=3 orders=41 model_trades=41 real_trades=41 last_t=1435707900000
+
+TESTER_THREAD_DIED thread=StrategyRunner Thread error=java.lang.NullPointerException: Cannot invoke "com.dukascopy.service.IAppearanceThemeManager.IX()" because the return value of "com.dukascopy.service.b.bOC()" is null
+2026-10-15 20:45:16.141 INFO  InstrumentManager - InstrumentManager is shutdown
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/headless/MwBreakoutTrend_USDJPY_FIFTEEN_MINS_TREND_GAP_20261015_204440.log report=none
+2026-10-15 20:45:21.144 INFO  ClientConnector - Disconnect task in queue, reason [CLIENT_APP_REQUEST], comments [Client application request], server address [d-ja-usa-e-96-4-a.66proxymity88.net/107.21.38.173:10443], transport name [NettyTransportClient-0]

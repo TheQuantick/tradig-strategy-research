@@ -1,0 +1,10 @@
+<h2>Summary</h2>
+<ul>
+<li><b>No edge; the loss is smaller but so is the sample.</b> PF (Profit Factor, gross wins ÷ gross losses) 0.923 after costs, 0.935 before; expectancy −$34.8 per trade against $5.66 of cost on a $100,000 notional. Sharpe ratio −0.24, CAGR (Compound Annual Growth Rate) −0.27% on the $1.1M book, −1.38% over 5.1 years, from only 435 trades.</li>
+<li><b>Long stretches under water.</b> MDD (Maximum Drawdown) −4.53% with 4.05 years under water; Monte Carlo 1-in-20 drawdown −4.12%. Years alternate: three gain (+0.32% to +1.06%), three lose (2023 −2.15%, 2025 −1.83%).</li>
+<li><b>Indistinguishable from zero, so neither an edge nor a proven loss.</b> t-statistic −0.62; bootstrap mean trade between −$142.1 and +$77.1, probability 0.74 of being below zero; PSR (Probabilistic Sharpe Ratio) 0.30; DSR (Deflated Sharpe Ratio) 0.02 at 10 variants, and this study tried 66. Returns are very skewed (skew 3.32): a few large winners carry the result.</li>
+<li><b>Shorts break even, longs lose, but do not read this as a rule.</b> Shorts PF 1.008 (+$3.3 per trade), longs 0.839 (−$76.0). One five-year sample with a strong dollar can produce that split by drift alone.</li>
+<li><b>Same exit pattern again.</b> 364 opposite-turning-point exits lose −$93,892 (−$257.9 each); 64 time-stop exits win +$86,033 (+$1,344 each); 6 stop exits lose −$8,988 (−$1,498 each). Trades are held 147 hours on average.</li>
+<li><b>One time-of-day window passes the checks here, but only as a hypothesis.</b> 12:00–16:30 UTC (209 trades, −$35,029) has a permutation p-value of 0.031, and choosing it from earlier years improves 4 of 4 following years (−$26,814 to −$204). It is one of six runs (3 timeframes × gap off/on), the same window in the gap-on run has p = 0.348, and blocking it would leave a strategy near zero, not a profitable one. Not worth pursuing without fresh data.</li>
+<li><b>Gap filter: no improvement.</b> Gap on: 251 trades, PF 0.901, expectancy −$45.4 per trade (worse), Sharpe −0.23; its smaller total (−1.04%) again comes from fewer trades.</li>
+</ul>

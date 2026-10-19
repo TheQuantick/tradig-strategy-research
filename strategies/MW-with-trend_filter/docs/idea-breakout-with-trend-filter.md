@@ -121,12 +121,16 @@ The strategy is built twice: first in Python, for a fast first test, and then na
    - It is a single module, with no imported helper modules.
    - It runs both in the headless tester and in the JForex platform.
 3. **Validation.** On a sample, the Python engine must reproduce the JForex strategy trade by trade: the same entry and exit bars and exit reasons, fill prices within 0.1 pip, and each trade's net return within 1e-8. Python results are used for the decision only after this passes.
-   - Because the JForex strategy reads the platform's own bars, the Python engine must read the same bars (exported from JForex per timeframe), with the same bar alignment. Bars built differently would make the comparison invalid.
+
+   - Because the JForex strategy reads the platform's own bars, the Python engine must read the same bars, with the same bar alignment (UTC boundaries, as the JForex feed). Bars built differently would make the comparison invalid.
+
 
 ### Decisions for the first test (2026-10-15)
 
 - **Data window:** 2014-2026. The first test is **exploratory**, not confirmatory: the unfiltered breakout results on this window are already known (see "What is already known"), so a pass here is a lead to confirm on fresh data, not a GO.
-- **Bar source:** bid and ask bars exported from JForex separately for each timeframe (15m, 1h, 4h), read directly by the Python engine. The earlier studies built 1h and 4h from 15m bars anchored at 17:00 New York; that is not done here, so the Python bars match the bars the JForex strategy receives from the platform feed.
+
+- **Bar source:** JForex's own 15m bid/ask candles (study 1's export). 1h and 4h are built from them on UTC boundaries, the way the JForex feed delivers its own 1h and 4h candles, and checked equal to JForex's candles for every pair (decided 2026-10-15, after a probe on USDJPY found an exact match). The earlier studies aligned 1h and 4h at 17:00 New York instead.
+
 - **Instruments:** the eleven FX pairs of the original study:
   - USD majors: EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF.
   - Crosses: EURGBP, EURJPY, AUDJPY, NZDJPY.
