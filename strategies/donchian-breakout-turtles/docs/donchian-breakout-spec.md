@@ -1,10 +1,18 @@
 ---
 title: "Model Specification: Filtered Donchian Breakout with Turtle Management (FX, 12 pairs)"
 subtitle: "20-bar close breakout with an ADX gate and a 55-bar trend bias, Turtle skip-after-winner, Unit sizing, pyramiding and 2N stops, 10-bar channel exit, on 4-hour Dukascopy bars"
-date: "2026-10-19 (rev. 4)"
+date: "2026-10-19 (rev. 5)"
 ---
 
 *Source idea: `docs/Donchian Channel Breakout.md`. Every value below is either stated there or confirmed by the originator in the Ambiguity Register (Section 8).*
+
+*Revision 5: three decisions by the originator (Ambiguity Register items 32–34), and the GBPJPY swap table.*
+
+- *A shadow whose channel exit fires at a close stays open through that close, and its result is booked at the next open. This removes a lookahead in the skip rule (Section 3.4).*
+- *A random-entry control is added as a robustness check. It runs the same Turtle management on random entry bars, to test whether the breakout timing beats random timing (Sections 9 and 10).*
+- *GBPJPY now has a swap table, so open question 1 is closed (Sections 6 and 13).*
+- *JForex files in `java/src/` and `java/tester/`, with feed-based indicator calls (Section 11.2, 12.2).*
+- *IS/OOS split set to 66% / 34%, with OOS from 2022-08-01 (Section 9, register item 34). The JForex validation stays on 3 pairs, and the study is judged on its own data use only (open questions 2 and 3 closed).*
 
 *Revision 4: Ambiguity Register items 23–31 (skip-rule details, intrabar resolution, daily bars for N, drawdown anchor, ADX definition) confirmed by the originator.*
 
@@ -154,9 +162,18 @@ The midpoint test is not needed in the failsafe, because `C > HH55` already impl
 
 Shadow stops use 4h bars, not 5-minute bars. Only the shadow's outcome matters, and a stop hit is always a loss, so the order of events inside a bar does not change it.
 
+**Shadow exit at a close.** A shadow's channel-exit result depends on `O[k+1]`, which is not known at the close of bar k. Using it at that close would be lookahead. So, when the shadow's channel exit fires at the close of bar k:
+
+- The shadow stays **open** through that close, and rule 2 still applies. An ordinary 20-bar breakout is ignored. A failsafe breakout in either direction is entered, and the shadow is dropped with no result.
+- Otherwise the shadow closes at the open of k+1 (`O[k+1]` for a long, `O_ask[k+1]` for a short). Its result updates `lastWinner` from the close of k+1 on.
+- If bar k is the last bar used, the shadow is dropped with no result.
+
+This mirrors the real-position rule: a position whose E2 exit fires at a close is still open at that close, and its result is known only at the fill.
+
 **Updating `lastWinner`:**
 
-- when a shadow ends by stop or channel exit, `lastWinner` = shadow was a winner;
+- when a shadow is stopped on bar k, `lastWinner` = false, before the close of k is evaluated (the stop is seen on bar k's own high or low, so it is known at that close);
+- when a shadow's channel exit fills at the open of k+1, `lastWinner` = shadow was a winner, from the close of k+1 on;
 - when a real position closes for any reason, `lastWinner` = the position's **gross** P&L over all Units is above zero (before commission and swaps).
 
 The update takes effect for the next close evaluated. A real position closed by a stop inside bar `t` updates `lastWinner` before the close of `t` is evaluated.
@@ -221,8 +238,11 @@ The model is an **event-driven state machine** with memory (`lastWinner`, shadow
 | FLAT, no shadow | breakout, `lastWinner` = true, no failsafe | FLAT, shadow | Open a shadow at the open of `t+1` |
 | FLAT, no shadow | breakout, but $U = 0$ or leverage cap fails | FLAT, no shadow | Log the skip; no shadow |
 | FLAT, shadow | failsafe breakout (either direction) | OPEN(1) | Entry; shadow dropped, `lastWinner` unchanged |
-| FLAT, shadow | shadow stop or shadow channel exit | FLAT, no shadow | `lastWinner` = shadow result |
-| FLAT, shadow | 20-bar breakout without failsafe | FLAT, shadow | Ignored |
+| FLAT, shadow | shadow stop on bar k | FLAT, no shadow | `lastWinner` = false, before the close of k is evaluated |
+| FLAT, shadow | shadow channel exit at the close of k | FLAT, shadow (exit pending) | Shadow stays open through the close of k |
+| FLAT, shadow (exit pending) | failsafe breakout at the close of k | OPEN(1) | Entry; shadow dropped, `lastWinner` unchanged |
+| FLAT, shadow (exit pending) | open of k+1 | FLAT, no shadow | Shadow filled; `lastWinner` = shadow result from the close of k+1 |
+| FLAT, shadow | 20-bar breakout without failsafe | FLAT, shadow | Ignored (also while the exit is pending) |
 | OPEN(k), k < 4 | add level reached, cap passes | OPEN(k+1) | Add one Unit; move stop and next level |
 | OPEN(k), k < 4 | add level reached, cap fails | OPEN(k) | Log the skip; same level, re-armed after retracing |
 | OPEN(k) | stop (E1) | FLAT, no shadow | Close all Units; `lastWinner` = gross > 0 |
@@ -297,7 +317,7 @@ Each 10% of drawdown from the anchor cuts sizing equity by a further 20%. The cu
 | Spread | Paid through fills, which use the `data/raw` ask and bid series. Each Unit pays it at its own entry and at the exit. |
 | Commission | 35 USD per 1,000,000 USD of notional, per side: 0.0035% of notional on every fill (each Unit's entry and its exit). This is Dukascopy's entry-tier rate, frozen in this repository's FX specs. |
 | Slippage | None beyond the fill rules. Market orders fill at the 4h open on the correct side. Stops and adds fill at their level, or at the 5-minute open when gapped. |
-| Swaps | The reconstructed per-pair swap tables used by this repository's FX studies (`strategies/MW-with-trend_filter/data/swaps/<PAIR>_swaps.parquet`, read-only), applied to each Unit at every rollover it is held through. A rollover at 17:00 America/New_York at time R is charged when Unit fill time < R ≤ exit fill time. Wednesday triples follow the table. Swap pips × pip size × $U$ is converted to USD with $V$ at that rollover. **GBPJPY has no table yet** (Section 13). |
+| Swaps | The reconstructed per-pair swap tables used by this repository's FX studies, applied to each Unit at every rollover it is held through. A rollover at 17:00 America/New_York at time R is charged when Unit fill time < R ≤ exit fill time. Wednesday triples follow the table. Swap pips × pip size × $U$ is converted to USD with $V$ at that rollover. Sources: <br>- 11 pairs: `strategies/MW-with-trend_filter/data/swaps/<PAIR>_swaps.parquet` (read-only). <br>- GBPJPY: `strategies/donchian-breakout-turtles/data/swaps/GBPJPY_swaps.parquet`, built by `tools/build_swaps.py` with the same method (`strategies/MW-patterns-forex/engine/swaps.py`) from a JForex swap probe run on 2026-10-19 (markup 0.519%/yr, triple on Wednesday, 3,124 rollovers from 2014-09-01 to 2026-09-02). The build was checked by rebuilding EURJPY from its own probe: all 3,124 shared rollovers have equal day counts, and the largest difference from the existing table is 0.02 pips. |
 
 **Cost-to-volatility ratio per Unit.** The one-way cost in return units is $c_{\text{one-way}} = \tfrac{1}{2}\,\text{spread} + 0.0035\%$, using the median half-spread at the 4h open. $\sigma_{\text{bar}}$ is the standard deviation of 4h bid close-to-close log returns. Both were measured on the full `data/raw` 4h files; the developer re-measures them on the IS window and reports them.
 
@@ -370,6 +390,9 @@ All items are resolved by the originator (2026-10-19).
 | 29 | Daily bars for N | **Confirmed:** `data/raw` daily bars (New York close); the 150 that closed at or before the open of bar `t` | Matches the module's "ending strictly before the signal bar" | — |
 | 30 | Drawdown anchor | **Confirmed:** Equity at the first 4h bar of each UTC calendar year | Turtle module rule | — |
 | 31 | ADX definition across platforms | **Confirmed:** TA-Lib's Wilder ADX, which JForex's `adx` follows | The two implementations must agree to 1e-6 | A different seeding would show up as validation mismatches near ADX = 20 |
+| 32 | Breakout at the close where a shadow's channel exit fires | **Originator:** The shadow stays open through that close (20-bar breakouts ignored, failsafe entered); its result is booked at the open of k+1 and applies from the close of k+1 (Section 3.4) | The shadow's result needs `O[k+1]`, which is not known at the close of k. Same rule as for a real position | Using the new `lastWinner` at the close of k would be lookahead; Python and JForex could also resolve it differently |
+| 33 | Is the random-direction control enough? | **Originator:** A random-entry control is added as a robustness check (Sections 9 and 10). It does not change LEAD/FAIL; it labels a LEAD as robust or not | Pyramiding makes per-position P&L skewed even with no edge, which the sign-flip test does not reproduce. The random-entry control does | Without it, a LEAD could come from the skew of pyramiding rather than from the breakout timing |
+| 34 | IS/OOS split | **Originator:** 66% IS / 34% OOS of the 2014-08-31 → 2026-09-01 data, by calendar time; OOS from 2022-08-01 00:00 UTC | Set by the originator | The earlier split (OOS from 2022-01-01) gave 4.7 OOS years instead of 4.1 |
 
 # 9. Pre-registration block
 
@@ -396,11 +419,14 @@ All items are resolved by the originator (2026-10-19).
 
 - **F (filtered):** the model as specified.
 - **U (unfiltered control):** identical, except the ADX and `MID55` conditions are always true, in breakouts and in the failsafe. U is a control, not a trial. It is used for H2 and is not eligible as a result.
+- **R (random-entry control):** the same Turtle management on random entry bars (Section 10), 10,000 replays per pair. R is a control, not a trial. It only labels a LEAD (criterion 5 below).
 
 **Windows (by the entry signal bar's open time):**
 
-- **IS:** 2014-11-10 02:00 UTC → 2021-12-31 23:59 UTC (7.1 years). Used only to check the implementation, re-measure costs, run the JForex validation (Section 11.2) and report descriptive statistics. Nothing is tuned on it.
-- **OOS:** 2022-01-01 00:00 UTC → 2026-09-01 21:00 UTC (4.7 years). The accept/reject decision uses OOS positions only.
+The data runs from 2014-08-31 to 2026-09-01. It is split **66% IS / 34% OOS** by calendar time over that whole span. The exact 66% point (2022-08-03) is rounded to the nearest month start.
+
+- **IS:** 2014-11-10 02:00 UTC → 2022-07-31 23:59 UTC (7.7 years; signals start after the warm-up). Used only to check the implementation, re-measure costs, run the JForex validation (Section 11.2) and report descriptive statistics. Nothing is tuned on it.
+- **OOS:** 2022-08-01 00:00 UTC → 2026-09-01 21:00 UTC (4.1 years). The accept/reject decision uses OOS positions only.
 - One continuous run per pair covers both windows, so equity, `lastWinner` and any open shadow carry over. A position belongs to the window that contains its entry signal bar.
 
 **Accept/reject criteria (OOS, per pair):**
@@ -409,16 +435,17 @@ All items are resolved by the originator (2026-10-19).
 2. **LEAD** if the net mean R is above 0 **and** the one-sided random-direction p-value (Section 10, 10,000 draws) is below 0.05 after Holm adjustment over the 12 pairs.
 3. Otherwise **FAIL**.
 4. **H2** (descriptive, IS and OOS separately): in run U, compare the mean R of positions whose entry passed both filters with those that failed at least one. Report the difference with a bootstrap 95% interval. H2 is supported only if the interval is above zero in OOS.
+5. **Robustness label for a LEAD.** A LEAD is labelled **LEAD (robust)** if its random-entry p-value (control R, Section 10) is also below 0.05 after Holm adjustment over the 12 pairs. Otherwise it is labelled **LEAD (timing not confirmed)**. The label never turns a FAIL into a LEAD, or a LEAD into a FAIL.
 
-**Trial count.** Parameter axis: 1. Timeframe axis: 1. Instrument axis: 12. Total: **12 trials**, Holm over 12. The JForex validation runs are implementation checks, not trials.
+**Trial count.** Parameter axis: 1. Timeframe axis: 1. Instrument axis: 12. Total: **12 trials**, Holm over 12. The JForex validation runs and the controls U and R are not trials.
 
-**Prior use of the data.** This model has not been run on any data. The same 2014–2026 FX bars have, however, been used by earlier studies in this repository (Bollinger squeeze breakout, M/W patterns, the breakout trend filter, Turtle sizing on Bollinger breakouts). The OOS window overlaps the trend-filter study's OOS, which started 2021-08-25. Those studies used different signals, so this is not a reuse of this model's OOS. But the window is not fresh for the research programme, and a LEAD should be read with that in mind.
+**Prior use of the data.** This model has not been run on any data. Nothing in it was tuned on the IS or OOS window.
 
 **Power statement.** The Sharpe ratio's standard error is about $1/\sqrt{y}$, where $y$ is the calendar span in years:
 
-$$\Large SE(SR) \approx \frac{1}{\sqrt{4.7}} \approx 0.46$$
+$$\Large SE(SR) \approx \frac{1}{\sqrt{4.1}} \approx 0.49$$
 
-for one pair over the OOS window. After Holm over 12 pairs, the smallest p-value must be below 0.05/12 ≈ 0.0042, which needs about 2.6 standard errors: an annual Sharpe of about 1.2. So this OOS window **can falsify the idea but cannot validate a modest edge**. The skip rule also removes trades, which lowers the count. Pooling the 12 pairs does not give 12 independent samples, because they share currencies and breakouts cluster in time. A LEAD is a reason for a new pre-registered test on fresh data, not a finding.
+for one pair over the OOS window. After Holm over 12 pairs, the smallest p-value must be below 0.05/12 ≈ 0.0042, which needs about 2.6 standard errors: an annual Sharpe of about 1.3. So this OOS window **can falsify the idea but cannot validate a modest edge**. The skip rule also removes trades, which lowers the count. Pooling the 12 pairs does not give 12 independent samples, because they share currencies and breakouts cluster in time. A LEAD is a reason for a new pre-registered test on fresh data, not a finding.
 
 # 10. Diagnostics the developer must emit
 
@@ -436,6 +463,14 @@ Every diagnostic is reported per pair, per run (F and U), and per window (IS and
 - **Intrabar data:** the number of 4h bars resolved without 5-minute bars, and of 4h bars where the 5-minute extremes do not equal the 4h extremes, with how many of those had an open position.
 - **Cross-pair overlap:** the share of OOS entries within 24 hours of a same-direction entry on another pair sharing a currency.
 - **Benchmark (random-direction control):** keep every position's Unit fill times, Unit sizes and exit time from run F. Flip the whole position's direction with a fair coin, and redo every fill at the same instant on the opposite side of the bid/ask, with the matching swaps. Repeat 10,000 times with a fixed seed. The p-value is the share of draws whose net mean R is at or above the observed one. This keeps *when* and *how much* the model is in the market and tests only *which way* it bets. Buy-and-hold is reported too, but it is not enough on its own.
+- **Random-entry control (run R).** *Why:* pyramiding gives a skewed result shape even with no edge (many losses near −2R, a few large wins). The sign-flip test above does not reproduce that shape, so in the far tail it can be too generous. Running the full management on random entries does reproduce it, and so tests whether the breakout *timing* is worth something. *How,* per pair:
+  1. At each 4h close from bar 300 on where the control is FLAT, enter with probability $p_w$, where $p_w$ = (run F's entries) ÷ (run F's FLAT closes) in window $w$ (IS or OOS). The expected number of entries then matches run F in each window.
+  2. The direction is a fair coin.
+  3. Everything after the entry is identical to run F: N from daily bars, Unit size, drawdown scaling, leverage cap, adds every ½N up to 4 Units, the 2N stop, the E2 channel exit, E3, 5-minute intrabar resolution, commission and swaps. There are no filters and no skip rule.
+  4. Each replay is one continuous run with its own 50,000 USD equity. Only positions whose entry signal bar is in the OOS window are scored.
+  5. Repeat 10,000 times with a fixed seed. The p-value is the share of replays whose OOS net mean R is at or above run F's.
+
+  Report the p-value raw and Holm-adjusted over the 12 pairs, and the distribution of the replays' mean R and entry counts. *Caveat:* 10,000 replays × 12 pairs at 5-minute resolution is about $4 \times 10^{10}$ bar steps. It needs a compiled loop (for example numba); pure pandas is too slow.
 
 # 11. Acceptance tests
 
@@ -450,11 +485,15 @@ Every diagnostic is reported per pair, per run (F and U), and per window (IS and
 7. **Boundary.** Synthetic bars with `C[t] = HH20[t]`, `C[t] = MID55[t]`, `C[t] = HH55[t]` exactly, or `ADX[t-1] = 20` exactly, give no breakout. `C[t] = LL10[t]` exactly does not exit a long. A bid low exactly at the stop stops a long; an ask high exactly at the add level adds.
 8. **Turtle ladder.** From a 1.10000 EURUSD long with N = 0.0078 and equity 50,000 USD: $U$ = 64,000; add levels 1.10390, 1.10780, 1.11170; stops 1.08440, 1.08830, 1.09220, 1.09610. An add filled at 1.10410 instead of 1.10390 moves the stop to 1.08850 and the next level to 1.10800.
 9. **Precedence.** A synthetic 5-minute bar that crosses both the stop and the add level closes the position and does not add.
-10. **Skip rule.** On a scripted sequence: (a) the first breakout is taken; (b) after a winning position, the next breakout opens a shadow; (c) a 20-bar breakout during the shadow is ignored; (d) a failsafe during the shadow is entered and the shadow dropped; (e) a shadow that stops out sets `lastWinner` to false, so the next breakout is taken; (f) a skipped breakout that is also a same-direction 55-bar breakout is entered at once.
+10. **Skip rule.** On a scripted sequence: (a) the first breakout is taken; (b) after a winning position, the next breakout opens a shadow; (c) a 20-bar breakout during the shadow is ignored; (d) a failsafe during the shadow is entered and the shadow dropped; (e) a shadow that stops out sets `lastWinner` to false, so the next breakout is taken; (f) a skipped breakout that is also a same-direction 55-bar breakout is entered at once; (g) a 20-bar breakout at the same close where a shadow's channel exit fires is ignored, the shadow fills at the next open, and the next close uses the updated `lastWinner`; a failsafe at that same close is entered and the shadow dropped with no result.
 11. **Drawdown.** A 10.00% drawdown from the anchor gives $k = 1$; 9.99% gives $k = 0$.
 12. **Conversion.** For one position on each quote currency (USD, JPY, CAD, CHF, GBP), USD P&L and initial risk equal a hand calculation.
 13. **Cost accounting.** Per position, gross − net = commission + swaps, within 1e-9 USD. Total commission = Σ fill notionals × 0.000035. A Unit held across one Wednesday rollover is charged the table's triple.
-14. **Replay (toy series).** With test periods entry = 2, exit = 2, midpoint = 3, the ADX gate forced true, N fixed at 0.25 (stop 2N = 0.5, add step 0.125), no spread, `lastWinner` = false, and each 4h bar treated as a single intrabar step, the seven bars below must give exactly this result:
+14. **Random-entry control.**
+    - (a) Two runs with the same seed give identical replays and the same p-value.
+    - (b) Over the 10,000 replays, the mean number of OOS entries is within 5% of run F's.
+    - (c) Forcing the control's entry bars and directions to run F's reproduces run F's positions, fills and P&L exactly. This shows the management really is identical.
+15. **Replay (toy series).** With test periods entry = 2, exit = 2, midpoint = 3, the ADX gate forced true, N fixed at 0.25 (stop 2N = 0.5, add step 0.125), no spread, `lastWinner` = false, and each 4h bar treated as a single intrabar step, the seven bars below must give exactly this result:
 
 | Bar | O | H | L | C | Expected |
 | --- | --- | --- | --- | --- | --- |
@@ -470,12 +509,12 @@ The toy has seven bars, not five, because the channels need prior bars.
 
 ## 11.2 JForex module and validation
 
-**The module.** One Java source file, `DonchianTurtle.java`, in `strategies/donchian-breakout-turtles/java/`, implementing this spec without other strategy files. Requirements:
+**The module.** One Java source file, `DonchianTurtle.java`, in `strategies/donchian-breakout-turtles/java/src/`, implementing this spec without other strategy files. Requirements:
 
-- **Native:** driven by `onBar` (4h signals and E2, shadow tracking) and `onTick` (adds; stops are server-side SL orders). Channels and ADX come from feed-based `IIndicators` calls. N follows the Turtle module: `history.getBars(instr, Period.DAILY, OfferSide.BID, Filter.WEEKENDS, 150, previousDailyBarStart, 0)` and the recursion in Section 3.2.
+- **Native:** driven by `onBar` (4h signals and E2, shadow tracking) and `onTick` (adds; stops are server-side SL orders). Channels and ADX come from feed-based `IIndicators` calls anchored at the bar time, in the style of `strategies/MW-patterns-forex/java/jforex/MwStudy3Native.java`. The strategy keeps no candle arrays of its own. N follows the Turtle module: `history.getBars(instr, Period.DAILY, OfferSide.BID, Filter.WEEKENDS, 150, previousDailyBarStart, 0)` and the recursion in Section 3.2.
 - **`@Configurable` parameters:** `filtersOn` (true = run F, false = run U), `riskPerN` (0.01), and the frozen values of Section 9 as defaults. A run header is logged first: strategy, parameters, instrument, period, dates, starting equity.
 - **Logs** for validation: every 4h bar used (time, bid OHLC), every daily window's first and last bar time and N, every signal with its inputs, every fill, shadow event, `lastWinner` change, skip and exit reason, and a final `RUN_SUMMARY`. Logs go through `context.getConsole()`.
-- **Runs headless** through a copy of the tester tooling in `strategies/donchian-breakout-turtles/tester/` (the FX strategy's tooling is copied, not modified), and **manually** in the JForex Historical Tester with the same file.
+- **Runs headless** through the copy of the tester tooling in `strategies/donchian-breakout-turtles/java/tester/` (`run.sh` compiles `java/src/*.java`; the original tooling is copied, not modified), and **manually** in the JForex Historical Tester with the same file.
 
 **Bar grid for validation.** JForex builds 4h bars on 00:00 UTC boundaries. The `data/raw` 4h and daily bars use the New York close grid (Section 4). Validation therefore runs the Python pipeline in a **JForex-grid mode**: 4h bars rebuilt from the `data/raw` 5-minute bars on 00:00 UTC boundaries, and daily bars rebuilt to match the daily bars JForex serves with `Filter.WEEKENDS`. The research results always use the `data/raw` grid. If the rebuilt bars do not match the bars the JForex module logs, the Python rebuild is changed to match JForex, never the other way round.
 
@@ -499,6 +538,8 @@ A failed criterion blocks the research results until it is explained in a deviat
 # t: 4h row being processed. Bid o,h,l,c / ask oa,ha; channels and adx are .shift(1) so row t uses t-1.
 def step(t):
     global pos, shadow, last_winner, exit_next
+    if shadow and shadow.exit_next:                          # shadow E2 signalled at close of t-1: book it now
+        last_winner = shadow.won(o[t] if shadow.long else oa[t]); shadow = None
     if pos and exit_next:                                    # E2 signalled at close of t-1
         close_all(pos, fill=o[t] if pos.long else oa[t], reason="E2"); finish(pos)
     if pos:                                                  # intrabar: stop first, then adds
@@ -508,7 +549,7 @@ def step(t):
                 if lev_ok(pos): pos.add(add_fill(pos, j))    # moves stop to fill -/+ 2N, level to fill +/- N/2
                 else: pos.skip_level(); break
                 if hit_stop(pos, j): close_all(pos, pos.stop, "E1"); finish(pos); break
-    if shadow: shadow.update(t)                              # 4h stop / E2; on end: last_winner = shadow.won
+    if shadow: shadow.update(t)                              # 4h stop: last_winner = False, shadow = None; E2: shadow.exit_next = True (stays open)
     if pos:                                                  # E2 decision at the close of t
         exit_next = c[t] < ll10[t] if pos.long else c[t] > hh10[t]; return
     gate = (adx1[t] > 20) or not FILTERED
@@ -528,19 +569,23 @@ def step(t):
 ```java
 public void onBar(Instrument i, Period p, IBar ask, IBar bid) throws JFException {
     if (i != INSTR || p != Period.FOUR_HOURS) return;
-    // In onBar, shift 1 = the bar that just closed (t); shift 2 = t-1. LOOKAHEAD GUARD: inputs at shift 2.
+    // Feed-based calls anchored at t = the just-closed bar, as in MwStudy3Native.
+    // Each call returns [.., t-1, t]; LOOKAHEAD GUARD: inputs use the element for t-1.
+    long t = bid.getTime();
     double c    = bid.getClose();
-    double hh20 = indicators.max(i, p, OfferSide.BID, AppliedPrice.HIGH, 20, 2);
-    double ll20 = indicators.min(i, p, OfferSide.BID, AppliedPrice.LOW, 20, 2);
-    double adx  = last(indicators.adx(i, p, OfferSide.BID, 14, Filter.WEEKENDS, 1000, history.getBarStart(p, bid.getTime()) - BAR_MS, 0));
+    double hh20 = indicators.max(i, p, OfferSide.BID, AppliedPrice.HIGH, 20, Filter.WEEKENDS, 2, t, 0)[0];
+    double ll20 = indicators.min(i, p, OfferSide.BID, AppliedPrice.LOW,  20, Filter.WEEKENDS, 2, t, 0)[0];
+    double[] adxs = indicators.adx(i, p, OfferSide.BID, 14, Filter.WEEKENDS, 1000, t, 0);
+    double adx  = adxs[adxs.length - 2];                     // ADX at t-1, after a 1,000-bar warm-up
     // ... hh10/ll10/hh55/ll55 the same way
-    shadow.onBar(bid, ask);                                  // shadow stop on 4h H/L, shadow E2 at close
+    shadow.onBar(bid, ask);                                  // shadow stop on 4h H/L; E2 at close -> exit pending
     if (pos != null) { if (exitSignal(c)) pos.closeAll(); return; }   // E2 fills at next tick
     int bo = breakout(c, adx), fs = failsafe(c, adx);
-    if (shadow.isOpen()) { if (fs != 0) { shadow.drop(); enter(fs, bid); } }
+    if (shadow.isOpen()) { if (fs != 0) { shadow.drop(); enter(fs, bid); } }   // also while its exit is pending
     else if (bo != 0) { if (!lastWinner || fs == bo) enter(bo, bid); else shadow.open(bo, bid); }
 }
 public void onTick(Instrument i, ITick tick) throws JFException {
+    shadow.onTick(tick);                                     // a pending shadow exit is booked at the first tick of t+1
     if (pos == null || pos.units() >= 4) return;             // stops are server-side SL orders
     double px = pos.isLong() ? tick.getAsk() : tick.getBid();
     if (pos.dir() * (px - pos.nextAddLevel()) >= 0) {
@@ -557,7 +602,7 @@ public void onTick(Instrument i, ITick tick) throws JFException {
 
 - **Python `rolling()` includes the current row.** Without `.shift(1)`, every channel includes the signal bar and entries become impossible. Test 4 catches it.
 - **Wilder smoothing is not `ewm(span=14)`.** Wilder's α is 1/14 (`ewm(alpha=1/14, adjust=False)` with a simple-mean seed); `span=14` means α = 2/15. Test 5 catches it.
-- **JForex shifts.** In `onBar`, shift 0 is the bar now forming and shift 1 the bar that just closed. Inputs for `t-1` use shift 2.
+- **JForex anchoring.** Feed-based calls anchored at `t = bid.getTime()` return the just-closed bar `t` as the **last** element. Inputs for `t-1` use the element before it. Using the last element puts the signal bar inside its own channel.
 - **JForex ADX warm-up.** Asking for a single ADX value seeds the smoothing only a few bars back. Request about 1,000 values and take the last.
 - **JForex amounts are in millions** of base currency: 64,000 units is `0.064`.
 - **Update every Unit's SL after an add**, not only the new order's. Round SL prices to the instrument's precision, or `setStopLossPrice` is rejected.
@@ -566,9 +611,9 @@ public void onTick(Instrument i, ITick tick) throws JFException {
 
 # 13. Open questions for the originator
 
-1. **GBPJPY swaps.** GBPJPY has no reconstructed swap table. Build one with the existing method (`strategies/MW-patterns-forex/engine/swaps.py`) before the run, or run GBPJPY gross of swaps?
-2. **Validation scope.** Are EURUSD, USDJPY and EURGBP over 2019–2021 enough for the JForex validation, or do you want all 12 pairs?
-3. **Data reuse.** The 2022–2026 OOS window overlaps earlier FX studies' OOS windows (different signals). Is that acceptable, or should the decision wait for data after 2026-09?
+1. ~~**GBPJPY swaps.**~~ **Resolved (2026-10-19):** a table was built with the existing method. GBPJPY runs net of swaps like the other 11 pairs (Section 6).
+2. ~~**Validation scope.**~~ **Resolved (2026-10-19):** EURUSD, USDJPY and EURGBP over 2019–2021, as in Section 11.2.
+3. ~~**Data reuse.**~~ **Resolved (2026-10-19):** the study is judged on its own. Other strategies' use of the same bars is out of scope.
 
 # References
 
