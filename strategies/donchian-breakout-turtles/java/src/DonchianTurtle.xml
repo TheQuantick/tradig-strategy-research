@@ -72,6 +72,7 @@
             <map>
               <entry key="id" value="instrument"/>
               <entry key="type" value="com.dukascopy.api.Instrument"/>
+
               <entry key="value" value="EUR/GBP"/>
             </map>
           </node>
