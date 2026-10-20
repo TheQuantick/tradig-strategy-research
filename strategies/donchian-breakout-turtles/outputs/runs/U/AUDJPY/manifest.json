@@ -1,0 +1,50 @@
+{
+  "bars": {
+    "bars_4h": 18711,
+    "first_bar": "2014-09-01 01:00",
+    "grid": "data/raw (New York close)",
+    "last_bar": "2026-09-01 21:00",
+    "pair": "AUDJPY"
+  },
+  "commit": "15a19cde790f397faf8561a57fd266457a16b0ca",
+  "conversion_pair": "USDJPY",
+  "data": {
+    "1d_Bid": "data/raw/AUDJPY_Daily_Bid_2013.12.31_2026.09.01.parquet",
+    "4h_Ask": "data/raw/AUDJPY_4 Hours_Ask_2014.08.31_2026.09.01.parquet",
+    "4h_Bid": "data/raw/AUDJPY_4 Hours_Bid_2014.08.31_2026.09.01.parquet",
+    "5m_Ask": "data/raw/AUDJPY_5 Mins_Ask_2014.09.01_2026.09.01.parquet",
+    "5m_Bid": "data/raw/AUDJPY_5 Mins_Bid_2014.09.01_2026.09.01.parquet"
+  },
+  "dirty": false,
+  "filters_on": false,
+  "grid": "data/raw (New York close)",
+  "pair": "AUDJPY",
+  "params": {
+    "add_n": 0.5,
+    "adx_threshold": 20.0,
+    "commission": 3.5e-05,
+    "dd_cut": 0.2,
+    "dd_step": 0.1,
+    "equity0": 50000.0,
+    "filters_on": false,
+    "leverage_cap": 20.0,
+    "lot": 1000.0,
+    "max_units": 4,
+    "min_daily_index": 149,
+    "n_fixed": null,
+    "rho": 0.01,
+    "start_bar": 300,
+    "stop_n": 2.0
+  },
+  "run": "U",
+  "study": "donchian-turtle-study",
+  "swap_table": {
+    "path": "strategies/MW-with-trend_filter/data/swaps/AUDJPY_swaps.parquet",
+    "sha256": "a33eda180059001ea096d59866afba4e9c26fe34f74baf66e9eab2befb3d8c9c"
+  },
+  "until": null,
+  "windows": {
+    "IS": "2014-11-10 02:00 -> 2022-07-31 23:59 UTC",
+    "OOS": "2022-08-01 00:00 -> 2026-09-01 21:00 UTC"
+  }
+}
