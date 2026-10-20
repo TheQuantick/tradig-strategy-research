@@ -1,0 +1,235 @@
+{
+  "pair": "USDJPY",
+  "log": "outputs/validation/headless/DonchianTurtle_USDJPY_FOUR_HOURS_validation2_20261020_081354.log",
+  "window": [
+    "2019-01-01 00:00",
+    "2021-12-31 23:59"
+  ],
+  "grid": {
+    "pair": "USDJPY",
+    "grid": "JForex grid: 4h on 00:00 UTC from data/raw 5m (validation only)",
+    "patched_bars": [
+      1558900800000,
+      1587326400000,
+      1588536000000,
+      1592164800000,
+      1595188800000,
+      1597608000000,
+      1618171200000
+    ],
+    "daily_offset_ms": 0,
+    "drop_weekdays": [
+      5
+    ],
+    "bars_4h": 11819,
+    "start": "2019-01-01 00:00",
+    "end": "2021-12-31 23:59"
+  },
+  "checks": {
+    "bars": {
+      "passed": true,
+      "jforex_bars": 4836,
+      "python_bars": 4836,
+      "matching": 4829,
+      "share": 0.9985525227460711,
+      "python_only": 0,
+      "details": [
+        {
+          "t": 1558900800000,
+          "problem": "prices differ",
+          "jf_o": 109.398,
+          "jf_h": 109.398,
+          "jf_l": 109.398,
+          "jf_c": 109.398,
+          "py_o": 109.285,
+          "py_h": 109.42,
+          "py_l": 109.279,
+          "py_c": 109.398
+        },
+        {
+          "t": 1587326400000,
+          "problem": "prices differ",
+          "jf_o": 107.472,
+          "jf_h": 107.705,
+          "jf_l": 107.381,
+          "jf_c": 107.696,
+          "py_o": 107.506,
+          "py_h": 107.705,
+          "py_l": 107.381,
+          "py_c": 107.696
+        },
+        {
+          "t": 1588536000000,
+          "problem": "prices differ",
+          "jf_o": 106.831,
+          "jf_h": 106.943,
+          "jf_l": 106.711,
+          "jf_c": 106.73,
+          "py_o": 106.871,
+          "py_h": 106.943,
+          "py_l": 106.711,
+          "py_c": 106.73
+        },
+        {
+          "t": 1592164800000,
+          "problem": "prices differ",
+          "jf_o": 107.295,
+          "jf_h": 107.567,
+          "jf_l": 107.272,
+          "jf_c": 107.324,
+          "py_o": 107.379,
+          "py_h": 107.567,
+          "py_l": 107.272,
+          "py_c": 107.324
+        },
+        {
+          "t": 1595188800000,
+          "problem": "prices differ",
+          "jf_o": 107.026,
+          "jf_h": 107.103,
+          "jf_l": 107.014,
+          "jf_c": 107.102,
+          "py_o": 107.018,
+          "py_h": 107.103,
+          "py_l": 107.014,
+          "py_c": 107.102
+        },
+        {
+          "t": 1597608000000,
+          "problem": "prices differ",
+          "jf_o": 106.558,
+          "jf_h": 106.64,
+          "jf_l": 106.52,
+          "jf_c": 106.558,
+          "py_o": 106.582,
+          "py_h": 106.64,
+          "py_l": 106.52,
+          "py_c": 106.558
+        },
+        {
+          "t": 1618171200000,
+          "problem": "prices differ",
+          "jf_o": 109.666,
+          "jf_h": 109.753,
+          "jf_l": 109.613,
+          "jf_c": 109.721,
+          "py_o": 109.65,
+          "py_h": 109.753,
+          "py_l": 109.613,
+          "py_c": 109.721
+        }
+      ]
+    },
+    "indicators": {
+      "passed": true,
+      "bars_checked": 4836,
+      "mismatches": 0,
+      "by_indicator": {},
+      "adx_seed_candles_min": 136,
+      "adx_seed_candles_max": 141,
+      "adx_gap_to_full_history_max": 0.0448241057182468,
+      "adx_gap_to_full_history_mean": 0.006346715932824079,
+      "details": []
+    },
+    "signals": {
+      "passed": true,
+      "jforex_signals": 120,
+      "python_signals": 120,
+      "same_before_divergence": 120,
+      "first_divergence": null,
+      "details": []
+    },
+    "trades": {
+      "passed": false,
+      "jforex_positions": 90,
+      "python_positions": 90,
+      "matched": 90,
+      "share": 1.0,
+      "fills_within_tolerance": false,
+      "worst_market_pips": 0.0,
+      "worst_stop_add_pips": 4.077394190650807,
+      "gross_quote_jforex": -442732.0000000072,
+      "gross_quote_python": -416127.7878275937,
+      "gross_rel_diff": -0.06393279408544558,
+      "gross_ok": false,
+      "gross_gap_by_fill": {
+        "size": 18328.984865742856,
+        "entry": 0.0,
+        "add": -34438.698285998646,
+        "exit_STOP": -10494.498752158663,
+        "exit_CHANNEL": 0.0,
+        "exit_END_OF_DATA": 0.0
+      },
+      "details": [
+        {
+          "pos": 31,
+          "sig": 1575302400000,
+          "dir": -1,
+          "reason": "CHANNEL",
+          "units": 3,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 1.3638422053134036,
+          "entry_market_pips": 0.0,
+          "exit_pips": 0.0,
+          "gross_quote_jf": 19169.99999999945,
+          "gross_quote_py": 20876.1869771719
+        },
+        {
+          "pos": 36,
+          "sig": 1580817600000,
+          "dir": 1,
+          "reason": "CHANNEL",
+          "units": 4,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 2.482605054322562,
+          "entry_market_pips": 0.0,
+          "exit_pips": 0.0,
+          "gross_quote_jf": 17776.000000000196,
+          "gross_quote_py": 22790.862209733208
+        },
+        {
+          "pos": 44,
+          "sig": 1591185600000,
+          "dir": 1,
+          "reason": "STOP",
+          "units": 4,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 4.077394190650807,
+          "entry_market_pips": 0.0,
+          "exit_pips": 4.077394190650807,
+          "gross_quote_jf": -221765.99999999892,
+          "gross_quote_py": -209915.98008450863
+        }
+      ]
+    }
+  },
+  "costs": {
+    "commission_usd_jforex_logged": 938.6600000000001,
+    "commission_usd_python": 1418.7859294020234,
+    "swap_cost_usd_python": 1106.3090667326499,
+    "note": "JForex commission is logged per Unit close except end-of-data closes, which the tester completes after onStop; JForex swaps are its current rates for every year and are not parsed."
+  },
+  "jforex_summary": {
+    "strategy": "DonchianTurtle",
+    "instrument": "USD/JPY",
+    "filtersOn": true,
+    "bars": "4836",
+    "barsFiltered": "1739",
+    "firstBar": "1546372800000",
+    "lastBar": "1640966400000",
+    "signals": "120",
+    "entries": "90",
+    "shadows": "14",
+    "skips": "0",
+    "fills": "225",
+    "positions": "90",
+    "rejects": "0",
+    "equity": 45483.93
+  }
+}
