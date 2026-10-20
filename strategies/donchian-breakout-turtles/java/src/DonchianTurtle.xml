@@ -72,7 +72,11 @@
             <map>
               <entry key="id" value="instrument"/>
               <entry key="type" value="com.dukascopy.api.Instrument"/>
+<<<<<<< HEAD
               <entry key="value" value="USD/CAD"/>
+=======
+              <entry key="value" value="EUR/GBP"/>
+>>>>>>> origin/main
             </map>
           </node>
           <node name="parameter@logBars">
