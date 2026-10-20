@@ -80,7 +80,8 @@ The p-value SHALL be the share of draws whose net mean R is at or above the obse
 
 For each pair, there SHALL be 10,000 replays with a fixed seed. Each replay SHALL be one continuous run from bar 300 with its own 50,000 USD equity:
 
-- At each 4h close where the replay is FLAT, it enters with probability p_w. p_w is run F's entries ÷ run F's FLAT closes in window w (IS or OOS).
+- At each 4h close where the replay is FLAT, it enters with probability p_w, set separately for each window w (IS or OOS).
+- p_w SHALL be calibrated so that the replays enter as often as run F (user decision, 2026-10-20). It starts at run F's entries ÷ run F's FLAT closes in window w. Pilot replays with their own fixed seed (the same draws at every step) then scale it by run F's entries ÷ the pilots' mean entries, per window, until both windows are within 1%. *Why:* random entries are not at a breakout, so they reach the opposite 10-bar channel sooner and are held for less time. With the uncalibrated p_w, replays have more FLAT closes and about 11–16% more entries than run F (measured on IS, all 12 pairs).
 - The direction is a fair coin.
 - Everything after the entry is identical to run F: N, sizing, drawdown scaling, leverage cap, adds, stops, E2, E3, 5-minute resolution, commission and swaps.
 - There are no filters and no skip rule.
@@ -94,6 +95,10 @@ Only positions whose entry signal bar is in OOS SHALL be scored. The p-value SHA
 #### Scenario: Entry count
 - **WHEN** the 10,000 replays finish
 - **THEN** their mean number of OOS entries is within 5% of run F's
+
+#### Scenario: Calibration
+- **WHEN** p_w is calibrated for a pair
+- **THEN** the pilots' mean entries are within 1% of run F's in IS and in OOS, and the calibration seed, pilot count and steps are recorded in the output
 
 #### Scenario: Same management
 - **WHEN** the control's entry bars and directions are forced to run F's
