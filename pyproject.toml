@@ -10,9 +10,12 @@ requires-python = ">=3.11.6"
 dependencies = [
     "jupyter>=1.1.1",
     "lab>=8.10",
+    "numba>=0.68.0",
     "numpy>=2.4.6",
     "pandas>=3.0.6",
     "pyarrow>=25.0.1",
+    "pytest>=9.1.1",
+    "ta-lib>=0.8.2",
 ]
 
 [project.scripts]

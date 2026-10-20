@@ -15,7 +15,7 @@ There SHALL be one Java source file, `java/src/DonchianTurtle.java`, that implem
 - ADX is requested over about 1,000 values;
 - N comes from `history.getBars(instr, Period.DAILY, OfferSide.BID, Filter.WEEKENDS, 150, previousDailyBarStart, 0)` and the recursion of spec Section 3.2.
 
-The strategy SHALL keep no candle arrays of its own. It SHALL subscribe the conversion pairs (USDJPY, GBPUSD, USDCAD, USDCHF) at start.
+The strategy SHALL keep no candle arrays of its own. At start it SHALL subscribe its instrument and the one conversion pair it needs (USDJPY, GBPUSD, USDCAD or USDCHF; none for a USD-quoted pair). *Why:* every subscribed pair makes the tester load its ticks, and with all four pairs subscribed the first smoke run failed on throttled tick downloads (HTTP 429, 2026-10-20).
 
 #### Scenario: Compiles alone
 - **WHEN** `java/src/DonchianTurtle.java` is compiled against the JForex jars with no other strategy sources
@@ -74,14 +74,14 @@ If the rebuilt bars do not match the bars JForex logs, the Python rebuild SHALL 
 The validation SHALL run in run F mode with a 50,000 USD deposit on EURUSD, USDJPY and EURGBP, from 2019-01-01 to 2021-12-31. It SHALL check, in order:
 
 1. **Bars:** at least 99% of logged 4h bars equal the Python JForex-grid bars on all four prices to 1e-9, and every mismatch is listed.
-2. **Indicators:** on matching bars, channels are exactly equal, ADX is within 1e-6, and N is within 1e-9 relative.
+2. **Indicators:** on matching bars, channels are exactly equal and N is within 1e-9 relative. JForex's feed ADX is TA-Lib's ADX seeded only about 136–141 candles back, whatever count or range is requested (measured 2026-10-20), so it cannot match the full-history ADX to 1e-6. The ADX criterion is therefore that JForex's ADX[t-1] equals TA-Lib's ADX on the same bars seeded k candles back, for some k from 130 to 150, to 1e-9. The gap to the full-history ADX that Python uses is reported, and any signal divergence at an ADX near 20 is traced to it (user decision, 2026-10-20).
 3. **Signals:** the same signal bars, directions and skip/shadow/failsafe decisions, up to the first divergence. Any divergence is traced to a fill difference from point 4.
 4. **Trades:** at least 95% of JForex positions match a Python position with the same entry signal bar, direction, Units at exit and exit reason. On matched positions:
    - market fills (entries and E2 exits) are within 0.1 pip;
    - stop and add fills are within 1.0 pip;
    - gross P&L per pair is within 2%.
 
-Swaps and commission SHALL be excluded from parity and reported side by side. A failed criterion SHALL block the research results until it is explained in a deviations note.
+Swaps and commission SHALL be excluded from parity and reported side by side. A failed criterion SHALL block the research results until it is explained in a deviations note. Fill gaps that come from JForex filling market orders at the next tick (entries sent from `onBar`, adds sent from `onTick` once a tick crosses the level) are kept under these tolerances and explained in that note, not by widening them (user decision, 2026-10-20).
 
 #### Scenario: Parity pass
 - **WHEN** all four criteria hold on the three pairs

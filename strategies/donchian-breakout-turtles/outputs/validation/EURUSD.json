@@ -1,0 +1,263 @@
+{
+  "pair": "EURUSD",
+  "log": "outputs/validation/headless/DonchianTurtle_EURUSD_FOUR_HOURS_validation2_20261020_080956.log",
+  "window": [
+    "2019-01-01 00:00",
+    "2021-12-31 23:59"
+  ],
+  "grid": {
+    "pair": "EURUSD",
+    "grid": "JForex grid: 4h on 00:00 UTC from data/raw 5m (validation only)",
+    "patched_bars": [
+      1553457600000,
+      1558900800000,
+      1577908800000,
+      1584907200000,
+      1587326400000,
+      1609099200000,
+      1639339200000,
+      1640548800000
+    ],
+    "daily_offset_ms": 0,
+    "drop_weekdays": [
+      5
+    ],
+    "bars_4h": 11819,
+    "start": "2019-01-01 00:00",
+    "end": "2021-12-31 23:59"
+  },
+  "checks": {
+    "bars": {
+      "passed": true,
+      "jforex_bars": 4836,
+      "python_bars": 4836,
+      "matching": 4828,
+      "share": 0.9983457402812241,
+      "python_only": 0,
+      "details": [
+        {
+          "t": 1553457600000,
+          "problem": "prices differ",
+          "jf_o": 1.12892,
+          "jf_h": 1.13011,
+          "jf_l": 1.12883,
+          "jf_c": 1.12955,
+          "py_o": 1.13004,
+          "py_h": 1.13011,
+          "py_l": 1.12883,
+          "py_c": 1.12955
+        },
+        {
+          "t": 1558900800000,
+          "problem": "prices differ",
+          "jf_o": 1.12068,
+          "jf_h": 1.12068,
+          "jf_l": 1.12068,
+          "jf_c": 1.12068,
+          "py_o": 1.12091,
+          "py_h": 1.12116,
+          "py_l": 1.12067,
+          "py_c": 1.12068
+        },
+        {
+          "t": 1577908800000,
+          "problem": "prices differ",
+          "jf_o": 1.12106,
+          "jf_h": 1.12218,
+          "jf_l": 1.12106,
+          "jf_c": 1.12188,
+          "py_o": 1.12136,
+          "py_h": 1.12218,
+          "py_l": 1.1212,
+          "py_c": 1.12188
+        },
+        {
+          "t": 1584907200000,
+          "problem": "prices differ",
+          "jf_o": 1.07011,
+          "jf_h": 1.07044,
+          "jf_l": 1.06357,
+          "jf_c": 1.06886,
+          "py_o": 1.06929,
+          "py_h": 1.07044,
+          "py_l": 1.06357,
+          "py_c": 1.06886
+        },
+        {
+          "t": 1587326400000,
+          "problem": "prices differ",
+          "jf_o": 1.08748,
+          "jf_h": 1.08777,
+          "jf_l": 1.08634,
+          "jf_c": 1.08635,
+          "py_o": 1.08711,
+          "py_h": 1.08777,
+          "py_l": 1.08634,
+          "py_c": 1.08635
+        },
+        {
+          "t": 1609099200000,
+          "problem": "prices differ",
+          "jf_o": 1.2186,
+          "jf_h": 1.22072,
+          "jf_l": 1.21811,
+          "jf_c": 1.22038,
+          "py_o": 1.21922,
+          "py_h": 1.22072,
+          "py_l": 1.21811,
+          "py_c": 1.22038
+        },
+        {
+          "t": 1639339200000,
+          "problem": "prices differ",
+          "jf_o": 1.131,
+          "jf_h": 1.13192,
+          "jf_l": 1.13038,
+          "jf_c": 1.13106,
+          "py_o": 1.13146,
+          "py_h": 1.13192,
+          "py_l": 1.13038,
+          "py_c": 1.13106
+        },
+        {
+          "t": 1640548800000,
+          "problem": "prices differ",
+          "jf_o": 1.13101,
+          "jf_h": 1.1326,
+          "jf_l": 1.13076,
+          "jf_c": 1.13231,
+          "py_o": 1.13102,
+          "py_h": 1.1326,
+          "py_l": 1.13076,
+          "py_c": 1.13231
+        }
+      ]
+    },
+    "indicators": {
+      "passed": true,
+      "bars_checked": 4836,
+      "mismatches": 0,
+      "by_indicator": {},
+      "adx_seed_candles_min": 136,
+      "adx_seed_candles_max": 141,
+      "adx_gap_to_full_history_max": 0.0491431128194435,
+      "adx_gap_to_full_history_mean": 0.006834449332950901,
+      "details": []
+    },
+    "signals": {
+      "passed": true,
+      "jforex_signals": 124,
+      "python_signals": 124,
+      "same_before_divergence": 124,
+      "first_divergence": null,
+      "details": []
+    },
+    "trades": {
+      "passed": false,
+      "jforex_positions": 104,
+      "python_positions": 104,
+      "matched": 104,
+      "share": 1.0,
+      "fills_within_tolerance": false,
+      "worst_market_pips": 0.0,
+      "worst_stop_add_pips": 3.080645920678915,
+      "gross_quote_jforex": -7714.430000000102,
+      "gross_quote_python": -7432.668114021346,
+      "gross_rel_diff": -0.03790857894586023,
+      "gross_ok": false,
+      "gross_gap_by_fill": {
+        "size": -88.97219648500108,
+        "entry": 0.0,
+        "add": -349.71363943224856,
+        "exit_STOP": 156.9239499384936,
+        "exit_CHANNEL": 0.0,
+        "exit_END_OF_DATA": 0.0
+      },
+      "details": [
+        {
+          "pos": 2,
+          "sig": 1546430400000,
+          "dir": -1,
+          "reason": "CHANNEL",
+          "units": 2,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 2.678516052305735,
+          "entry_market_pips": 0.0,
+          "exit_pips": 0.0,
+          "gross_quote_jf": -1375.1999999999853,
+          "gross_quote_py": -1353.7718715815395
+        },
+        {
+          "pos": 9,
+          "sig": 1552881600000,
+          "dir": 1,
+          "reason": "STOP",
+          "units": 4,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 2.906429169697855,
+          "entry_market_pips": 0.0,
+          "exit_pips": 2.864523610095482,
+          "gross_quote_jf": -2242.2399999999993,
+          "gross_quote_py": -2271.7716485189726
+        },
+        {
+          "pos": 46,
+          "sig": 1584432000000,
+          "dir": -1,
+          "reason": "CHANNEL",
+          "units": 4,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 3.080645920678915,
+          "entry_market_pips": 0.0,
+          "exit_pips": 0.0,
+          "gross_quote_jf": 1331.1399999999858,
+          "gross_quote_py": 1399.5561338923326
+        },
+        {
+          "pos": 103,
+          "sig": 1637582400000,
+          "dir": -1,
+          "reason": "CHANNEL",
+          "units": 3,
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_add_pips": 1.0964407779368024,
+          "entry_market_pips": 0.0,
+          "exit_pips": 0.0,
+          "gross_quote_jf": -358.7200000000213,
+          "gross_quote_py": -350.0205751315413
+        }
+      ]
+    }
+  },
+  "costs": {
+    "commission_usd_jforex_logged": 971.7599999999999,
+    "commission_usd_python": 1367.1811366884986,
+    "swap_cost_usd_python": 645.8827671829165,
+    "note": "JForex commission is logged per Unit close except end-of-data closes, which the tester completes after onStop; JForex swaps are its current rates for every year and are not parsed."
+  },
+  "jforex_summary": {
+    "strategy": "DonchianTurtle",
+    "instrument": "EUR/USD",
+    "filtersOn": true,
+    "bars": "4836",
+    "barsFiltered": "1739",
+    "firstBar": "1546372800000",
+    "lastBar": "1640966400000",
+    "signals": "124",
+    "entries": "104",
+    "shadows": "12",
+    "skips": "0",
+    "fills": "256",
+    "positions": "104",
+    "rejects": "0",
+    "equity": 40413.79
+  }
+}

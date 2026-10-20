@@ -116,9 +116,12 @@ All randomness comes from `numpy.random.Generator(PCG64)` outside numba:
 |---|---|---|
 | random-direction flips | 20261019 | one fair coin per OOS position, per draw |
 | run R replays | 20261020 | `SeedSequence(seed).spawn(10000)`, one child per replay, a `(n_bars, 2)` uniform array |
+| run R calibration pilots | 20261022 | `SeedSequence(seed).spawn(1000)`, the same 1,000 pilots at every calibration step |
 | H2 bootstrap | 20261021 | 10,000 resamples per pair and window |
 
 Run R loops over replays with `numba.prange`. Each replay owns its draws and its equity, so the result does not depend on thread scheduling. The seeds are written into every output.
+
+**Calibrating p_w (added 2026-10-20, user decision).** The spec's p_w (run F's entries ÷ run F's FLAT closes) gives replays 11–16% more entries than run F on every pair over IS, because random entries are held for less time. So `controls.calibrate` scales p_w per window on 1,000 pilot replays (seed 20261022, the same draws at every step) by run F's entries ÷ the pilots' mean entries, until both windows are within 1% (at most 10 steps; otherwise the run stops). The scored replays then use the calibrated p_w with seed 20261020. Reusing the same pilot draws makes the calibration deterministic. The added time is about one tenth of run R per step.
 
 ### D6. Random-direction flip at the same instants
 
@@ -163,7 +166,7 @@ Nothing is tuned, so the freeze mainly protects against changing the engine afte
 - **`onTick`:** checks the add level on the matching side and submits a market order. On `ORDER_FILL_OK` in `onMessage`, every Unit's SL is moved to `fill ∓ 2N`, rounded to the instrument's pip precision. The re-arm flag after a rejected add is kept per level.
 - **Stops:** server-side SL on every Unit. When the last Unit's `ORDER_CLOSE_OK` arrives, `lastWinner` is set from the summed gross P&L in quote currency, so commission and swaps cannot leak in.
 - **N:** `history.getBars(DAILY, BID, Filter.WEEKENDS, 150, getPreviousBarStart(DAILY, t), 0)` with the recursion of spec Section 3.2, in a static helper.
-- **Leverage cap and sizing:** use `context.getAccount().getEquity()` and `getRate` for conversion. The conversion pairs are subscribed in `onStart`.
+- **Leverage cap and sizing:** use `context.getAccount().getEquity()`. V is the mid close of the conversion pair's 4h candle `t`, read from the feed (`history.getBars` on bid and ask), the same definition as in Python. Only the instrument and the one conversion pair it needs are subscribed in `onStart` (see spec `jforex-validation`).
 - **Logging:** every log line goes through `context.getConsole()` as `KEY,field=value,...`, one event per line, so that `validate.py` can parse it. The last line is `RUN_SUMMARY`.
 
 ### D9. JForex-grid mode for validation
@@ -187,7 +190,8 @@ If the TA-Lib wheel cannot be installed on this machine, the ADX test falls back
 ## Risks / Trade-offs
 
 - **[Run R is too slow]** → The core is numba-compiled and runs in parallel over replays, and 5-minute bars are only touched while a position is open. A timing test on one pair × 100 replays runs before the full run. If the projected time is above 2 hours, the user is asked before anything is changed. The replay count stays at 10,000, as frozen.
-- **[Fill instants differ in JForex]** The first tick of `t+1` is not exactly the bar open. → The spec allows 0.1 pip on market fills and 1.0 pip on stop and add fills. Any divergence is traced before signal parity is judged.
+- **[Fill instants differ in JForex]** The first tick of `t+1` is not exactly the bar open. → The spec allows 0.1 pip on market fills and 1.0 pip on stop and add fills. Any divergence is traced before signal parity is judged. The smoke run (EURUSD, Q1 2019) showed entries up to 1.1 pips from the 5-minute ask open and adds 2.5–2.9 pips past the level in fast moves, because JForex fills market orders at the next tick; gross P&L still agreed within 0.07%. These are explained in the deviations note, not by widening the tolerances.
+- **[JForex's ADX is not full-history TA-Lib]** Its feed ADX is seeded about 136–141 candles back, so it differs from the full-history ADX by up to about 0.03 points (smoke run). → Validated as TA-Lib with that seed; the gap is reported; signal divergences near ADX = 20 are traced to it.
 - **[The tester serves current swap rates and a different commission]** → Both are excluded from parity and reported side by side (spec `jforex-validation`).
 - **[The data server throttles old ticks; the demo login expires]** → Copy cached ticks from the GUI cache. A 0-byte log plus `AUTH_FAILED` means new demo credentials are needed from the user. Never pipe a run into `head`. Never compile into `tester/build/` while a run is going.
 - **[Zero-volume candles when ticks fail]** → The strategy does not drop bars by volume. Validation compares the 4h bar counts per run with grid mode, and a shortfall means a rerun.
@@ -201,4 +205,4 @@ Not applicable. This is new code in one folder. To roll back, delete the new fol
 
 ## Open Questions
 
-- The exact daily-bar boundary JForex uses with `Filter.WEEKENDS` (00:00 UTC or the New York close) is read from the first validation log (D9). The answer changes only the rebuild in `jforex_grid.py`, not the specs or the tasks.
+- ~~The exact daily-bar boundary JForex uses with `Filter.WEEKENDS`.~~ **Settled 2026-10-20 by the smoke run:** daily candles start at 00:00 UTC (a short 2019-01-01 holiday candle is kept), and JForex's 4h candles over the 1,100-candle warm-up equal the rebuild exactly.
