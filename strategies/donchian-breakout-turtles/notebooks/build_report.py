@@ -42,8 +42,8 @@ cells = [
          "        for w, dd in d.items():\n            for name, v in dd.items():\n"
          "                rows.append({'pair': p, 'run': run, 'window': w, 'diagnostic': name, **({} if 'empty' in v\n"
          "                             else (v['value'] if isinstance(v['value'], dict) else {'value': v['value']})),\n"
-         "                             'empty': v.get('empty')})\n"
-         "diag = pd.DataFrame(rows)\nprint(len(diag), 'rows;', diag.empty.notna().sum(), 'marked empty with a reason')"),
+         "                             'empty_reason': v.get('empty')})\n"
+         "diag = pd.DataFrame(rows)\nprint(len(diag), 'rows;', diag.empty_reason.notna().sum(), 'marked empty with a reason')"),
     code("def show(name):\n    x = diag[diag.diagnostic == name].dropna(axis=1, how='all').set_index(['pair', 'run', 'window'])\n"
          "    return x.drop(columns=['diagnostic'], errors='ignore').round(4)\n\n"
          "for name in ['exit_binding', 'filter_binding', 'skip_rule', 'pyramiding', 'r_distribution']:\n"

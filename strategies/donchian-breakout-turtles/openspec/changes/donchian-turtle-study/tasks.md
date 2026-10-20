@@ -55,10 +55,10 @@
 ## 9. Freeze, full runs and decision (spec `study-decision`)
 
 - [x] 9.1 Implement `engine/decision.py`: windows, Holm over 12, the verdict and the robustness label. Verify the "Straddling position", "First OOS signal", "Too few positions", "Significant but negative", "Robustness label only" and "U is not a result" scenarios.
-- [ ] 9.2 Commit and tag `donchian-freeze` (specs, engine, strategy, validation report). Verify that the full-run driver refuses to start from a dirty tree and records the tag's commit.
-- [ ] 9.3 Run F and U on all 12 pairs, then the flips, run R and the bootstrap. Verify that every output records the freeze commit and seeds, and that the "Entry count" scenario holds (R's mean OOS entries within 5% of F's) for every pair.
-- [ ] 9.4 Produce the verdict table (LEAD / FAIL / INSUFFICIENT, with labels and H2 per pair). Verify the "Complete diagnostics" scenario for 12 pairs × 2 runs × 2 windows.
+- [x] 9.2 Commit and tag `donchian-freeze` (specs, engine, strategy, validation report). Verify that the full-run driver refuses to start from a dirty tree and records the tag's commit.
+- [x] 9.3 Run F and U on all 12 pairs, then the flips, run R and the bootstrap. Verify that every output records the freeze commit and seeds, and that the "Entry count" scenario holds (R's mean OOS entries within 5% of F's) for every pair.
+- [x] 9.4 Produce the verdict table (LEAD / FAIL / INSUFFICIENT, with labels and H2 per pair). Verify the "Complete diagnostics" scenario for 12 pairs × 2 runs × 2 windows.
 
 ## 10. Report
 
-- [ ] 10.1 Build `notebooks/report.ipynb` (via `build_report.py`) and the written findings in `outputs/report/`. They cover the verdict table, the diagnostics, the controls, the validation summary, the D6 approximation size and the idea's own performance table for comparison only. Verify that the notebook runs top to bottom from the frozen outputs with no recomputation of results.
+- [x] 10.1 Build `notebooks/report.ipynb` (via `build_report.py`) and the written findings in `outputs/report/`. They cover the verdict table, the diagnostics, the controls, the validation summary, the D6 approximation size and the idea's own performance table for comparison only. Verify that the notebook runs top to bottom from the frozen outputs with no recomputation of results.
