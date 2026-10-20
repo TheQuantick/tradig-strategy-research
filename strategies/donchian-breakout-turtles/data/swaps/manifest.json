@@ -1,0 +1,34 @@
+{
+ "files": {
+  "data/swaps/GBPJPY_swaps.parquet": {
+   "sha256": "7bec783e7932f4bf528f1a9fd7b1809a41a9922c804d9ad25cecd8f281664d2d",
+   "rows": 3124
+  },
+  "data/swaps/GBPJPY_swaps.csv": {
+   "sha256": "45b83a145882be92fcc9319c9fcb0498aa05b0874c539077e667f9d1b0c1b7cb",
+   "rows": 3124
+  },
+  "data/swaps/probe/GBPJPY/GBPJPY_LONG_swaps.csv": {
+   "sha256": "c3a1fda3bd89d22b07f1a38576d024a76ea970d958cc0b651565eda4accb48f3"
+  },
+  "data/swaps/probe/GBPJPY/GBPJPY_SHORT_swaps.csv": {
+   "sha256": "da176e81be97082809ca7101797b19a96364a6e487f43b3722ca24fea37d61c8"
+  },
+  "strategies/MW-patterns-forex/data/rates/WS_CBPOL_csv_flat.zip": {
+   "sha256": "6a616df4397881703cfe2a13cb9e1460b2defd3a26aceb14613fd6da1f3bb773"
+  }
+ },
+ "swap_probe": {
+  "GBPJPY": {
+   "pair": "GBPJPY",
+   "markup_pct": 0.5189452323132522,
+   "triple_weekday": 2,
+   "long_pct": 2.183227736143126,
+   "short_pct": -3.2211182007696304,
+   "rollovers": 3,
+   "rollover_utc_times": [
+    "21:01"
+   ]
+  }
+ }
+}
