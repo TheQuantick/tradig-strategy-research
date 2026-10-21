@@ -100,3 +100,49 @@ def test_simulate_stop_and_costs():
     assert tr.reason == "stop" and tr.exit_signal == 4 and tr.exit == 5
     assert tr.gross == pytest.approx(-(0.04 - 0.03))   # A opens: entry bar 3, exit bar 5
     assert tr.net < tr.gross                # paying bid/ask on both legs
+
+
+def test_no_entry_beyond_the_stop():
+    n = 10
+    la, lb = np.zeros(n), np.zeros(n)
+    d = _pair_frame(la, lb)
+    ind = pd.DataFrame({"la": la, "lb": lb, "alpha": 0.0, "beta": 1.0, "sigma": 0.01,
+                        "z": np.nan}, index=d.index)
+    ind.loc[ind.index[2], "z"] = 3.6         # already past the 3.5 stop: no trade
+    assert s.simulate(d, ind) == []
+
+
+def test_default_params_match_directive_1_constants():
+    p = s.Params()
+    assert (p.corr_window, p.beta_window, p.z_window, p.max_hold, p.hedge) == (
+        s.CORR_WINDOW, s.BETA_WINDOW, s.Z_WINDOW, s.MAX_HOLD_BARS, "ols")
+
+
+def test_params_for_sizes_windows_in_calendar_time():
+    p = s.params_for("1h", "1w", "kalman")
+    assert (p.corr_window, p.z_window, p.beta_window, p.max_hold, p.min_high, p.min_low) == (
+        120, 120, 960, 480, 120, 24)
+    assert p.hedge == "kalman"
+    assert s.params_for("4h", "1d") is None    # 6 bars: too short
+
+
+def test_kalman_beta_tracks_a_change_and_is_causal():
+    rng = np.random.default_rng(0)
+    n = 6000
+    x = np.cumsum(rng.normal(0, 0.01, n))
+    b = np.where(np.arange(n) < 3000, -0.8, -1.2)
+    y = 0.1 + b * x + rng.normal(0, 0.002, n)
+    kb = s.kalman_beta(y, x, 500)
+    assert np.isnan(kb[:500]).all()
+    assert kb[2900] == pytest.approx(-0.8, abs=0.02)
+    assert kb[5900] == pytest.approx(-1.2, abs=0.02)
+    y2 = y.copy()
+    y2[4000:] += 1.0                         # change the future only
+    np.testing.assert_array_equal(kb[:4001], s.kalman_beta(y2, x, 500)[:4001])
+
+
+def test_kalman_hedge_in_indicators():
+    la, lb = _random_walks(1500, 7)
+    ind = s.indicators(_pair_frame(la * 0.001, lb * 0.001), sign=1.0,
+                       p=s.Params(beta_window=300, hedge="kalman"))
+    assert ind["beta"].iloc[:300].isna().all() and ind["beta"].iloc[301:].notna().all()

@@ -26,13 +26,14 @@ C_A, C_B, C_LOW = "#1f5fa8", "#d07a1f", "#e8b4b4"
 C_WIN, C_LOSS = "#2e8b57", "#c0392b"
 
 
-def episode_window(ep: s.Episode, n: int) -> tuple[int, int]:
-    lo = max(ep.high1_start, ep.low_start - CONTEXT_BARS)
-    hi = min(ep.high2_end, ep.low_end + CONTEXT_BARS, n - 1)
+def episode_window(ep: s.Episode, n: int, context: int = CONTEXT_BARS) -> tuple[int, int]:
+    lo = max(ep.high1_start, ep.low_start - context)
+    hi = min(ep.high2_end, ep.low_end + context, n - 1)
     return lo, hi
 
 
-def pick_episodes(eps: list[s.Episode], trades: pd.DataFrame, n: int) -> list[tuple[str, s.Episode]]:
+def pick_episodes(eps: list[s.Episode], trades: pd.DataFrame, n: int,
+                  context: int = CONTEXT_BARS) -> list[tuple[str, s.Episode]]:
     """Two episodes to draw, each with at least one trade entry in view when possible.
 
     - 'deepest': the lowest correlation during the decorrelated phase (the most extreme break).
@@ -42,7 +43,7 @@ def pick_episodes(eps: list[s.Episode], trades: pd.DataFrame, n: int) -> list[tu
     entries = trades["entry"].to_numpy() if len(trades) else np.array([], dtype=int)
 
     def has_trade(e):
-        lo, hi = episode_window(e, n)
+        lo, hi = episode_window(e, n, context)
         return bool(((entries >= lo) & (entries <= hi)).any())
 
     pool = [e for e in eps if has_trade(e)] or list(eps)
@@ -58,12 +59,13 @@ def pick_episodes(eps: list[s.Episode], trades: pd.DataFrame, n: int) -> list[tu
 
 
 def plot_episode(axes, d: pd.DataFrame, ind: pd.DataFrame, trades: pd.DataFrame,
-                 ep: s.Episode, a: str, b: str):
+                 ep: s.Episode, a: str, b: str, context: int = CONTEXT_BARS,
+                 scale_window: int = s.BETA_WINDOW):
     """Draws one episode against bar number, so weekends and data gaps take no space."""
-    lo, hi = episode_window(ep, len(ind))
+    lo, hi = episode_window(ep, len(ind), context)
     w = ind.iloc[lo:hi + 1]
     x = np.arange(lo, hi + 1)
-    k = s.vol_scale(ind, lo)
+    k = s.vol_scale(ind, lo, scale_window)
     pa = 100 * (np.exp(w["la"] - w["la"].iat[0]) - 1)
     pb = 100 * k * (np.exp(w["lb"] - w["lb"].iat[0]) - 1)
     ax_p, ax_z, ax_r = axes
@@ -110,17 +112,18 @@ def plot_episode(axes, d: pd.DataFrame, ind: pd.DataFrame, trades: pd.DataFrame,
     ax_r.set_xlim(lo, hi)
 
 
-def episode_figure(d, ind, trades, eps, a, b, tf):
-    picked = pick_episodes(eps, trades, len(ind))
+def episode_figure(d, ind, trades, eps, a, b, tf, context=CONTEXT_BARS, scale_window=s.BETA_WINDOW,
+                   label=""):
+    picked = pick_episodes(eps, trades, len(ind), context)
     if not picked:
         print(f"{a}/{b} {tf}: no correlated -> decorrelated -> correlated episode")
         return None
     fig, axes = plt.subplots(3, len(picked), figsize=(7.5 * len(picked), 7.5), sharex="col",
                              squeeze=False, gridspec_kw={"height_ratios": [2.2, 1.3, 1]})
     for c, (kind, ep) in enumerate(picked):
-        plot_episode(axes[:, c], d, ind, trades, ep, a, b)
+        plot_episode(axes[:, c], d, ind, trades, ep, a, b, context, scale_window)
         start, end = ind.index[ep.low_start], ind.index[ep.low_end]
-        axes[0, c].set_title(f"{a} / {b}  {tf}  {kind} episode\ndecorrelated {start:%Y-%m-%d %H:%M} -> "
+        axes[0, c].set_title(f"{a} / {b}  {tf}{label}  {kind} episode\ndecorrelated {start:%Y-%m-%d %H:%M} -> "
                              f"{end:%Y-%m-%d %H:%M}  ({ep.low_end - ep.low_start + 1} bars, "
                              f"min corr {ep.rho_min:+.2f}, hedge beta {ind['beta'].iat[ep.low_start]:+.2f})", fontsize=9)
     fig.text(0.01, 0.005, "markers: up = long spread (buy A), down = short spread (sell A), x = exit\n"
