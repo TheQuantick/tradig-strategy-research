@@ -14,7 +14,7 @@ The study SHALL run with exactly the frozen values of spec Section 9 and no para
 - Wilder ATR(14) on bid, frozen at entry;
 - stop 1.5 ATR from the entry fill, fixed;
 - targets: half A at the middle band, half B at the opposite band, from the last closed bar;
-- risk 1% of mark-to-market equity at the stop;
+- risk 1% of the starting equity (50,000 USD) at the stop, not compounded (user decision, 2026-10-20);
 - leverage cap 20× by reducing size;
 - lot step 2,000 units (1,000 per half);
 - starting equity 50,000 USD per pair and timeframe;

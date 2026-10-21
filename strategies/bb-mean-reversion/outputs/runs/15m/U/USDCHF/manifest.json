@@ -1,0 +1,48 @@
+{
+  "adx_filter_on": false,
+  "bars": {
+    "bars": 299300,
+    "first_bar": "2014-09-01 03:00",
+    "grid": "data/raw",
+    "last_bar": "2026-09-02 02:45",
+    "pair": "USDCHF",
+    "timeframe": "15m"
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "conversion_pair": "USDCHF",
+  "data": {
+    "15m_Ask": "data/raw/USDCHF_15 Mins_Ask_2014.09.01_2026.09.01.parquet",
+    "15m_Bid": "data/raw/USDCHF_15 Mins_Bid_2014.09.01_2026.09.01.parquet",
+    "5m_Ask": "data/raw/USDCHF_5 Mins_Ask_2014.09.01_2026.09.01.parquet",
+    "5m_Bid": "data/raw/USDCHF_5 Mins_Bid_2014.09.01_2026.09.01.parquet"
+  },
+  "dirty": false,
+  "grid": "data/raw",
+  "pair": "USDCHF",
+  "params": {
+    "adx_entry": 25.0,
+    "adx_exit": 30.0,
+    "adx_filter_on": false,
+    "commission": 3.5e-05,
+    "compound": false,
+    "equity0": 50000.0,
+    "leverage_cap": 20.0,
+    "lot": 2000.0,
+    "rho": 0.01,
+    "size_fixed": null,
+    "start_bar": 300,
+    "stop_atr": 1.5
+  },
+  "run": "U",
+  "study": "bb-mean-reversion-study",
+  "swap_table": {
+    "path": "strategies/MW-with-trend_filter/data/swaps/USDCHF_swaps.parquet",
+    "sha256": "62996286923c10f4e7ad2f3e817067be3c8456aee886a2b92c9987083d74b97b"
+  },
+  "timeframe": "15m",
+  "until": null,
+  "windows": {
+    "IS": "2014-09-04 06:00 -> 2022-07-31 23:59 UTC",
+    "OOS": "2022-08-01 00:00 UTC -> last bar used"
+  }
+}

@@ -1,0 +1,661 @@
+{
+  "pair": "EURGBP",
+  "timeframe": "1h",
+  "log": "outputs/validation/logs/BbMeanReversionAdx_EURGBP_ONE_HOUR_val_1h_20261020_215812.log",
+  "window": [
+    "2019-01-01 00:00",
+    "2021-12-31 23:59"
+  ],
+  "grid": {
+    "pair": "EURGBP",
+    "timeframe": "1h",
+    "grid": "data/raw (same grid as JForex; validation run)",
+    "bars": 45726,
+    "first_bar": "2014-09-01 03:00",
+    "last_bar": "2021-12-31 21:00",
+    "patched_bars": [
+      1553760000000,
+      1558904400000,
+      1558908000000,
+      1558911600000,
+      1567422000000
+    ],
+    "start": "2019-01-01 00:00",
+    "end": "2021-12-31 23:59"
+  },
+  "coverage": {
+    "jforex_bars": 18716,
+    "python_bars_in_window": 18716,
+    "jforex_last_bar": "2021-12-31 21:00",
+    "python_last_bar": "2021-12-31 21:00",
+    "complete": true
+  },
+  "checks": {
+    "bars": {
+      "passed": true,
+      "jforex_bars": 18716,
+      "python_bars": 18716,
+      "matching": 18711,
+      "share": 0.9997328488993374,
+      "python_only": 0,
+      "details": [
+        {
+          "t": 1553760000000,
+          "problem": "prices differ",
+          "jf_o": 0.85362,
+          "jf_h": 0.85595,
+          "jf_l": 0.85357,
+          "jf_c": 0.85558,
+          "py_o": 0.85368,
+          "py_h": 0.85595,
+          "py_l": 0.85357,
+          "py_c": 0.85558
+        },
+        {
+          "t": 1558904400000,
+          "problem": "prices differ",
+          "jf_o": 0.8812,
+          "jf_h": 0.8812,
+          "jf_l": 0.8812,
+          "jf_c": 0.8812,
+          "py_o": 0.88033,
+          "py_h": 0.88151,
+          "py_l": 0.88014,
+          "py_c": 0.88102
+        },
+        {
+          "t": 1558908000000,
+          "problem": "prices differ",
+          "jf_o": 0.8812,
+          "jf_h": 0.8812,
+          "jf_l": 0.8812,
+          "jf_c": 0.8812,
+          "py_o": 0.88101,
+          "py_h": 0.88126,
+          "py_l": 0.88063,
+          "py_c": 0.88072
+        },
+        {
+          "t": 1558911600000,
+          "problem": "prices differ",
+          "jf_o": 0.8812,
+          "jf_h": 0.8812,
+          "jf_l": 0.8812,
+          "jf_c": 0.8812,
+          "py_o": 0.88072,
+          "py_h": 0.88097,
+          "py_l": 0.88071,
+          "py_c": 0.8808
+        },
+        {
+          "t": 1567422000000,
+          "problem": "prices differ",
+          "jf_o": 0.90819,
+          "jf_h": 0.90865,
+          "jf_l": 0.90662,
+          "jf_c": 0.90811,
+          "py_o": 0.90819,
+          "py_h": 0.90865,
+          "py_l": 0.90662,
+          "py_c": 0.90756
+        }
+      ]
+    },
+    "indicators": {
+      "passed": true,
+      "bars_checked": 18711,
+      "mismatches": 0,
+      "by_indicator": {},
+      "adx_seed_candles_min": 132,
+      "adx_seed_candles_max": 139,
+      "adx_gap_to_full_history_max": 0.0972924188590163,
+      "adx_gap_to_full_history_mean": 0.00765286432401435,
+      "atr_seed_candles_min": 114,
+      "atr_seed_candles_max": 118,
+      "atr_gap_to_full_history_max": 1.0717684329531775e-06,
+      "atr_gap_to_full_history_mean": 7.727329254422769e-08,
+      "details": []
+    },
+    "signals": {
+      "passed": true,
+      "jforex_signals": 935,
+      "python_signals": 935,
+      "same_before_divergence": 935,
+      "first_divergence": null,
+      "details": []
+    },
+    "trades": {
+      "passed": false,
+      "jforex_positions": 935,
+      "python_positions": 935,
+      "matched": 935,
+      "share": 1.0,
+      "fills_within_tolerance": false,
+      "worst_market_pips": 5.600000000000049,
+      "worst_stop_target_pips": 3.8551441145029397,
+      "gross_quote_jforex": -38303.28000000005,
+      "gross_quote_python": -38263.910060483075,
+      "gross_rel_diff": -0.0010289052910364828,
+      "gross_ok": true,
+      "gross_gap_over_absolute_gross": 0.00012685370216501308,
+      "gross_quote_python_at_jforex_sizes": -38265.314819980085,
+      "fills_outside_tolerance": 23,
+      "fills_outside_beyond_level": 21,
+      "details": [
+        {
+          "pos": 1,
+          "sig": 1546430400000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.9408364342521356,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.9408364342521356,
+              "t": 1546468590714,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 49,
+          "sig": 1551114000000,
+          "dir": 1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.3165227077704955,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 1.3165227077704955,
+              "t": 1551132078905,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.3165227077704955,
+              "t": 1551132078905,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 87,
+          "sig": 1554796800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.420000000000865,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 1.420000000000865,
+              "t": 1554801093802,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 182,
+          "sig": 1562943600000,
+          "dir": 1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.6032760283835046,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 1.6032760283835046,
+              "t": 1563138659951,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.6032760283835046,
+              "t": 1563138659951,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 200,
+          "sig": 1566298800000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.1319905155293686,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.1319905155293686,
+              "t": 1566309424110,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 297,
+          "sig": 1575025200000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.0821397467120075,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.0821397467120075,
+              "t": 1575064272077,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 309,
+          "sig": 1577188800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.2716550750101483,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 2.2716550750101483,
+              "t": 1577222862495,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 328,
+          "sig": 1579075200000,
+          "dir": -1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.5161387022165638,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 2.5161387022165638,
+              "t": 1579080600820,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 2.5161387022165638,
+              "t": 1579080600820,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 372,
+          "sig": 1583856000000,
+          "dir": -1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.3878595507831335,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 2.3878595507831335,
+              "t": 1583910043737,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 2.3878595507831335,
+              "t": 1583910043737,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 390,
+          "sig": 1585922400000,
+          "dir": -1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 3.8135431551722387,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 3.8135431551722387,
+              "t": 1586120805654,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 3.8135431551722387,
+              "t": 1586120805654,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 398,
+          "sig": 1587049200000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.1642706090986277,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.1642706090986277,
+              "t": 1587072708009,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 474,
+          "sig": 1595851200000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 3.4199999999995345,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 3.4199999999995345,
+              "t": 1595883642304,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 547,
+          "sig": 1603098000000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.458597866105249,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.458597866105249,
+              "t": 1603114330282,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 584,
+          "sig": 1605772800000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.334300662146793,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 2.334300662146793,
+              "t": 1605824719304,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 600,
+          "sig": 1607518800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.214999999999856,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 2.214999999999856,
+              "t": 1607552332592,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 614,
+          "sig": 1609329600000,
+          "dir": 1,
+          "reasons": {
+            "A": "E4_ADX",
+            "B": "E4_ADX"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 5.600000000000049,
+          "max_stop_target_pips": 0.0,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": []
+        },
+        {
+          "pos": 760,
+          "sig": 1625256000000,
+          "dir": 1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.7000000000000348,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 1.7000000000000348,
+              "t": 1625433000045,
+              "beyond_level": false
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.7000000000000348,
+              "t": 1625433000045,
+              "beyond_level": false
+            }
+          ]
+        },
+        {
+          "pos": 916,
+          "sig": 1639648800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 3.8551441145029397,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 3.8551441145029397,
+              "t": 1639656001043,
+              "beyond_level": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "costs": {
+    "commission_usd_jforex_logged": 8054.32,
+    "commission_usd_python": 18827.33376434437,
+    "swap_cost_usd_python": 1298.5880334395304,
+    "note": "JForex commission is logged per half close except end-of-data closes, which the tester completes after onStop; JForex swaps are its current rates for every year and are not parsed."
+  },
+  "platform": {
+    "target_updates": 9675,
+    "target_fills": 930,
+    "target_fills_in_first_second_of_a_bar": 7,
+    "target_market_closes_level_crossed": 5,
+    "target_rejected": 0,
+    "stop_rejected": 0,
+    "order_rejected": 0,
+    "order_change_rejected": 0
+  },
+  "stop_first_bias": {
+    "signal_matched_positions": 935,
+    "disagree_stop_vs_target": 0,
+    "disagree_share": 0.0,
+    "mean_R_gross_jforex": -0.10855575588058282,
+    "mean_R_gross_python": -0.10847720857823578,
+    "mean_R_difference": -7.854730234704235e-05,
+    "mean_R_difference_on_disagreements": null
+  },
+  "jforex_summary": {
+    "strategy": "BbMeanReversionAdx",
+    "instrument": "EUR/GBP",
+    "period": "Hourly",
+    "adxFilterOn": true,
+    "bars": 18716.0,
+    "barsFiltered": 7587.0,
+    "firstBar": 1546380000000.0,
+    "lastBar": 1640984400000.0,
+    "signals": 935.0,
+    "ignored": 736.0,
+    "entries": 935.0,
+    "skips": 0.0,
+    "fills": 1870.0,
+    "positions": 935.0,
+    "targetUpdates": 9675.0,
+    "targetMarketCloses": 6.0,
+    "rejects": 0.0,
+    "changeRejects": 0.0,
+    "equity": 939545.52
+  },
+  "python_bars_in_window": 18716
+}

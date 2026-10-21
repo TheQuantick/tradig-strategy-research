@@ -1,0 +1,98 @@
+<title>BB Mean Reversion Performance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a timeframe table with inline R bars, then links to the four full reports */
+:root {
+  --bg: #f7f8f9; --panel: #ffffff; --fg: #15191e; --muted: #5b6470; --rule: #dde1e6;
+  --accent: #1f5f8b; --loss: #b23a3a; --flat: #8b95a1;
+  --display: "Source Serif 4", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161b; --panel: #1a2027; --fg: #e6e9ed; --muted: #9aa4b0; --rule: #2c343e;
+  --accent: #6fb0e0; --loss: #e07a7a; --flat: #7d8894; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161b; --panel: #1a2027; --fg: #e6e9ed; --muted: #9aa4b0; --rule: #2c343e;
+  --accent: #6fb0e0; --loss: #e07a7a; --flat: #7d8894; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 56px; }
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 2rem; line-height: 1.2; }
+h2 { font-size: 1.3rem; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 0.75rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { display: grid; gap: 10px; }
+.verdict { border-left: 3px solid var(--loss); padding: 12px 16px; background: var(--panel); }
+.wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th { font: 600 0.72rem var(--body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td { font-family: var(--mono); font-size: 0.88rem; }
+th:first-child, td:first-child { text-align: left; }
+tr:last-child td { border-bottom: 0; }
+.neg { color: var(--loss); }
+.bar { display: inline-block; width: 90px; height: 8px; position: relative; vertical-align: middle; margin-left: 8px; }
+.bar::before { content: ""; position: absolute; right: 0; top: -3px; bottom: -3px; width: 1px; background: var(--flat); }
+.bar i { position: absolute; right: 0; top: 0; height: 100%; background: var(--loss); }
+.bar b { position: absolute; right: 0; top: 0; height: 100%; background: var(--flat); }
+.legend { font-size: 0.82rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.reports a { display: grid; gap: 4px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); color: var(--fg); text-decoration: none; }
+.reports a:hover, .reports a:focus-visible { border-color: var(--accent); outline: none; }
+.reports strong { font-family: var(--display); font-size: 1.15rem; color: var(--accent); }
+.reports span { font-size: 0.85rem; color: var(--muted); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+.notes { font-size: 0.88rem; color: var(--muted); }
+</style>
+
+<main>
+  <header class="lede">
+    <div class="eyebrow">Run F · out of sample · 2022-08-01 to 2026-09-02 · tag bb-mr-freeze</div>
+    <h1>Bollinger Band mean reversion with an ADX filter</h1>
+    <p>A formal performance analysis of the frozen study. Each timeframe is treated as one portfolio of 12 FX pairs, and every position risks 1% of a fixed 50,000 USD sleeve per pair.</p>
+  </header>
+
+  <p class="verdict"><strong>Verdict: no edge on any timeframe.</strong> Every portfolio loses steadily, with PF (Profit Factor, gross wins ÷ gross losses) between 0.37 and 0.83. Before spread, commission and swaps, the mean result is about −0.01R. So the entry signal is worth roughly nothing, and the costs make up the loss.</p>
+
+  <section style="display:grid;gap:12px">
+    <h2>The four portfolios side by side</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Timeframe</th><th>Positions</th><th>Per year</th><th>PF net</th><th>PF before comm. &amp; swap</th><th>Win rate / breakeven</th><th>Mean R net</th><th>Net USD</th><th>t-stat</th></tr></thead>
+      <tbody>
+        <tr><td>5m</td><td>195,097</td><td>47,729</td><td class="neg">0.37</td><td>0.49</td><td>29.7% / 53.4%</td><td class="neg">−0.497<span class="bar"><i style="width:90px"></i></span></td><td class="neg">−37,545,473</td><td>−188.4</td></tr>
+        <tr><td>15m</td><td>64,549</td><td>15,791</td><td class="neg">0.51</td><td>0.62</td><td>35.1% / 51.5%</td><td class="neg">−0.288<span class="bar"><i style="width:52px"></i></span></td><td class="neg">−9,026,247</td><td>−76.1</td></tr>
+        <tr><td>1h</td><td>15,395</td><td>3,766</td><td class="neg">0.72</td><td>0.79</td><td>40.2% / 48.4%</td><td class="neg">−0.135<span class="bar"><i style="width:24px"></i></span></td><td class="neg">−1,039,272</td><td>−18.5</td></tr>
+        <tr><td>4h</td><td>3,668</td><td>898</td><td class="neg">0.83</td><td>0.87</td><td>40.9% / 45.6%</td><td class="neg">−0.082<span class="bar"><i style="width:15px"></i></span></td><td class="neg">−149,500</td><td>−5.2</td></tr>
+      </tbody>
+    </table></div>
+    <div class="legend"><span><span class="sw" style="background:var(--loss)"></span>Mean R per position after all costs (bar scaled to the 5m value of −0.497R)</span></div>
+    <p class="notes">"Before comm. &amp; swap" still pays the spread, because fills are at bid or ask. Zero-cost mean R (spread, commission and swaps all set to 0) is −0.008 (5m), −0.015 (15m), −0.016 (1h) and −0.010 (4h), taken from the study's findings.</p>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2>What the analysis shows</h2>
+    <ul>
+      <li><strong>Costs are the whole story.</strong> Commission and swaps cost 58.7 USD per position on 5m, 40.5 on 15m, 20.2 on 1h and 12.4 on 4h, against an initial risk of about 427–498 USD. Slower timeframes lose less because the spread is a smaller share of a wider stop. None reaches zero.</li>
+      <li><strong>The losses are not luck.</strong> On every timeframe the bootstrap gives P(mean ≤ 0) = 1.00. The t-statistics run from −5.2 (4h) to −188.4 (5m). PSR (Probabilistic Sharpe Ratio) and DSR (Deflated Sharpe Ratio) are effectively 0.</li>
+      <li><strong>Uniform across sides and years.</strong> Every calendar year from 2022 to 2026 loses on every timeframe. Longs and shorts both lose. The best case is 4h longs, at PF 0.98.</li>
+      <li><strong>Exits.</strong> Positions where both halves are stopped make up 40% (4h) to 52% (5m) of the book. Positions where both halves reach their targets win 97–99.6% of the time, but they are too few to pay for the rest.</li>
+      <li><strong>Gaps on fast timeframes.</strong> On 5m, 2.6% of positions lose more than 2R, and the worst loses −40.6R. Of those, 94% were entered between 20:00 and 02:00 UTC, when rollover spreads are wide and stops are small.</li>
+      <li><strong>Time of day.</strong> On 5m and 15m the late-evening window around 20:00–02:00 UTC is a real effect: the permutation p-value is 0.000, and the walk-forward check improved 3 of 3 years. But blocking it would only halve the loss, and the 5m mean R is still −0.351R without it. On 1h (p = 0.876) and 4h (p = 0.313) the worst window is within chance.</li>
+    </ul>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <h2>Full reports</h2>
+    <nav class="reports">
+      <a href="report_5m.html"><strong>5 minutes</strong><span>195,097 positions · compared with 15m</span></a>
+      <a href="report_15m.html"><strong>15 minutes</strong><span>64,549 positions · compared with 1h</span></a>
+      <a href="report_1h.html"><strong>1 hour</strong><span>15,395 positions · compared with 4h</span></a>
+      <a href="report_4h.html"><strong>4 hours</strong><span>3,668 positions · compared with 1h</span></a>
+    </nav>
+    <p class="notes">Each report has equity and drawdown curves, return, risk and risk-adjusted metrics, trade-level and cost tables, breakdowns by side, exit and year, skill-or-luck tests, and a time-of-day analysis. The % figures there use a notional 50,000,000 USD so that the equity stays positive. At the real base of 600,000 USD (12 × 50,000), the 5m, 15m and 1h portfolios lose more than their whole capital, so read the ratios, R and USD totals instead.</p>
+  </section>
+</main>

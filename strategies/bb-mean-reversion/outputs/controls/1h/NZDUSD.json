@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.0001487411402113642,
+      "hi": 0.05906049530233593,
+      "lo": -0.06074042696543542,
+      "n_adx_at_or_above_25": 1914,
+      "n_adx_below_25": 2135,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": 0.0012141312373968594,
+      "hi": 0.08189330120495583,
+      "lo": -0.08228559239958619,
+      "n_adx_at_or_above_25": 972,
+      "n_adx_below_25": 1179,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.13623829947400753,
+  "n_oos": 1289,
+  "pair": "NZDUSD",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.13623829947400753,
+    "p_enter": {
+      "IS": {
+        "entries": 2339,
+        "flat_closes_adx_ok": 10458,
+        "p": 0.22365653088544654,
+        "p_calibrated": 0.22365653088544654
+      },
+      "OOS": {
+        "entries": 1289,
+        "flat_closes_adx_ok": 5689,
+        "p": 0.22657760590613465,
+        "p_calibrated": 0.22657760590613465
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.22365653088544654,
+            "p_OOS": 0.22657760590613465,
+            "ratio_IS": 1.0084634459170585,
+            "ratio_OOS": 1.005832428238945,
+            "step": 0
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.2883,
+    "replay_oos_entries_mean": 1296.9177,
+    "replay_oos_entries_quantiles": [
+      1266.0,
+      1297.0,
+      1327.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.17521550666730043,
+      -0.1462863691644462,
+      -0.11683670313537803
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "1h"
+}

@@ -1,0 +1,19 @@
+SKIP EURUSD 1h: outputs/validation/logs/BbMeanReversionAdx_EURUSD_ONE_HOUR_val_1h_20261020_180931.log
+SKIP EURUSD 4h: outputs/validation/logs/BbMeanReversionAdx_EURUSD_FOUR_HOURS_val_4h_20261020_181311.log
+SKIP EURUSD 15m: outputs/validation/logs/BbMeanReversionAdx_EURUSD_FIFTEEN_MINS_val_15m_20261020_181644.log
+SKIP EURUSD 5m: outputs/validation/logs/BbMeanReversionAdx_EURUSD_FIVE_MINS_val_5m_20261020_181933.log
+SKIP USDJPY 1h: outputs/validation/logs/BbMeanReversionAdx_USDJPY_ONE_HOUR_val_1h_20261020_182057.log
+SKIP USDJPY 4h: outputs/validation/logs/BbMeanReversionAdx_USDJPY_FOUR_HOURS_val_4h_20261020_182427.log
+RUN USDJPY 15m 00:01:59
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_USDJPY_FIFTEEN_MINS_val_15m_20261020_210201.log report=none
+RUN USDJPY 5m 00:04:26
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_USDJPY_FIVE_MINS_val_5m_20261020_210427.log report=none
+RUN EURGBP 1h 00:05:49
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_ONE_HOUR_val_1h_20261020_210550.log report=none
+RUN EURGBP 4h 00:13:17
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_FOUR_HOURS_val_4h_20261020_211318.log report=none
+RUN EURGBP 15m 00:21:04
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_FIFTEEN_MINS_val_15m_20261020_212105.log report=none
+RUN EURGBP 5m 00:26:44
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_FIVE_MINS_val_5m_20261020_212645.log report=none
+ALL_DONE
