@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.08050366733803843,
+      "hi": -0.06298649695192615,
+      "lo": -0.0984658569820667,
+      "n_adx_at_or_above_25": 21953,
+      "n_adx_below_25": 28272,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.06551893993067093,
+      "hi": -0.039141877743032856,
+      "lo": -0.0922350435904151,
+      "n_adx_at_or_above_25": 10773,
+      "n_adx_below_25": 14984,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.4665602594401546,
+  "n_oos": 16422,
+  "pair": "AUDUSD",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.4665602594401546,
+    "p_enter": {
+      "IS": {
+        "entries": 31079,
+        "flat_closes_adx_ok": 148459,
+        "p": 0.20934399396466363,
+        "p_calibrated": 0.20934399396466363
+      },
+      "OOS": {
+        "entries": 16422,
+        "flat_closes_adx_ok": 82545,
+        "p": 0.1989460294384881,
+        "p_calibrated": 0.1989460294384881
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.20934399396466363,
+            "p_OOS": 0.1989460294384881,
+            "ratio_IS": 0.990846648862576,
+            "ratio_OOS": 0.9924876385336743,
+            "step": 0
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.005,
+    "replay_oos_entries_mean": 16299.485,
+    "replay_oos_entries_quantiles": [
+      16169.0,
+      16299.0,
+      16431.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.4919256682809667,
+      -0.48182155649378783,
+      -0.4719755414343418
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "5m"
+}

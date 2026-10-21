@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 0.9999,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": 0.005636925442987634,
+      "hi": 0.06769358946870413,
+      "lo": -0.05535311420984487,
+      "n_adx_at_or_above_25": 1985,
+      "n_adx_below_25": 2004,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.046225275753857764,
+      "hi": 0.03820549016875658,
+      "lo": -0.12870627870706014,
+      "n_adx_at_or_above_25": 1017,
+      "n_adx_below_25": 1075,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.10152671921219539,
+  "n_oos": 1166,
+  "pair": "USDJPY",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.10152671921219539,
+    "p_enter": {
+      "IS": {
+        "entries": 2184,
+        "flat_closes_adx_ok": 10053,
+        "p": 0.21724858251268278,
+        "p_calibrated": 0.21724858251268278
+      },
+      "OOS": {
+        "entries": 1166,
+        "flat_closes_adx_ok": 5619,
+        "p": 0.20751023313756897,
+        "p_calibrated": 0.20751023313756897
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.21724858251268278,
+            "p_OOS": 0.20751023313756897,
+            "ratio_IS": 1.0038626373626374,
+            "ratio_OOS": 0.9990385934819896,
+            "step": 0
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.0656,
+    "replay_oos_entries_mean": 1165.5515,
+    "replay_oos_entries_quantiles": [
+      1137.0,
+      1166.0,
+      1194.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.15699454869871832,
+      -0.1287540870021039,
+      -0.09925111718403654
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "1h"
+}

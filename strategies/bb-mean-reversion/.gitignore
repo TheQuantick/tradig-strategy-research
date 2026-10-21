@@ -6,3 +6,8 @@ ${jforex:logs-base-dir}/
 # Message exports the JForex GUI is still writing (manual runs in progress); finished ones are added by name.
 outputs/manual-run/BbMeanReversionAdx_*.csv
 !outputs/manual-run/BbMeanReversionAdx_21102026_012356.csv
+!outputs/manual-run/BbMeanReversionAdx_21102026_012503.csv
+# Per-run logs of the frozen study: 3 GB, byte-identical when re-run from tag bb-mr-freeze. Each run's
+# manifest.json and diagnostics.json are committed.
+outputs/runs/*/*/*/*.csv
+outputs/runs/*/*/*/*.parquet

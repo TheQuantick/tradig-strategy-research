@@ -1,0 +1,48 @@
+{
+  "adx_filter_on": true,
+  "bars": {
+    "bars": 18711,
+    "first_bar": "2014-09-01 01:00",
+    "grid": "data/raw",
+    "last_bar": "2026-09-01 21:00",
+    "pair": "GBPUSD",
+    "timeframe": "4h"
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "conversion_pair": null,
+  "data": {
+    "4h_Ask": "data/raw/GBPUSD_4 Hours_Ask_2014.08.31_2026.09.01.parquet",
+    "4h_Bid": "data/raw/GBPUSD_4 Hours_Bid_2014.08.31_2026.09.01.parquet",
+    "5m_Ask": "data/raw/GBPUSD_5 Mins_Ask_2014.09.01_2026.09.01.parquet",
+    "5m_Bid": "data/raw/GBPUSD_5 Mins_Bid_2014.09.01_2026.09.01.parquet"
+  },
+  "dirty": false,
+  "grid": "data/raw",
+  "pair": "GBPUSD",
+  "params": {
+    "adx_entry": 25.0,
+    "adx_exit": 30.0,
+    "adx_filter_on": true,
+    "commission": 3.5e-05,
+    "compound": false,
+    "equity0": 50000.0,
+    "leverage_cap": 20.0,
+    "lot": 2000.0,
+    "rho": 0.01,
+    "size_fixed": null,
+    "start_bar": 300,
+    "stop_atr": 1.5
+  },
+  "run": "F",
+  "study": "bb-mean-reversion-study",
+  "swap_table": {
+    "path": "strategies/MW-with-trend_filter/data/swaps/GBPUSD_swaps.parquet",
+    "sha256": "b633f45c2a201173fc17e2c3335bcde74b9c6d396e76f376eafeabe42f5a556c"
+  },
+  "timeframe": "4h",
+  "until": null,
+  "windows": {
+    "IS": "2014-11-10 02:00 -> 2022-07-31 23:59 UTC",
+    "OOS": "2022-08-01 00:00 UTC -> last bar used"
+  }
+}

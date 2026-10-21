@@ -1,0 +1,106 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 0.9865,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.05274170002195632,
+      "hi": 0.004190141810658056,
+      "lo": -0.10851312046901918,
+      "n_adx_at_or_above_25": 2126,
+      "n_adx_below_25": 2015,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": 0.04563115918961782,
+      "hi": 0.12453139076052609,
+      "lo": -0.032839213658335996,
+      "n_adx_at_or_above_25": 1006,
+      "n_adx_below_25": 1131,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.056719401595754844,
+  "n_oos": 1228,
+  "pair": "GBPUSD",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.056719401595754844,
+    "p_enter": {
+      "IS": {
+        "entries": 2218,
+        "flat_closes_adx_ok": 10433,
+        "p": 0.21259465158631266,
+        "p_calibrated": 0.2260657428014944
+      },
+      "OOS": {
+        "entries": 1228,
+        "flat_closes_adx_ok": 5468,
+        "p": 0.22457937088514995,
+        "p_calibrated": 0.23902577238346578
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.21259465158631266,
+            "p_OOS": 0.22457937088514995,
+            "ratio_IS": 0.968751127141569,
+            "ratio_OOS": 0.969236970684039,
+            "step": 0
+          },
+          {
+            "p_IS": 0.2194522882400167,
+            "p_OOS": 0.23170739218361952,
+            "ratio_IS": 0.9814864743011722,
+            "ratio_OOS": 0.9810399022801304,
+            "step": 1
+          },
+          {
+            "p_IS": 0.22359176003547968,
+            "p_OOS": 0.23618549219566484,
+            "ratio_IS": 0.989056357078449,
+            "ratio_OOS": 0.9881172638436482,
+            "step": 2
+          },
+          {
+            "p_IS": 0.2260657428014944,
+            "p_OOS": 0.23902577238346578,
+            "ratio_IS": 0.9935072137060416,
+            "ratio_OOS": 0.9925390879478827,
+            "step": 3
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.5382,
+    "replay_oos_entries_mean": 1218.983,
+    "replay_oos_entries_quantiles": [
+      1190.0,
+      1219.0,
+      1248.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.08411478208598441,
+      -0.05496441319130908,
+      -0.0257591607520938
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "1h"
+}

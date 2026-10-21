@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 0.9986,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.06513615762153727,
+      "hi": 0.05743262316741542,
+      "lo": -0.18971868462374453,
+      "n_adx_at_or_above_25": 509,
+      "n_adx_below_25": 509,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.07046213075003702,
+      "hi": 0.08841290751476842,
+      "lo": -0.22807640802594384,
+      "n_adx_at_or_above_25": 273,
+      "n_adx_below_25": 272,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.15547064463698043,
+  "n_oos": 303,
+  "pair": "EURGBP",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.15547064463698043,
+    "p_enter": {
+      "IS": {
+        "entries": 559,
+        "flat_closes_adx_ok": 2530,
+        "p": 0.22094861660079052,
+        "p_calibrated": 0.22094861660079052
+      },
+      "OOS": {
+        "entries": 303,
+        "flat_closes_adx_ok": 1444,
+        "p": 0.2098337950138504,
+        "p_calibrated": 0.2098337950138504
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.22094861660079052,
+            "p_OOS": 0.2098337950138504,
+            "ratio_IS": 1.0098157423971377,
+            "ratio_OOS": 0.9986303630363036,
+            "step": 0
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.4272,
+    "replay_oos_entries_mean": 302.9762,
+    "replay_oos_entries_quantiles": [
+      288.0,
+      303.0,
+      318.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.21876435830484278,
+      -0.16204430793714922,
+      -0.1044062637074296
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "4h"
+}
