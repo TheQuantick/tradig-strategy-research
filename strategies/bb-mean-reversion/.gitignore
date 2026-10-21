@@ -11,3 +11,6 @@ outputs/manual-run/BbMeanReversionAdx_*.csv
 # manifest.json and diagnostics.json are committed.
 outputs/runs/*/*/*/*.csv
 outputs/runs/*/*/*/*.parquet
+
+# performance trade lists, rebuilt by outputs/report/performance/build_trades.py
+outputs/report/performance/oos_*.csv
