@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd">
+<preferences EXTERNAL_XML_VERSION="1.0">
+  <root type="user">
+    <map/>
+    <node name="strat_pref_node">
+      <map/>
+      <node name="presets">
+        <map/>
+        <node name="preset@Custom Preset">
+          <map>
+            <entry key="id" value="Custom Preset"/>
+            <entry key="name" value="Custom Preset"/>
+          </map>
+          <node name="parameter@adxEntry">
+            <map>
+              <entry key="id" value="adxEntry"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="25.0"/>
+            </map>
+          </node>
+          <node name="parameter@adxExit">
+            <map>
+              <entry key="id" value="adxExit"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="30.0"/>
+            </map>
+          </node>
+          <node name="parameter@adxFilterOn">
+            <map>
+              <entry key="id" value="adxFilterOn"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="true"/>
+            </map>
+          </node>
+          <node name="parameter@adxPeriod">
+            <map>
+              <entry key="id" value="adxPeriod"/>
+              <entry key="type" value="int"/>
+              <entry key="value" value="14"/>
+            </map>
+          </node>
+          <node name="parameter@atrPeriod">
+            <map>
+              <entry key="id" value="atrPeriod"/>
+              <entry key="type" value="int"/>
+              <entry key="value" value="14"/>
+            </map>
+          </node>
+          <node name="parameter@bbDev">
+            <map>
+              <entry key="id" value="bbDev"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="2.0"/>
+            </map>
+          </node>
+          <node name="parameter@bbPeriod">
+            <map>
+              <entry key="id" value="bbPeriod"/>
+              <entry key="type" value="int"/>
+              <entry key="value" value="20"/>
+            </map>
+          </node>
+          <node name="parameter@instrument">
+            <map>
+              <entry key="id" value="instrument"/>
+              <entry key="type" value="com.dukascopy.api.Instrument"/>
+              <entry key="value" value="USD/JPY"/>
+            </map>
+          </node>
+          <node name="parameter@logBars">
+            <map>
+              <entry key="id" value="logBars"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="true"/>
+            </map>
+          </node>
+          <node name="parameter@lotStepUnits">
+            <map>
+              <entry key="id" value="lotStepUnits"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="2000.0"/>
+            </map>
+          </node>
+          <node name="parameter@maxLeverage">
+            <map>
+              <entry key="id" value="maxLeverage"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="20.0"/>
+            </map>
+          </node>
+          <node name="parameter@period">
+            <map>
+              <entry key="id" value="period"/>
+              <entry key="type" value="com.dukascopy.api.Period"/>
+              <entry key="value" value="Hourly"/>
+            </map>
+          </node>
+          <node name="parameter@riskPct">
+            <map>
+              <entry key="id" value="riskPct"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="0.01"/>
+            </map>
+          </node>
+          <node name="parameter@sizingEquity">
+            <map>
+              <entry key="id" value="sizingEquity"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="50000.0"/>
+            </map>
+          </node>
+          <node name="parameter@slippagePips">
+            <map>
+              <entry key="id" value="slippagePips"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="5.0"/>
+            </map>
+          </node>
+          <node name="parameter@stopAtr">
+            <map>
+              <entry key="id" value="stopAtr"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="1.5"/>
+            </map>
+          </node>
+        </node>
+      </node>
+    </node>
+  </root>
+</preferences>

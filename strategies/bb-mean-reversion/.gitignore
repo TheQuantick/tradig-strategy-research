@@ -1,0 +1,8 @@
+# Raw JForex tester logs: hundreds of MB. The parsed results (outputs/validation/json/) and the report
+# (outputs/validation/report.md) are committed; the logs stay on this machine.
+outputs/validation/logs*/
+# JForex writes its own logs here when a run starts from this folder.
+${jforex:logs-base-dir}/
+# Message exports the JForex GUI is still writing (manual runs in progress); finished ones are added by name.
+outputs/manual-run/BbMeanReversionAdx_*.csv
+!outputs/manual-run/BbMeanReversionAdx_21102026_012356.csv

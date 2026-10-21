@@ -72,7 +72,7 @@ On 5m, 15m and 1h, the JForex runs SHALL be compared directly with the Python ru
 
 ### Requirement: Validation runs and parity
 
-The validation SHALL run headless, every tick, in run F mode with a 50,000 USD deposit, on EURUSD, USDJPY and EURGBP, all inside IS:
+The validation SHALL run headless, every tick, in run F mode, sized from 50,000 USD (no compounding), on EURUSD, USDJPY and EURGBP, all inside IS. The tester deposit SHALL be 1,000,000 USD, so that margin never binds: with fixed sizes a losing account's equity falls below the margin a 20× position of 50,000 USD needs at the tester's 1:30 leverage, and the tester then rejects entries (1,474 rejections on EURUSD 5m with a 50,000 USD deposit). The deposit changes no size and no rule.
 
 | Timeframe | Window |
 |---|---|
@@ -83,7 +83,7 @@ The validation SHALL run headless, every tick, in run F mode with a 50,000 USD d
 That is 12 runs. Each SHALL be checked, in order:
 
 1. **Bars:** at least 99% of logged bars equal the Python bars on all four prices to 1e-9, and every mismatch is listed.
-2. **Indicators:** on matching bars, the bands within 1e-9 relative. JForex's feed ADX and ATR are seeded only a limited number of candles back, whatever count is requested (the Donchian study measured about 136–141 candles for ADX on 2026-10-20), so they cannot match the full-history values that Python uses to 1e-6. The criterion for ADX and for ATR is therefore that JForex's value at `t` equals TA-Lib's value on the same bars seeded k candles back, for some k from 130 to 150, to 1e-9. The gap to the full-history value is reported, and any signal divergence at an ADX near 25 or 30 is traced to it (user decision, 2026-10-20, following the Donchian study; a deviation from spec rev. 3, which asked for ADX within 1e-6 and ATR within 1e-9 relative).
+2. **Indicators:** on matching bars, the bands within 1e-9 relative. JForex's feed ADX and ATR are seeded only a limited number of candles back, whatever count is requested (the Donchian study measured about 136–141 candles for ADX on 2026-10-20), so they cannot match the full-history values that Python uses to 1e-6. The criterion for ADX and for ATR is therefore that JForex's value at `t` equals TA-Lib's value on the same bars seeded k candles back, to 1e-9: for ADX with k from 125 to 155, for ATR with k from 100 to 150. The 12 validation runs measured k = 126–151 for ADX (126–151 on 15m, 132–147 elsewhere) and k = 100–130 for ATR (user decisions on both ranges, 2026-10-20). The gap to the full-history value is reported, and any signal divergence at an ADX near 25 or 30 is traced to it (user decision, 2026-10-20, following the Donchian study; a deviation from spec rev. 3, which asked for ADX within 1e-6 and ATR within 1e-9 relative).
 3. **Signals:** the same signal bars and directions up to the first divergence. Any divergence is traced to a fill difference from point 4.
 4. **Trades:** at least 95% of JForex positions match a Python position with the same entry signal bar, direction and exit reason per half. On matched positions, market fills (entries and E4 exits) are within 0.1 pip, and stop and target fills within 1.0 pip. Gross P&L per pair is within 2%.
 

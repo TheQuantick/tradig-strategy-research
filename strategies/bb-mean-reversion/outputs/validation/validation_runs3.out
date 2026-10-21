@@ -1,0 +1,25 @@
+RUN EURUSD 1h 00:35:51
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURUSD_ONE_HOUR_val_1h_20261020_213552.log report=none
+RUN EURUSD 4h 00:39:40
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURUSD_FOUR_HOURS_val_4h_20261020_213941.log report=none
+RUN EURUSD 15m 00:43:24
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURUSD_FIFTEEN_MINS_val_15m_20261020_214326.log report=none
+RUN EURUSD 5m 00:46:01
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURUSD_FIVE_MINS_val_5m_20261020_214602.log report=none
+RUN USDJPY 1h 00:47:30
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_USDJPY_ONE_HOUR_val_1h_20261020_214731.log report=none
+RUN USDJPY 4h 00:51:00
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_USDJPY_FOUR_HOURS_val_4h_20261020_215101.log report=none
+RUN USDJPY 15m 00:54:16
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_USDJPY_FIFTEEN_MINS_val_15m_20261020_215417.log report=none
+RUN USDJPY 5m 00:56:45
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_USDJPY_FIVE_MINS_val_5m_20261020_215646.log report=none
+RUN EURGBP 1h 00:58:11
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_ONE_HOUR_val_1h_20261020_215812.log report=none
+RUN EURGBP 4h 01:05:38
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_FOUR_HOURS_val_4h_20261020_220540.log report=none
+RUN EURGBP 15m 01:13:04
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_FIFTEEN_MINS_val_15m_20261020_221306.log report=none
+RUN EURGBP 5m 01:18:02
+HEADLESS_DONE complete=true testerThreadDied=true log=outputs/validation/logs/BbMeanReversionAdx_EURGBP_FIVE_MINS_val_5m_20261020_221804.log report=none
+ALL_DONE

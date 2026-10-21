@@ -13,7 +13,7 @@ Nothing has been built yet. This change builds the study: a Python research pipe
 
 - New Python research pipeline under `strategies/bb-mean-reversion/`, run on the `data/raw` Dukascopy bid/ask bars for the 12 pairs on 5-minute, 15-minute, 1-hour and 4-hour bars. Each timeframe is a separate, complete run with its own indicators. Trading rules, from entry to exit:
   - **Entry:** at the close of bar `t`, with ADX[t] < 25, the close is back inside the band and on the near side of the middle band, and the band was touched on `t` or closed through on `t-1`. The fill is at the open of `t+1`.
-  - **Sizing:** 1% of equity at the stop, capped at 20× leverage, rounded down to 2,000 units (two equal halves of 1,000-unit multiples).
+  - **Sizing:** 1% of the starting 50,000 USD at the stop, capped at 20× that equity, rounded down to 2,000 units (two equal halves of 1,000-unit multiples). The size does not compound (user decision, 2026-10-20: compounding ruined every 5m and 15m account within IS).
   - **Exits:** a fixed stop 1.5 ATR from the fill (E1); half A at the middle band (E2); half B at the opposite band (E3); everything at the next open when ADX > 30 (E4); end of data (E5). Target levels come from the last closed bar.
   - **Intrabar order:** stops and targets are resolved on 5-minute bars, stop first. On the 5-minute run each bar is its own single step.
 - Costs as in the spec:
