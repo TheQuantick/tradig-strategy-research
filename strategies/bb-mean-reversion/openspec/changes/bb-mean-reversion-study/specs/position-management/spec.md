@@ -6,12 +6,12 @@ Defines how an open position is sized, split into two halves, protected and clos
 
 ### Requirement: Position size
 
-At the close of signal bar `t`, with `E_t` the mark-to-market equity at that close, the size SHALL be:
+At the close of signal bar `t`, with `E_0` = 50,000 USD the account's starting equity, the size SHALL be:
 
 - `D = 1.5·ATR[t]`;
-- `U = 2000·floor( min( 0.01·E_t / (D·V_t), 20·E_t / (C_mid[t]·V_t) ) / 2000 )`.
+- `U = 2000·floor( min( 0.01·E_0 / (D·V_t), 20·E_0 / (C_mid[t]·V_t) ) / 2000 )`.
 
-The first term risks 1% of equity at the stop and the second caps USD notional at 20× equity. `U` SHALL be rounded down, so the two halves A and B are each `U/2`, a multiple of 1,000 units. If `U = 0`, the entry SHALL be skipped and logged. Each pair and timeframe SHALL be its own USD account starting at 50,000 USD, with one position at a time and no pyramiding.
+The first term risks 1% of the starting equity at the stop and the second caps USD notional at 20× the starting equity. The size does not compound (user decision, 2026-10-20; a deviation from spec rev. 3, which sized from the mark-to-market equity `E_t`). *Why:* with compounding, run F ruins every 5-minute and 15-minute account within IS (equity under 1,000 USD between late 2014 and early 2017), so every later signal sizes to zero and those trials would have no OOS positions. The verdict statistic is the mean R per position, which the equity level does not change except through ruin, the leverage cap and the 2,000-unit floor. Mark-to-market equity is still tracked and reported. `U` SHALL be rounded down, so the two halves A and B are each `U/2`, a multiple of 1,000 units. If `U = 0`, the entry SHALL be skipped and logged. Each pair and timeframe SHALL be its own USD account starting at 50,000 USD, with one position at a time and no pyramiding.
 
 #### Scenario: Worked example on 1h
 - **WHEN** a EURUSD 1h long is sized with equity 50,000 USD, signal close 1.10000 and ATR 0.00130, and fills at an ask of 1.10010

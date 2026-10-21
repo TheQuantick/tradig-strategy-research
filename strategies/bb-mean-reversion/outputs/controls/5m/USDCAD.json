@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.045730819263263445,
+      "hi": -0.0274123075918887,
+      "lo": -0.06431259605257525,
+      "n_adx_at_or_above_25": 21439,
+      "n_adx_below_25": 28016,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.07507876119880164,
+      "hi": -0.04742425768367151,
+      "lo": -0.10325206119644012,
+      "n_adx_at_or_above_25": 10651,
+      "n_adx_below_25": 15421,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.600399630606213,
+  "n_oos": 16877,
+  "pair": "USDCAD",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.600399630606213,
+    "p_enter": {
+      "IS": {
+        "entries": 30652,
+        "flat_closes_adx_ok": 150000,
+        "p": 0.20434666666666668,
+        "p_calibrated": 0.20434666666666668
+      },
+      "OOS": {
+        "entries": 16877,
+        "flat_closes_adx_ok": 86245,
+        "p": 0.19568670647573772,
+        "p_calibrated": 0.19568670647573772
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.20434666666666668,
+            "p_OOS": 0.19568670647573772,
+            "ratio_IS": 0.9934941928748532,
+            "ratio_OOS": 0.9994231794750251,
+            "step": 0
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.0,
+    "replay_oos_entries_mean": 16871.7039,
+    "replay_oos_entries_quantiles": [
+      16728.0,
+      16872.0,
+      17014.05
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.6574151847114608,
+      -0.6399948971579332,
+      -0.625123652236564
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "5m"
+}

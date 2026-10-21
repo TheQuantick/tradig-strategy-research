@@ -1,0 +1,46 @@
+{
+  "adx_filter_on": true,
+  "bars": {
+    "bars": 897900,
+    "first_bar": "2014-09-01 03:00",
+    "grid": "data/raw",
+    "last_bar": "2026-09-02 02:55",
+    "pair": "AUDUSD",
+    "timeframe": "5m"
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "conversion_pair": null,
+  "data": {
+    "5m_Ask": "data/raw/AUDUSD_5 Mins_Ask_2014.09.01_2026.09.01.parquet",
+    "5m_Bid": "data/raw/AUDUSD_5 Mins_Bid_2014.09.01_2026.09.01.parquet"
+  },
+  "dirty": false,
+  "grid": "data/raw",
+  "pair": "AUDUSD",
+  "params": {
+    "adx_entry": 25.0,
+    "adx_exit": 30.0,
+    "adx_filter_on": true,
+    "commission": 3.5e-05,
+    "compound": false,
+    "equity0": 50000.0,
+    "leverage_cap": 20.0,
+    "lot": 2000.0,
+    "rho": 0.01,
+    "size_fixed": null,
+    "start_bar": 300,
+    "stop_atr": 1.5
+  },
+  "run": "F",
+  "study": "bb-mean-reversion-study",
+  "swap_table": {
+    "path": "strategies/MW-with-trend_filter/data/swaps/AUDUSD_swaps.parquet",
+    "sha256": "d4ce8fcba03885a491c95c9a0daf050be2338818b03172aef294dd9a7d0365c0"
+  },
+  "timeframe": "5m",
+  "until": null,
+  "windows": {
+    "IS": "2014-09-02 04:00 -> 2022-07-31 23:59 UTC",
+    "OOS": "2022-08-01 00:00 UTC -> last bar used"
+  }
+}

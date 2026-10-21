@@ -1,0 +1,99 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 0.7265,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": 0.015427981410866862,
+      "hi": 0.14221615821064734,
+      "lo": -0.11211959448912444,
+      "n_adx_at_or_above_25": 518,
+      "n_adx_below_25": 506,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": 0.0314000017131073,
+      "hi": 0.2081938210575754,
+      "lo": -0.1447320873648779,
+      "n_adx_at_or_above_25": 236,
+      "n_adx_below_25": 277,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.03312995799193686,
+  "n_oos": 304,
+  "pair": "GBPUSD",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.03312995799193686,
+    "p_enter": {
+      "IS": {
+        "entries": 546,
+        "flat_closes_adx_ok": 2407,
+        "p": 0.22683838803489823,
+        "p_calibrated": 0.21798281676922288
+      },
+      "OOS": {
+        "entries": 304,
+        "flat_closes_adx_ok": 1574,
+        "p": 0.193138500635324,
+        "p_calibrated": 0.1953502644421575
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.22683838803489823,
+            "p_OOS": 0.193138500635324,
+            "ratio_IS": 1.0249578754578754,
+            "ratio_OOS": 0.9928125,
+            "step": 0
+          },
+          {
+            "p_IS": 0.22131483982555245,
+            "p_OOS": 0.19453673340668456,
+            "ratio_IS": 1.0152857142857143,
+            "ratio_OOS": 0.9958355263157894,
+            "step": 1
+          },
+          {
+            "p_IS": 0.21798281676922288,
+            "p_OOS": 0.1953502644421575,
+            "ratio_IS": 1.0094102564102565,
+            "ratio_OOS": 0.9975394736842106,
+            "step": 2
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.4626,
+    "replay_oos_entries_mean": 303.5727,
+    "replay_oos_entries_quantiles": [
+      288.95000000000005,
+      304.0,
+      319.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.09896424626700213,
+      -0.03677040090696789,
+      0.022764748951210573
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "4h"
+}

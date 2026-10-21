@@ -1,0 +1,106 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.040327523639691165,
+      "hi": -0.010645565143986109,
+      "lo": -0.07031660629401469,
+      "n_adx_at_or_above_25": 7096,
+      "n_adx_below_25": 8966,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.043901889732034655,
+      "hi": -0.0006253965345571564,
+      "lo": -0.08679962286980283,
+      "n_adx_at_or_above_25": 3607,
+      "n_adx_below_25": 4917,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.2612203568115064,
+  "n_oos": 5368,
+  "pair": "AUDJPY",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.2612203568115064,
+    "p_enter": {
+      "IS": {
+        "entries": 9819,
+        "flat_closes_adx_ok": 44351,
+        "p": 0.2213929787377962,
+        "p_calibrated": 0.2312259429876067
+      },
+      "OOS": {
+        "entries": 5368,
+        "flat_closes_adx_ok": 24412,
+        "p": 0.21989185646403409,
+        "p_calibrated": 0.23777222307426651
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.2213929787377962,
+            "p_OOS": 0.21989185646403409,
+            "ratio_IS": 0.9784956716569916,
+            "ratio_OOS": 0.9611050670640835,
+            "step": 0
+          },
+          {
+            "p_IS": 0.2262585161596962,
+            "p_OOS": 0.22879065359185374,
+            "ratio_IS": 0.9866876463998371,
+            "ratio_OOS": 0.976400521609538,
+            "step": 1
+          },
+          {
+            "p_IS": 0.22931118777584156,
+            "p_OOS": 0.23432049505125827,
+            "ratio_IS": 0.9917191159995927,
+            "ratio_OOS": 0.9854830476900149,
+            "step": 2
+          },
+          {
+            "p_IS": 0.2312259429876067,
+            "p_OOS": 0.23777222307426651,
+            "ratio_IS": 0.9948218759547817,
+            "ratio_OOS": 0.991061475409836,
+            "step": 3
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.998,
+    "replay_oos_entries_mean": 5319.8875,
+    "replay_oos_entries_quantiles": [
+      5257.0,
+      5320.0,
+      5383.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.249895462312406,
+      -0.235291239181145,
+      -0.2209834379593817
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "15m"
+}

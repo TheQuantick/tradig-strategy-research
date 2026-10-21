@@ -1,0 +1,92 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.042612246874633886,
+      "hi": 0.017869536310875178,
+      "lo": -0.1032804506302937,
+      "n_adx_at_or_above_25": 1831,
+      "n_adx_below_25": 2227,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": 0.027324354811668894,
+      "hi": 0.10837797340476446,
+      "lo": -0.05522722767817387,
+      "n_adx_at_or_above_25": 931,
+      "n_adx_below_25": 1253,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.20338712162323064,
+  "n_oos": 1349,
+  "pair": "NZDJPY",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.20338712162323064,
+    "p_enter": {
+      "IS": {
+        "entries": 2424,
+        "flat_closes_adx_ok": 10534,
+        "p": 0.23011201822669453,
+        "p_calibrated": 0.22946036593334257
+      },
+      "OOS": {
+        "entries": 1349,
+        "flat_closes_adx_ok": 5914,
+        "p": 0.22810280689888401,
+        "p_calibrated": 0.22548804816101684
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.23011201822669453,
+            "p_OOS": 0.22810280689888401,
+            "ratio_IS": 1.0028399339933993,
+            "ratio_OOS": 1.0115959970348407,
+            "step": 0
+          },
+          {
+            "p_IS": 0.22946036593334257,
+            "p_OOS": 0.22548804816101684,
+            "ratio_IS": 1.001828795379538,
+            "ratio_OOS": 1.0071793921423275,
+            "step": 1
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.2272,
+    "replay_oos_entries_mean": 1358.6485,
+    "replay_oos_entries_quantiles": [
+      1328.0,
+      1359.0,
+      1389.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.24328316531766078,
+      -0.21610814984259819,
+      -0.18803925433360497
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "1h"
+}

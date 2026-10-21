@@ -1,0 +1,92 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.03412850186777426,
+      "hi": 0.02694947784786581,
+      "lo": -0.0962860650024374,
+      "n_adx_at_or_above_25": 1879,
+      "n_adx_below_25": 2139,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.024983302947969646,
+      "hi": 0.05803386239773398,
+      "lo": -0.10911526083780315,
+      "n_adx_at_or_above_25": 885,
+      "n_adx_below_25": 1206,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.13513209914579766,
+  "n_oos": 1321,
+  "pair": "AUDUSD",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.13513209914579766,
+    "p_enter": {
+      "IS": {
+        "entries": 2343,
+        "flat_closes_adx_ok": 10529,
+        "p": 0.2225282552948998,
+        "p_calibrated": 0.21978706131042972
+      },
+      "OOS": {
+        "entries": 1321,
+        "flat_closes_adx_ok": 5963,
+        "p": 0.221532785510649,
+        "p_calibrated": 0.22335786102305086
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.2225282552948998,
+            "p_OOS": 0.221532785510649,
+            "ratio_IS": 1.0124720443875375,
+            "ratio_OOS": 0.9918289174867524,
+            "step": 0
+          },
+          {
+            "p_IS": 0.21978706131042972,
+            "p_OOS": 0.22335786102305086,
+            "ratio_IS": 1.0076683738796415,
+            "ratio_OOS": 0.994880393641181,
+            "step": 1
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.9244,
+    "replay_oos_entries_mean": 1315.0919,
+    "replay_oos_entries_quantiles": [
+      1286.0,
+      1315.0,
+      1345.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.13859011690904033,
+      -0.1111098810630694,
+      -0.08241222252031528
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "1h"
+}
