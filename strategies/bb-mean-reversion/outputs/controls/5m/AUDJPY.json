@@ -1,0 +1,85 @@
+{
+  "bootstrap": {
+    "draws": 10000,
+    "p_value": 1.0,
+    "seed": 20261023
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd",
+  "h2": {
+    "IS": {
+      "diff": -0.07357948253546892,
+      "hi": -0.0552568592355003,
+      "lo": -0.09192315858823469,
+      "n_adx_at_or_above_25": 20379,
+      "n_adx_below_25": 28725,
+      "seed": 20261026,
+      "supported": null
+    },
+    "OOS": {
+      "diff": -0.035778577222117414,
+      "hi": -0.007050991060432744,
+      "lo": -0.06454593240832981,
+      "n_adx_at_or_above_25": 10453,
+      "n_adx_below_25": 14807,
+      "seed": 20261026,
+      "supported": false
+    }
+  },
+  "mean_r": -0.39837281415917936,
+  "n_oos": 15976,
+  "pair": "AUDJPY",
+  "run_r": {
+    "entry_count_within_5pct": true,
+    "observed_oos_mean_r": -0.39837281415917936,
+    "p_enter": {
+      "IS": {
+        "entries": 31259,
+        "flat_closes_adx_ok": 140944,
+        "p": 0.22178311953683733,
+        "p_calibrated": 0.22178311953683733
+      },
+      "OOS": {
+        "entries": 15976,
+        "flat_closes_adx_ok": 77411,
+        "p": 0.20637893839376834,
+        "p_calibrated": 0.20637893839376834
+      },
+      "calibration": {
+        "pilot_replays": 1000,
+        "seed": 20261025,
+        "steps": [
+          {
+            "p_IS": 0.22178311953683733,
+            "p_OOS": 0.20637893839376834,
+            "ratio_IS": 0.9910739307079561,
+            "ratio_OOS": 0.9928080871306961,
+            "step": 0
+          }
+        ],
+        "tolerance": 0.01
+      }
+    },
+    "p_value": 0.0336,
+    "replay_oos_entries_mean": 15861.3184,
+    "replay_oos_entries_quantiles": [
+      15745.0,
+      15861.0,
+      15980.0
+    ],
+    "replay_oos_mean_r_quantiles": [
+      -0.42140683789070094,
+      -0.41026352179742664,
+      -0.3996035817669234
+    ],
+    "replays": 10000,
+    "seed": 20261024
+  },
+  "seeds": {
+    "bootstrap": 20261023,
+    "h2_bootstrap": 20261026,
+    "run_r": 20261024,
+    "run_r_calibration": 20261025
+  },
+  "tag": "bb-mr-freeze",
+  "tf": "5m"
+}

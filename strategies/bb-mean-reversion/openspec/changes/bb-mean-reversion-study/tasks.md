@@ -53,9 +53,9 @@
 
 - [x] 9.1 Adapt `engine/decision.py`: windows, Holm over 48, the verdict and the robustness label. Verify the "Straddling position", "First OOS signal", "Too few positions", "Holm over 48", "Robustness label only" and "U is not a result" scenarios.
 - [x] 9.2 Commit and tag `bb-mr-freeze` (specs, engine, strategy, validation report). Verify that the full-run driver refuses to start from a dirty tree and records the tag's commit.
-- [ ] 9.3 Run F and U on all 12 pairs and 4 timeframes, then the bootstrap, run R and H2. Verify that every output records the freeze commit and seeds, and that the "Entry count" scenario holds (R's mean OOS entries within 5% of F's) for every pair and timeframe.
-- [ ] 9.4 Produce the verdict table (LEAD / FAIL / INSUFFICIENT, with labels and H2, per pair and timeframe). Verify the "Complete diagnostics" scenario for 12 pairs × 4 timeframes × 2 runs × 2 windows.
+- [x] 9.3 Run F and U on all 12 pairs and 4 timeframes, then the bootstrap, run R and H2. Verify that every output records the freeze commit and seeds, and that the "Entry count" scenario holds (R's mean OOS entries within 5% of F's) for every pair and timeframe.
+- [x] 9.4 Produce the verdict table (LEAD / FAIL / INSUFFICIENT, with labels and H2, per pair and timeframe). Verify the "Complete diagnostics" scenario for 12 pairs × 4 timeframes × 2 runs × 2 windows.
 
 ## 10. Report
 
-- [ ] 10.1 Build `notebooks/report.ipynb` (via `build_report.py`) and the written findings in `outputs/report/`. They cover the verdict table, the diagnostics with the exit-outcome table, the zero-cost counterfactual, the controls, the validation summary with the 5m stop-first bias, and the method notes (the three deviations from rev. 3: the run R calibration, the seeded-k ADX/ATR parity criterion, and sizing from the starting equity). Verify that the notebook runs top to bottom from the frozen outputs with no recomputation of results.
+- [x] 10.1 Build `notebooks/report.ipynb` (via `build_report.py`) and the written findings in `outputs/report/`. They cover the verdict table, the diagnostics with the exit-outcome table, the zero-cost counterfactual, the controls, the validation summary with the 5m stop-first bias, and the method notes (the three deviations from rev. 3: the run R calibration, the seeded-k ADX/ATR parity criterion, and sizing from the starting equity). Verify that the notebook runs top to bottom from the frozen outputs with no recomputation of results.

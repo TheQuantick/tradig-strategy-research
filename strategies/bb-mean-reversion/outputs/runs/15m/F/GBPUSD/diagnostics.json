@@ -1,0 +1,456 @@
+{
+  "IS": {
+    "buy_and_hold": {
+      "value": {
+        "bid_close_change_pct": -26.05577737667657,
+        "from": 1409810400000,
+        "to": 1659311100000
+      }
+    },
+    "controls": {
+      "empty": "bootstrap and random-entry p-values come from engine.controls after the freeze"
+    },
+    "cost_ratios": {
+      "value": {
+        "c_one_way_bp": 0.6953515678958244,
+        "cost_to_volatility_T10": 0.03600701724718518,
+        "half_spread_bp": 0.34535156789582455,
+        "median_atr_bp": 6.861282884954617,
+        "round_trip_over_1R": 0.13512566664378708,
+        "sigma_bar_pct": 0.061068505453389606
+      }
+    },
+    "costs": {
+      "value": {
+        "commission_pct_equity_per_year": -12.68856607590115,
+        "mean_equity": -387541.5246183862,
+        "spread_pct_equity_per_year": -15.992619192158283,
+        "swap_pct_equity_per_year": -0.17313636082911596,
+        "swap_usd_long": 4336.80646791215,
+        "swap_usd_short": 968.0775860317972,
+        "turnover_per_year": -3625.304593114614
+      }
+    },
+    "cross_pair_overlap": {
+      "empty": "defined on OOS entries only"
+    },
+    "cross_timeframe_overlap": {
+      "empty": "defined on OOS entries only"
+    },
+    "exit_binding": {
+      "value": {
+        "A": {
+          "E1": 0.3981008780886257,
+          "E2": 0.5843373493975904,
+          "E3": 0.0,
+          "E4": 0.01756177251378395,
+          "E5": 0.0
+        },
+        "B": {
+          "E1": 0.5793342862977333,
+          "E2": 0.0,
+          "E3": 0.39850929140289976,
+          "E4": 0.02215642229936696,
+          "E5": 0.0
+        },
+        "positions": 9794,
+        "share_A_target1_before_stop": 0.5843373493975904
+      }
+    },
+    "exit_outcome": {
+      "value": {
+        "A_E1": {
+          "halves": 3899,
+          "mean_R": -0.5456297828243146,
+          "share_R_below_0": 1.0
+        },
+        "A_E2": {
+          "halves": 5723,
+          "mean_R": 0.21791460350737615,
+          "share_R_below_0": 0.10973265769701206
+        },
+        "A_E3": {
+          "halves": 0
+        },
+        "A_E4": {
+          "halves": 172,
+          "mean_R": -0.22879786088748907,
+          "share_R_below_0": 0.9302325581395349
+        },
+        "A_E5": {
+          "halves": 0
+        },
+        "B_E1": {
+          "halves": 5674,
+          "mean_R": -0.5447231856557291,
+          "share_R_below_0": 1.0
+        },
+        "B_E2": {
+          "halves": 0
+        },
+        "B_E3": {
+          "halves": 3903,
+          "mean_R": 0.5818056653802115,
+          "share_R_below_0": 0.021521906225980016
+        },
+        "B_E4": {
+          "halves": 217,
+          "mean_R": -0.21655256098292705,
+          "share_R_below_0": 0.8940092165898618
+        },
+        "B_E5": {
+          "halves": 0
+        }
+      }
+    },
+    "filter_binding": {
+      "value": {
+        "reentries_while_flat": 21728,
+        "share_adx_ge_25": 0.5492452135493373
+      }
+    },
+    "lookahead": {
+      "value": "passed: bands, ADX and ATR end at t, the trigger reads t-1 and t, target levels inside bar k come from bar k-1, fills after the signal close"
+    },
+    "r_distribution": {
+      "value": {
+        "avg_loss": -0.8398778448667198,
+        "avg_win": 0.8133086465396421,
+        "mean": -0.18241803436766116,
+        "median": -0.3499837003600873,
+        "share_below_minus_1R": 0.3983050847457627,
+        "share_of_total_R_top5": -0.008279622733843634,
+        "win_rate": 0.39769246477435166
+      }
+    },
+    "same_bar_events": {
+      "value": {
+        "bars": 197016,
+        "bars_5m_extremes_mismatch": 30,
+        "bars_5m_extremes_mismatch_position_open": 7,
+        "bars_without_5m": 0,
+        "bars_without_5m_position_open": 0,
+        "positions_with_one": 57,
+        "stop_and_target_reachable_5m_bars": 57
+      }
+    },
+    "sizing": {
+      "value": {
+        "capped_mean_realised_risk": 0.008947409988965533,
+        "capped_positions": 466,
+        "capped_share": 0.04758015111292628,
+        "equity_end": -831246.594868121,
+        "equity_min": -831631.1625719459,
+        "quantisation_drag_max": 0.044592221108116115,
+        "quantisation_drag_mean": 0.0028141133853253494,
+        "size_zero_skips": 0
+      }
+    },
+    "spread_paid": {
+      "value": {
+        "entries_by_utc_hour": {
+          "0": 519,
+          "1": 662,
+          "10": 336,
+          "11": 330,
+          "12": 356,
+          "13": 378,
+          "14": 429,
+          "15": 407,
+          "16": 264,
+          "17": 185,
+          "18": 198,
+          "19": 169,
+          "2": 497,
+          "20": 163,
+          "21": 294,
+          "22": 236,
+          "23": 253,
+          "3": 356,
+          "4": 267,
+          "5": 375,
+          "6": 759,
+          "7": 994,
+          "8": 804,
+          "9": 563
+        },
+        "entry_half_spread_pips_median": 0.4500000000007276,
+        "entry_half_spread_pips_p90": 0.7500000000004725
+      }
+    },
+    "time_in_market": {
+      "value": {
+        "A_hold_bars": {
+          "count": 9794,
+          "max": 34.0,
+          "median": 3.0,
+          "p90": 9.0
+        },
+        "A_hold_hours": {
+          "count": 9794,
+          "max": 55.916666666666664,
+          "median": 0.5,
+          "p90": 2.1666666666666665
+        },
+        "B_hold_bars": {
+          "count": 9794,
+          "max": 82.0,
+          "median": 5.0,
+          "p90": 19.0
+        },
+        "B_hold_hours": {
+          "count": 9794,
+          "max": 78.08333333333333,
+          "median": 1.0833333333333333,
+          "p90": 4.75
+        },
+        "positions": 9794,
+        "share_of_bars_open": 0.36972124091444347
+      }
+    },
+    "zero_cost": {
+      "value": {
+        "mean_R_gross": -0.10089530452609115,
+        "mean_R_net": -0.18241803436766116,
+        "mean_R_zero_cost": 0.0003086510825740248
+      }
+    }
+  },
+  "OOS": {
+    "buy_and_hold": {
+      "value": {
+        "bid_close_change_pct": 10.947370150406211,
+        "from": 1659312000000,
+        "to": 1788317100000
+      }
+    },
+    "controls": {
+      "value": {
+        "bootstrap_p": 1.0,
+        "bootstrap_p_holm": 1.0,
+        "random_entry_p": 0.7611,
+        "random_entry_p_holm": 1.0,
+        "replay_entries_quantiles": [
+          5321.0,
+          5384.0,
+          5447.0
+        ],
+        "replay_mean_r_quantiles": [
+          -0.2075463825651768,
+          -0.19352976385143392,
+          -0.17926762086968143
+        ]
+      }
+    },
+    "cost_ratios": {
+      "value": {
+        "c_one_way_bp": 0.6814315911856637,
+        "cost_to_volatility_T10": 0.03800515050781757,
+        "half_spread_bp": 0.3314315911856637,
+        "median_atr_bp": 6.0200261678459945,
+        "round_trip_over_1R": 0.15092549925564733,
+        "sigma_bar_pct": 0.056699575424551014
+      }
+    },
+    "costs": {
+      "value": {
+        "commission_pct_equity_per_year": -5.255598936330093,
+        "mean_equity": -1095206.811313407,
+        "spread_pct_equity_per_year": -6.9176494150482934,
+        "swap_pct_equity_per_year": -0.05661410885635472,
+        "swap_usd_long": 1518.4238415221234,
+        "swap_usd_short": 1016.2772637518153,
+        "turnover_per_year": -1501.599696094312
+      }
+    },
+    "cross_pair_overlap": {
+      "value": {
+        "oos_entries": 5431,
+        "pairs_sharing_a_currency": 8,
+        "share_overlapping": 0.8147670778862088
+      }
+    },
+    "cross_timeframe_overlap": {
+      "empty": "defined for 1h and 4h positions only, not 15m"
+    },
+    "exit_binding": {
+      "value": {
+        "A": {
+          "E1": 0.41962806113054685,
+          "E2": 0.5672988399926349,
+          "E3": 0.0,
+          "E4": 0.013073098876818266,
+          "E5": 0.0
+        },
+        "B": {
+          "E1": 0.5938132940526607,
+          "E2": 0.0,
+          "E3": 0.39035168477260174,
+          "E4": 0.015835021174737618,
+          "E5": 0.0
+        },
+        "positions": 5431,
+        "share_A_target1_before_stop": 0.5672988399926349
+      }
+    },
+    "exit_outcome": {
+      "value": {
+        "A_E1": {
+          "halves": 2279,
+          "mean_R": -0.552437386010147,
+          "share_R_below_0": 1.0
+        },
+        "A_E2": {
+          "halves": 3081,
+          "mean_R": 0.227796431182471,
+          "share_R_below_0": 0.10483609217786433
+        },
+        "A_E3": {
+          "halves": 0
+        },
+        "A_E4": {
+          "halves": 71,
+          "mean_R": -0.2226124102847957,
+          "share_R_below_0": 0.8450704225352113
+        },
+        "A_E5": {
+          "halves": 0
+        },
+        "B_E1": {
+          "halves": 3225,
+          "mean_R": -0.5519266221105048,
+          "share_R_below_0": 1.0
+        },
+        "B_E2": {
+          "halves": 0
+        },
+        "B_E3": {
+          "halves": 2120,
+          "mean_R": 0.6070895061948279,
+          "share_R_below_0": 0.018867924528301886
+        },
+        "B_E4": {
+          "halves": 86,
+          "mean_R": -0.20568239947234038,
+          "share_R_below_0": 0.8372093023255814
+        },
+        "B_E5": {
+          "halves": 0
+        }
+      }
+    },
+    "filter_binding": {
+      "value": {
+        "reentries_while_flat": 10967,
+        "share_adx_ge_25": 0.5047870885383423
+      }
+    },
+    "lookahead": {
+      "value": "passed: bands, ADX and ATR end at t, the trigger reads t-1 and t, target levels inside bar k come from bar k-1, fills after the signal close"
+    },
+    "r_distribution": {
+      "value": {
+        "avg_loss": -0.8696440761512543,
+        "avg_win": 0.8398182106854509,
+        "mean": -0.19951975122484186,
+        "median": -0.3678252737570874,
+        "share_below_minus_1R": 0.42054870189652,
+        "share_of_total_R_top5": -0.01343759596808201,
+        "win_rate": 0.39200883815135334
+      }
+    },
+    "same_bar_events": {
+      "value": {
+        "bars": 101984,
+        "bars_5m_extremes_mismatch": 21,
+        "bars_5m_extremes_mismatch_position_open": 7,
+        "bars_without_5m": 0,
+        "bars_without_5m_position_open": 0,
+        "positions_with_one": 37,
+        "stop_and_target_reachable_5m_bars": 37
+      }
+    },
+    "sizing": {
+      "value": {
+        "capped_mean_realised_risk": 0.008739517426847645,
+        "capped_positions": 462,
+        "capped_share": 0.08506720677591603,
+        "equity_end": -1362846.3416450885,
+        "equity_min": -1363377.8080299587,
+        "quantisation_drag_max": 0.030041041362600107,
+        "quantisation_drag_mean": 0.0024377411766307103,
+        "size_zero_skips": 0
+      }
+    },
+    "spread_paid": {
+      "value": {
+        "entries_by_utc_hour": {
+          "0": 320,
+          "1": 426,
+          "10": 203,
+          "11": 159,
+          "12": 218,
+          "13": 285,
+          "14": 268,
+          "15": 243,
+          "16": 154,
+          "17": 103,
+          "18": 87,
+          "19": 88,
+          "2": 305,
+          "20": 84,
+          "21": 130,
+          "22": 126,
+          "23": 123,
+          "3": 183,
+          "4": 145,
+          "5": 200,
+          "6": 399,
+          "7": 503,
+          "8": 408,
+          "9": 271
+        },
+        "entry_half_spread_pips_median": 0.40000000000040004,
+        "entry_half_spread_pips_p90": 0.7499999999993623
+      }
+    },
+    "time_in_market": {
+      "value": {
+        "A_hold_bars": {
+          "count": 5431,
+          "max": 29.0,
+          "median": 3.0,
+          "p90": 9.0
+        },
+        "A_hold_hours": {
+          "count": 5431,
+          "max": 54.5,
+          "median": 0.5,
+          "p90": 2.1666666666666665
+        },
+        "B_hold_bars": {
+          "count": 5431,
+          "max": 74.0,
+          "median": 5.0,
+          "p90": 18.0
+        },
+        "B_hold_hours": {
+          "count": 5431,
+          "max": 79.08333333333333,
+          "median": 1.0833333333333333,
+          "p90": 4.5
+        },
+        "positions": 5431,
+        "share_of_bars_open": 0.3879235958581738
+      }
+    },
+    "zero_cost": {
+      "value": {
+        "mean_R_gross": -0.10986442188204824,
+        "mean_R_net": -0.19951975122484186,
+        "mean_R_zero_cost": 0.006549503938078718
+      }
+    }
+  },
+  "commit": "5283e98279bc86f30d5209b950a822093bf167fd"
+}
