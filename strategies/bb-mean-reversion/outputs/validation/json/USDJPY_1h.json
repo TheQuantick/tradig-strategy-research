@@ -1,0 +1,467 @@
+{
+  "pair": "USDJPY",
+  "timeframe": "1h",
+  "log": "outputs/validation/logs/BbMeanReversionAdx_USDJPY_ONE_HOUR_val_1h_20261020_214731.log",
+  "window": [
+    "2019-01-01 00:00",
+    "2021-12-31 23:59"
+  ],
+  "grid": {
+    "pair": "USDJPY",
+    "timeframe": "1h",
+    "grid": "data/raw (same grid as JForex; validation run)",
+    "bars": 45726,
+    "first_bar": "2014-09-01 03:00",
+    "last_bar": "2021-12-31 21:00",
+    "patched_bars": [
+      1558904400000,
+      1558908000000,
+      1558911600000,
+      1567422000000
+    ],
+    "start": "2019-01-01 00:00",
+    "end": "2021-12-31 23:59"
+  },
+  "coverage": {
+    "jforex_bars": 18716,
+    "python_bars_in_window": 18716,
+    "jforex_last_bar": "2021-12-31 21:00",
+    "python_last_bar": "2021-12-31 21:00",
+    "complete": true
+  },
+  "checks": {
+    "bars": {
+      "passed": true,
+      "jforex_bars": 18716,
+      "python_bars": 18716,
+      "matching": 18712,
+      "share": 0.9997862791194699,
+      "python_only": 0,
+      "details": [
+        {
+          "t": 1558904400000,
+          "problem": "prices differ",
+          "jf_o": 109.285,
+          "jf_h": 109.285,
+          "jf_l": 109.285,
+          "jf_c": 109.285,
+          "py_o": 109.285,
+          "py_h": 109.343,
+          "py_l": 109.283,
+          "py_c": 109.319
+        },
+        {
+          "t": 1558908000000,
+          "problem": "prices differ",
+          "jf_o": 109.285,
+          "jf_h": 109.285,
+          "jf_l": 109.285,
+          "jf_c": 109.285,
+          "py_o": 109.32,
+          "py_h": 109.412,
+          "py_l": 109.279,
+          "py_c": 109.404
+        },
+        {
+          "t": 1558911600000,
+          "problem": "prices differ",
+          "jf_o": 109.398,
+          "jf_h": 109.398,
+          "jf_l": 109.398,
+          "jf_c": 109.398,
+          "py_o": 109.406,
+          "py_h": 109.42,
+          "py_l": 109.361,
+          "py_c": 109.398
+        },
+        {
+          "t": 1567422000000,
+          "problem": "prices differ",
+          "jf_o": 106.392,
+          "jf_h": 106.393,
+          "jf_l": 106.31,
+          "jf_c": 106.349,
+          "py_o": 106.392,
+          "py_h": 106.393,
+          "py_l": 106.31,
+          "py_c": 106.351
+        }
+      ]
+    },
+    "indicators": {
+      "passed": true,
+      "bars_checked": 18712,
+      "mismatches": 0,
+      "by_indicator": {},
+      "adx_seed_candles_min": 136,
+      "adx_seed_candles_max": 139,
+      "adx_gap_to_full_history_max": 0.08290826979441945,
+      "adx_gap_to_full_history_mean": 0.007462487843968058,
+      "atr_seed_candles_min": 112,
+      "atr_seed_candles_max": 118,
+      "atr_gap_to_full_history_max": 0.0001367115351786352,
+      "atr_gap_to_full_history_mean": 5.512435927939643e-06,
+      "details": []
+    },
+    "signals": {
+      "passed": true,
+      "jforex_signals": 866,
+      "python_signals": 866,
+      "same_before_divergence": 866,
+      "first_divergence": null,
+      "details": []
+    },
+    "trades": {
+      "passed": false,
+      "jforex_positions": 866,
+      "python_positions": 866,
+      "matched": 866,
+      "share": 1.0,
+      "fills_within_tolerance": false,
+      "worst_market_pips": 0.0,
+      "worst_stop_target_pips": 6.091604973546794,
+      "gross_quote_jforex": -1920978.0000000694,
+      "gross_quote_python": -1905710.4041865023,
+      "gross_rel_diff": -0.008011498378781422,
+      "gross_ok": true,
+      "gross_gap_over_absolute_gross": 0.0003582302220280683,
+      "gross_quote_python_at_jforex_sizes": -1904632.47960804,
+      "fills_outside_tolerance": 14,
+      "fills_outside_beyond_level": 14,
+      "details": [
+        {
+          "pos": 12,
+          "sig": 1548118800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.1488657791346668,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.1488657791346668,
+              "t": 1548125479540,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 62,
+          "sig": 1553050800000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.3393125963858665,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.3393125963858665,
+              "t": 1553104801232,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 93,
+          "sig": 1556269200000,
+          "dir": -1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 6.091604973546794,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 6.091604973546794,
+              "t": 1556281801608,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 6.091604973546794,
+              "t": 1556281801608,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 103,
+          "sig": 1556884800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.98637372452788,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 2.98637372452788,
+              "t": 1556892000199,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 2.98637372452788,
+              "t": 1556892000199,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 272,
+          "sig": 1575622800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.584999999999127,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 2.584999999999127,
+              "t": 1575639002049,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 298,
+          "sig": 1578405600000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.8999999999991246,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 1.8999999999991246,
+              "t": 1578409200228,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 527,
+          "sig": 1604426400000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.2147169272992642,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.2147169272992642,
+              "t": 1604444610291,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 632,
+          "sig": 1615996800000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 2.1261460856280223,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 2.1261460856280223,
+              "t": 1616004068422,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 678,
+          "sig": 1620745200000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.548896720592552,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.548896720592552,
+              "t": 1620822601592,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 777,
+          "sig": 1630638000000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 4.197957816468545,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 4.197957816468545,
+              "t": 1630672201213,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 826,
+          "sig": 1638370800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.4747867093433342,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 1.4747867093433342,
+              "t": 1638396084077,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.4747867093433342,
+              "t": 1638396084077,
+              "beyond_level": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "costs": {
+    "commission_usd_jforex_logged": 9354.650000000001,
+    "commission_usd_python": 22184.15860258497,
+    "swap_cost_usd_python": 1597.99568141175,
+    "note": "JForex commission is logged per half close except end-of-data closes, which the tester completes after onStop; JForex swaps are its current rates for every year and are not parsed."
+  },
+  "platform": {
+    "target_updates": 9917,
+    "target_fills": 886,
+    "target_fills_in_first_second_of_a_bar": 7,
+    "target_market_closes_level_crossed": 3,
+    "target_rejected": 0,
+    "stop_rejected": 0,
+    "order_rejected": 0,
+    "order_change_rejected": 0
+  },
+  "stop_first_bias": {
+    "signal_matched_positions": 866,
+    "disagree_stop_vs_target": 0,
+    "disagree_share": 0.0,
+    "mean_R_gross_jforex": -0.042092700034393145,
+    "mean_R_gross_python": -0.041744791325478744,
+    "mean_R_difference": -0.00034790870891442403,
+    "mean_R_difference_on_disagreements": null
+  },
+  "jforex_summary": {
+    "strategy": "BbMeanReversionAdx",
+    "instrument": "USD/JPY",
+    "period": "Hourly",
+    "adxFilterOn": true,
+    "bars": 18716.0,
+    "barsFiltered": 7587.0,
+    "firstBar": 1546380000000.0,
+    "lastBar": 1640984400000.0,
+    "signals": 866.0,
+    "ignored": 801.0,
+    "entries": 866.0,
+    "skips": 0.0,
+    "fills": 1732.0,
+    "positions": 866.0,
+    "targetUpdates": 9917.0,
+    "targetMarketCloses": 3.0,
+    "rejects": 0.0,
+    "changeRejects": 0.0,
+    "equity": 969961.25
+  },
+  "python_bars_in_window": 18716
+}

@@ -1,0 +1,955 @@
+{
+  "pair": "EURGBP",
+  "timeframe": "4h",
+  "log": "outputs/validation/logs/BbMeanReversionAdx_EURGBP_FOUR_HOURS_val_4h_20261020_220540.log",
+  "window": [
+    "2019-01-01 00:00",
+    "2021-12-31 23:59"
+  ],
+  "grid": {
+    "pair": "EURGBP",
+    "timeframe": "4h",
+    "grid": "JForex grid: 4h on 00:00 UTC from data/raw 5m (validation only)",
+    "bars": 11819,
+    "first_bar": "2014-09-01 00:00",
+    "last_bar": "2021-12-31 20:00",
+    "patched_bars": [
+      1546372800000,
+      1549224000000,
+      1553760000000,
+      1556481600000,
+      1558900800000,
+      1560110400000,
+      1563134400000,
+      1563739200000,
+      1564948800000,
+      1566158400000,
+      1567368000000,
+      1570392000000,
+      1577304000000,
+      1577649600000,
+      1581278400000,
+      1584907200000,
+      1585512000000,
+      1586116800000,
+      1586721600000,
+      1587326400000,
+      1589140800000,
+      1591560000000,
+      1593374400000,
+      1594584000000,
+      1595188800000,
+      1596398400000,
+      1600027200000,
+      1600632000000,
+      1609099200000,
+      1610308800000,
+      1615147200000,
+      1615752000000,
+      1624219200000,
+      1624824000000,
+      1625428800000,
+      1626638400000,
+      1627848000000,
+      1628452800000,
+      1629057600000,
+      1629662400000,
+      1630267200000,
+      1630872000000,
+      1631476800000,
+      1632081600000,
+      1633291200000,
+      1633896000000,
+      1635105600000,
+      1637524800000,
+      1639339200000,
+      1640548800000
+    ],
+    "start": "2019-01-01 00:00",
+    "end": "2021-12-31 23:59"
+  },
+  "coverage": {
+    "jforex_bars": 4836,
+    "python_bars_in_window": 4836,
+    "jforex_last_bar": "2021-12-31 16:00",
+    "python_last_bar": "2021-12-31 20:00",
+    "complete": true
+  },
+  "checks": {
+    "bars": {
+      "passed": false,
+      "jforex_bars": 4836,
+      "python_bars": 4836,
+      "matching": 4786,
+      "share": 0.9896608767576509,
+      "python_only": 0,
+      "details": [
+        {
+          "t": 1546372800000,
+          "problem": "prices differ",
+          "jf_o": 0.89803,
+          "jf_h": 0.8997,
+          "jf_l": 0.89742,
+          "jf_c": 0.89861,
+          "py_o": 0.89814,
+          "py_h": 0.8997,
+          "py_l": 0.89742,
+          "py_c": 0.89861
+        },
+        {
+          "t": 1549224000000,
+          "problem": "prices differ",
+          "jf_o": 0.87586,
+          "jf_h": 0.87635,
+          "jf_l": 0.87535,
+          "jf_c": 0.87586,
+          "py_o": 0.87553,
+          "py_h": 0.87635,
+          "py_l": 0.87535,
+          "py_c": 0.87586
+        },
+        {
+          "t": 1553760000000,
+          "problem": "prices differ",
+          "jf_o": 0.85362,
+          "jf_h": 0.85721,
+          "jf_l": 0.85357,
+          "jf_c": 0.85544,
+          "py_o": 0.85368,
+          "py_h": 0.85721,
+          "py_l": 0.85357,
+          "py_c": 0.85544
+        },
+        {
+          "t": 1556481600000,
+          "problem": "prices differ",
+          "jf_o": 0.86252,
+          "jf_h": 0.86314,
+          "jf_l": 0.86208,
+          "jf_c": 0.8629,
+          "py_o": 0.86227,
+          "py_h": 0.86314,
+          "py_l": 0.86208,
+          "py_c": 0.8629
+        },
+        {
+          "t": 1558900800000,
+          "problem": "prices differ",
+          "jf_o": 0.8812,
+          "jf_h": 0.8812,
+          "jf_l": 0.8812,
+          "jf_c": 0.8812,
+          "py_o": 0.88033,
+          "py_h": 0.88151,
+          "py_l": 0.88014,
+          "py_c": 0.8808
+        },
+        {
+          "t": 1560110400000,
+          "problem": "prices differ",
+          "jf_o": 0.88814,
+          "jf_h": 0.8899,
+          "jf_l": 0.88814,
+          "jf_c": 0.88966,
+          "py_o": 0.88949,
+          "py_h": 0.8899,
+          "py_l": 0.88814,
+          "py_c": 0.88966
+        },
+        {
+          "t": 1563134400000,
+          "problem": "prices differ",
+          "jf_o": 0.89585,
+          "jf_h": 0.89703,
+          "jf_l": 0.89504,
+          "jf_c": 0.89657,
+          "py_o": 0.89593,
+          "py_h": 0.89703,
+          "py_l": 0.89504,
+          "py_c": 0.89657
+        },
+        {
+          "t": 1563739200000,
+          "problem": "prices differ",
+          "jf_o": 0.89729,
+          "jf_h": 0.8975,
+          "jf_l": 0.89582,
+          "jf_c": 0.89653,
+          "py_o": 0.89694,
+          "py_h": 0.8975,
+          "py_l": 0.89582,
+          "py_c": 0.89653
+        },
+        {
+          "t": 1564948800000,
+          "problem": "prices differ",
+          "jf_o": 0.91317,
+          "jf_h": 0.91451,
+          "jf_l": 0.91276,
+          "jf_c": 0.91415,
+          "py_o": 0.91281,
+          "py_h": 0.91451,
+          "py_l": 0.91276,
+          "py_c": 0.91415
+        },
+        {
+          "t": 1566158400000,
+          "problem": "prices differ",
+          "jf_o": 0.91207,
+          "jf_h": 0.91348,
+          "jf_l": 0.91167,
+          "jf_c": 0.91222,
+          "py_o": 0.91299,
+          "py_h": 0.91348,
+          "py_l": 0.91167,
+          "py_c": 0.91222
+        },
+        {
+          "t": 1567368000000,
+          "problem": "prices differ",
+          "jf_o": 0.90389,
+          "jf_h": 0.9049,
+          "jf_l": 0.90346,
+          "jf_c": 0.90388,
+          "py_o": 0.9035,
+          "py_h": 0.9049,
+          "py_l": 0.90346,
+          "py_c": 0.90388
+        },
+        {
+          "t": 1570392000000,
+          "problem": "prices differ",
+          "jf_o": 0.89161,
+          "jf_h": 0.89162,
+          "jf_l": 0.89011,
+          "jf_c": 0.89039,
+          "py_o": 0.88973,
+          "py_h": 0.89162,
+          "py_l": 0.88973,
+          "py_c": 0.89039
+        },
+        {
+          "t": 1577304000000,
+          "problem": "prices differ",
+          "jf_o": 0.85486,
+          "jf_h": 0.85545,
+          "jf_l": 0.85477,
+          "jf_c": 0.8553,
+          "py_o": 0.85336,
+          "py_h": 0.85545,
+          "py_l": 0.85336,
+          "py_c": 0.8553
+        },
+        {
+          "t": 1577649600000,
+          "problem": "prices differ",
+          "jf_o": 0.85309,
+          "jf_h": 0.85473,
+          "jf_l": 0.85274,
+          "jf_c": 0.85411,
+          "py_o": 0.85386,
+          "py_h": 0.85473,
+          "py_l": 0.85274,
+          "py_c": 0.85411
+        },
+        {
+          "t": 1581278400000,
+          "problem": "prices differ",
+          "jf_o": 0.84861,
+          "jf_h": 0.84948,
+          "jf_l": 0.84854,
+          "jf_c": 0.84941,
+          "py_o": 0.84922,
+          "py_h": 0.84948,
+          "py_l": 0.84854,
+          "py_c": 0.84941
+        },
+        {
+          "t": 1584907200000,
+          "problem": "prices differ",
+          "jf_o": 0.91655,
+          "jf_h": 0.92478,
+          "jf_l": 0.91558,
+          "jf_c": 0.9196,
+          "py_o": 0.91802,
+          "py_h": 0.92478,
+          "py_l": 0.91558,
+          "py_c": 0.9196
+        },
+        {
+          "t": 1585512000000,
+          "problem": "prices differ",
+          "jf_o": 0.89263,
+          "jf_h": 0.89619,
+          "jf_l": 0.89185,
+          "jf_c": 0.89427,
+          "py_o": 0.89349,
+          "py_h": 0.89619,
+          "py_l": 0.89185,
+          "py_c": 0.89427
+        },
+        {
+          "t": 1586116800000,
+          "problem": "prices differ",
+          "jf_o": 0.88302,
+          "jf_h": 0.88529,
+          "jf_l": 0.88162,
+          "jf_c": 0.88429,
+          "py_o": 0.87991,
+          "py_h": 0.88529,
+          "py_l": 0.87991,
+          "py_c": 0.88429
+        },
+        {
+          "t": 1586721600000,
+          "problem": "prices differ",
+          "jf_o": 0.87688,
+          "jf_h": 0.87773,
+          "jf_l": 0.87616,
+          "jf_c": 0.87723,
+          "py_o": 0.87683,
+          "py_h": 0.87773,
+          "py_l": 0.87616,
+          "py_c": 0.87723
+        },
+        {
+          "t": 1587326400000,
+          "problem": "prices differ",
+          "jf_o": 0.86863,
+          "jf_h": 0.87027,
+          "jf_l": 0.86863,
+          "jf_c": 0.87005,
+          "py_o": 0.86967,
+          "py_h": 0.87027,
+          "py_l": 0.86863,
+          "py_c": 0.87005
+        },
+        {
+          "t": 1589140800000,
+          "problem": "prices differ",
+          "jf_o": 0.87276,
+          "jf_h": 0.87379,
+          "jf_l": 0.87151,
+          "jf_c": 0.87279,
+          "py_o": 0.87342,
+          "py_h": 0.87379,
+          "py_l": 0.87151,
+          "py_c": 0.87279
+        },
+        {
+          "t": 1591560000000,
+          "problem": "prices differ",
+          "jf_o": 0.89017,
+          "jf_h": 0.89099,
+          "jf_l": 0.88884,
+          "jf_c": 0.88965,
+          "py_o": 0.89108,
+          "py_h": 0.89108,
+          "py_l": 0.88884,
+          "py_c": 0.88965
+        },
+        {
+          "t": 1593374400000,
+          "problem": "prices differ",
+          "jf_o": 0.90849,
+          "jf_h": 0.91007,
+          "jf_l": 0.90848,
+          "jf_c": 0.9093,
+          "py_o": 0.90901,
+          "py_h": 0.91007,
+          "py_l": 0.90848,
+          "py_c": 0.9093
+        },
+        {
+          "t": 1594584000000,
+          "problem": "prices differ",
+          "jf_o": 0.89465,
+          "jf_h": 0.89579,
+          "jf_l": 0.89329,
+          "jf_c": 0.89558,
+          "py_o": 0.89502,
+          "py_h": 0.89579,
+          "py_l": 0.89329,
+          "py_c": 0.89558
+        },
+        {
+          "t": 1595188800000,
+          "problem": "prices differ",
+          "jf_o": 0.9092,
+          "jf_h": 0.91042,
+          "jf_l": 0.908,
+          "jf_c": 0.91017,
+          "py_o": 0.90916,
+          "py_h": 0.91042,
+          "py_l": 0.908,
+          "py_c": 0.91017
+        },
+        {
+          "t": 1596398400000,
+          "problem": "prices differ",
+          "jf_o": 0.89978,
+          "jf_h": 0.90075,
+          "jf_l": 0.89923,
+          "jf_c": 0.89931,
+          "py_o": 0.89976,
+          "py_h": 0.90075,
+          "py_l": 0.89923,
+          "py_c": 0.89931
+        },
+        {
+          "t": 1600027200000,
+          "problem": "prices differ",
+          "jf_o": 0.92582,
+          "jf_h": 0.92619,
+          "jf_l": 0.92367,
+          "jf_c": 0.92448,
+          "py_o": 0.92563,
+          "py_h": 0.92619,
+          "py_l": 0.92367,
+          "py_c": 0.92448
+        },
+        {
+          "t": 1600632000000,
+          "problem": "prices differ",
+          "jf_o": 0.91529,
+          "jf_h": 0.91623,
+          "jf_l": 0.91496,
+          "jf_c": 0.9159,
+          "py_o": 0.91646,
+          "py_h": 0.91646,
+          "py_l": 0.91496,
+          "py_c": 0.9159
+        },
+        {
+          "t": 1609099200000,
+          "problem": "prices differ",
+          "jf_o": 0.89901,
+          "jf_h": 0.90018,
+          "jf_l": 0.89833,
+          "jf_c": 0.89928,
+          "py_o": 0.89855,
+          "py_h": 0.90018,
+          "py_l": 0.89833,
+          "py_c": 0.89928
+        },
+        {
+          "t": 1610308800000,
+          "problem": "prices differ",
+          "jf_o": 0.8997,
+          "jf_h": 0.90185,
+          "jf_l": 0.89937,
+          "jf_c": 0.90146,
+          "py_o": 0.90089,
+          "py_h": 0.90185,
+          "py_l": 0.89937,
+          "py_c": 0.90146
+        },
+        {
+          "t": 1615147200000,
+          "problem": "prices differ",
+          "jf_o": 0.86205,
+          "jf_h": 0.86259,
+          "jf_l": 0.86039,
+          "jf_c": 0.86105,
+          "py_o": 0.86101,
+          "py_h": 0.86259,
+          "py_l": 0.86039,
+          "py_c": 0.86105
+        },
+        {
+          "t": 1615752000000,
+          "problem": "prices differ",
+          "jf_o": 0.85785,
+          "jf_h": 0.85851,
+          "jf_l": 0.85772,
+          "jf_c": 0.85782,
+          "py_o": 0.85858,
+          "py_h": 0.85858,
+          "py_l": 0.85772,
+          "py_c": 0.85782
+        },
+        {
+          "t": 1624219200000,
+          "problem": "prices differ",
+          "jf_o": 0.85731,
+          "jf_h": 0.85987,
+          "jf_l": 0.85706,
+          "jf_c": 0.8591,
+          "py_o": 0.8591,
+          "py_h": 0.85987,
+          "py_l": 0.85706,
+          "py_c": 0.8591
+        },
+        {
+          "t": 1624824000000,
+          "problem": "prices differ",
+          "jf_o": 0.85774,
+          "jf_h": 0.85993,
+          "jf_l": 0.85774,
+          "jf_c": 0.85927,
+          "py_o": 0.85949,
+          "py_h": 0.85993,
+          "py_l": 0.85774,
+          "py_c": 0.85927
+        },
+        {
+          "t": 1625428800000,
+          "problem": "prices differ",
+          "jf_o": 0.85769,
+          "jf_h": 0.85777,
+          "jf_l": 0.85714,
+          "jf_c": 0.85715,
+          "py_o": 0.85752,
+          "py_h": 0.85777,
+          "py_l": 0.85714,
+          "py_c": 0.85715
+        },
+        {
+          "t": 1626638400000,
+          "problem": "prices differ",
+          "jf_o": 0.85609,
+          "jf_h": 0.85844,
+          "jf_l": 0.85609,
+          "jf_c": 0.85821,
+          "py_o": 0.85737,
+          "py_h": 0.85844,
+          "py_l": 0.85609,
+          "py_c": 0.85821
+        },
+        {
+          "t": 1627848000000,
+          "problem": "prices differ",
+          "jf_o": 0.85293,
+          "jf_h": 0.85392,
+          "jf_l": 0.85293,
+          "jf_c": 0.85391,
+          "py_o": 0.85337,
+          "py_h": 0.85392,
+          "py_l": 0.85293,
+          "py_c": 0.85391
+        },
+        {
+          "t": 1628452800000,
+          "problem": "prices differ",
+          "jf_o": 0.84656,
+          "jf_h": 0.84772,
+          "jf_l": 0.84656,
+          "jf_c": 0.84714,
+          "py_o": 0.84736,
+          "py_h": 0.84772,
+          "py_l": 0.84656,
+          "py_c": 0.84714
+        },
+        {
+          "t": 1629057600000,
+          "problem": "prices differ",
+          "jf_o": 0.85029,
+          "jf_h": 0.85079,
+          "jf_l": 0.85021,
+          "jf_c": 0.85066,
+          "py_o": 0.85033,
+          "py_h": 0.85079,
+          "py_l": 0.85021,
+          "py_c": 0.85066
+        },
+        {
+          "t": 1629662400000,
+          "problem": "prices differ",
+          "jf_o": 0.85761,
+          "jf_h": 0.85892,
+          "jf_l": 0.85761,
+          "jf_c": 0.85847,
+          "py_o": 0.85823,
+          "py_h": 0.85892,
+          "py_l": 0.85761,
+          "py_c": 0.85847
+        },
+        {
+          "t": 1630267200000,
+          "problem": "prices differ",
+          "jf_o": 0.85645,
+          "jf_h": 0.85763,
+          "jf_l": 0.85645,
+          "jf_c": 0.85723,
+          "py_o": 0.85682,
+          "py_h": 0.85763,
+          "py_l": 0.85645,
+          "py_c": 0.85723
+        },
+        {
+          "t": 1630872000000,
+          "problem": "prices differ",
+          "jf_o": 0.85602,
+          "jf_h": 0.85765,
+          "jf_l": 0.85601,
+          "jf_c": 0.85763,
+          "py_o": 0.85665,
+          "py_h": 0.85765,
+          "py_l": 0.85601,
+          "py_c": 0.85763
+        },
+        {
+          "t": 1631476800000,
+          "problem": "prices differ",
+          "jf_o": 0.8529,
+          "jf_h": 0.85385,
+          "jf_l": 0.85238,
+          "jf_c": 0.85344,
+          "py_o": 0.85337,
+          "py_h": 0.85385,
+          "py_l": 0.85238,
+          "py_c": 0.85344
+        },
+        {
+          "t": 1632081600000,
+          "problem": "prices differ",
+          "jf_o": 0.85243,
+          "jf_h": 0.85465,
+          "jf_l": 0.85243,
+          "jf_c": 0.85432,
+          "py_o": 0.85349,
+          "py_h": 0.85465,
+          "py_l": 0.85243,
+          "py_c": 0.85432
+        },
+        {
+          "t": 1633291200000,
+          "problem": "prices differ",
+          "jf_o": 0.85436,
+          "jf_h": 0.85648,
+          "jf_l": 0.85435,
+          "jf_c": 0.85527,
+          "py_o": 0.85525,
+          "py_h": 0.85648,
+          "py_l": 0.85435,
+          "py_c": 0.85527
+        },
+        {
+          "t": 1633896000000,
+          "problem": "prices differ",
+          "jf_o": 0.84922,
+          "jf_h": 0.84974,
+          "jf_l": 0.84907,
+          "jf_c": 0.84936,
+          "py_o": 0.84962,
+          "py_h": 0.84974,
+          "py_l": 0.84907,
+          "py_c": 0.84936
+        },
+        {
+          "t": 1635105600000,
+          "problem": "prices differ",
+          "jf_o": 0.84588,
+          "jf_h": 0.84663,
+          "jf_l": 0.84531,
+          "jf_c": 0.84571,
+          "py_o": 0.84592,
+          "py_h": 0.84663,
+          "py_l": 0.84531,
+          "py_c": 0.84571
+        },
+        {
+          "t": 1637524800000,
+          "problem": "prices differ",
+          "jf_o": 0.83909,
+          "jf_h": 0.83975,
+          "jf_l": 0.83868,
+          "jf_c": 0.83931,
+          "py_o": 0.83912,
+          "py_h": 0.83975,
+          "py_l": 0.83868,
+          "py_c": 0.83931
+        },
+        {
+          "t": 1639339200000,
+          "problem": "prices differ",
+          "jf_o": 0.85301,
+          "jf_h": 0.85366,
+          "jf_l": 0.85277,
+          "jf_c": 0.85313,
+          "py_o": 0.85247,
+          "py_h": 0.85366,
+          "py_l": 0.85247,
+          "py_c": 0.85313
+        },
+        {
+          "t": 1640548800000,
+          "problem": "prices differ",
+          "jf_o": 0.84388,
+          "jf_h": 0.84505,
+          "jf_l": 0.84322,
+          "jf_c": 0.84481,
+          "py_o": 0.84308,
+          "py_h": 0.84505,
+          "py_l": 0.84308,
+          "py_c": 0.84481
+        }
+      ]
+    },
+    "indicators": {
+      "passed": true,
+      "bars_checked": 4786,
+      "mismatches": 0,
+      "by_indicator": {},
+      "adx_seed_candles_min": 136,
+      "adx_seed_candles_max": 141,
+      "adx_gap_to_full_history_max": 0.07096571021198095,
+      "adx_gap_to_full_history_mean": 0.0068406552252989776,
+      "atr_seed_candles_min": 115,
+      "atr_seed_candles_max": 120,
+      "atr_gap_to_full_history_max": 8.512579875740757e-07,
+      "atr_gap_to_full_history_mean": 7.616614814805052e-08,
+      "details": []
+    },
+    "signals": {
+      "passed": true,
+      "jforex_signals": 251,
+      "python_signals": 251,
+      "same_before_divergence": 251,
+      "first_divergence": null,
+      "details": []
+    },
+    "trades": {
+      "passed": false,
+      "jforex_positions": 251,
+      "python_positions": 251,
+      "matched": 251,
+      "share": 1.0,
+      "fills_within_tolerance": false,
+      "worst_market_pips": 0.0,
+      "worst_stop_target_pips": 4.64899180833811,
+      "gross_quote_jforex": 3346.859999999954,
+      "gross_quote_python": 3308.7200210502715,
+      "gross_rel_diff": 0.01152710979080548,
+      "gross_ok": true,
+      "gross_gap_over_absolute_gross": 0.00041544627657629727,
+      "gross_quote_python_at_jforex_sizes": 3306.6692103159985,
+      "fills_outside_tolerance": 8,
+      "fills_outside_beyond_level": 8,
+      "details": [
+        {
+          "pos": 4,
+          "sig": 1547107200000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.2699999999998823,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 1.2699999999998823,
+              "t": 1547203990078,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 80,
+          "sig": 1576166400000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 4.64899180833811,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 4.64899180833811,
+              "t": 1576188021475,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 142,
+          "sig": 1602648000000,
+          "dir": -1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.974999999999616,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 1.974999999999616,
+              "t": 1602666061451,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 143,
+          "sig": 1602676800000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.2935571933359036,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E3_TARGET2",
+              "pips": 1.2935571933359036,
+              "t": 1602845623582,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 147,
+          "sig": 1604059200000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.4669787012233648,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.4669787012233648,
+              "t": 1604441789051,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 150,
+          "sig": 1605024000000,
+          "dir": 1,
+          "reasons": {
+            "A": "E1_STOP",
+            "B": "E1_STOP"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.5435485762560486,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E1_STOP",
+              "pips": 1.5435485762560486,
+              "t": 1605087137460,
+              "beyond_level": true
+            },
+            {
+              "half": "B",
+              "reason": "E1_STOP",
+              "pips": 1.5435485762560486,
+              "t": 1605087137460,
+              "beyond_level": true
+            }
+          ]
+        },
+        {
+          "pos": 153,
+          "sig": 1607515200000,
+          "dir": 1,
+          "reasons": {
+            "A": "E2_TARGET1",
+            "B": "E3_TARGET2"
+          },
+          "match": true,
+          "fills_ok": false,
+          "max_market_pips": 0.0,
+          "max_stop_target_pips": 1.1399999999994748,
+          "entry_pips": 0.0,
+          "eod_exit_pips": null,
+          "outside": [
+            {
+              "half": "A",
+              "reason": "E2_TARGET1",
+              "pips": 1.1399999999994748,
+              "t": 1607552581758,
+              "beyond_level": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "costs": {
+    "commission_usd_jforex_logged": 1008.1200000000001,
+    "commission_usd_python": 2491.4488979960497,
+    "swap_cost_usd_python": 788.0193986353329,
+    "note": "JForex commission is logged per half close except end-of-data closes, which the tester completes after onStop; JForex swaps are its current rates for every year and are not parsed."
+  },
+  "platform": {
+    "target_updates": 3073,
+    "target_fills": 256,
+    "target_fills_in_first_second_of_a_bar": 0,
+    "target_market_closes_level_crossed": 2,
+    "target_rejected": 0,
+    "stop_rejected": 0,
+    "order_rejected": 0,
+    "order_change_rejected": 0
+  },
+  "stop_first_bias": {
+    "signal_matched_positions": 251,
+    "disagree_stop_vs_target": 0,
+    "disagree_share": 0.0,
+    "mean_R_gross_jforex": 0.038277557618667524,
+    "mean_R_gross_python": 0.037859522764213414,
+    "mean_R_difference": 0.0004180348544541365,
+    "mean_R_difference_on_disagreements": null
+  },
+  "jforex_summary": {
+    "strategy": "BbMeanReversionAdx",
+    "instrument": "EUR/GBP",
+    "period": "4 Hours",
+    "adxFilterOn": true,
+    "bars": 4836.0,
+    "barsFiltered": 1739.0,
+    "firstBar": 1546372800000.0,
+    "lastBar": 1640966400000.0,
+    "signals": 251.0,
+    "ignored": 242.0,
+    "entries": 251.0,
+    "skips": 0.0,
+    "fills": 502.0,
+    "positions": 251.0,
+    "targetUpdates": 3073.0,
+    "targetMarketCloses": 2.0,
+    "rejects": 0.0,
+    "changeRejects": 0.0,
+    "equity": 1002662.41
+  },
+  "python_bars_in_window": 4837
+}
