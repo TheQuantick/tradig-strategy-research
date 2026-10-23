@@ -41,9 +41,9 @@
 
 ## 7. Decision, diagnostics and USD account (specs `study-decision`, `trade-accounting`)
 
-- [ ] 7.1 Implement the verdict, Holm over 12 for H1, run R and H2, the labels, the positive-cell count and the study verdict. Verify the "Too few trades", "Holm over 12", "Label only", "Seven positive cells, none confirmed" and "INSUFFICIENT does not count" scenarios on hand-made inputs.
-- [ ] 7.2 Implement the USD account after the run (design D6). Verify the "Worked example" and "Leg B rounds to zero" scenarios, and the 20x cap on a fixture with |β̂| > 19.
-- [ ] 7.3 Implement every Section 10 diagnostic. Verify on AUDUSD/USDCAD, runs F and S on all three timeframes, that each diagnostic has a value or a stated reason for being empty.
+- [x] 7.1 Implement the verdict, Holm over 12 for H1, run R and H2, the labels, the positive-cell count and the study verdict. Verify the "Too few trades", "Holm over 12", "Label only", "Seven positive cells, none confirmed" and "INSUFFICIENT does not count" scenarios on hand-made inputs.
+- [x] 7.2 Implement the USD account after the run (design D6). Verify the "Worked example" and "Leg B rounds to zero" scenarios, and the 20x cap on a fixture with |β̂| > 19.
+- [x] 7.3 Implement every Section 10 diagnostic. Verify on AUDUSD/USDCAD, runs F and S on all three timeframes, that each diagnostic has a value or a stated reason for being empty.
 
 ## 8. Spec review 002 and freeze
 
