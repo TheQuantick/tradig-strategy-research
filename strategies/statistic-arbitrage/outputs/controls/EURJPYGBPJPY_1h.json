@@ -1,0 +1,102 @@
+{
+  "cell": "EURJPY/GBPJPY 1h",
+  "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "rows": {
+    "pair_frame": 74825,
+    "first_bar": 1409540400000,
+    "last_bar": 1788314400000,
+    "first_signal_bar": 1429894800000,
+    "trades": 354
+  },
+  "first_signal_utc": "2015-04-24 17:00:00+00:00",
+  "h1": {
+    "mean_r": 0.00036000828758534577,
+    "p_value": 0.278,
+    "seed": 20261022,
+    "draws": 10000,
+    "n_positions": 354
+  },
+  "run_r": {
+    "p_value": 0.2704,
+    "observed": 0.00036000828758534577,
+    "entries_f": 354,
+    "p_start": 0.020608953833614718,
+    "p_calibrated": 0.03646336293807364,
+    "steps": [
+      {
+        "step": 1,
+        "p": 0.020608953833614718,
+        "pilot_entries_over_f": 0.845822033898305
+      },
+      {
+        "step": 2,
+        "p": 0.024365591114516385,
+        "pilot_entries_over_f": 0.8859604519774011
+      },
+      {
+        "step": 3,
+        "p": 0.027501894763060933,
+        "pilot_entries_over_f": 0.9173502824858758
+      },
+      {
+        "step": 4,
+        "p": 0.02997970926496594,
+        "pilot_entries_over_f": 0.9395847457627119
+      },
+      {
+        "step": 5,
+        "p": 0.03190740313757413,
+        "pilot_entries_over_f": 0.9550141242937853
+      },
+      {
+        "step": 6,
+        "p": 0.03341039920343486,
+        "pilot_entries_over_f": 0.9663107344632769
+      },
+      {
+        "step": 7,
+        "p": 0.03457521272594801,
+        "pilot_entries_over_f": 0.9762146892655367
+      },
+      {
+        "step": 8,
+        "p": 0.03541763211119161,
+        "pilot_entries_over_f": 0.9830847457627119
+      },
+      {
+        "step": 9,
+        "p": 0.03602703862901805,
+        "pilot_entries_over_f": 0.9880338983050848
+      },
+      {
+        "step": 10,
+        "p": 0.03646336293807364,
+        "pilot_entries_over_f": 0.9912231638418079
+      }
+    ],
+    "seed": 20261023,
+    "pilot_seed": 20261024,
+    "replays": 10000
+  },
+  "run_r_error": null,
+  "run_d": {
+    "share_at_or_above": 0.0927,
+    "observed": 0.00036000828758534577,
+    "seed": 20261026,
+    "replays": 10000
+  },
+  "h2": {
+    "d": -0.0002661613890357751,
+    "p_value": 0.7326,
+    "months": 138,
+    "seed": 20261025,
+    "draws": 10000
+  }
+}

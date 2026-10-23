@@ -1,0 +1,87 @@
+{
+  "cell": "AUDUSD/USDCAD 4h",
+  "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "rows": {
+    "pair_frame": 18712,
+    "first_bar": 1409533200000,
+    "last_bar": 1788310800000,
+    "first_signal_bar": 1429880400000,
+    "trades": 292
+  },
+  "first_signal_utc": "2015-04-24 13:00:00+00:00",
+  "h1": {
+    "mean_r": 0.0005838621345114093,
+    "p_value": 0.1972,
+    "seed": 20261022,
+    "draws": 10000,
+    "n_positions": 292
+  },
+  "run_r": {
+    "p_value": 0.0223,
+    "observed": 0.0005838621345114093,
+    "entries_f": 292,
+    "p_start": 0.06189063162356931,
+    "p_calibrated": 0.07806767829260326,
+    "steps": [
+      {
+        "step": 1,
+        "p": 0.06189063162356931,
+        "pilot_entries_over_f": 0.9216369863013698
+      },
+      {
+        "step": 2,
+        "p": 0.06715293824300954,
+        "pilot_entries_over_f": 0.9473150684931506
+      },
+      {
+        "step": 3,
+        "p": 0.07088764918500298,
+        "pilot_entries_over_f": 0.9630753424657534
+      },
+      {
+        "step": 4,
+        "p": 0.07360550733601999,
+        "pilot_entries_over_f": 0.9737739726027397
+      },
+      {
+        "step": 5,
+        "p": 0.07558787707098437,
+        "pilot_entries_over_f": 0.9812945205479452
+      },
+      {
+        "step": 6,
+        "p": 0.07702873651916128,
+        "pilot_entries_over_f": 0.9866917808219178
+      },
+      {
+        "step": 7,
+        "p": 0.07806767829260326,
+        "pilot_entries_over_f": 0.990541095890411
+      }
+    ],
+    "seed": 20261023,
+    "pilot_seed": 20261024,
+    "replays": 10000
+  },
+  "run_r_error": null,
+  "run_d": {
+    "share_at_or_above": 0.0154,
+    "observed": 0.0005838621345114093,
+    "seed": 20261026,
+    "replays": 10000
+  },
+  "h2": {
+    "d": 0.0017122325169751996,
+    "p_value": 0.0015,
+    "months": 138,
+    "seed": 20261025,
+    "draws": 10000
+  }
+}

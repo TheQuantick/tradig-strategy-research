@@ -53,9 +53,9 @@
 
 ## 9. Frozen run and verdict (spec `study-decision`)
 
-- [ ] 9.1 From the tag, build the 12 pair frames and run F and S on all 12 cells. Verify the "Row counts of the confirmation pairs" and "First signal bar" scenarios, and that every manifest records the freeze commit.
-- [ ] 9.2 Run the H1 bootstrap, run R, run D and the H2 bootstrap on all 12 cells. Verify that every output records its seed, and that the "Calibration" scenario holds on every cell (or that the non-converging cells are reported).
-- [ ] 9.3 Produce the verdict table (CONFIRMED with its label, FAIL or INSUFFICIENT, plus H2 per cell) and the study verdict with the positive-cell count. Verify the "Complete diagnostics" scenario for 12 cells and runs F and S, with the development pair shown alongside.
+- [x] 9.1 From the tag, build the 12 pair frames and run F and S on all 12 cells. Verify the "Row counts of the confirmation pairs" and "First signal bar" scenarios, and that every manifest records the freeze commit.
+- [x] 9.2 Run the H1 bootstrap, run R, run D and the H2 bootstrap on all 12 cells. Verify that every output records its seed, and that the "Calibration" scenario holds on every cell (or that the non-converging cells are reported).
+- [x] 9.3 Produce the verdict table (CONFIRMED with its label, FAIL or INSUFFICIENT, plus H2 per cell) and the study verdict with the positive-cell count. Verify the "Complete diagnostics" scenario for 12 cells and runs F and S, with the development pair shown alongside.
 
 ## 10. Report and outcome
 
