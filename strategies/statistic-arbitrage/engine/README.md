@@ -17,6 +17,7 @@ What was copied:
 | `quality.py` | the whole file, byte for byte (since adapted: 10 instruments, 3 timeframes) |
 | `swaps.py` | the whole file, byte for byte (since adapted: legs, pips, coverage) |
 | `bars.py` | the file layout, raw reads, pip sizes, the bid/ask join and the USD conversion; the 5-minute ranges, the last-bar rule and `load_pair` were left out |
+| `phase0.py` | Phase 0: the base setting's cost layers and the six neighbours on AUDUSD/USDCAD, the common scoring window and the A/B/C gate (design D7) |
 | `controls.py` | `BootResult` and `bootstrap_p` only |
 | `decision.py` | `holm`, `cross_pair_overlap` and `cross_timeframe_overlap` only |
 
