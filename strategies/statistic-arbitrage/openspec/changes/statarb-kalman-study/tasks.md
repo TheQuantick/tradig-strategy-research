@@ -33,11 +33,11 @@
 
 ## 6. Controls (spec `study-decision`)
 
-- [ ] 6.1 Wire run S as mode `RULE` with β^O everywhere. Verify the "Run S equals run F when the hedges agree" scenario (the trade list part).
-- [ ] 6.2 Add mode `RANDOM` with spawned per-replay seeds and the pilot calibration (seeds 20261024 for the pilots, 20261023 for the scored replays). Verify the "Calibration" and "Calibration does not converge" scenarios on AUDUSD/USDCAD, and that run R's replays use the same exit and cost code as run F.
-- [ ] 6.3 Add mode `FIXED` for run D (seed 20261026). Verify on AUDUSD/USDCAD that each replay keeps run F's entry and exit bars, and that the costs change with the drawn side.
-- [ ] 6.4 Time 100 replays of run R and run D on AUDUSD/USDCAD on each timeframe, and project the full frozen run (12 cells × 10,000 replays, plus the pilots). Verify that the projection is under 2 hours. If it is not, stop and ask the user.
-- [ ] 6.5 Implement the H1 bootstrap (seed 20261022) and the H2 joint month bootstrap (seed 20261025). Verify the "Month drawn twice" scenario, the d̄ = 0 part of the run S scenario, and that both bootstraps are deterministic.
+- [x] 6.1 Wire run S as mode `RULE` with β^O everywhere. Verify the "Run S equals run F when the hedges agree" scenario (the trade list part).
+- [x] 6.2 Add mode `RANDOM` with spawned per-replay seeds and the pilot calibration (seeds 20261024 for the pilots, 20261023 for the scored replays). Verify the "Calibration" and "Calibration does not converge" scenarios on AUDUSD/USDCAD, and that run R's replays use the same exit and cost code as run F.
+- [x] 6.3 Add mode `FIXED` for run D (seed 20261026). Verify on AUDUSD/USDCAD that each replay keeps run F's entry and exit bars, and that the costs change with the drawn side.
+- [x] 6.4 Time 100 replays of run R and run D on AUDUSD/USDCAD on each timeframe, and project the full frozen run (12 cells × 10,000 replays, plus the pilots). Verify that the projection is under 2 hours. If it is not, stop and ask the user.
+- [x] 6.5 Implement the H1 bootstrap (seed 20261022) and the H2 joint month bootstrap (seed 20261025). Verify the "Month drawn twice" scenario, the d̄ = 0 part of the run S scenario, and that both bootstraps are deterministic.
 
 ## 7. Decision, diagnostics and USD account (specs `study-decision`, `trade-accounting`)
 
