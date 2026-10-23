@@ -1,8 +1,8 @@
 ## 1. Project setup
 
-- [ ] 1.1 Create the `engine/` package and the `outputs/` subfolders (`data-quality/`, `phase0/`, `runs/`, `controls/`, `report/`). Verify that `pytest` still runs from this folder and that the existing `tests/test_statarb.py` passes unchanged.
-- [ ] 1.2 Copy `quality.py`, `swaps.py`, the conversion and pip-size parts of `bars.py`, `bootstrap_p` from `controls.py`, and `holm`, `cross_pair_overlap` and `cross_timeframe_overlap` from `decision.py` out of tag `bb-mr-freeze` with `git show` (design D1). Record the tag and commit in `engine/README.md`. Verify that `git status` shows no change under `strategies/bb-mean-reversion/` and none in `research/statarb.py`.
-- [ ] 1.3 Add the confirmation-pair guard to the run driver (design D8). Verify by test that loading NZDUSD, EURUSD, AUDJPY or EURJPY bars for a run raises unless HEAD is at `statarb-freeze` with a clean tree, and that the quality gate is exempt.
+- [x] 1.1 Create the `engine/` package and the `outputs/` subfolders (`data-quality/`, `phase0/`, `runs/`, `controls/`, `report/`). Verify that `pytest` still runs from this folder and that the existing `tests/test_statarb.py` passes unchanged.
+- [x] 1.2 Copy `quality.py`, `swaps.py`, the conversion and pip-size parts of `bars.py`, `bootstrap_p` from `controls.py`, and `holm`, `cross_pair_overlap` and `cross_timeframe_overlap` from `decision.py` out of tag `bb-mr-freeze` with `git show` (design D1). Record the tag and commit in `engine/README.md`. Verify that `git status` shows no change under `strategies/bb-mean-reversion/` and none in `research/statarb.py`.
+- [x] 1.3 Add the confirmation-pair guard to the run driver (design D8). Verify by test that loading NZDUSD, EURUSD, AUDJPY or EURJPY bars for a run raises unless HEAD is at `statarb-freeze` with a clean tree, and that the quality gate is exempt.
 
 ## 2. Market data (spec `market-data`)
 
