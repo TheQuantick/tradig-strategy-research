@@ -1,6 +1,6 @@
 # engine/
 
-Python research engine for the statistical-arbitrage Kalman study (OpenSpec change `statarb-kalman-study`, spec `docs/statarb-kalman-spec.md` rev. 2).
+Python research engine for the statistical-arbitrage Kalman study (OpenSpec change `statarb-kalman-study`, spec `docs/statarb-kalman-spec.md` rev. 3).
 
 ## Where the code came from
 
@@ -35,6 +35,8 @@ Every change since then is made here. Nothing under `strategies/bb-mean-reversio
 | `core.py` | the numba event loop: the state machine of spec Section 3.6 with its legality check, fills and costs in one shared function, cost switches for the Phase 0 layers, modes RULE and TRACE (design D4, D5) |
 | `swaps.py` | swap tables as per-leg, per-side cumulative pips, the per-bar rollover index (design D5) and the coverage check |
 | `controls.py` | the seeds (design D9), the H1 bootstrap, run R with its pilot calibration and parallel replays, run D, and the H2 joint month bootstrap |
+| `freeze_check.py` | the spec's frozen-parameter table against the engine's constants (task 8.2) |
+| `study.py` | the full-study driver: refuses a dirty or untagged tree, runs F, S, R, D, H1 and H2 on the 12 cells and the development pair, the verdict table, the study verdict and the diagnostics |
 | `timing.py` | the run R / run D timing on the development pair and the projection of the frozen run (task 6.4) |
 | `decision.py` | Holm over 12, the cell verdicts and robustness labels, H2 support, the study verdict with the replication trigger, the pooled per-timeframe means, and the cross-pair and cross-timeframe overlap |
 | `account.py` | the reporting-only USD account: units with flooring, the 20x cap, conversion, equity, drawdown, turnover, hedge-ratio error (design D6) |

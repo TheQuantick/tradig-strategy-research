@@ -1,6 +1,6 @@
 ## Context
 
-See `proposal.md` for why this study exists. The model itself is fixed by `docs/statarb-kalman-spec.md` (rev. 2), and the requirements are in `specs/`. This document only says how to build it.
+See `proposal.md` for why this study exists. The model itself is fixed by `docs/statarb-kalman-spec.md` (rev. 3), and the requirements are in `specs/`. This document only says how to build it.
 
 What exists today:
 
@@ -130,6 +130,12 @@ The spec does not say what to do when USDJPY lacks a bar that a JPY cross has. T
 ### D12. Spec review 002 before the freeze
 
 J-001 to J-007 only change wording, references, a terminology entry, a revision log and the seed table. The user decided (2026-10-23) to settle and apply them as a task before the tag. The engine is built from rev. 2 as it stands. If any decision in review 002 did change a rule, the task would stop and this change would be updated first.
+
+### D13. Run R calibration: at most 25 steps (rev. 3)
+
+On the development pair, the pre-registered calibration needed 8, 6 and 7 of its 10 steps on 15m, 1h and 4h (task 6.4). Each step closes only about a third of the gap, because entries rise less than in proportion to p: more time in trades leaves fewer FLAT bars to enter from. A confirmation cell that starts further off could run out of steps, and run R would then give no p-value for it, so a CONFIRMED cell would get no robustness label.
+
+The user decided (2026-10-23), before the freeze and before any indicator touched a confirmation pair, to allow **at most 25 steps**. The update rule (scale p by run F's entries over the pilots' mean entries), the 1% tolerance, the pilot count and the seeds are unchanged. The spec becomes rev. 3. The change can only affect the run R label, never a verdict. It costs about 1,000 pilot replays per extra step, a few seconds per cell.
 
 ## Risks / Trade-offs
 

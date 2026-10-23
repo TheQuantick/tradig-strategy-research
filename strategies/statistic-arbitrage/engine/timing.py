@@ -5,7 +5,7 @@ so numba compilation is not counted, and count the calibration steps run R needs
 frozen run is, per timeframe, 4 confirmation cells x (10,000 scored run R replays + 1,000 pilots per calibration
 step + 10,000 run D replays). The confirmation frames have the same number of bars as the development frame
 (spec market-data), so the per-replay times carry over. It is reported with the development pair's step count and
-with the worst case of 10 steps. Above 2 hours, the study stops and asks the user.
+with the worst case of 25 steps (spec rev. 3). Above 2 hours, the study stops and asks the user.
 
 Run: python -m engine.timing      (writes outputs/controls/timing.json)
 """
