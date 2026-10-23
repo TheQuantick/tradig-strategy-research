@@ -14,13 +14,17 @@ development pair AUDUSD/USDCAD. USDCAD is a leg of both, so the development pair
 The data-quality gate (`engine.quality`) reads the raw files directly and computes no indicator, so it does
 not go through this guard, as the spec allows.
 
-The per-run driver (trades and manifests, design D10) is added in task 4.5.
+`pair_frame` joins the two legs of a spread (spec market-data). The per-run driver (trades and manifests,
+design D10) is added in task 4.5.
 """
 
 from __future__ import annotations
 
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
+
+import numpy as np
 
 from engine import bars
 
@@ -67,3 +71,62 @@ def load_leg(pair: str, tf: str, raw_dir: Path = bars.RAW, git=_git) -> bars.Bar
     """Bid/ask bars of one instrument for a run, after the blind check."""
     check_blind(pair, git)
     return bars.load_bars(pair, tf, raw_dir)
+
+
+# --- Pair frame (spec market-data) --------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Leg:
+    """One leg on the pair frame's rows: bid and ask opens and closes, and their mids."""
+
+    pair: str
+    ob: np.ndarray
+    oa: np.ndarray
+    cb: np.ndarray
+    ca: np.ndarray
+
+    @property
+    def mid_open(self) -> np.ndarray:
+        return (self.ob + self.oa) / 2
+
+    @property
+    def mid_close(self) -> np.ndarray:
+        return (self.cb + self.ca) / 2
+
+
+@dataclass(frozen=True)
+class PairFrame:
+    """Both legs of a spread on their common bar open times (UTC ms). Leg A is the first pair as written."""
+
+    tf: str
+    t: np.ndarray
+    a: Leg
+    b: Leg
+
+    def __len__(self) -> int:
+        return len(self.t)
+
+
+def join_legs(tf: str, ba: bars.Bars, bb: bars.Bars, a: str, b: str) -> PairFrame:
+    """Inner join on exact timestamps. A bar missing in either leg is dropped, never filled."""
+    t, ia, ib = np.intersect1d(ba.t, bb.t, assume_unique=True, return_indices=True)
+    leg = lambda x, name, i: Leg(name, x.o[i], x.oa[i], x.c[i], x.ca[i])  # noqa: E731
+    return PairFrame(tf, t, leg(ba, a, ia), leg(bb, b, ib))
+
+
+def pair_frame(a: str, b: str, tf: str, raw_dir: Path = bars.RAW, git=_git) -> PairFrame:
+    """The pair frame of spread a/b on one timeframe. Both legs go through the blind check first."""
+    check_blind(a, git)
+    check_blind(b, git)
+    return join_legs(tf, load_leg(a, tf, raw_dir, git), load_leg(b, tf, raw_dir, git), a, b)
+
+
+def conversions(pf: PairFrame, raw_dir: Path = bars.RAW, git=_git) -> tuple[bars.Conversion, bars.Conversion]:
+    """V of leg A and leg B on the pair frame's rows. The conversion pair (USDCAD or USDJPY) is loaded through
+    the blind check, from the same timeframe."""
+    out = []
+    for leg in (pf.a, pf.b):
+        conv_pair = bars.CONVERSION[leg.pair][0]
+        conv = None if conv_pair is None else load_leg(conv_pair, pf.tf, raw_dir, git)
+        out.append(bars.conversion_on(leg.pair, pf.t, conv))
+    return out[0], out[1]

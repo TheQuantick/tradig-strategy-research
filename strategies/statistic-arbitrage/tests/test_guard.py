@@ -29,7 +29,7 @@ def write_fixture(raw_dir, pair, tf="4h", n=5):
         px = 1.0 + 0.001 * np.arange(n) + add
         df = pd.DataFrame({"timestamp": t, "open": px, "high": px + 0.0005, "low": px - 0.0005,
                            "close": px, "volume": 1.0})
-        df.to_parquet(bars.raw_path(pair, tf, side, raw_dir))
+        df.to_parquet(bars.raw_name(pair, tf, side, raw_dir))
 
 
 NAMED = ["NZDUSD", "EURUSD", "AUDJPY", "EURJPY"]

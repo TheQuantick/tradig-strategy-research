@@ -6,16 +6,16 @@
 
 ## 2. Market data (spec `market-data`)
 
-- [ ] 2.1 Adapt `engine/quality.py` to the 10 instruments on 15m, 1h and 4h, and run the gate on all 60 files. Verify the "Known defect excused", "New defect" and "Coverage of the confirmation set" scenarios, with one report per pair and timeframe in `outputs/data-quality/`. If any unexcused defect remains, stop and list it for the user.
-- [ ] 2.2 Implement the pair frame (inner join of both legs' bid and ask, mid open and close). Verify the "Bar missing in one leg" and "Missing or duplicate file" scenarios on fixtures, and that the AUDUSD/USDCAD frame has the same rows as `research/statarb.py: load_pair` on all three timeframes. Do not build a confirmation pair's frame (its row-count scenario is checked in task 9.1).
-- [ ] 2.3 Implement the USD conversion with the last-earlier-bar fallback and its counter (design D11). Verify the "JPY-quoted leg" and "Conversion bar missing" scenarios on fixtures, and one hand case for the CAD quote.
-- [ ] 2.4 Adapt `engine/swaps.py` to per-leg, per-side pips with the per-bar rollover index (design D5), and assert that each table covers the test window. Verify the "One rollover crossed", "No rollover crossed", "Wednesday triple" and "Fill exactly at the rollover" scenarios (spec test 9, on real 4h timestamps in summer and winter time), and that all 9 traded legs' tables pass the coverage check.
+- [x] 2.1 Adapt `engine/quality.py` to the 10 instruments on 15m, 1h and 4h, and run the gate on all 60 files. Verify the "Known defect excused", "New defect" and "Coverage of the confirmation set" scenarios, with one report per pair and timeframe in `outputs/data-quality/`. If any unexcused defect remains, stop and list it for the user.
+- [x] 2.2 Implement the pair frame (inner join of both legs' bid and ask, mid open and close). Verify the "Bar missing in one leg" and "Missing or duplicate file" scenarios on fixtures, and that the AUDUSD/USDCAD frame has the same rows as `research/statarb.py: load_pair` on all three timeframes. Do not build a confirmation pair's frame (its row-count scenario is checked in task 9.1).
+- [x] 2.3 Implement the USD conversion with the last-earlier-bar fallback and its counter (design D11). Verify the "JPY-quoted leg" and "Conversion bar missing" scenarios on fixtures, and one hand case for the CAD quote.
+- [x] 2.4 Adapt `engine/swaps.py` to per-leg, per-side pips with the per-bar rollover index (design D5), and assert that each table covers the test window. Verify the "One rollover crossed", "No rollover crossed", "Wednesday triple" and "Fill exactly at the rollover" scenarios (spec test 9, on real 4h timestamps in summer and winter time), and that all 9 traded legs' tables pass the coverage check.
 
 ## 3. Indicators (spec `spread-indicators`)
 
-- [ ] 3.1 Implement `Params` (h_days, m_mult, z_entry) and the window lengths. Verify the "4h windows" scenario and the "Horizon neighbour windows" scenario of `phase0-gate`.
-- [ ] 3.2 Copy `kalman_beta` and implement β^O, α, σ and z with the discovery expressions (design D3), plus the diagnostic correlation. Verify the "Hand-computed filter" (M = 3, five steps, 1e−12), "Warm-up", "Same first bar" and "Zero sigma" scenarios, and that every series equals `research/statarb.py: indicators` bit for bit on AUDUSD/USDCAD on 15m, 1h and 4h for both hedges.
-- [ ] 3.3 Implement the lookahead log and assertion. Verify the "Changing the signal bar's close", "Changing a later bar", "Changing the fill bar's open" and "Lookahead fixture" scenarios.
+- [x] 3.1 Implement `Params` (h_days, m_mult, z_entry) and the window lengths. Verify the "4h windows" scenario and the "Horizon neighbour windows" scenario of `phase0-gate`.
+- [x] 3.2 Copy `kalman_beta` and implement β^O, α, σ and z with the discovery expressions (design D3), plus the diagnostic correlation. Verify the "Hand-computed filter" (M = 3, five steps, 1e−12), "Warm-up", "Same first bar" and "Zero sigma" scenarios, and that every series equals `research/statarb.py: indicators` bit for bit on AUDUSD/USDCAD on 15m, 1h and 4h for both hedges.
+- [x] 3.3 Implement the lookahead log and assertion. Verify the "Changing the signal bar's close", "Changing a later bar", "Changing the fill bar's open" and "Lookahead fixture" scenarios.
 
 ## 4. Simulation core and accounting (specs `signal-state-machine`, `trade-accounting`)
 
