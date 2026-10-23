@@ -27,9 +27,9 @@
 
 ## 5. Phase 0 gate (spec `phase0-gate`)
 
-- [ ] 5.1 Score the base setting in its three cost layers, on its full window and on the common window, for AUDUSD/USDCAD on 15m, 1h and 4h. Verify the "Bid/ask layer equals the discovery" scenario.
-- [ ] 5.2 Score the six neighbours on the common window, with all costs. Verify the "Same calendar" and "Confirmation data untouched" scenarios.
-- [ ] 5.3 Apply rules A, B and C, and write `outputs/phase0/` plus a short outcome note in `docs/`. Verify the "Gate fails", "Gate passes" and "Spike on one axis" scenarios on hand-made tables first. Then show the user the real result. **If the gate fails, stop here:** record the NO-GO, leave sections 6 to 10 unchecked, and ask the user before closing TMR-12.
+- [x] 5.1 Score the base setting in its three cost layers, on its full window and on the common window, for AUDUSD/USDCAD on 15m, 1h and 4h. Verify the "Bid/ask layer equals the discovery" scenario.
+- [x] 5.2 Score the six neighbours on the common window, with all costs. Verify the "Same calendar" and "Confirmation data untouched" scenarios.
+- [x] 5.3 Apply rules A, B and C, and write `outputs/phase0/` plus a short outcome note in `docs/`. Verify the "Gate fails", "Gate passes" and "Spike on one axis" scenarios on hand-made tables first. Then show the user the real result. **If the gate fails, stop here:** record the NO-GO, leave sections 6 to 10 unchecked, and ask the user before closing TMR-12.
 
 ## 6. Controls (spec `study-decision`)
 

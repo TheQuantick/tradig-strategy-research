@@ -1,0 +1,78 @@
+{
+  "pair": "AUDUSD/USDCAD",
+  "hedge": "kalman",
+  "timeframes": [
+    "15m",
+    "1h",
+    "4h"
+  ],
+  "common_start_bar": {
+    "15m": 32256,
+    "1h": 8064,
+    "4h": 2016
+  },
+  "settings": {
+    "base": {
+      "h_days": 21,
+      "m_mult": 8,
+      "z_entry": 2.0
+    },
+    "M=4H": {
+      "h_days": 21,
+      "m_mult": 4,
+      "z_entry": 2.0
+    },
+    "M=16H": {
+      "h_days": 21,
+      "m_mult": 16,
+      "z_entry": 2.0
+    },
+    "entry 1.5": {
+      "h_days": 21,
+      "m_mult": 8,
+      "z_entry": 1.5
+    },
+    "entry 2.5": {
+      "h_days": 21,
+      "m_mult": 8,
+      "z_entry": 2.5
+    },
+    "H=10d": {
+      "h_days": 10,
+      "m_mult": 8,
+      "z_entry": 2.0
+    },
+    "H=30d": {
+      "h_days": 30,
+      "m_mult": 8,
+      "z_entry": 2.0
+    }
+  },
+  "git": {
+    "commit": "d631d12695b9a03398c0711c07d86b9c5c852655",
+    "tags": [],
+    "dirty": false
+  },
+  "gate": {
+    "positive": {
+      "base": true,
+      "M=4H": true,
+      "M=16H": true,
+      "entry 1.5": true,
+      "entry 2.5": true,
+      "H=10d": true,
+      "H=30d": true
+    },
+    "A_base": true,
+    "B_plateau": true,
+    "positive_neighbours": 6,
+    "C_no_spike": true,
+    "axes": {
+      "memory": true,
+      "entry": true,
+      "horizon": true
+    },
+    "passed": true,
+    "verdict": "GO"
+  }
+}
