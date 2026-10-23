@@ -24,9 +24,16 @@ Costs (all in leg-A units, fractions of leg A's notional):
   pips for its own side over the rollovers t_open(e) < R <= t_open(x) (engine.swaps.LegSwaps);
 - net = fills - commission + swap A + swap B, so gross - spread - commission + swap = net.
 
-Modes: RULE (runs F and S; they differ only by the beta, alpha and sigma arrays passed in) and TRACE (RULE plus
-the state-transition log and the lookahead log). RANDOM and FIXED (runs R and D) are added in section 6 and use
-the same `_book` function for fills and costs.
+Modes (design D4):
+- RULE: runs F and S. They differ only by the beta, alpha and sigma arrays passed in.
+- TRACE: RULE plus the state-transition log and the lookahead log.
+- RANDOM: run R. At each FLAT close t >= M with z_t finite and 0 < |z_t| < 3.5, it enters when the replay's
+  uniform draw u_t is below p, toward the mean. Everything after the entry is the RULE code.
+- FIXED (`fixed`): run D. Run F's entry and exit fill bars and frozen betas, with the sides given, through `_book`.
+Every mode books fills and costs through the same `_book` function.
+
+In every mode the loop counts the FLAT closes t >= M where z_t is finite with 0 < |z_t| < 3.5: run R's starting p
+is run F's entries over that count.
 """
 
 from __future__ import annotations
@@ -41,7 +48,7 @@ from engine import bars
 from engine.indicators import Indicators
 from engine.swaps import LegSwaps
 
-RULE, TRACE = 0, 1
+RULE, TRACE, RANDOM = 0, 1, 2
 Z_STOP = 3.5
 COMMISSION = 0.000035                   # per fill, per unit of notional (spec Section 6)
 
@@ -123,11 +130,12 @@ def _book(s, b, e, x, a_ob, a_oa, b_ob, b_oa, a_cl, a_cs, a_idx, b_cl, b_cs, b_i
 
 @njit(cache=True)
 def _run(mode, m, t_max, z_entry, z, beta, alpha, sigma, la, lb, a_ob, a_oa, b_ob, b_oa,
-         a_cl, a_cs, a_idx, b_cl, b_cs, b_idx, pip_a, pip_b, comm_on, swap_on):
+         a_cl, a_cs, a_idx, b_cl, b_cs, b_idx, pip_a, pip_b, comm_on, swap_on, u, p_enter):
     n = len(z)
     cap = n // 2 + 2
-    ints = np.zeros((cap, 6), np.int64)         # side, signal, entry, exit signal, exit, reason
-    flt = np.zeros((cap, 9), np.float64)        # beta, z at signal, gross, fills, spread, comm, swap A, swap B, net
+    ints = np.empty((cap, 6), np.int64)         # side, signal, entry, exit signal, exit, reason
+    flt = np.empty((cap, 9), np.float64)        # beta, z at signal, gross, fills, spread, comm, swap A, swap B, net
+    n_elig = 0
     costs = np.zeros((1, 7), np.float64)
     tr_cap = 6 * cap + 2 if mode == TRACE else 1
     tr_bar = np.zeros(tr_cap, np.int64)
@@ -199,7 +207,14 @@ def _run(mode, m, t_max, z_entry, z, beta, alpha, sigma, la, lb, a_ob, a_oa, b_o
         if state == FLAT:
             zt = z[t]
             if np.isfinite(zt):
-                if z_entry <= zt < Z_STOP:
+                if 0.0 < abs(zt) < Z_STOP:
+                    n_elig += 1
+                if mode == RANDOM:
+                    if 0.0 < abs(zt) < Z_STOP and u[t] < p_enter:
+                        s = -1 if zt > 0 else 1
+                    else:
+                        s = 0
+                elif z_entry <= zt < Z_STOP:
                     s = -1
                 elif -Z_STOP < zt <= -z_entry:
                     s = 1
@@ -229,7 +244,18 @@ def _run(mode, m, t_max, z_entry, z, beta, alpha, sigma, la, lb, a_ob, a_oa, b_o
                 state = PENDING_EXIT
                 j_exit = t
                 reason = r
-    return ints[:k], flt[:k], tr_bar[:n_tr], tr_from[:n_tr], tr_to[:n_tr], look[:n_look]
+    return ints[:k], flt[:k], tr_bar[:n_tr], tr_from[:n_tr], tr_to[:n_tr], look[:n_look], n_elig
+
+
+@njit(cache=True)
+def _fixed(side, beta, e, x, a_ob, a_oa, b_ob, b_oa, a_cl, a_cs, a_idx, b_cl, b_cs, b_idx, pip_a, pip_b,
+           comm_on, swap_on):
+    """Run D: the given trades (fill bars e and x, frozen beta) on the given sides, through `_book`."""
+    out = np.empty((len(side), 7), np.float64)
+    for k in range(len(side)):
+        _book(side[k], beta[k], e[k], x[k], a_ob, a_oa, b_ob, b_oa, a_cl, a_cs, a_idx, b_cl, b_cs, b_idx,
+              pip_a, pip_b, comm_on, swap_on, out, k)
+    return out
 
 
 # --- Python side ----------------------------------------------------------------------------------------
@@ -260,6 +286,7 @@ class Inputs:
 @dataclass
 class Result:
     trades: pd.DataFrame
+    eligible_flat_closes: int = 0       # FLAT closes t >= M with z finite and 0 < |z| < 3.5
     transitions: pd.DataFrame | None = None
     lookahead: pd.DataFrame | None = None
 
@@ -268,19 +295,30 @@ TRADE_COLUMNS = ("side", "signal", "entry", "exit_signal", "exit", "reason", "be
                  "gross", "fills", "spread", "commission", "swap_a", "swap_b", "net")
 
 
-def simulate(inp: Inputs, z_entry: float = 2.0, mode: int = RULE, commission: bool = True,
-             swaps: bool = True) -> Result:
-    """Run the state machine once. Costs are in leg-A units; `net` is the test statistic before x 10,000."""
+def arrays(inp: Inputs, commission: bool, swaps: bool) -> tuple:
+    """The core's array arguments after the mode, the windows and z_entry, in `_run`'s order."""
     x = inp.ind
     if swaps and len(inp.swap_a.cum_long) == 1:
         raise ValueError("swaps switched on without swap arrays")
-    try:
-        ints, flt, tb, tf, tt, look = _run(
-            mode, x.w.m, x.w.t_max, z_entry, x.z, x.beta, x.alpha, x.sigma, x.la, x.lb,
-            inp.a_ob, inp.a_oa, inp.b_ob, inp.b_oa,
+    return (x.z, x.beta, x.alpha, x.sigma, x.la, x.lb, inp.a_ob, inp.a_oa, inp.b_ob, inp.b_oa,
             inp.swap_a.cum_long, inp.swap_a.cum_short, inp.swap_a.idx,
-            inp.swap_b.cum_long, inp.swap_b.cum_short, inp.swap_b.idx,
-            inp.pip_a, inp.pip_b, commission, swaps)
+            inp.swap_b.cum_long, inp.swap_b.cum_short, inp.swap_b.idx, inp.pip_a, inp.pip_b, commission, swaps)
+
+
+NO_DRAWS = np.zeros(1)
+
+
+def simulate(inp: Inputs, z_entry: float = 2.0, mode: int = RULE, commission: bool = True,
+             swaps: bool = True, u: np.ndarray | None = None, p_enter: float = 0.0) -> Result:
+    """Run the state machine once. Costs are in leg-A units; `net` is the test statistic before x 10,000.
+    Mode RANDOM needs one uniform draw per bar in u and the entry probability p_enter."""
+    x = inp.ind
+    if mode == RANDOM and (u is None or len(u) != len(x.z)):
+        raise ValueError("mode RANDOM needs one draw per bar")
+    try:
+        ints, flt, tb, tf, tt, look, n_elig = _run(
+            mode, x.w.m, x.w.t_max, z_entry, *arrays(inp, commission, swaps),
+            NO_DRAWS if u is None else u, p_enter)
     except RuntimeError as err:
         if "illegal state transition" in str(err):
             raise IllegalTransition(str(err)) from None
@@ -291,11 +329,18 @@ def simulate(inp: Inputs, z_entry: float = 2.0, mode: int = RULE, commission: bo
     df["reason"] = np.array(REASONS, dtype=object)[df["reason"].to_numpy()] if len(df) else []
     df["entry_t"] = inp.t[df["entry"].to_numpy()]
     df["exit_t"] = inp.t[df["exit"].to_numpy()]
-    res = Result(df)
+    res = Result(df, int(n_elig))
     if mode == TRACE:
         res.transitions = pd.DataFrame({"bar": tb, "from": tf, "to": tt})
         res.lookahead = pd.DataFrame(look, columns=["t", "beta_end", "stats_end", "z_end", "fill"])
     return res
+
+
+def fixed(inp: Inputs, side, beta, e, x, commission: bool = True, swaps: bool = True) -> np.ndarray:
+    """Run D's cost rows (gross, fills, spread, commission, swap A, swap B, net) for the given trades and sides."""
+    a = arrays(inp, commission, swaps)[6:]
+    return _fixed(np.asarray(side, np.int64), np.asarray(beta, float), np.asarray(e, np.int64),
+                  np.asarray(x, np.int64), *a)
 
 
 def check_transitions(tr: pd.DataFrame) -> None:

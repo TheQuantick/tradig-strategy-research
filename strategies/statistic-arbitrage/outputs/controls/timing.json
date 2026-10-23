@@ -1,0 +1,34 @@
+{
+  "per_timeframe": {
+    "15m": {
+      "bars": 299300,
+      "run_f_trades": 489,
+      "run_r_s_per_replay": 0.0020415796800079987,
+      "run_d_s_per_replay": 0.00013258741000754526,
+      "calibration_steps_dev": 8
+    },
+    "1h": {
+      "bars": 74825,
+      "run_f_trades": 353,
+      "run_r_s_per_replay": 0.0005256200499934493,
+      "run_d_s_per_replay": 0.00011126290999527555,
+      "calibration_steps_dev": 6
+    },
+    "4h": {
+      "bars": 18712,
+      "run_f_trades": 292,
+      "run_r_s_per_replay": 0.000100098059992888,
+      "run_d_s_per_replay": 9.818226000788854e-05,
+      "calibration_steps_dev": 7
+    }
+  },
+  "projected_s_dev_steps": 201.12139144010143,
+  "projected_s_worst_case": 227.06512639997527,
+  "limit_s": 7200,
+  "under_limit": true,
+  "git": {
+    "commit": "9ede14090ff593a0f429dd5f98f85082f6659c79",
+    "tags": [],
+    "dirty": true
+  }
+}
