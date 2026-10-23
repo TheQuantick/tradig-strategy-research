@@ -1,0 +1,82 @@
+{
+  "pair": "EURJPY/GBPJPY",
+  "tf": "15m",
+  "run": "F",
+  "hedge": "kalman",
+  "params": {
+    "h_days": 21,
+    "m_mult": 8,
+    "z_entry": 2.0,
+    "z_stop": 3.5,
+    "H": 2016,
+    "M": 16128,
+    "T_max": 8064
+  },
+  "costs": {
+    "bid_ask": true,
+    "commission": true,
+    "commission_per_fill": 3.5e-05,
+    "swaps": true
+  },
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "git": {
+    "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+    "tags": [
+      "statarb-freeze"
+    ],
+    "dirty": false
+  },
+  "data": {
+    "EURJPY Bid": {
+      "path": "data/raw/EURJPY_15 Mins_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "54afb60aa0cf57413d115eca53daa895546edd7e02153f7ceb163a2c39cd6bfc"
+    },
+    "EURJPY Ask": {
+      "path": "data/raw/EURJPY_15 Mins_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "bebe1eb867098327dbb0e9f7f268a0e0a48533e090e648759a50a414d0213db3"
+    },
+    "GBPJPY Bid": {
+      "path": "data/raw/GBPJPY_15 Mins_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "59caa71d79353966fd6e4d2a8a6a341ec0e2d7e86fac7d1e5a0cda3d26e3de22"
+    },
+    "GBPJPY Ask": {
+      "path": "data/raw/GBPJPY_15 Mins_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "c7da8e6c5176659ba95f2fdefff8d1a86c870f22b8720ea06b9197e113b65171"
+    },
+    "USDJPY Bid": {
+      "path": "data/raw/USDJPY_15 Mins_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "4264cd49b5e35341687255b0dc1a902614f5a8531991238836a793f354264062"
+    },
+    "USDJPY Ask": {
+      "path": "data/raw/USDJPY_15 Mins_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "1b344e8eb1581ac2802b3aeb90af38c892c257047ef5bd7ca2f30f788aa34f08"
+    }
+  },
+  "swap_tables": {
+    "EURJPY": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/EURJPY_swaps.parquet",
+      "sha256": "8f85fb831a2fe4daddd3cf4024eba3167a3975496fbfe7919b6b516835704b36"
+    },
+    "GBPJPY": {
+      "path": "strategies/donchian-breakout-turtles/data/swaps/GBPJPY_swaps.parquet",
+      "sha256": "7bec783e7932f4bf528f1a9fd7b1809a41a9922c804d9ad25cecd8f281664d2d"
+    }
+  },
+  "rows": {
+    "pair_frame": 299300,
+    "first_bar": 1409540400000,
+    "last_bar": 1788317100000,
+    "first_signal_bar": 1429894800000,
+    "trades": 465
+  },
+  "conversion_fallbacks": {
+    "EURJPY": 0,
+    "GBPJPY": 0
+  }
+}

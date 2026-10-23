@@ -1,0 +1,74 @@
+{
+  "pair": "NZDUSD/USDCAD",
+  "tf": "15m",
+  "run": "S",
+  "hedge": "ols",
+  "params": {
+    "h_days": 21,
+    "m_mult": 8,
+    "z_entry": 2.0,
+    "z_stop": 3.5,
+    "H": 2016,
+    "M": 16128,
+    "T_max": 8064
+  },
+  "costs": {
+    "bid_ask": true,
+    "commission": true,
+    "commission_per_fill": 3.5e-05,
+    "swaps": true
+  },
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "git": {
+    "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+    "tags": [
+      "statarb-freeze"
+    ],
+    "dirty": false
+  },
+  "data": {
+    "NZDUSD Bid": {
+      "path": "data/raw/NZDUSD_15 Mins_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "3832d4dc063d341a215b0e68c04039a50c2a769103854a3f0ff646f9cb509eb6"
+    },
+    "NZDUSD Ask": {
+      "path": "data/raw/NZDUSD_15 Mins_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "571bf75632374ed92153624056e7cf566fa06137dd4e21e69c5db0690eda13ec"
+    },
+    "USDCAD Bid": {
+      "path": "data/raw/USDCAD_15 Mins_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "883a13503498e1fd8ddb65e0912fb8dd51dba0c89a6a948a92db1bc2c34eb518"
+    },
+    "USDCAD Ask": {
+      "path": "data/raw/USDCAD_15 Mins_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "3984cb4727ca6d52ca41a24ee662b99124419ed24c16b3c4da488d1d8a8db502"
+    }
+  },
+  "swap_tables": {
+    "NZDUSD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/NZDUSD_swaps.parquet",
+      "sha256": "d57b1ce7c44edcf52bcfb1616ff7322b744dba81e30ae1d2e9d31964805442b2"
+    },
+    "USDCAD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/USDCAD_swaps.parquet",
+      "sha256": "7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177"
+    }
+  },
+  "rows": {
+    "pair_frame": 299300,
+    "first_bar": 1409540400000,
+    "last_bar": 1788317100000,
+    "first_signal_bar": 1429894800000,
+    "trades": 467
+  },
+  "conversion_fallbacks": {
+    "NZDUSD": 0,
+    "USDCAD": 0
+  }
+}

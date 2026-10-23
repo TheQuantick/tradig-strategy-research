@@ -1,0 +1,82 @@
+{
+  "cell": "AUDUSD/USDCAD 1h",
+  "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "rows": {
+    "pair_frame": 74825,
+    "first_bar": 1409540400000,
+    "last_bar": 1788314400000,
+    "first_signal_bar": 1429894800000,
+    "trades": 353
+  },
+  "first_signal_utc": "2015-04-24 17:00:00+00:00",
+  "h1": {
+    "mean_r": 0.0005642967542127236,
+    "p_value": 0.1714,
+    "seed": 20261022,
+    "draws": 10000,
+    "n_positions": 353
+  },
+  "run_r": {
+    "p_value": 0.0105,
+    "observed": 0.0005642967542127236,
+    "entries_f": 353,
+    "p_start": 0.020801414260459634,
+    "p_calibrated": 0.023746246750773702,
+    "steps": [
+      {
+        "step": 1,
+        "p": 0.020801414260459634,
+        "pilot_entries_over_f": 0.9501954674220963
+      },
+      {
+        "step": 2,
+        "p": 0.021891721202264187,
+        "pilot_entries_over_f": 0.9674759206798867
+      },
+      {
+        "step": 3,
+        "p": 0.02262766517938755,
+        "pilot_entries_over_f": 0.9776600566572238
+      },
+      {
+        "step": 4,
+        "p": 0.0231447168423298,
+        "pilot_entries_over_f": 0.9846628895184136
+      },
+      {
+        "step": 5,
+        "p": 0.023505218982762307,
+        "pilot_entries_over_f": 0.9898498583569404
+      },
+      {
+        "step": 6,
+        "p": 0.023746246750773702,
+        "pilot_entries_over_f": 0.9933937677053825
+      }
+    ],
+    "seed": 20261023,
+    "pilot_seed": 20261024,
+    "replays": 10000
+  },
+  "run_r_error": null,
+  "run_d": {
+    "share_at_or_above": 0.013,
+    "observed": 0.0005642967542127236,
+    "seed": 20261026,
+    "replays": 10000
+  },
+  "h2": {
+    "d": 0.0011147582004820897,
+    "p_value": 0.0095,
+    "months": 138,
+    "seed": 20261025,
+    "draws": 10000
+  }
+}

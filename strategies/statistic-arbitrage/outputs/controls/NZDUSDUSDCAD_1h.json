@@ -1,0 +1,97 @@
+{
+  "cell": "NZDUSD/USDCAD 1h",
+  "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "rows": {
+    "pair_frame": 74825,
+    "first_bar": 1409540400000,
+    "last_bar": 1788314400000,
+    "first_signal_bar": 1429894800000,
+    "trades": 390
+  },
+  "first_signal_utc": "2015-04-24 17:00:00+00:00",
+  "h1": {
+    "mean_r": -0.00042622922549522246,
+    "p_value": 0.7593,
+    "seed": 20261022,
+    "draws": 10000,
+    "n_positions": 390
+  },
+  "run_r": {
+    "p_value": 0.9208,
+    "observed": -0.00042622922549522246,
+    "entries_f": 390,
+    "p_start": 0.019280205655526992,
+    "p_calibrated": 0.03259932235481063,
+    "steps": [
+      {
+        "step": 1,
+        "p": 0.019280205655526992,
+        "pilot_entries_over_f": 0.8372282051282052
+      },
+      {
+        "step": 2,
+        "p": 0.023028614584926225,
+        "pilot_entries_over_f": 0.8867487179487179
+      },
+      {
+        "step": 3,
+        "p": 0.0259697184995062,
+        "pilot_entries_over_f": 0.9218820512820513
+      },
+      {
+        "step": 4,
+        "p": 0.028170326630603554,
+        "pilot_entries_over_f": 0.9463410256410256
+      },
+      {
+        "step": 5,
+        "p": 0.02976762696251253,
+        "pilot_entries_over_f": 0.9638820512820513
+      },
+      {
+        "step": 6,
+        "p": 0.03088305973009754,
+        "pilot_entries_over_f": 0.9752179487179486
+      },
+      {
+        "step": 7,
+        "p": 0.03166785411476209,
+        "pilot_entries_over_f": 0.9831897435897436
+      },
+      {
+        "step": 8,
+        "p": 0.03220930071863744,
+        "pilot_entries_over_f": 0.9880358974358975
+      },
+      {
+        "step": 9,
+        "p": 0.03259932235481063,
+        "pilot_entries_over_f": 0.9918179487179488
+      }
+    ],
+    "seed": 20261023,
+    "pilot_seed": 20261024,
+    "replays": 10000
+  },
+  "run_r_error": null,
+  "run_d": {
+    "share_at_or_above": 0.2834,
+    "observed": -0.00042622922549522246,
+    "seed": 20261026,
+    "replays": 10000
+  },
+  "h2": {
+    "d": 0.0004025252086269059,
+    "p_value": 0.2931,
+    "months": 138,
+    "seed": 20261025,
+    "draws": 10000
+  }
+}
