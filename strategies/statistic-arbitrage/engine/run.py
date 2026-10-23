@@ -14,19 +14,20 @@ development pair AUDUSD/USDCAD. USDCAD is a leg of both, so the development pair
 The data-quality gate (`engine.quality`) reads the raw files directly and computes no indicator, so it does
 not go through this guard, as the spec allows.
 
-`pair_frame` joins the two legs of a spread (spec market-data). The per-run driver (trades and manifests,
-design D10) is added in task 4.5.
+`pair_frame` joins the two legs of a spread (spec market-data), `prepare` builds a run's inputs, and `run_cell`
+runs F or S on one pair and timeframe and writes its trades and manifest (design D10).
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from engine import bars
+from engine import bars, core, indicators, swaps
 
 TAG = "statarb-freeze"
 STUDY_DIR = Path(__file__).resolve().parents[1]
@@ -130,3 +131,78 @@ def conversions(pf: PairFrame, raw_dir: Path = bars.RAW, git=_git) -> tuple[bars
         conv = None if conv_pair is None else load_leg(conv_pair, pf.tf, raw_dir, git)
         out.append(bars.conversion_on(leg.pair, pf.t, conv))
     return out[0], out[1]
+
+
+# --- Run inputs -----------------------------------------------------------------------------------------
+
+def prepare(a: str, b: str, tf: str, p: indicators.Params = indicators.BASE, hedge: str = "kalman",
+            raw_dir: Path = bars.RAW, git=_git, pf: PairFrame | None = None) -> tuple[PairFrame, core.Inputs]:
+    """The pair frame and the core inputs of one run: indicators with `hedge` ('kalman' for run F, 'ols' for
+    run S) and both legs' swap arrays, checked to cover the window from the first signal bar M."""
+    pf = pf if pf is not None else pair_frame(a, b, tf, raw_dir, git)
+    ind = indicators.of_frame(pf, p, hedge)
+    start = int(pf.t[ind.w.m])
+    sw = [swaps.leg_swaps(swaps.load(leg), pf.t, start) for leg in (a, b)]
+    return pf, core.Inputs.build(pf, ind, sw[0], sw[1])
+
+
+# --- Per-run driver (design D10) ------------------------------------------------------------------------
+
+OUT_RUNS = STUDY_DIR / "outputs" / "runs"
+RUNS = {"F": "kalman", "S": "ols"}          # run name -> hedge
+
+
+def _sha256(path: Path) -> str:
+    return swaps.sha256(path)
+
+
+def _rel(path: Path) -> str:
+    path = Path(path)
+    return str(path.relative_to(bars.REPO)) if path.is_relative_to(bars.REPO) else str(path)
+
+
+def git_state(git=_git) -> dict:
+    """The commit, the tags on it and whether the study folder has uncommitted changes to tracked files."""
+    return {"commit": git("rev-parse", "HEAD"),
+            "tags": sorted(t for t in git("tag", "--points-at", "HEAD").splitlines() if t),
+            "dirty": bool(git("status", "--porcelain", "--untracked-files=no", "--", str(STUDY_DIR)))}
+
+
+def run_cell(a: str, b: str, tf: str, run: str = "F", p: indicators.Params = indicators.BASE,
+             commission: bool = True, swaps_on: bool = True, out_dir: Path | None = None,
+             raw_dir: Path = bars.RAW, git=_git, prepared: tuple[PairFrame, core.Inputs] | None = None,
+             seeds: dict | None = None) -> tuple[core.Result, dict]:
+    """Run F or S on one pair and timeframe, and write trades.parquet and manifest.json under
+    outputs/runs/<A><B>/<tf>/<run>/ (or out_dir). Returns the result and the manifest."""
+    hedge = RUNS[run]
+    pf, inp = prepared if prepared is not None else prepare(a, b, tf, p, hedge, raw_dir, git)
+    if inp.ind.hedge != hedge:
+        raise ValueError(f"run {run} needs the {hedge} hedge, got {inp.ind.hedge}")
+    res = core.simulate(inp, p.z_entry, core.RULE, commission, swaps_on)
+    va, vb = conversions(pf, raw_dir, git)
+    files = {f"{leg} {side}": bars.raw_path(leg, tf, side, raw_dir) for leg in (a, b) for side in ("Bid", "Ask")}
+    for leg in (a, b):
+        conv = bars.CONVERSION[leg][0]
+        if conv not in (None, a, b):
+            files.update({f"{conv} {side}": bars.raw_path(conv, tf, side, raw_dir) for side in ("Bid", "Ask")})
+    tables = {leg: swaps.table_path(leg) for leg in (a, b)}
+    w = inp.ind.w
+    manifest = {
+        "pair": f"{a}/{b}", "tf": tf, "run": run, "hedge": hedge,
+        "params": {"h_days": p.h_days, "m_mult": p.m_mult, "z_entry": p.z_entry, "z_stop": core.Z_STOP,
+                   "H": w.h, "M": w.m, "T_max": w.t_max},
+        "costs": {"bid_ask": True, "commission": commission, "commission_per_fill": core.COMMISSION,
+                  "swaps": swaps_on},
+        "seeds": seeds or {},
+        "git": git_state(git),
+        "data": {k: {"path": _rel(v), "sha256": _sha256(v)} for k, v in files.items()},
+        "swap_tables": {k: {"path": _rel(v), "sha256": _sha256(v)} for k, v in tables.items()},
+        "rows": {"pair_frame": len(pf), "first_bar": int(pf.t[0]), "last_bar": int(pf.t[-1]),
+                 "first_signal_bar": int(pf.t[w.m]), "trades": len(res.trades)},
+        "conversion_fallbacks": {a: va.n_fallback, b: vb.n_fallback},
+    }
+    out = Path(out_dir) if out_dir is not None else OUT_RUNS / f"{a}{b}" / tf / run
+    out.mkdir(parents=True, exist_ok=True)
+    res.trades.to_parquet(out / "trades.parquet", index=False)
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return res, manifest

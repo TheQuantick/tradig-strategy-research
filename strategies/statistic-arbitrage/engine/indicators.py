@@ -144,7 +144,11 @@ def hedge_ratio(la: pd.Series, lb: pd.Series, m: int, hedge: str) -> pd.Series:
 
 def compute(mid_a: np.ndarray, mid_b: np.ndarray, tf: str, p: Params = BASE, hedge: str = "kalman") -> Indicators:
     """The indicators of one run from the two legs' mid closes."""
-    w = p.windows(tf)
+    return compute_windows(mid_a, mid_b, p.windows(tf), hedge)
+
+
+def compute_windows(mid_a: np.ndarray, mid_b: np.ndarray, w: Windows, hedge: str = "kalman") -> Indicators:
+    """The same on explicit windows (toy frames with windows no timeframe has)."""
     la, lb = log_mids(mid_a, mid_b)
     ra, rb = la.diff(), lb.diff()
     rho = capped_returns(ra, w.h).rolling(w.h).corr(capped_returns(rb, w.h))

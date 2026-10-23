@@ -31,7 +31,8 @@ Every change since then is made here. Nothing under `strategies/bb-mean-reversio
 | `quality.py` | data-quality gate over the 60 bid/ask files, with the known-defect exceptions, and the coverage check of the confirmation set |
 | `bars.py` | raw-file lookup (exactly one file per pair, timeframe and side), pip sizes, and the USD conversion with the last-earlier-bar fallback (design D11) |
 | `indicators.py` | `Params` and the window lengths, the Kalman hedge (a copy of `research/statarb.py: kalman_beta`), the rolling-regression hedge, α, σ, z and the diagnostic correlation with the discovery expressions (design D3), and the lookahead assertion |
+| `core.py` | the numba event loop: the state machine of spec Section 3.6 with its legality check, fills and costs in one shared function, cost switches for the Phase 0 layers, modes RULE and TRACE (design D4, D5) |
 | `swaps.py` | swap tables as per-leg, per-side cumulative pips, the per-bar rollover index (design D5) and the coverage check |
 | `controls.py` | the i.i.d. bootstrap p-value |
 | `decision.py` | Holm and the cross-pair and cross-timeframe overlap |
-| `run.py` | the run driver's data access: the guard that keeps the confirmation pairs blind until `statarb-freeze` (design D8), the pair frame, and the conversion of each leg |
+| `run.py` | the run driver's data access: the guard that keeps the confirmation pairs blind until `statarb-freeze` (design D8), the pair frame, the conversion of each leg, the run inputs (`prepare`), and the per-run driver for runs F and S with its trades and manifest (`run_cell`, design D10) |
