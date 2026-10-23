@@ -1,6 +1,6 @@
 """Data-quality gate (spec market-data).
 
-Before any metric, each of the 96 files (12 pairs x 4 timeframes x bid/ask) must pass four checks:
+Before any indicator, each of the 60 files (10 instruments x 3 timeframes x bid/ask) must pass four checks:
 
 - no duplicate timestamps;
 - bid and ask timestamps identical;
@@ -12,7 +12,10 @@ strategies/bb-breakout-standard/docs/. The excused bars stay in the backtest and
 as accepted exceptions. Any other failure stops the run, naming pair, file, timestamp and
 check. Bars with high = low or zero volume are kept and counted.
 
-Run: python -m engine.quality       (all 12 pairs x 4 timeframes; one report per pair and timeframe
+The gate reads files but computes no indicator, so it may read the confirmation pairs before the
+freeze and does not go through the guard in engine.run (design D8).
+
+Run: python -m engine.quality       (all 10 instruments x 3 timeframes; one report per pair and timeframe
                                      in outputs/data-quality/<PAIR>_<tf>.md)
 """
 
@@ -148,6 +151,29 @@ def gate(pair: str, tf: str, raw_dir: Path = RAW) -> Report:
     if not rep.ok:
         raise QualityError(f"{pair} {tf}: {len(rep.failures)} unexcused data failures, first: {rep.failures[0]}")
     return rep
+
+
+CONFIRMATION_SET = ("NZDUSD", "USDCAD", "EURUSD", "GBPUSD", "AUDJPY", "NZDJPY", "EURJPY", "GBPJPY", "USDJPY")
+
+
+def coverage_gaps(out_dir: Path = OUT, pairs=CONFIRMATION_SET, tfs=TIMEFRAMES) -> list[str]:
+    """The pair and timeframe reports that are missing or not passing. Empty means full coverage."""
+    gaps = []
+    for tf in tfs:
+        for pair in pairs:
+            p = Path(out_dir) / f"{pair}_{tf}.md"
+            if not p.exists():
+                gaps.append(f"{pair} {tf}: no report")
+            elif "Result: **PASS**" not in p.read_text():
+                gaps.append(f"{pair} {tf}: report does not pass")
+    return gaps
+
+
+def require_coverage(out_dir: Path = OUT) -> None:
+    """Stop the frozen run unless every file of the confirmation set has a passing report."""
+    gaps = coverage_gaps(out_dir)
+    if gaps:
+        raise QualityError(f"{len(gaps)} gate reports missing or failing, first: {gaps[0]}")
 
 
 def main(argv=None) -> int:

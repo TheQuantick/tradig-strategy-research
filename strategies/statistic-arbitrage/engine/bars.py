@@ -3,7 +3,7 @@
 Kept from `bb-mr-freeze:strategies/bb-mean-reversion/engine/bars.py`: the file layout and raw reads that
 the quality gate and the conversion need, pip sizes, the bid/ask join, and the USD conversion. The 5-minute
 ranges, the last-bar rule and `load_pair` are dropped: this study has no intrabar step. The pair frame of
-two legs is built in task 2.2, and the conversion is adapted in task 2.3.
+two legs is built in `engine.run`, and the conversion works on its rows.
 
 Timestamps are bar open times in UTC, held as int64 milliseconds.
 """
@@ -19,17 +19,16 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[3]
 RAW = REPO / "data" / "raw"
 
-PAIRS = ("EURUSD", "USDJPY", "GBPUSD", "EURGBP", "EURJPY", "GBPJPY",
-         "AUDUSD", "AUDJPY", "NZDUSD", "NZDJPY", "USDCAD", "USDCHF")
-TIMEFRAMES = ("5m", "15m", "1h", "4h")
+# The 10 instruments of the study: the legs of the development pair and the four confirmation pairs,
+# plus USDJPY for conversion (spec market-data).
+PAIRS = ("AUDUSD", "USDCAD", "NZDUSD", "EURUSD", "GBPUSD", "AUDJPY", "NZDJPY", "EURJPY", "GBPJPY", "USDJPY")
+TIMEFRAMES = ("15m", "1h", "4h")
 
 MIN_MS = 60_000
 HOUR_MS = 60 * MIN_MS
-M5_MS = 5 * MIN_MS
 
 # Per timeframe: (label in the file name, date range in the file name, bar length in ms).
 FILES = {
-    "5m": ("5 Mins", "2014.09.01_2026.09.01", M5_MS),
     "15m": ("15 Mins", "2014.09.01_2026.09.01", 15 * MIN_MS),
     "1h": ("Hourly", "2014.09.01_2026.09.01", HOUR_MS),
     "4h": ("4 Hours", "2014.08.31_2026.09.01", 4 * HOUR_MS),
@@ -41,8 +40,7 @@ CONVERSION = {
     "EURUSD": (None, "one"), "GBPUSD": (None, "one"), "AUDUSD": (None, "one"), "NZDUSD": (None, "one"),
     "USDJPY": ("USDJPY", "inv"), "EURJPY": ("USDJPY", "inv"), "GBPJPY": ("USDJPY", "inv"),
     "AUDJPY": ("USDJPY", "inv"), "NZDJPY": ("USDJPY", "inv"),
-    "USDCAD": ("USDCAD", "inv"), "USDCHF": ("USDCHF", "inv"),
-    "EURGBP": ("GBPUSD", "mid"),
+    "USDCAD": ("USDCAD", "inv"),
 }
 
 
@@ -54,17 +52,24 @@ def bar_ms(tf: str) -> int:
     return FILES[tf][2]
 
 
-def raw_path(pair: str, tf: str, side: str, raw_dir: Path = RAW) -> Path:
+def raw_name(pair: str, tf: str, side: str, raw_dir: Path = RAW) -> Path:
+    """The file name the archive uses for one pair, timeframe and side (for writing fixtures)."""
     label, span, _ = FILES[tf]
     return Path(raw_dir) / f"{pair}_{label}_{side}_{span}.parquet"
 
 
+def raw_path(pair: str, tf: str, side: str, raw_dir: Path = RAW) -> Path:
+    """The one file matching <PAIR>_<TF>_<side>_<start>_2026.09.01.parquet. Zero or several matches stop."""
+    label = FILES[tf][0]
+    files = sorted(Path(raw_dir).glob(f"{pair}_{label}_{side}_*_2026.09.01.parquet"))
+    if len(files) != 1:
+        raise FileNotFoundError(f"expected one bar file for {pair} {tf} {side}, found {len(files)}")
+    return files[0]
+
+
 def read_raw(pair: str, tf: str, side: str, raw_dir: Path = RAW) -> pd.DataFrame:
     """One raw file as stored, with an extra int64 column t (open time, UTC ms)."""
-    path = raw_path(pair, tf, side, raw_dir)
-    if not path.exists():
-        raise FileNotFoundError(f"missing bar file for {pair} {tf}: {path}")
-    df = pd.read_parquet(path)
+    df = pd.read_parquet(raw_path(pair, tf, side, raw_dir))
     df["t"] = pd.DatetimeIndex(df["timestamp"]).as_unit("ms").asi8
     return df
 
@@ -112,21 +117,24 @@ def load_bars(pair: str, tf: str, raw_dir: Path = RAW) -> Bars:
     return Bars.from_frames(bid, ask)
 
 
-# --- USD conversion -----------------------------------------------------------------------
+# --- USD conversion (spec market-data, design D11) --------------------------------------------
 
 @dataclass(frozen=True)
 class Conversion:
-    """V per traded bar of the pair: at the close (mid close) and at the open (mid open)."""
+    """V on a pair frame's rows for one leg: the USD value of a 1.0 price move per unit of base currency.
+
+    v_close feeds the sizing at the signal bar, v_open the conversion of the P&L at the exit fill bar.
+    fallback marks the rows where the conversion pair had no bar at that timestamp, so V comes from the last
+    earlier bar instead (design D11). It feeds only the USD account, never the bp statistic.
+    """
 
     v_close: np.ndarray
     v_open: np.ndarray
-    t: np.ndarray
+    fallback: np.ndarray
 
-    def at(self, instants) -> np.ndarray:
-        """V at given instants (rollovers): the close mid of the bar that contains the instant,
-        that is the last bar opened at or before it. An instant before the first bar uses the first bar."""
-        k = np.searchsorted(self.t, np.asarray(instants, dtype="int64"), side="right") - 1
-        return self.v_close[np.clip(k, 0, len(self.t) - 1)]
+    @property
+    def n_fallback(self) -> int:
+        return int(self.fallback.sum())
 
 
 def v_from_mid(rule: str, mid: np.ndarray) -> np.ndarray:
@@ -139,17 +147,25 @@ def v_from_mid(rule: str, mid: np.ndarray) -> np.ndarray:
     raise ValueError(rule)
 
 
-def conversion(pair: str, tf: str, bars: Bars, raw_dir: Path = RAW) -> Conversion:
-    """V on the traded pair's grid, from the conversion pair's bars of the same timeframe,
-    which must share its timestamps."""
-    conv, rule = CONVERSION[pair]
+def conversion_on(pair: str, t: np.ndarray, conv: Bars | None) -> Conversion:
+    """V for leg `pair` on the rows t, from the conversion pair's bars `conv` of the same timeframe.
+
+    Where conv has a bar at t, V uses that bar's mid close and mid open. Where it has none, both use the mid
+    close of the last conv bar opened before t, the latest price known at that point, and the row is
+    counted as a fallback. A row before conv's first bar stops with an error.
+    """
+    conv_pair, rule = CONVERSION[pair]
+    t = np.asarray(t, dtype="int64")
+    if conv_pair is None:
+        return Conversion(np.ones(len(t)), np.ones(len(t)), np.zeros(len(t), bool))
     if conv is None:
-        ones = np.ones(len(bars))
-        return Conversion(ones, ones.copy(), bars.t)
-    cb = bars if conv == pair else load_bars(conv, tf, raw_dir).head(len(bars))
-    if not np.array_equal(cb.t, bars.t):
-        raise ValueError(f"{pair} {tf}: conversion pair {conv} has different timestamps")
-    return Conversion(v_from_mid(rule, (cb.c + cb.ca) / 2), v_from_mid(rule, (cb.o + cb.oa) / 2), bars.t)
+        raise ValueError(f"{pair}: conversion needs the {conv_pair} bars")
+    k = np.searchsorted(conv.t, t, side="right") - 1
+    if (k < 0).any():
+        raise ValueError(f"{pair}: a row opens before the first {conv_pair} bar")
+    exact = conv.t[k] == t
+    mid_c, mid_o = (conv.c[k] + conv.ca[k]) / 2, (conv.o[k] + conv.oa[k]) / 2
+    return Conversion(v_from_mid(rule, mid_c), v_from_mid(rule, np.where(exact, mid_o, mid_c)), ~exact)
 
 
 def ms(ts: str) -> int:

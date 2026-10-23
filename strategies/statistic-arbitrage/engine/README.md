@@ -14,13 +14,13 @@ What was copied:
 
 | Module | What it holds from the tag |
 |---|---|
-| `quality.py` | the whole file, byte for byte |
-| `swaps.py` | the whole file, byte for byte |
+| `quality.py` | the whole file, byte for byte (since adapted: 10 instruments, 3 timeframes) |
+| `swaps.py` | the whole file, byte for byte (since adapted: legs, pips, coverage) |
 | `bars.py` | the file layout, raw reads, pip sizes, the bid/ask join and the USD conversion; the 5-minute ranges, the last-bar rule and `load_pair` were left out |
 | `controls.py` | `BootResult` and `bootstrap_p` only |
 | `decision.py` | `holm`, `cross_pair_overlap` and `cross_timeframe_overlap` only |
 
-The kept functions are unchanged from the tag. Only the module docstrings and the import lists are new. The BB constants that the copied code still carries (12 pairs, 48 trials, seed 20261023) are replaced when each module is adapted, in the tasks named in its docstring.
+At the copy (commit `84dce7b`) the kept functions were unchanged from the tag; only the module docstrings and the import lists were new. Each module has been adapted since, in the task named in its docstring, and `git log` on the file shows how. The BB constants that `controls.py` and `decision.py` still carry (48 trials, seed 20261023) are replaced in sections 6 and 7.
 
 Every change since then is made here. Nothing under `strategies/bb-mean-reversion/` is modified, and `research/statarb.py` (the discovery code) is not modified either: it is the reference for the reproduction tests (design D2).
 
@@ -28,9 +28,10 @@ Every change since then is made here. Nothing under `strategies/bb-mean-reversio
 
 | Module | Role |
 |---|---|
-| `quality.py` | data-quality gate over the bid/ask files, with the known-defect exceptions |
-| `bars.py` | raw-file access, pip sizes and the USD conversion |
-| `swaps.py` | rollover tables to per-rollover values and cumulative sums |
+| `quality.py` | data-quality gate over the 60 bid/ask files, with the known-defect exceptions, and the coverage check of the confirmation set |
+| `bars.py` | raw-file lookup (exactly one file per pair, timeframe and side), pip sizes, and the USD conversion with the last-earlier-bar fallback (design D11) |
+| `indicators.py` | `Params` and the window lengths, the Kalman hedge (a copy of `research/statarb.py: kalman_beta`), the rolling-regression hedge, α, σ, z and the diagnostic correlation with the discovery expressions (design D3), and the lookahead assertion |
+| `swaps.py` | swap tables as per-leg, per-side cumulative pips, the per-bar rollover index (design D5) and the coverage check |
 | `controls.py` | the i.i.d. bootstrap p-value |
 | `decision.py` | Holm and the cross-pair and cross-timeframe overlap |
-| `run.py` | the run driver's data access, with the guard that keeps the confirmation pairs blind until `statarb-freeze` (design D8) |
+| `run.py` | the run driver's data access: the guard that keeps the confirmation pairs blind until `statarb-freeze` (design D8), the pair frame, and the conversion of each leg |
