@@ -2,7 +2,7 @@
 
 The follow-up to directive 1 (Jira TMR-51) found one lead. It trades the spread between AUDUSD and USDCAD with one-month windows and a Kalman-filter hedge ratio, and made +10 to +12 bp per trade after bid/ask. But it came from a search over 48 combinations, it had no commission or swaps, and its five timeframes share one price history. So it is a hypothesis, not a result.
 
-`docs/statarb-kalman-spec.md` (rev. 2) now pre-registers a confirmation test on four pairs the lead has never traded. `docs/directive-2.md` sets a cheap kill check first (Phase 0) and then asks for the engine to be built and frozen (Phase 3) and run once (Phase 4). This change covers all three.
+`docs/statarb-kalman-spec.md` (rev. 2, rev. 3 after the run R calibration change of design D13) now pre-registers a confirmation test on four pairs the lead has never traded. `docs/directive-2.md` sets a cheap kill check first (Phase 0) and then asks for the engine to be built and frozen (Phase 3) and run once (Phase 4). This change covers all three.
 
 ## What Changes
 

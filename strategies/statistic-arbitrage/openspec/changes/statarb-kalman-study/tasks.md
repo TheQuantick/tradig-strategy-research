@@ -47,8 +47,8 @@
 
 ## 8. Spec review 002 and freeze
 
-- [ ] 8.1 Settle J-001 to J-007 of `docs/reviews/review-002.md` with the user, record each decision in the review file, and apply the fixes to `docs/statarb-kalman-spec.md`. Verify that no decision changes a rule, parameter or seed (design D12). If one does, stop and update this change first.
-- [ ] 8.2 Run the full test suite, and check that the spec's frozen-parameter table matches the engine's constants (windows, thresholds, commission, seeds). Verify that all tests pass and that a script printing both sides shows no difference.
+- [x] 8.1 Settle J-001 to J-007 of `docs/reviews/review-002.md` with the user, record each decision in the review file, and apply the fixes to `docs/statarb-kalman-spec.md`. Verify that no decision changes a rule, parameter or seed (design D12). If one does, stop and update this change first.
+- [x] 8.2 Run the full test suite, and check that the spec's frozen-parameter table matches the engine's constants (windows, thresholds, commission, seeds). Verify that all tests pass and that a script printing both sides shows no difference.
 - [ ] 8.3 Commit, and ask the user before tagging `statarb-freeze` and pushing. Verify the "Dirty tree" scenario: the full-run driver refuses to start from an uncommitted tree, and records the tag's commit when it starts from the clean tag.
 
 ## 9. Frozen run and verdict (spec `study-decision`)

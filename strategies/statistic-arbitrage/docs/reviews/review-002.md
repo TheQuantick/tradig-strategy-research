@@ -22,7 +22,7 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 2. Rewrite the "Plainly" paragraph: "Plainly: **this design can falsify the lead but is unlikely to confirm it, even if the effect is real.** After commission and swaps, a cell has roughly a 4% to 23% chance of passing if the edge is real at the discovery size, and below 2% at half size, which is the realistic case after a search. The chance of a GO is roughly 40% to 50% and 4% to 5%."
 3. Add to the Sharpe sentence: "(before commission and swaps)".
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23). The definition of power now comes before the table, the Sharpe sentence says "(before commission and swaps)", and the "Plainly" paragraph quotes the after-cost figures.
 
 ---
 
@@ -35,7 +35,7 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 
 **Suggestion:** `strategies/bb-mean-reversion/engine/controls.py`.
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23). The reference points to `strategies/bb-mean-reversion/engine/controls.py`, the method's source. (This study now has its own `engine/controls.py`, copied from it.)
 
 ---
 
@@ -48,7 +48,7 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 
 **Suggestion:** "All other items were proposed in this spec and confirmed by the originator, unchanged, in spec review 001 (2026-10-22)." Keep each item's "Proposed:" wording as the record of where it came from.
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23).
 
 ---
 
@@ -63,7 +63,7 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 - *rev. 1 (2026-10-22): first version from directive 2, Phase 1.*
 - *rev. 2 (2026-10-22): H2 compares the full Kalman and regression systems (run O dropped); the null outcome shape corrected; run R kept as written, its justification corrected; commission settled; a pre-registered action after a NO-GO (criterion 6); the Phase 0 gate fixed in the directive; exact-17:00 rollover tests; the fixes of spec reviews 001 and 002.*
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23). The block also records rev. 3, the run R calibration change decided at the same review (see the note at the end).
 
 ---
 
@@ -76,7 +76,7 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 
 **Suggestion:** "On most legs and sides both legs pay at the rollover, so a typical trade pays about 0.3 to 0.5 bp per day in total."
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23).
 
 ---
 
@@ -91,7 +91,7 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 - *Cell*: one pair on one timeframe, for example EURUSD/GBPUSD on 1h. The study has 12 cells, and each cell is one trial.
 - *Runs F, S, R and D*: F is the model itself; S is the same model with the rolling-regression hedge (for H2); R and D are control runs with random entries and random directions. Section 9 defines them.
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23).
 
 ---
 
@@ -104,4 +104,13 @@ Scope note: second pass on the same file, after the fixes of `review-001.md`. Sa
 
 **Suggestion:** Replace the row with "| Seeds | H1 bootstrap 20261022 (10,000 resamples); run R scored replays 20261023 (10,000); run R pilots 20261024 (1,000); H2 bootstrap 20261025 (10,000); run D 20261026 (10,000) |".
 
-**Decision:** _(pending)_
+**Decision:** Accepted as suggested (2026-10-23). The five seeds match `engine/controls.py: SEEDS`.
+
+---
+
+## Note: a rule change decided at this review (rev. 3)
+
+None of J-001 to J-007 changes a rule, a parameter or a seed (design D12).
+
+Separately, at the same session (2026-10-23), the originator changed one rule before the freeze: run R's calibration may take **at most 25 steps instead of 10**. On the development pair the 10-step rule had needed 8, 6 and 7 steps on 15m, 1h and 4h, so a confirmation cell could run out of steps and leave a CONFIRMED cell without a robustness label. The update rule, the 1% tolerance, the pilot count and the seeds are unchanged, and the change can only affect run R's label, never a verdict. It was recorded in the OpenSpec change first (design D13, spec `study-decision`), then in the spec as rev. 3, then in the engine (`engine/controls.py: CALIBRATION_STEPS`). No indicator had been computed on a confirmation pair.
+

@@ -25,7 +25,7 @@ The system SHALL execute four runs per cell, all with the full cost model:
 ### Requirement: Random-entry control
 Run R SHALL, at each close t ≥ M where the replay is FLAT and z_t is finite with 0 < |z_t| < 3.5, enter with probability p, toward the mean (short if z_t > 0, long if z_t < 0). It then freezes α_t, β_t and σ_t and is managed exactly as run F, costs included. The steps are:
 1. p starts at run F's entries divided by run F's FLAT closes that meet the condition.
-2. 1,000 pilot replays (seed 20261024) are run, and p is scaled by run F's entries over the pilots' mean entries. This repeats until they are within 1%, for at most 10 steps. If they are not within 1% after 10 steps, the run stops and the case goes to the originator.
+2. 1,000 pilot replays (seed 20261024) are run, and p is scaled by run F's entries over the pilots' mean entries. This repeats until they are within 1%, for at most 25 steps. If they are not within 1% after 25 steps, the run stops and the case goes to the originator.
 3. 10,000 scored replays are run (seed 20261023). The p-value is the share of replays whose net mean P&L per trade is at or above run F's.
 
 #### Scenario: Calibration
@@ -33,7 +33,7 @@ Run R SHALL, at each close t ≥ M where the replay is FLAT and z_t is finite wi
 - **THEN** its scored replays' mean entry count is within 1% of run F's
 
 #### Scenario: Calibration does not converge
-- **WHEN** the pilots are not within 1% after 10 steps
+- **WHEN** the pilots are not within 1% after 25 steps
 - **THEN** run R stops for that cell and reports the case, with no p-value
 
 ### Requirement: H1 test and cell verdict

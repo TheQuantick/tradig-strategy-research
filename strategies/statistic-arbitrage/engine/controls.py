@@ -21,7 +21,7 @@ the mean, and is then managed exactly as run F (core mode RANDOM: the same exits
 owns one spawned child of the seed and draws one uniform per bar, made before the parallel loop, so a replay's
 result does not depend on thread scheduling or on how the replays are chunked. p starts at run F's entries over
 run F's eligible FLAT closes. 1,000 pilot replays then scale it by run F's entries over the pilots' mean entries
-until they are within 1%, for at most 10 steps; the pilots reuse the same draws at every step. If they do not
+until they are within 1%, for at most 25 steps (spec rev. 3, design D13); the pilots reuse the same draws at every step. If they do not
 converge, the cell stops with no p-value. The p-value is the share of the 10,000 scored replays whose net mean
 P&L per trade is at or above run F's.
 
@@ -57,7 +57,7 @@ SEEDS = {"h1_bootstrap": SEED_H1, "run_r": SEED_RUN_R, "run_r_pilots": SEED_PILO
 DRAWS = 10_000
 PILOT = 1_000
 CALIBRATION_TOL = 0.01
-CALIBRATION_STEPS = 10
+CALIBRATION_STEPS = 25                # spec rev. 3 (design D13); was 10
 DRAW_BYTES = 1_000_000_000         # memory budget for one chunk of replay draws
 
 
