@@ -21,7 +21,7 @@ What was copied:
 | `controls.py` | `BootResult` and `bootstrap_p` only |
 | `decision.py` | `holm`, `cross_pair_overlap` and `cross_timeframe_overlap` only |
 
-At the copy (commit `84dce7b`) the kept functions were unchanged from the tag; only the module docstrings and the import lists were new. Each module has been adapted since, in the task named in its docstring, and `git log` on the file shows how. The BB trial count that `decision.py` still carries (48) is replaced in section 7.
+At the copy (commit `84dce7b`) the kept functions were unchanged from the tag; only the module docstrings and the import lists were new. Each module has been adapted since, in the task named in its docstring, and `git log` on the file shows how.
 
 Every change since then is made here. Nothing under `strategies/bb-mean-reversion/` is modified, and `research/statarb.py` (the discovery code) is not modified either: it is the reference for the reproduction tests (design D2).
 
@@ -36,5 +36,7 @@ Every change since then is made here. Nothing under `strategies/bb-mean-reversio
 | `swaps.py` | swap tables as per-leg, per-side cumulative pips, the per-bar rollover index (design D5) and the coverage check |
 | `controls.py` | the seeds (design D9), the H1 bootstrap, run R with its pilot calibration and parallel replays, run D, and the H2 joint month bootstrap |
 | `timing.py` | the run R / run D timing on the development pair and the projection of the frozen run (task 6.4) |
-| `decision.py` | Holm and the cross-pair and cross-timeframe overlap |
+| `decision.py` | Holm over 12, the cell verdicts and robustness labels, H2 support, the study verdict with the replication trigger, the pooled per-timeframe means, and the cross-pair and cross-timeframe overlap |
+| `account.py` | the reporting-only USD account: units with flooring, the 20x cap, conversion, equity, drawdown, turnover, hedge-ratio error (design D6) |
+| `diagnostics.py` | every spec Section 10 diagnostic per cell and run, each a value or a stated reason, plus the cross-cell overlaps |
 | `run.py` | the run driver's data access: the guard that keeps the confirmation pairs blind until `statarb-freeze` (design D8), the pair frame, the conversion of each leg, the run inputs (`prepare`), and the per-run driver for runs F and S with its trades and manifest (`run_cell`, design D10) |
