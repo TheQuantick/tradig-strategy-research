@@ -19,11 +19,11 @@
 
 ## 4. Simulation core and accounting (specs `signal-state-machine`, `trade-accounting`)
 
-- [ ] 4.1 Write the numba core in modes `RULE` and `TRACE` (design D4): entry, legs, frozen-z exits in their order, end of data, re-entry, and the state checks. Verify the "Entry boundaries", "No signal before warm-up", "Negative hedge ratio", "Positive hedge ratio", "Exit boundaries", "Live indicators ignored", "Open at the end of data", "Earliest re-entry", "Gap between positions" and "Illegal transition" scenarios.
-- [ ] 4.2 Add the cost terms with the commission and swap switches (design D5). Verify the "Gross on mid opens", "Swap scaled by the entry price", "Cost identity" and "Cost layers" scenarios, and the three run-level identities of spec test 8.
-- [ ] 4.3 Run the reproduction with costs off. Verify the "Run F reproduction" and "Run S reproduction" scenarios trade for trade against `research/statarb.py: simulate` (relative tolerance 1e−9), and the "Five-bar toy replay" scenario. If any trade differs, stop and report the first differing trade before section 5.
-- [ ] 4.4 Run the state-legality check in `TRACE` mode. Verify the "Legality over full runs" scenario on AUDUSD/USDCAD on 15m, 1h and 4h, and the "Determinism" scenario (two identical runs give identical trade files).
-- [ ] 4.5 Write the per-run driver with trades and manifests (design D10). Verify that a re-run on AUDUSD/USDCAD 1h gives byte-identical trade files and a manifest with the commit, parameters and file hashes.
+- [x] 4.1 Write the numba core in modes `RULE` and `TRACE` (design D4): entry, legs, frozen-z exits in their order, end of data, re-entry, and the state checks. Verify the "Entry boundaries", "No signal before warm-up", "Negative hedge ratio", "Positive hedge ratio", "Exit boundaries", "Live indicators ignored", "Open at the end of data", "Earliest re-entry", "Gap between positions" and "Illegal transition" scenarios.
+- [x] 4.2 Add the cost terms with the commission and swap switches (design D5). Verify the "Gross on mid opens", "Swap scaled by the entry price", "Cost identity" and "Cost layers" scenarios, and the three run-level identities of spec test 8.
+- [x] 4.3 Run the reproduction with costs off. Verify the "Run F reproduction" and "Run S reproduction" scenarios trade for trade against `research/statarb.py: simulate` (relative tolerance 1e−9), and the "Five-bar toy replay" scenario. If any trade differs, stop and report the first differing trade before section 5.
+- [x] 4.4 Run the state-legality check in `TRACE` mode. Verify the "Legality over full runs" scenario on AUDUSD/USDCAD on 15m, 1h and 4h, and the "Determinism" scenario (two identical runs give identical trade files).
+- [x] 4.5 Write the per-run driver with trades and manifests (design D10). Verify that a re-run on AUDUSD/USDCAD 1h gives byte-identical trade files and a manifest with the commit, parameters and file hashes.
 
 ## 5. Phase 0 gate (spec `phase0-gate`)
 
