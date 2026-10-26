@@ -1,0 +1,82 @@
+{
+  "pair": "AUDJPY/NZDJPY",
+  "tf": "1h",
+  "run": "F",
+  "hedge": "kalman",
+  "params": {
+    "h_days": 21,
+    "m_mult": 8,
+    "z_entry": 2.0,
+    "z_stop": 3.5,
+    "H": 504,
+    "M": 4032,
+    "T_max": 2016
+  },
+  "costs": {
+    "bid_ask": true,
+    "commission": true,
+    "commission_per_fill": 3.5e-05,
+    "swaps": true
+  },
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "git": {
+    "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+    "tags": [
+      "statarb-freeze"
+    ],
+    "dirty": false
+  },
+  "data": {
+    "AUDJPY Bid": {
+      "path": "data/raw/AUDJPY_Hourly_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "6bf9c98ea5629e71935b693239f6cddfc624f7165c019f9ad245ab00b280047c"
+    },
+    "AUDJPY Ask": {
+      "path": "data/raw/AUDJPY_Hourly_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "2c9ed2e152887495fa561be90b1a8f3d93d495586396aa617d99aadf712f50d6"
+    },
+    "NZDJPY Bid": {
+      "path": "data/raw/NZDJPY_Hourly_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "54fd649cb8b31ac755d3874f753c3ae48e7e2c6415f35becb43ca3ba70f99ec4"
+    },
+    "NZDJPY Ask": {
+      "path": "data/raw/NZDJPY_Hourly_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "4b19381a35a6e2ae90d55cfc41a33115588f5658eb6826abce243deda1324b47"
+    },
+    "USDJPY Bid": {
+      "path": "data/raw/USDJPY_Hourly_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "c2752ecb5e41584c8dff25ec8a1f833c846aa786ece9c4466b9d56e6fb5b7ebf"
+    },
+    "USDJPY Ask": {
+      "path": "data/raw/USDJPY_Hourly_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "ab99512b654a354cc50fc5b3a8ddc4c8fe86dccec59bcb1cc915104db26974b5"
+    }
+  },
+  "swap_tables": {
+    "AUDJPY": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/AUDJPY_swaps.parquet",
+      "sha256": "a33eda180059001ea096d59866afba4e9c26fe34f74baf66e9eab2befb3d8c9c"
+    },
+    "NZDJPY": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/NZDJPY_swaps.parquet",
+      "sha256": "de62c3668f68b327f0158b7363b60dfcd558887cf50c74f27f092fb265cbecc0"
+    }
+  },
+  "rows": {
+    "pair_frame": 74825,
+    "first_bar": 1409540400000,
+    "last_bar": 1788314400000,
+    "first_signal_bar": 1429894800000,
+    "trades": 388
+  },
+  "conversion_fallbacks": {
+    "AUDJPY": 0,
+    "NZDJPY": 0
+  }
+}

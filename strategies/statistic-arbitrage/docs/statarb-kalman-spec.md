@@ -1,10 +1,16 @@
 ---
 title: "Model Specification: FX Spread Mean Reversion with a Kalman Hedge Ratio (confirmation test)"
 subtitle: "One-month z-score windows, an eight-month Kalman hedge, entry at 2 <= |z| < 3.5, exit at z = 0, stop at |z| >= 3.5, four-month time stop; four new FX pairs on 15-minute, 1-hour and 4-hour Dukascopy bars"
-date: "2026-10-22 (rev. 2)"
+date: "2026-10-23 (rev. 3)"
 ---
 
 *Source: `docs/directive-2.md` (Phase 1). The rules come from the lead found in `notebooks/research-2-kalman-horizons.ipynb` (Jira TMR-51), implemented in `research/statarb.py`. Every value below is stated there, settled by the originator on 2026-10-22, or listed as a proposal in the Ambiguity Register (Section 8). Paths that start with `strategies/` or `data/` are relative to the repository root; all other paths are relative to `strategies/statistic-arbitrage/`.*
+
+*Revision history:*
+
+- *rev. 1 (2026-10-22): first version from directive 2, Phase 1.*
+- *rev. 2 (2026-10-22): H2 compares the full Kalman and regression systems (run O dropped); the null outcome shape corrected; run R kept as written, its justification corrected; commission settled; a pre-registered action after a NO-GO (criterion 6); the Phase 0 gate fixed in the directive; exact-17:00 rollover tests; the fixes of spec reviews 001 and 002.*
+- *rev. 3 (2026-10-23): run R's calibration may take at most 25 steps instead of 10 (originator's decision, before the freeze and before any indicator was computed on a confirmation pair). The update rule, the 1% tolerance, the pilot count and the seeds are unchanged. On the development pair the 10-step rule had needed 8, 6 and 7 steps on 15m, 1h and 4h. The change can only affect run R's label, never a verdict.*
 
 *Decisions settled by the originator on 2026-10-22, before this spec was written:*
 
@@ -43,6 +49,8 @@ The distribution has a long right tail, because trades that never revert run unt
 - *Swap*: the overnight financing an FX position pays or earns at the daily rollover (17:00 America/New_York).
 - *bp*: basis point, 0.01%. *pip*: 0.0001, or 0.01 for JPY-quoted pairs.
 - *Holm correction*: a step-down adjustment of p-values that keeps the chance of any false positive across all trials at or below 5%.
+- *Cell*: one pair on one timeframe, for example EURUSD/GBPUSD on 1h. The study has 12 cells, and each cell is one trial.
+- *Runs F, S, R and D*: F is the model itself; S is the same model with the rolling-regression hedge (for H2); R and D are control runs with random entries and random directions. Section 9 defines them.
 
 ## 1.1 Structural non-novelty
 
@@ -296,7 +304,7 @@ $$\Large \frac{C}{\sigma(T)} = \frac{c_{\text{one-way}}}{\sigma_{\text{bar}}\sqr
 | EURJPY | -0.09 | -0.16 |
 | GBPJPY | +0.07 | -0.32 |
 
-Both legs pay at every rollover, so a typical trade pays about 0.3 to 0.5 bp per day in total. On the JPY crosses the sign depends on direction, because AUD and NZD earned carry against JPY for most of the period. At the median hold that is about 1 to 3 bp per trade. A trade that runs to the four-month time stop pays tens of bp. Because the hold distribution has a long tail, **swaps could be first-order** and must be reported separately by side and by exit reason.
+On most legs and sides both legs pay at the rollover, so a typical trade pays about 0.3 to 0.5 bp per day in total. On the JPY crosses the sign depends on direction, because AUD and NZD earned carry against JPY for most of the period. At the median hold that is about 1 to 3 bp per trade. A trade that runs to the four-month time stop pays tens of bp. Because the hold distribution has a long tail, **swaps could be first-order** and must be reported separately by side and by exit reason.
 
 # 7. Data requirements
 
@@ -314,7 +322,7 @@ Both legs pay at every rollover, so a typical trade pays about 0.3 to 0.5 bp per
 
 # 8. Ambiguity Register
 
-Items 1, 3, 4, 5, 9, 17, 21 and 26 were settled by the originator on 2026-10-22 (items 9, 17, 21 and 26 in rev. 2). All other items are proposals for the originator to confirm or change in the spec review.
+Items 1, 3, 4, 5, 9, 17, 21 and 26 were settled by the originator on 2026-10-22 (items 9, 17, 21 and 26 in rev. 2). All other items were proposed in this spec and confirmed by the originator, unchanged, in spec review 001 (2026-10-22).
 
 | # | Ambiguity in the directive | Interpretation chosen | Rationale | Impact if chosen otherwise |
 | --- | --- | --- | --- | --- |
@@ -333,7 +341,7 @@ Items 1, 3, 4, 5, 9, 17, 21 and 26 were settled by the originator on 2026-10-22 
 | 13 | Re-entry after an exit | Proposed: allowed from the close of the exit fill bar, no cool-down | Discovery code | A cool-down would cut trades after stops |
 | 14 | Kalman definition | Proposed: exactly `research/statarb.py: kalman_beta`, burn-in on the first M bars of the file | It is the filter that produced the lead | Any change (noise ratio, burn-in, centring) is a different hedge |
 | 15 | H, M and T_max in calendar or bar time | Proposed: bars: H = 21 x bars per day, fixed per timeframe | Discovery code | Calendar-time windows would vary in bars around holidays |
-| 16 | Significance test | Proposed: one-sided i.i.d. bootstrap of the trades' net P&L, 10,000 resamples, fixed seed; p = share of resampled means at or below 0 | Trades within one run never overlap; same method as the BB study (`engine/controls.py`) | A block bootstrap by calendar month would allow for slow regimes and give wider intervals |
+| 16 | Significance test | Proposed: one-sided i.i.d. bootstrap of the trades' net P&L, 10,000 resamples, fixed seed; p = share of resampled means at or below 0 | Trades within one run never overlap; same method as the BB study (`strategies/bb-mean-reversion/engine/controls.py`) | A block bootstrap by calendar month would allow for slow regimes and give wider intervals |
 | 17 | H2: what "the same signals" means | **Originator (rev. 2):** system against system. Run F against run S, each with its own signals, legs and trades; the statistic is the difference of the net means per trade, with a joint calendar-month bootstrap | The hedge ratio sets the timing, so the two cannot be separated. Legging F's trades with $\beta^O$ (the rev. 1 run O) favours the Kalman hedge by construction | The rev. 1 paired design would be biased toward Kalman whenever spreads revert, and its difference would partly be a cost difference from $|\beta|$ |
 | 18 | H2 multiplicity | Proposed: its own Holm family of 12, separate from H1. H2 does not decide GO or NO-GO | H1 is the primary claim | Merging both into a family of 24 would make H1 stricter |
 | 19 | Study-level verdict | Proposed: GO to Phase 5 if at least one of the 12 cells is CONFIRMED; NO-GO otherwise | Holm controls the chance of any false positive, so one confirmed cell is a valid finding | Requiring more cells, or a whole pair, would be stricter and lower the already low power |
@@ -363,7 +371,7 @@ Items 1, 3, 4, 5, 9, 17, 21 and 26 were settled by the originator on 2026-10-22 
 | Commission | 0.0035% of each leg's notional per fill |
 | Swaps | Reconstructed tables, per leg and side |
 | Warm-up | M bars |
-| Bootstrap | 10,000 resamples, seed 20261022 |
+| Seeds | H1 bootstrap 20261022 (10,000 resamples); run R scored replays 20261023 (10,000); run R pilots 20261024 (1,000); H2 bootstrap 20261025 (10,000); run D 20261026 (10,000) |
 
 **Runs per pair and timeframe (Python):**
 
@@ -406,9 +414,9 @@ Items 1, 3, 4, 5, 9, 17, 21 and 26 were settled by the originator on 2026-10-22 
 
 $$\Large SE(SR) \approx \frac{1}{\sqrt{y}} = \frac{1}{\sqrt{11.4}} \approx 0.30$$
 
-whatever the timeframe or trade count. Holm over 12 needs the smallest p-value below 0.05/12 ≈ 0.0042, about **2.64 standard errors**. That is an annual Sharpe of about **0.78** for one pair and timeframe. The discovery edge, if it held at full size, had an annual Sharpe of only 0.49 (4h), 0.53 (1h) and 0.67 (15m).
+whatever the timeframe or trade count. Holm over 12 needs the smallest p-value below 0.05/12 ≈ 0.0042, about **2.64 standard errors**. That is an annual Sharpe of about **0.78** for one pair and timeframe. The discovery edge, if it held at full size, had an annual Sharpe of only 0.49 (4h), 0.53 (1h) and 0.67 (15m) (before commission and swaps).
 
-Per trade, taking the discovery standard deviations and trade rates over 11.4 years:
+"Power" here is the chance of passing the first Holm step on one cell. Per trade, taking the discovery standard deviations and trade rates over 11.4 years:
 
 | Timeframe | Trades per cell | SE of the mean (bp) | Power, full effect | Power, half effect | Mean needed for 80% power |
 | --- | --- | --- | --- | --- | --- |
@@ -418,7 +426,7 @@ Per trade, taking the discovery standard deviations and trade rates over 11.4 ye
 
 These effects are the discovery means before commission and swaps, so the table is optimistic. Starting from the discovery gross means and charging each pair's own bid/ask, commission and about 2 bp of swaps per trade, the full-effect power per cell is roughly 4% to 23%, and below 2% at half effect. The chance that at least one of the 12 cells is CONFIRMED (a GO) is roughly 40% to 50% at full effect and 4% to 5% at half effect (same simulation as the trigger below).
 
-"Power" here is the chance of passing the first Holm step on one cell. Plainly: **this design can falsify the lead but is unlikely to confirm it, even if the effect is real.** If the edge is real at the discovery size, a cell has a 16% to 35% chance of passing. At half size, which is the realistic case after a search, the chance is 3.5% to 6%. A NO-GO from this study therefore means "not confirmed", not "shown to be absent", unless the net means also come out at or below zero on most cells. Criterion 7 reports exactly that.
+Plainly: **this design can falsify the lead but is unlikely to confirm it, even if the effect is real.** After commission and swaps, a cell has roughly a 4% to 23% chance of passing if the edge is real at the discovery size, and below 2% at half size, which is the realistic case after a search. The chance of a GO is roughly 40% to 50% and 4% to 5%. A NO-GO from this study therefore means "not confirmed", not "shown to be absent", unless the net means also come out at or below zero on most cells. Criterion 7 reports exactly that.
 
 **The NO-GO trigger (criterion 6).** The count of positive cells has far more power than the Holm test, because it only asks for the sign. A rough simulation (normal errors; the standard errors above; each pair's own spread and commission; a flat 2 bp of swaps per trade) gave the chance of 7 or more positive cells:
 
@@ -450,7 +458,7 @@ Every diagnostic is per pair and per timeframe, for run F, and for run S where i
 - **USD account:** equity curve, maximum drawdown, the realised-versus-planned hedge ratio error from flooring, and the count of trades with $u_B = 0$ or a capped N.
 - **Benchmark 1, random-entry control (run R).** *Why:* run R asks whether entering at an extreme of the z-score is worth more than a bet toward the mean at a random moment. Its trades are not shaped like run F's. On the development pair, 94–98% of the bars where run R may enter have $|z| < 2$, and more than half have $|z| < 1$; run F enters at a median $|z|$ of about 2.5. So most run R trades start close to the target and far from the stop, are short, and earn little gross. Under the martingale null both runs have a mean net P&L of minus their own costs, so the comparison is fair there. But if the spread reverts at all, run F should beat run R almost by construction. A "robust" label is therefore a weak bar: it rules out that the result comes from any bet toward the mean, but it does not show that the threshold of 2 is special. *How,* per pair and timeframe:
   1. At each close $t \ge M$ where the replay is FLAT and $z_t$ is finite with $0 < |z_t| < 3.5$, enter with probability $p$. Direction: toward the mean (short if $z_t > 0$, long if $z_t < 0$). Freeze $\alpha_t, \beta_t, \sigma_t$, then manage exactly as run F, costs included.
-  2. Start from $p$ = run F's entries / run F's FLAT closes that meet the condition in step 1. Run 1,000 pilot replays (seed 20261024) and scale $p$ by run F's entries over the pilots' mean entries, until they are within 1%, for at most 10 steps. If they are not within 1% after 10 steps, the run stops and the case goes to the originator.
+  2. Start from $p$ = run F's entries / run F's FLAT closes that meet the condition in step 1. Run 1,000 pilot replays (seed 20261024) and scale $p$ by run F's entries over the pilots' mean entries, until they are within 1%, for at most 25 steps (rev. 3). If they are not within 1% after 25 steps, the run stops and the case goes to the originator.
   3. Run 10,000 scored replays (seed 20261023). The p-value is the share of replays whose net mean P&L per trade is at or above run F's.
 - **Benchmark 2, direction control (run D).** Run F's entry instants and holding lengths, held fixed, with the direction drawn at random (+1 or -1 with equal probability, 10,000 replays, seed 20261026). Costs and swaps are recomputed for the drawn side. This tests whether the *direction* of the bet, toward the mean, carries the result. It is reported, with the share of replays at or above run F's mean, but gives no label.
 - **Buy-and-hold** is not a meaningful benchmark for a market-neutral spread and is not reported.
