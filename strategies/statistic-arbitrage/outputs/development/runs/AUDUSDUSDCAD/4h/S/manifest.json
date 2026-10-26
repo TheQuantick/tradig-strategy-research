@@ -1,0 +1,74 @@
+{
+  "pair": "AUDUSD/USDCAD",
+  "tf": "4h",
+  "run": "S",
+  "hedge": "ols",
+  "params": {
+    "h_days": 21,
+    "m_mult": 8,
+    "z_entry": 2.0,
+    "z_stop": 3.5,
+    "H": 126,
+    "M": 1008,
+    "T_max": 504
+  },
+  "costs": {
+    "bid_ask": true,
+    "commission": true,
+    "commission_per_fill": 3.5e-05,
+    "swaps": true
+  },
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "git": {
+    "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+    "tags": [
+      "statarb-freeze"
+    ],
+    "dirty": false
+  },
+  "data": {
+    "AUDUSD Bid": {
+      "path": "data/raw/AUDUSD_4 Hours_Bid_2014.08.31_2026.09.01.parquet",
+      "sha256": "51c43a5a29c9f2173736191f3d9f5a50a66b0a42ab476136210b7026e0e887e9"
+    },
+    "AUDUSD Ask": {
+      "path": "data/raw/AUDUSD_4 Hours_Ask_2014.08.31_2026.09.01.parquet",
+      "sha256": "90e5b76b890471f3a628da2da248283167f8c3114c97c2b1205b146b45f1fb7c"
+    },
+    "USDCAD Bid": {
+      "path": "data/raw/USDCAD_4 Hours_Bid_2014.08.31_2026.09.01.parquet",
+      "sha256": "1a439e81ca5535c76bdf7bb74376d10e3c399462b198a0d17f0cf841462517b5"
+    },
+    "USDCAD Ask": {
+      "path": "data/raw/USDCAD_4 Hours_Ask_2014.08.31_2026.09.01.parquet",
+      "sha256": "afc04c898f83e73dd36b26609f91e7d6950c8eee6992815310671cacbbb92b79"
+    }
+  },
+  "swap_tables": {
+    "AUDUSD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/AUDUSD_swaps.parquet",
+      "sha256": "d4ce8fcba03885a491c95c9a0daf050be2338818b03172aef294dd9a7d0365c0"
+    },
+    "USDCAD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/USDCAD_swaps.parquet",
+      "sha256": "7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177"
+    }
+  },
+  "rows": {
+    "pair_frame": 18712,
+    "first_bar": 1409533200000,
+    "last_bar": 1788310800000,
+    "first_signal_bar": 1429880400000,
+    "trades": 297
+  },
+  "conversion_fallbacks": {
+    "AUDUSD": 0,
+    "USDCAD": 0
+  }
+}

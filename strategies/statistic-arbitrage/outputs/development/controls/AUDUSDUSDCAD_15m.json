@@ -1,0 +1,92 @@
+{
+  "cell": "AUDUSD/USDCAD 15m",
+  "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "rows": {
+    "pair_frame": 299300,
+    "first_bar": 1409540400000,
+    "last_bar": 1788317100000,
+    "first_signal_bar": 1429894800000,
+    "trades": 489
+  },
+  "first_signal_utc": "2015-04-24 17:00:00+00:00",
+  "h1": {
+    "mean_r": 0.0006147634016167529,
+    "p_value": 0.0855,
+    "seed": 20261022,
+    "draws": 10000,
+    "n_positions": 489
+  },
+  "run_r": {
+    "p_value": 0.0007,
+    "observed": 0.0006147634016167529,
+    "entries_f": 489,
+    "p_start": 0.006368348396843175,
+    "p_calibrated": 0.011294493185891166,
+    "steps": [
+      {
+        "step": 1,
+        "p": 0.006368348396843175,
+        "pilot_entries_over_f": 0.802762781186094
+      },
+      {
+        "step": 2,
+        "p": 0.007933038932664322,
+        "pilot_entries_over_f": 0.8709918200408998
+      },
+      {
+        "step": 3,
+        "p": 0.009108052165509205,
+        "pilot_entries_over_f": 0.9168261758691206
+      },
+      {
+        "step": 4,
+        "p": 0.009934328234984212,
+        "pilot_entries_over_f": 0.9455521472392638
+      },
+      {
+        "step": 5,
+        "p": 0.010506377954922475,
+        "pilot_entries_over_f": 0.9656809815950921
+      },
+      {
+        "step": 6,
+        "p": 0.010879760661298574,
+        "pilot_entries_over_f": 0.9777382413087934
+      },
+      {
+        "step": 7,
+        "p": 0.011127477888903071,
+        "pilot_entries_over_f": 0.9852126789366054
+      },
+      {
+        "step": 8,
+        "p": 0.011294493185891166,
+        "pilot_entries_over_f": 0.9906564417177913
+      }
+    ],
+    "seed": 20261023,
+    "pilot_seed": 20261024,
+    "replays": 10000
+  },
+  "run_r_error": null,
+  "run_d": {
+    "share_at_or_above": 0.0016,
+    "observed": 0.0006147634016167529,
+    "seed": 20261026,
+    "replays": 10000
+  },
+  "h2": {
+    "d": 0.001347762112870039,
+    "p_value": 0.0002,
+    "months": 138,
+    "seed": 20261025,
+    "draws": 10000
+  }
+}

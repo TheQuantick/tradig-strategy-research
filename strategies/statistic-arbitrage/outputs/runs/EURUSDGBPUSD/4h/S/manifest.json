@@ -1,0 +1,74 @@
+{
+  "pair": "EURUSD/GBPUSD",
+  "tf": "4h",
+  "run": "S",
+  "hedge": "ols",
+  "params": {
+    "h_days": 21,
+    "m_mult": 8,
+    "z_entry": 2.0,
+    "z_stop": 3.5,
+    "H": 126,
+    "M": 1008,
+    "T_max": 504
+  },
+  "costs": {
+    "bid_ask": true,
+    "commission": true,
+    "commission_per_fill": 3.5e-05,
+    "swaps": true
+  },
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "git": {
+    "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+    "tags": [
+      "statarb-freeze"
+    ],
+    "dirty": false
+  },
+  "data": {
+    "EURUSD Bid": {
+      "path": "data/raw/EURUSD_4 Hours_Bid_2014.08.31_2026.09.01.parquet",
+      "sha256": "91db227ad8e2e12d1d0861b7fd66ea41dc2663bfabcfb2f76b06cc2e9979706e"
+    },
+    "EURUSD Ask": {
+      "path": "data/raw/EURUSD_4 Hours_Ask_2014.08.31_2026.09.01.parquet",
+      "sha256": "7b172916fca35eb9811a0fae85eeb3baf1b4b84f43253817a7e2e7f9e47534f1"
+    },
+    "GBPUSD Bid": {
+      "path": "data/raw/GBPUSD_4 Hours_Bid_2014.08.31_2026.09.01.parquet",
+      "sha256": "ba20197e42bb020ab5508eb8f1c69ab52fe14ce520c45abd4d740ed4f682bb09"
+    },
+    "GBPUSD Ask": {
+      "path": "data/raw/GBPUSD_4 Hours_Ask_2014.08.31_2026.09.01.parquet",
+      "sha256": "fe406154cefdf9ae661ba0e0d7ff78eb7a49d3a21e35fb8d0f9ff61f9f05af43"
+    }
+  },
+  "swap_tables": {
+    "EURUSD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/EURUSD_swaps.parquet",
+      "sha256": "d59d279b873ee185a7ce71243c0f449ae6c8f6d20128212d37316850674f0f2a"
+    },
+    "GBPUSD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/GBPUSD_swaps.parquet",
+      "sha256": "b633f45c2a201173fc17e2c3335bcde74b9c6d396e76f376eafeabe42f5a556c"
+    }
+  },
+  "rows": {
+    "pair_frame": 18712,
+    "first_bar": 1409533200000,
+    "last_bar": 1788310800000,
+    "first_signal_bar": 1429880400000,
+    "trades": 263
+  },
+  "conversion_fallbacks": {
+    "EURUSD": 0,
+    "GBPUSD": 0
+  }
+}

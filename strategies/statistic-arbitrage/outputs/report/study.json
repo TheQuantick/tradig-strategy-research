@@ -1,0 +1,35 @@
+{
+  "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "verdict": {
+    "verdict": "NO-GO",
+    "next_step": "close TMR-12",
+    "confirmed_cells": 0,
+    "positive_cells": 2,
+    "cells": 12,
+    "replication_trigger": 7
+  },
+  "pooled_per_timeframe": {
+    "15m": {
+      "trades": 1973,
+      "net_bp": -1.7773411626091058,
+      "cells": 4
+    },
+    "1h": {
+      "trades": 1504,
+      "net_bp": -3.6315407962468598,
+      "cells": 4
+    },
+    "4h": {
+      "trades": 1119,
+      "net_bp": -8.08511945506707,
+      "cells": 4
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "pair": "NZDUSD/USDCAD",
+  "tf": "1h",
+  "run": "S",
+  "hedge": "ols",
+  "params": {
+    "h_days": 21,
+    "m_mult": 8,
+    "z_entry": 2.0,
+    "z_stop": 3.5,
+    "H": 504,
+    "M": 4032,
+    "T_max": 2016
+  },
+  "costs": {
+    "bid_ask": true,
+    "commission": true,
+    "commission_per_fill": 3.5e-05,
+    "swaps": true
+  },
+  "seeds": {
+    "h1_bootstrap": 20261022,
+    "run_r": 20261023,
+    "run_r_pilots": 20261024,
+    "h2_bootstrap": 20261025,
+    "run_d": 20261026
+  },
+  "git": {
+    "commit": "5a0a8b58309b8739dbd9bd93fcd5037ac6d05779",
+    "tags": [
+      "statarb-freeze"
+    ],
+    "dirty": false
+  },
+  "data": {
+    "NZDUSD Bid": {
+      "path": "data/raw/NZDUSD_Hourly_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "0334c298afe704f2531c37dec44450df068af47c4f0c2a4ef5d5415b3194a0d0"
+    },
+    "NZDUSD Ask": {
+      "path": "data/raw/NZDUSD_Hourly_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "f48d08021a496cce6c7885f0cddfa804027a01641d07cd14f226b5066009a57a"
+    },
+    "USDCAD Bid": {
+      "path": "data/raw/USDCAD_Hourly_Bid_2014.09.01_2026.09.01.parquet",
+      "sha256": "35c9e15dd3253bf8e7981367f339abd189eca22d50d6968c8cb0348211e67867"
+    },
+    "USDCAD Ask": {
+      "path": "data/raw/USDCAD_Hourly_Ask_2014.09.01_2026.09.01.parquet",
+      "sha256": "87f688e18f93143964c30d41f762f5415eaf18d01e09e56028cd617e7c43291f"
+    }
+  },
+  "swap_tables": {
+    "NZDUSD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/NZDUSD_swaps.parquet",
+      "sha256": "d57b1ce7c44edcf52bcfb1616ff7322b744dba81e30ae1d2e9d31964805442b2"
+    },
+    "USDCAD": {
+      "path": "strategies/MW-with-trend_filter/data/swaps/USDCAD_swaps.parquet",
+      "sha256": "7fb3edfb369d4bee476dbd512edcc30753c3338d3058b5f6970395785852f177"
+    }
+  },
+  "rows": {
+    "pair_frame": 74825,
+    "first_bar": 1409540400000,
+    "last_bar": 1788314400000,
+    "first_signal_bar": 1429894800000,
+    "trades": 358
+  },
+  "conversion_fallbacks": {
+    "NZDUSD": 0,
+    "USDCAD": 0
+  }
+}
