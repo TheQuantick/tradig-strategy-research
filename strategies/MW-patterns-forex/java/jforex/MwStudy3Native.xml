@@ -30,7 +30,7 @@
             <map>
               <entry key="id" value="instrument"/>
               <entry key="type" value="com.dukascopy.api.Instrument"/>
-              <entry key="value" value="EUR/USD"/>
+              <entry key="value" value="USD/JPY"/>
             </map>
           </node>
           <node name="parameter@logEvents">
@@ -44,7 +44,7 @@
             <map>
               <entry key="id" value="notionalUsd"/>
               <entry key="type" value="double"/>
-              <entry key="value" value="100000.0"/>
+              <entry key="value" value="6350.0"/>
             </map>
           </node>
           <node name="parameter@slippagePips">
