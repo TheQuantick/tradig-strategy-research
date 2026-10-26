@@ -59,5 +59,5 @@
 
 ## 10. Report and outcome
 
-- [ ] 10.1 Build `notebooks/report.ipynb` from a `build_report.py` script. It covers the Phase 0 result, the verdict table, H2, the controls, the diagnostics, the cost split, the positive-cell count with the replication trigger, and the limitations (same-open fills of both legs, NZDUSD/USDCAD overlap, low power). Verify that it runs top to bottom from the frozen outputs with no recomputation of results.
-- [ ] 10.2 Write the outcome memo in `docs/` with the verdict and the next step it triggers (GO to Phase 5, replication study, or closing TMR-12). Verify that every number in it matches the verdict table.
+- [x] 10.1 Build `notebooks/report.ipynb` from a `build_report.py` script. It covers the Phase 0 result, the verdict table, H2, the controls, the diagnostics, the cost split, the positive-cell count with the replication trigger, and the limitations (same-open fills of both legs, NZDUSD/USDCAD overlap, low power). Verify that it runs top to bottom from the frozen outputs with no recomputation of results.
+- [x] 10.2 Write the outcome memo in `docs/` with the verdict and the next step it triggers (GO to Phase 5, replication study, or closing TMR-12). Verify that every number in it matches the verdict table.
