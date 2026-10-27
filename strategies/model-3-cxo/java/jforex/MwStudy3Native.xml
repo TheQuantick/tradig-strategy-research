@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE preferences SYSTEM "http://java.sun.com/dtd/preferences.dtd">
+<preferences EXTERNAL_XML_VERSION="1.0">
+  <root type="user">
+    <map/>
+    <node name="strat_pref_node">
+      <map/>
+      <node name="presets">
+        <map/>
+        <node name="preset@Custom Preset">
+          <map>
+            <entry key="id" value="Custom Preset"/>
+            <entry key="name" value="Custom Preset"/>
+          </map>
+          <node name="parameter@closeOnStop">
+            <map>
+              <entry key="id" value="closeOnStop"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="true"/>
+            </map>
+          </node>
+          <node name="parameter@filter">
+            <map>
+              <entry key="id" value="filter"/>
+              <entry key="type" value="com.dukascopy.api.Filter"/>
+              <entry key="value" value="WEEKENDS"/>
+            </map>
+          </node>
+          <node name="parameter@instrument">
+            <map>
+              <entry key="id" value="instrument"/>
+              <entry key="type" value="com.dukascopy.api.Instrument"/>
+              <entry key="value" value="USD/JPY"/>
+            </map>
+          </node>
+          <node name="parameter@logEvents">
+            <map>
+              <entry key="id" value="logEvents"/>
+              <entry key="type" value="boolean"/>
+              <entry key="value" value="true"/>
+            </map>
+          </node>
+          <node name="parameter@notionalUsd">
+            <map>
+              <entry key="id" value="notionalUsd"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="6350.0"/>
+            </map>
+          </node>
+          <node name="parameter@slippagePips">
+            <map>
+              <entry key="id" value="slippagePips"/>
+              <entry key="type" value="double"/>
+              <entry key="value" value="5.0"/>
+            </map>
+          </node>
+          <node name="parameter@studyStartNy">
+            <map>
+              <entry key="id" value="studyStartNy"/>
+              <entry key="type" value="java.lang.String"/>
+              <entry key="value" value="2014-01-01T00:00"/>
+            </map>
+          </node>
+          <node name="parameter@version">
+            <map>
+              <entry key="id" value="version"/>
+              <entry key="type" value="MwStudy3Native$Version"/>
+              <entry key="value" value="S2_0G"/>
+            </map>
+          </node>
+        </node>
+      </node>
+    </node>
+  </root>
+</preferences>

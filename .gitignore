@@ -239,3 +239,7 @@ data/raw/
 !/strategies/MW-with-trend_filter/data/manifest.json
 /strategies/MW-with-trend_filter/outputs/headless/
 /strategies/MW-with-trend_filter/outputs/aggregation-check/*.out
+/strategies/model-3-cxo/data/*
+!/strategies/model-3-cxo/data/manifest.json
+/strategies/model-3-cxo/outputs/native/
+/strategies/model-3-cxo/java/tester/build/
