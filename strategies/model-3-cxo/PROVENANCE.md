@@ -8,6 +8,7 @@ The untracked data files (bars, swaps, rates) are copies too but are not listed.
 
 | File | Source | Change |
 |---|---|---|
+| `java/jforex/MwStudy3Native.xml` | `strategies/MW-patterns-forex/java/jforex/MwStudy3Native.xml` | settings export rewritten by a GUI run: `notionalUsd` 6350.0 -> 6375.0 (commit `d92ea0d`) |
 | `java/tester/ref-native.sh` | `strategies/MW-patterns-forex/java/tester/ref-study3-native.sh` | renamed; log folder `outputs/study3/native` -> `outputs/native` |
 | `pytest.ini` | `strategies/donchian-breakout-turtles/pytest.ini` | copied from the Donchian folder |
 
@@ -41,7 +42,6 @@ The untracked data files (bars, swaps, rates) are copies too but are not listed.
 | `engine/swings.py` | `strategies/MW-patterns-forex/engine/swings.py` | `5f87c454265971849bd874f06a2edf295db5c41dd5c87828e9b49d94a0dcfde9` |
 | `java/jforex/MwStudy3Native.java` | `strategies/MW-patterns-forex/java/jforex/MwStudy3Native.java` | `72ef912aa2446f44c97ceeb41cf5791fbab7cc975b7b44fcf1305eefa2e6b0ae` |
 | `java/jforex/MwStudy3Native.jfx` | `strategies/MW-patterns-forex/java/jforex/MwStudy3Native.jfx` | `d4c0520e30bc2dccfd4085bbd6abbeb32c4fbb0bd3da702b3e677035f882c22c` |
-| `java/jforex/MwStudy3Native.xml` | `strategies/MW-patterns-forex/java/jforex/MwStudy3Native.xml` | `f559c465a4a2329cb7dfc132190d8aaf26afb27e6f6951486b40b60aaacadbef` |
 | `java/tester/HeadlessRunner.java` | `strategies/MW-patterns-forex/java/tester/HeadlessRunner.java` | `1d32d5443dd91a4c95d4b7dbda4584da3a7223265633550906f40fbe08589bc0` |
 | `java/tester/run.sh` | `strategies/MW-patterns-forex/java/tester/run.sh` | `e0bf895ac88df285ec58fa492d49204afa7563c805ee1253f8c4eb1bdd138d56` |
 | `outputs/s2/usdjpy/15m/daily.csv` | `strategies/MW-patterns-forex/outputs/s2/usdjpy/15m/daily.csv` | `01ecf227a1b4c01fc88c0285a4fe7d89077962ab7abee0168cee97b82bccf244` |
