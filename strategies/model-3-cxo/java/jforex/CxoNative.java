@@ -26,7 +26,7 @@ import com.dukascopy.api.Period;
 /**
  * Study 3 (directive-s3 v1), S2-0 and S2-0G on USDJPY 1h, written as a native JForex strategy: the live candle feed
  * (onBar) drives it, and SMA and ATR are JForex's feed-based indicators (IIndicators.sma / atr). It keeps no candles
- * of its own. A follow-up to MwStudy3Strategy, which feeds JForex's indicators with its own candle arrays; it is not
+ * of its own. A follow-up to the earlier study 3 strategy, which feeds JForex's indicators with its own candle arrays; it is not
  * part of the study 3 freeze and is not used by the study's tests.
  *
  * The idea: trade the crossovers of a 20-bar and a 50-bar moving average of the bid close.
@@ -58,7 +58,7 @@ import com.dukascopy.api.Period;
  * in the tester): it is printed as NO_TICKS_CANDLE and counted, never silently dropped.
  *
  * Every counted crossover and closed trade is printed to the console as one JSON object per line, prefixed
- * "MW_EVENT ", in the format of MwStudy3Strategy, plus a "GAP t=... gap=... take=..." line per counted crossover.
+ * "CXO_EVENT ", in the format of the earlier study 3 strategy, plus a "GAP t=... gap=... take=..." line per counted crossover.
  */
 public class CxoNative implements IStrategy {
 
@@ -131,7 +131,7 @@ public class CxoNative implements IStrategy {
         this.indicators = context.getIndicators();
         this.studyStart = ZonedDateTime.of(LocalDateTime.parse(studyStartNy), NY).toInstant().toEpochMilli();
         context.setSubscribedInstruments(Collections.singleton(instrument), true);
-        console.getOut().println("RUN_HEADER strategy=MwStudy3Native instrument=" + instrument + " version="
+        console.getOut().println("RUN_HEADER strategy=CxoNative instrument=" + instrument + " version="
                 + version.label + " filter=" + filter + " studyStartNy=" + studyStartNy + " notionalUsd=" + notionalUsd
                 + " slippagePips=" + slippagePips);
     }
@@ -375,7 +375,7 @@ public class CxoNative implements IStrategy {
         } catch (Exception ex) {
             console.getErr().println("STOP_CLOSE_FAILED " + ex);
         }
-        console.getOut().println("RUN_SUMMARY strategy=MwStudy3Native mode=TICKS version=" + version.label
+        console.getOut().println("RUN_SUMMARY strategy=CxoNative mode=TICKS version=" + version.label
                 + " candles=" + candles + " no_tick_candles=" + noTickCandles + " crossovers=" + crossovers
                 + " counted=" + counted + " taken=" + taken + " orders=" + orderCount + " trades=" + closedTrades);
     }
