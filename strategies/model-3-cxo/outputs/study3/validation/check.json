@@ -1,0 +1,131 @@
+{
+ "note": "Correctness checks only: trade lists, no summaries (spec study3-validation).",
+ "frozen_s2_15m": {
+  "tf": "15m",
+  "n_study3": 6980,
+  "n_frozen": 6980,
+  "fields": {
+   "dir": {
+    "equal": true
+   },
+   "cross_bar": {
+    "equal": true
+   },
+   "entry_bar": {
+    "equal": true
+   },
+   "entry_t": {
+    "equal": true
+   },
+   "entry_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "stop": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_bar": {
+    "equal": true
+   },
+   "exit_t": {
+    "equal": true
+   },
+   "exit_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_reason": {
+    "equal": true
+   },
+   "gross": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "swap": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "ret": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   }
+  },
+  "equal": true
+ },
+ "own_direction_15m": {
+  "n": 6980,
+  "max_abs_diff": 0.0,
+  "all_within_tol": true,
+  "all_identical": true
+ },
+ "counts_15m": {
+  "s20_trades": 6980,
+  "counted_crossovers": 7266
+ },
+ "frozen_s2_1h": {
+  "tf": "1h",
+  "n_study3": 1752,
+  "n_frozen": 1752,
+  "fields": {
+   "dir": {
+    "equal": true
+   },
+   "cross_bar": {
+    "equal": true
+   },
+   "entry_bar": {
+    "equal": true
+   },
+   "entry_t": {
+    "equal": true
+   },
+   "entry_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "stop": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_bar": {
+    "equal": true
+   },
+   "exit_t": {
+    "equal": true
+   },
+   "exit_fill": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "exit_reason": {
+    "equal": true
+   },
+   "gross": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "swap": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   },
+   "ret": {
+    "equal": true,
+    "max_abs_diff": 0.0
+   }
+  },
+  "equal": true
+ },
+ "own_direction_1h": {
+  "n": 1752,
+  "max_abs_diff": 0.0,
+  "all_within_tol": true,
+  "all_identical": true
+ },
+ "counts_1h": {
+  "s20_trades": 1752,
+  "counted_crossovers": 1821,
+  "s20g_trades": 1068,
+  "s20g_skipped": 684
+ }
+}

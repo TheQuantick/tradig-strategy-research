@@ -1,0 +1,46 @@
+{
+ "note": "USDJPY is the development pair, reported on its own; it never enters the GO decision.",
+ "study_start_ny": "2014-01-01T00:00",
+ "end_ny": "2026-09-30T17:00",
+ "decision": {
+  "15m": {
+   "p": 0.949,
+   "rank": 3,
+   "threshold": 0.05,
+   "passed": false,
+   "mean": -2.978488833680432e-05,
+   "go": false,
+   "power": {
+    "se": 0.2668966697549873,
+    "mde_at_strictest": 0.7925940905276395,
+    "mde_at_threshold": 0.6636318597034552
+   }
+  },
+  "1h": {
+   "p": 0.4337,
+   "rank": 2,
+   "threshold": 0.025,
+   "passed": false,
+   "mean": 0.001195895133165115,
+   "go": false,
+   "power": {
+    "se": 0.30001047852944007,
+    "mde_at_strictest": 0.890931058064879,
+    "mde_at_threshold": 0.8405049219270773
+   }
+  },
+  "4h": {
+   "p": 0.39816018398160186,
+   "rank": 1,
+   "threshold": 0.016666666666666666,
+   "passed": false,
+   "mean": 0.0006724649612384429,
+   "go": false,
+   "power": {
+    "se": 0.32237588359115366,
+    "mde_at_strictest": 0.9573488515144727,
+    "mde_at_threshold": 0.9573488515144727
+   }
+  }
+ }
+}
