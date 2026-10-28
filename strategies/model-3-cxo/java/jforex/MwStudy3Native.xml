@@ -44,7 +44,7 @@
             <map>
               <entry key="id" value="notionalUsd"/>
               <entry key="type" value="double"/>
-              <entry key="value" value="6350.0"/>
+              <entry key="value" value="6375.0"/>
             </map>
           </node>
           <node name="parameter@slippagePips">
