@@ -1,4 +1,4 @@
-"""Compare the MW_EVENT lines of two JForex tester logs, field by field.
+"""Compare the MW_EVENT and CXO_EVENT lines of two JForex tester logs, field by field.
 
     uv run python tools/compare_events.py LOG_A LOG_B
 
@@ -13,8 +13,22 @@ import sys
 from pathlib import Path
 
 
+PREFIXES = ("MW_EVENT ", "CXO_EVENT ")
+
+
 def events(path: Path) -> list[dict]:
-    return [json.loads(line.split("MW_EVENT ", 1)[1]) for line in path.read_text().splitlines() if "MW_EVENT " in line]
+    found = []
+    for line in path.read_text().splitlines():
+        for prefix in PREFIXES:
+            if prefix in line:
+                found.append(json.loads(line.split(prefix, 1)[1]))
+                break
+    return found
+
+
+def without_label(event: dict) -> dict:
+    """The order label differs between the old and the new strategy (mwst3n_1, cxost3n_1), so it is not compared."""
+    return {k: v for k, v in event.items() if k != "label"}
 
 
 def main(a: Path, b: Path) -> int:
@@ -23,6 +37,7 @@ def main(a: Path, b: Path) -> int:
     print(f"{b.name}: {len(eb)} events, {sum(e['ev'] == 'trade' for e in eb)} trades")
     diffs = 0
     for i, (x, y) in enumerate(zip(ea, eb)):
+        x, y = without_label(x), without_label(y)
         if x != y:
             diffs += 1
             print(f"event {i} differs: {[(k, x.get(k), y.get(k)) for k in sorted(set(x) | set(y)) if x.get(k) != y.get(k)]}")
