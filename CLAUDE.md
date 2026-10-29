@@ -16,3 +16,4 @@ Every change, fix and new log goes to `CxoNative` (`strategies/model-3-cxo/java/
 - Frozen files: `MwStudy3Native.java`, `.jfx`, `.xml` and `java/tester/ref-native.sh`.
 - `tests/test_frozen_strategy.py` fails if one of them changes. Do not update its hashes to make a change pass.
 - Names in `CxoNative`: log prefix `CXO_EVENT`, order labels `cxost3n_<n>` and `cxost3ng_<n>`.
+- JForex strategies follow `docs/jforex-strategy-implementaion-rules.md`: feed prices, built-in indicators, one single module, and they run both in the headless tester and in the JForex client.
