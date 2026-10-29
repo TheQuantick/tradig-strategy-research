@@ -265,6 +265,9 @@ public class CxoNative implements IStrategy {
             tr.orderStop = o.getStopLossPrice();
             trades.put(o, tr);
             order = o;
+            // the next order takes the number after the adopted one: JForex refuses a label that already exists
+            String label = o.getLabel();
+            orderCount = Math.max(orderCount, Integer.parseInt(label.substring(label.lastIndexOf('_') + 1)));
             Map<String, Object> e = new LinkedHashMap<>();
             e.put("ev", "adopt");
             e.put("label", o.getLabel());
