@@ -165,6 +165,7 @@ public class CxoNative implements IStrategy {
         candles++;
         if (!warmedUp) {
             warmUp(t);
+            adopt();
         }
         // [the candle before, the just-closed candle]
         double[] fast = indicators.sma(instrument, PERIOD, OfferSide.BID, IIndicators.AppliedPrice.CLOSE, SMA_FAST, filter, 2, t, 0);
@@ -247,6 +248,33 @@ public class CxoNative implements IStrategy {
             }
         }
         console.getOut().println("WARMUP_DONE candles=" + n + " lastCounted=" + lastCounted);
+    }
+
+    /** After a restart: tracks a filled position of this strategy still open on the instrument, with its own stop. */
+    private void adopt() throws JFException {
+        for (IOrder o : engine.getOrders(instrument)) {
+            if (!o.getLabel().startsWith("cxost3n") || o.getState() != IOrder.State.FILLED) {
+                continue;
+            }
+            Trade tr = new Trade();
+            tr.dir = o.isLong() ? 1 : -1;
+            tr.atr = Double.NaN;
+            tr.gap = Double.NaN;
+            tr.fill = o.getOpenPrice();
+            tr.fillTime = o.getFillTime();
+            tr.orderStop = o.getStopLossPrice();
+            trades.put(o, tr);
+            order = o;
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("ev", "adopt");
+            e.put("label", o.getLabel());
+            e.put("dir", tr.dir);
+            e.put("entry_t", tr.fillTime);
+            e.put("entry_fill", tr.fill);
+            e.put("order_stop", tr.orderStop);
+            emit(e);
+            return;
+        }
     }
 
     private void enter(int dir, long crossT, double atr, double gap, ITick tick) throws JFException {
