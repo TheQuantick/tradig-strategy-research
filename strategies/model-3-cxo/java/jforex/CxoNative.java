@@ -429,7 +429,7 @@ public class CxoNative implements IStrategy {
     /** One order's record, from submission to close. */
     static final class Trade {
         int dir;
-        long crossT;
+        Long crossT;
         double atr;
         double gap;
         double stop = Double.NaN;
