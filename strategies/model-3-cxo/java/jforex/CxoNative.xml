@@ -16,7 +16,7 @@
             <map>
               <entry key="id" value="closeOnStop"/>
               <entry key="type" value="boolean"/>
-              <entry key="value" value="true"/>
+              <entry key="value" value="false"/>
             </map>
           </node>
           <node name="parameter@filter">
@@ -44,7 +44,7 @@
             <map>
               <entry key="id" value="notionalUsd"/>
               <entry key="type" value="double"/>
-              <entry key="value" value="100000.0"/>
+              <entry key="value" value="10000.0"/>
             </map>
           </node>
           <node name="parameter@slippagePips">
