@@ -165,6 +165,7 @@ public class CxoNative implements IStrategy {
         candles++;
         if (!warmedUp) {
             warmUp(t);
+            adopt(t);
         }
         // [the candle before, the just-closed candle]
         double[] fast = indicators.sma(instrument, PERIOD, OfferSide.BID, IIndicators.AppliedPrice.CLOSE, SMA_FAST, filter, 2, t, 0);
@@ -247,6 +248,49 @@ public class CxoNative implements IStrategy {
             }
         }
         console.getOut().println("WARMUP_DONE candles=" + n + " lastCounted=" + lastCounted);
+    }
+
+    /**
+     * After a restart: tracks a filled position of this strategy still open on the instrument, with its own stop.
+     * It is closed at once if it goes against SMA20 vs SMA50 on the candle before t (the last crossover's direction);
+     * a crossover on candle t itself is left to onBar.
+     */
+    private void adopt(long t) throws JFException {
+        for (IOrder o : engine.getOrders(instrument)) {
+            if (!o.getLabel().startsWith("cxost3n") || o.getState() != IOrder.State.FILLED) {
+                continue;
+            }
+            Trade tr = new Trade();
+            tr.dir = o.isLong() ? 1 : -1;
+            tr.atr = Double.NaN;
+            tr.gap = Double.NaN;
+            tr.fill = o.getOpenPrice();
+            tr.fillTime = o.getFillTime();
+            tr.orderStop = o.getStopLossPrice();
+            trades.put(o, tr);
+            order = o;
+            // the next order takes the number after the adopted one: JForex refuses a label that already exists
+            String label = o.getLabel();
+            orderCount = Math.max(orderCount, Integer.parseInt(label.substring(label.lastIndexOf('_') + 1)));
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("ev", "adopt");
+            e.put("label", o.getLabel());
+            e.put("dir", tr.dir);
+            e.put("entry_t", tr.fillTime);
+            e.put("entry_fill", tr.fill);
+            e.put("order_stop", tr.orderStop);
+            emit(e);
+            double[] fast = indicators.sma(instrument, PERIOD, OfferSide.BID, IIndicators.AppliedPrice.CLOSE, SMA_FAST, filter, 2, t, 0);
+            double[] slow = indicators.sma(instrument, PERIOD, OfferSide.BID, IIndicators.AppliedPrice.CLOSE, SMA_SLOW, filter, 2, t, 0);
+            int side = fast.length < 2 || slow.length < 2 || Double.isNaN(fast[0]) || Double.isNaN(slow[0])
+                    ? 0 : sign(fast[0], slow[0]);
+            if (side != 0 && side != tr.dir) {
+                tr.exitReason = "missed_exit_on_restart";
+                order = null;
+                o.close();
+            }
+            return;
+        }
     }
 
     private void enter(int dir, long crossT, double atr, double gap, ITick tick) throws JFException {
@@ -401,7 +445,7 @@ public class CxoNative implements IStrategy {
     /** One order's record, from submission to close. */
     static final class Trade {
         int dir;
-        long crossT;
+        Long crossT;
         double atr;
         double gap;
         double stop = Double.NaN;
