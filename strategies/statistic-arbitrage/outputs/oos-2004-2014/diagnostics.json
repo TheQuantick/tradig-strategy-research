@@ -1,0 +1,530 @@
+{
+ "15m": {
+  "exit_binding_rates": {
+   "value": {
+    "target": 0.20993227990970656,
+    "stop": 0.7855530474040632,
+    "time": 0.002257336343115124,
+    "end": 0.002257336343115124
+   }
+  },
+  "pnl_by_exit_reason": {
+   "value": {
+    "target": {
+     "count": 93,
+     "gross_bp": 213.85927177090912,
+     "net_bp": 203.05254324579158,
+     "swap_bp": -5.268945475265797
+    },
+    "stop": {
+     "count": 348,
+     "gross_bp": -59.525615551417204,
+     "net_bp": -67.08257434088208,
+     "swap_bp": -1.8634899969792758
+    },
+    "time": {
+     "count": 1,
+     "gross_bp": 659.1938966088115,
+     "net_bp": 743.0868615574029,
+     "swap_bp": 90.5896655939598
+    },
+    "end": {
+     "count": 1,
+     "gross_bp": 96.33817984127754,
+     "net_bp": 72.00827873641973,
+     "swap_bp": -19.104159199687015
+    }
+   }
+  },
+  "cost_split": {
+   "value": {
+    "per_trade": {
+     "spread_bp": 4.25026413063391,
+     "commission_bp": 1.4117300137718185,
+     "swap_bp": -2.4086251506867598,
+     "swap_a_long_bp": 2.0518565761395364,
+     "swap_a_short_bp": -3.415078838467105,
+     "swap_b_long_bp": -1.000567227017304,
+     "swap_b_short_bp": -0.044835661341886456
+    },
+    "per_year": {
+     "spread_bp": 188.00842021451967,
+     "commission_bp": 62.44720833833819,
+     "swap_bp": -106.54439243097993,
+     "swap_a_long_bp": 90.76290355847414,
+     "swap_a_short_bp": -151.06439449269612,
+     "swap_b_long_bp": -44.25961725863126,
+     "swap_b_short_bp": -1.9832842381266453
+    },
+    "pct_of_account_per_year": {
+     "spread_usd": 1.8704987196024536,
+     "commission_usd": 0.6215656035696625,
+     "swap_usd": -1.0595704907284846
+    }
+   }
+  },
+  "gross_vs_net": {
+   "value": {
+    "gross_bp": -0.15907417776197053,
+    "net_bp": -8.229693472854455,
+    "cost_bp": 8.070619295092488
+   }
+  },
+  "holding": {
+   "value": {
+    "time_in_market": 0.8002673796791444,
+    "trades": 443,
+    "trades_per_year": 44.23452624025014,
+    "hold_bars": {
+     "median": 113.0,
+     "p90": 1335.0,
+     "max": 8065.0
+    },
+    "hold_days": {
+     "median": 1.4895833333333333,
+     "p90": 19.90625,
+     "max": 119.01041666666667
+    }
+   }
+  },
+  "pnl_distribution": {
+   "value": {
+    "mean_bp": -8.229693472854459,
+    "median_bp": -29.293202601057676,
+    "std_bp": 136.35077939185112,
+    "win_rate": 0.2144469525959368,
+    "avg_win_bp": 207.3577017068678,
+    "avg_loss_bp": -67.08257434088209,
+    "mean_without_5_best_bp": -14.82222091182245,
+    "share_of_total_from_5_best": -0.7807379181754295,
+    "positive_years": 3,
+    "years": 11,
+    "mean_first_half_bp": -7.948539140978987,
+    "mean_second_half_bp": -8.509581343775539
+   }
+  },
+  "stop_overshoot": {
+   "value": {
+    "count": 348,
+    "median_sigma": 0.48169486357026087,
+    "p90_sigma": 1.5057524802175941,
+    "planned_max_sigma": 1.5
+   }
+  },
+  "hedge_ratio": {
+   "value": {
+    "return_correlation_sign": -1.0,
+    "beta": {
+     "wrong_sign_share_window": 0.0,
+     "wrong_sign_share_signals": 0.0,
+     "median_abs_change_over_H": 0.055724807594273396
+    },
+    "beta_o": {
+     "wrong_sign_share_window": 0.11659749381435071,
+     "wrong_sign_share_signals": 0.15349887133182843,
+     "median_abs_change_over_H": 0.1408878450502956
+    }
+   }
+  },
+  "correlation": {
+   "value": {
+    "window_median": -0.40346448595593853,
+    "window_p10": -0.6795777941271381,
+    "held_median": -0.4043350912941748,
+    "held_p10": -0.6799425043446687
+   }
+  },
+  "lookahead": {
+   "value": {
+    "signals_checked": 886,
+    "passed": true
+   }
+  },
+  "usd_account": {
+   "value": {
+    "trades": 443,
+    "final_equity": 65353.518364972806,
+    "net_usd": -34646.48163502719,
+    "max_drawdown_usd": 53933.851710987845,
+    "max_drawdown_pct": 46.93210531765409,
+    "turnover_per_year": 182.2765259231427,
+    "hedge_error_mean": 0.0038492768329235942,
+    "hedge_error_max": 0.014142888520920716,
+    "u_b_zero": 6,
+    "capped": 0,
+    "spread_usd": 18732.67339370517,
+    "commission_usd": 6224.856142594089,
+    "swap_usd": -10611.388146067875
+   }
+  },
+  "turnover": {
+   "value": {
+    "usd_notional_per_year_over_mean_equity": 182.2765259231427
+   }
+  },
+  "run_r": {
+   "empty": "not part of spec 9.1"
+  },
+  "run_d": {
+   "value": {
+    "share_at_or_above": 0.5187,
+    "observed_bp": -8.229693472854455,
+    "replay_mean_bp": -7.967691299199984,
+    "seed": 20261026,
+    "replays": 10000
+   }
+  }
+ },
+ "1h": {
+  "exit_binding_rates": {
+   "value": {
+    "target": 0.24850299401197604,
+    "stop": 0.7455089820359282,
+    "time": 0.0029940119760479044,
+    "end": 0.0029940119760479044
+   }
+  },
+  "pnl_by_exit_reason": {
+   "value": {
+    "target": {
+     "count": 83,
+     "gross_bp": 214.5258733804078,
+     "net_bp": 204.5648733493286,
+     "swap_bp": -4.438939231566082
+    },
+    "stop": {
+     "count": 249,
+     "gross_bp": -77.74764040272265,
+     "net_bp": -85.86372119250609,
+     "swap_bp": -2.558036820601481
+    },
+    "time": {
+     "count": 1,
+     "gross_bp": 714.6162648850374,
+     "net_bp": 798.628612855631,
+     "swap_bp": 92.61473866111076
+    },
+    "end": {
+     "count": 1,
+     "gross_bp": 101.01138766938276,
+     "net_bp": 77.87076834161061,
+     "swap_bp": -19.112187917552706
+    }
+   }
+  },
+  "cost_split": {
+   "value": {
+    "per_trade": {
+     "spread_bp": 4.13515450840217,
+     "commission_bp": 1.418482667605712,
+     "swap_bp": -2.790061598222142,
+     "swap_a_long_bp": 2.7365344639494658,
+     "swap_a_short_bp": -4.178423569655115,
+     "swap_b_long_bp": -1.3105988790013745,
+     "swap_b_short_bp": -0.03757361351511926
+    },
+    "per_year": {
+     "spread_bp": 137.91121115969247,
+     "commission_bp": 47.30770332790416,
+     "swap_bp": -93.05112383083426,
+     "swap_a_long_bp": 91.26594460658691,
+     "swap_a_short_bp": -139.35427420147522,
+     "swap_b_long_bp": -43.70967962148902,
+     "swap_b_short_bp": -1.2531146144569458
+    },
+    "pct_of_account_per_year": {
+     "spread_usd": 1.3721901620243784,
+     "commission_usd": 0.470970112741413,
+     "swap_usd": -0.9259636430522603
+    }
+   }
+  },
+  "gross_vs_net": {
+   "value": {
+    "gross_bp": -2.2092434645199837,
+    "net_bp": -10.552942238750008,
+    "cost_bp": 8.343698774230024
+   }
+  },
+  "holding": {
+   "value": {
+    "time_in_market": 0.7787213664298827,
+    "trades": 334,
+    "trades_per_year": 33.35092095820661,
+    "hold_bars": {
+     "median": 65.0,
+     "p90": 380.4,
+     "max": 2017.0
+    },
+    "hold_days": {
+     "median": 3.645833333333333,
+     "p90": 23.220833333333328,
+     "max": 119.04166666666667
+    }
+   }
+  },
+  "pnl_distribution": {
+   "value": {
+    "mean_bp": -10.552942238750008,
+    "median_bp": -48.24421041234615,
+    "std_bp": 151.7888120686528,
+    "win_rate": 0.25149700598802394,
+    "avg_win_bp": 212.58283231111827,
+    "avg_loss_bp": -85.52656248750574,
+    "mean_without_5_best_bp": -19.18834057364978,
+    "share_of_total_from_5_best": -0.791073004915702,
+    "positive_years": 4,
+    "years": 11,
+    "mean_first_half_bp": -13.370939626181386,
+    "mean_second_half_bp": -7.7349448513186285
+   }
+  },
+  "stop_overshoot": {
+   "value": {
+    "count": 249,
+    "median_sigma": 0.8025498994419837,
+    "p90_sigma": 1.5648869328373838,
+    "planned_max_sigma": 1.5
+   }
+  },
+  "hedge_ratio": {
+   "value": {
+    "return_correlation_sign": -1.0,
+    "beta": {
+     "wrong_sign_share_window": 0.0,
+     "wrong_sign_share_signals": 0.0,
+     "median_abs_change_over_H": 0.05574141008195643
+    },
+    "beta_o": {
+     "wrong_sign_share_window": 0.11659350307287093,
+     "wrong_sign_share_signals": 0.1467065868263473,
+     "median_abs_change_over_H": 0.1407585145196717
+    }
+   }
+  },
+  "correlation": {
+   "value": {
+    "window_median": -0.4729703341753067,
+    "window_p10": -0.7058537678741437,
+    "held_median": -0.46059643339172823,
+    "held_p10": -0.7088589036693194
+   }
+  },
+  "lookahead": {
+   "value": {
+    "signals_checked": 668,
+    "passed": true
+   }
+  },
+  "usd_account": {
+   "value": {
+    "trades": 334,
+    "final_equity": 66102.71792241251,
+    "net_usd": -33897.28207758759,
+    "max_drawdown_usd": 47916.86116577642,
+    "max_drawdown_pct": 43.68023701316801,
+    "turnover_per_year": 143.2542429792063,
+    "hedge_error_mean": 0.003978868066862765,
+    "hedge_error_max": 0.015710631417634735,
+    "u_b_zero": 1,
+    "capped": 0,
+    "spread_usd": 13742.094699287949,
+    "commission_usd": 4716.631899093761,
+    "swap_usd": -9273.262863325906
+   }
+  },
+  "turnover": {
+   "value": {
+    "usd_notional_per_year_over_mean_equity": 143.2542429792063
+   }
+  },
+  "run_r": {
+   "empty": "not part of spec 9.1"
+  },
+  "run_d": {
+   "value": {
+    "share_at_or_above": 0.5883,
+    "observed_bp": -10.552942238750008,
+    "replay_mean_bp": -8.708597748677995,
+    "seed": 20261026,
+    "replays": 10000
+   }
+  }
+ },
+ "4h": {
+  "exit_binding_rates": {
+   "value": {
+    "target": 0.27715355805243447,
+    "stop": 0.7153558052434457,
+    "time": 0.003745318352059925,
+    "end": 0.003745318352059925
+   }
+  },
+  "pnl_by_exit_reason": {
+   "value": {
+    "target": {
+     "count": 74,
+     "gross_bp": 223.2967866053733,
+     "net_bp": 212.32146732385053,
+     "swap_bp": -5.16536301705746
+    },
+    "stop": {
+     "count": 191,
+     "gross_bp": -94.22332490350755,
+     "net_bp": -103.86795104557567,
+     "swap_bp": -3.9123689664232773
+    },
+    "time": {
+     "count": 1,
+     "gross_bp": 291.0829209130706,
+     "net_bp": 371.11069289669155,
+     "swap_bp": 87.46485879821986
+    },
+    "end": {
+     "count": 1,
+     "gross_bp": 131.46541465313268,
+     "net_bp": 108.96761619520056,
+     "swap_bp": -18.338176696961792
+    }
+   }
+  },
+  "cost_split": {
+   "value": {
+    "per_trade": {
+     "spread_bp": 4.343014136556338,
+     "commission_bp": 1.4112727274667434,
+     "swap_bp": -3.9714331601042696,
+     "swap_a_long_bp": 3.1693383741422503,
+     "swap_a_short_bp": -5.636358759489746,
+     "swap_b_long_bp": -1.491231387015941,
+     "swap_b_short_bp": -0.013181387740832768
+    },
+    "per_year": {
+     "spread_bp": 115.78412763032067,
+     "commission_bp": 37.62432643789773,
+     "swap_bp": -105.87783263570216,
+     "swap_a_long_bp": 84.49410185579742,
+     "swap_a_short_bp": -150.2645078877171,
+     "swap_b_long_bp": -39.75601271643571,
+     "swap_b_short_bp": -0.35141388734679
+    },
+    "pct_of_account_per_year": {
+     "spread_usd": 1.1532656021631678,
+     "commission_usd": 0.3745834157698595,
+     "swap_usd": -1.0528313093046917
+    }
+   }
+  },
+  "gross_vs_net": {
+   "value": {
+    "gross_bp": -3.9331255138805834,
+    "net_bp": -13.658845538007938,
+    "cost_bp": 9.72572002412735
+   }
+  },
+  "holding": {
+   "value": {
+    "time_in_market": 0.770098820529168,
+    "trades": 267,
+    "trades_per_year": 26.659855112083104,
+    "hold_bars": {
+     "median": 22.0,
+     "p90": 111.20000000000002,
+     "max": 505.0
+    },
+    "hold_days": {
+     "median": 5.5,
+     "p90": 26.016666666666666,
+     "max": 118.875
+    }
+   }
+  },
+  "pnl_distribution": {
+   "value": {
+    "mean_bp": -13.658845538007936,
+    "median_bp": -62.98777973368506,
+    "std_bp": 168.13476963561826,
+    "win_rate": 0.29213483146067415,
+    "avg_win_bp": 212.05484223194495,
+    "avg_loss_bp": -106.81052620497262,
+    "mean_without_5_best_bp": -23.057701444756624,
+    "share_of_total_from_5_best": -0.6565023171182048,
+    "positive_years": 4,
+    "years": 11,
+    "mean_first_half_bp": -15.402436359985757,
+    "mean_second_half_bp": -11.928266587835916
+   }
+  },
+  "stop_overshoot": {
+   "value": {
+    "count": 191,
+    "median_sigma": 1.1060303503536286,
+    "p90_sigma": 1.6934317709394415,
+    "planned_max_sigma": 1.5
+   }
+  },
+  "hedge_ratio": {
+   "value": {
+    "return_correlation_sign": -1.0,
+    "beta": {
+     "wrong_sign_share_window": 0.0,
+     "wrong_sign_share_signals": 0.0,
+     "median_abs_change_over_H": 0.05590162055038572
+    },
+    "beta_o": {
+     "wrong_sign_share_window": 0.11679948995855913,
+     "wrong_sign_share_signals": 0.15355805243445692,
+     "median_abs_change_over_H": 0.14157470295161168
+    }
+   }
+  },
+  "correlation": {
+   "value": {
+    "window_median": -0.5188124114904993,
+    "window_p10": -0.756955275039997,
+    "held_median": -0.5060161380864703,
+    "held_p10": -0.7565791055070658
+   }
+  },
+  "lookahead": {
+   "value": {
+    "signals_checked": 534,
+    "passed": true
+   }
+  },
+  "usd_account": {
+   "value": {
+    "trades": 267,
+    "final_equity": 64421.03888324493,
+    "net_usd": -35578.961116754974,
+    "max_drawdown_usd": 53285.02755915537,
+    "max_drawdown_pct": 47.36032957958191,
+    "turnover_per_year": 113.85531709168492,
+    "hedge_error_mean": 0.003924113886957182,
+    "hedge_error_max": 0.014469684878426925,
+    "u_b_zero": 1,
+    "capped": 0,
+    "spread_usd": 11550.022101883278,
+    "commission_usd": 3751.474701947012,
+    "swap_usd": -10544.16681570585
+   }
+  },
+  "turnover": {
+   "value": {
+    "usd_notional_per_year_over_mean_equity": 113.85531709168492
+   }
+  },
+  "run_r": {
+   "empty": "not part of spec 9.1"
+  },
+  "run_d": {
+   "value": {
+    "share_at_or_above": 0.6597,
+    "observed_bp": -13.658845538007938,
+    "replay_mean_bp": -9.527199410666558,
+    "seed": 20261026,
+    "replays": 10000
+   }
+  }
+ }
+}
