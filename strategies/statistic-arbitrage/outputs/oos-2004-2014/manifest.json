@@ -1,0 +1,56 @@
+{
+ "spec": {
+  "path": "docs/arbitrage-kalman-spec.md",
+  "sha256_at_run": "8bfd2336a225951255850fe6497950f8edbc8f7b3140448bf73cf057123b4470"
+ },
+ "sources": {
+  "AUDUSD_15 Mins_Bid_2004.01.01_2014.08.31.csv": {
+   "sha256": "ec331522aa70cbd6b71648dd3db2b79d6505240e3c73e076d3d314cfd8f45ebe",
+   "rows": 266708
+  },
+  "AUDUSD_15 Mins_Ask_2004.01.01_2014.08.31.csv": {
+   "sha256": "893198a13680695404bf666ae18e64b75f1a906ce4d5ea4406273479f2b3b36d",
+   "rows": 266708
+  },
+  "AUDUSD_Hourly_Bid_2004.01.01_2014.08.31.csv": {
+   "sha256": "223e124c3a1b99a4775cc67d9071cda8623e833221c5c2bf688a75bc13ba81d6",
+   "rows": 66677
+  },
+  "AUDUSD_Hourly_Ask_2004.01.01_2014.08.31.csv": {
+   "sha256": "58653c528548310e6db32ed845253673d909b868a5dac2ed34e6ad829c2f9657",
+   "rows": 66677
+  },
+  "AUDUSD_4 Hours_Bid_2004.01.01_2014.08.31.csv": {
+   "sha256": "3185df4665df5cb557eb3241edd3451bcb871f7dc13ceb1198041e9df5af4eba",
+   "rows": 16693
+  },
+  "AUDUSD_4 Hours_Ask_2004.01.01_2014.08.31.csv": {
+   "sha256": "f6f8f28a03e944d5a17a3e7cae2624fd18641cde344b7c632e5fcb6291a0fbcf",
+   "rows": 16693
+  },
+  "USDCAD_15 Mins_Bid_2004.01.01_2014.08.31.csv": {
+   "sha256": "db6b0d266f34e825e90dd84a3815fb5beccf3a065aa11253228a9c19217ce0cc",
+   "rows": 266708
+  },
+  "USDCAD_15 Mins_Ask_2004.01.01_2014.08.31.csv": {
+   "sha256": "e5800305d551f52192842ec0bb47b224ba9975568d5402e896f106a02144dc94",
+   "rows": 266708
+  },
+  "USDCAD_Hourly_Bid_2004.01.01_2014.08.31.csv": {
+   "sha256": "23c2b415d130cf568cad8950263150e0e625e459c59ede1d660dc10aa4db202c",
+   "rows": 66677
+  },
+  "USDCAD_Hourly_Ask_2004.01.01_2014.08.31.csv": {
+   "sha256": "57ca22af33c33be6018642cf75405d809a7eb97df0cb1701b6d571299c8c9ac6",
+   "rows": 66677
+  },
+  "USDCAD_4 Hours_Bid_2004.01.01_2014.08.31.csv": {
+   "sha256": "62d8b418bc831e4b5ada6b7e8495d3f88040571093767d7c772ab5c14c7b89d6",
+   "rows": 16693
+  },
+  "USDCAD_4 Hours_Ask_2004.01.01_2014.08.31.csv": {
+   "sha256": "46d7a218b0ed1b7aa78489e0340ac5ba6530a5f938d9fc3d67799665f1d4a681",
+   "rows": 16693
+  }
+ }
+}
