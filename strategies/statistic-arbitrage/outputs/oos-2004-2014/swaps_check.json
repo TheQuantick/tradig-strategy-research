@@ -1,0 +1,22 @@
+{
+ "AUDUSD": {
+  "markup": 0.6621518007274234,
+  "triple_weekday": 2,
+  "overlap_rollovers": 303,
+  "max_abs_diff_long_pips": 0.0,
+  "max_abs_diff_short_pips": 0.0,
+  "days_equal": true,
+  "median_long_pips_2004_2014": 0.6503682906412778,
+  "median_short_pips_2004_2014": -1.0104767282351175
+ },
+ "USDCAD": {
+  "markup": 0.6518055370780291,
+  "triple_weekday": 3,
+  "overlap_rollovers": 303,
+  "max_abs_diff_long_pips": 0.0,
+  "max_abs_diff_short_pips": 0.0,
+  "days_equal": true,
+  "median_long_pips_2004_2014": -0.41505267343970753,
+  "median_short_pips_2004_2014": 0.059211350792321545
+ }
+}
