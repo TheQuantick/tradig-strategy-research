@@ -108,7 +108,6 @@ def _trade_from_signal(ticks, signal_time, trigger_level):
 
 def run(ticks):
     """Ticks (time_utc, ask, bid) in, trade log (one row per long PB trade) out."""
-    breakpoint()
     bars = build_bars(ticks)
     high = _round_to_pips(bars["high"].to_numpy())
     low = _round_to_pips(bars["low"].to_numpy())
