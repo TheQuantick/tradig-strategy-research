@@ -67,3 +67,7 @@ When the list is green:
 ## 5. Commit
 
 **Never commit.** When there's a good point (tests green, a logical unit), let me know and suggest the message, separating functionality and refactor into different commits. I make the commit.
+
+## 6. Best practices
+
+If the code you are generating is python, ask for help to this skil: `/tqtk-python-pep-best-practices` for best practices.
