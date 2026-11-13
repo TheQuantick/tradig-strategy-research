@@ -19,3 +19,17 @@ def test_trade_log_has_required_columns():
 
     assert not log.empty
     assert REQUIRED_COLUMNS <= set(log.columns)
+
+
+def test_every_row_has_a_value_in_every_required_column():
+    log = run(toy_pb_ticks())
+
+    assert not log.empty
+    assert not log[sorted(REQUIRED_COLUMNS)].isna().any().any()
+
+
+def test_every_fill_time_is_after_its_signal_bar_close():
+    log = run(toy_pb_ticks())
+
+    assert not log.empty
+    assert (log["fill_time"] > log["signal_time"]).all()
